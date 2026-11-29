@@ -38,6 +38,59 @@ Bot.LEVELS = {
     [5] = { name = "王者", think = 0.5, reserve = 0, noise = 0.03, counter = 1.0, upgrade = true, heroes = true, extraGold = 35, tactics = true },
 }
 
+-- 可调参数（训练调的就是这些）。档位里没写的用这里的默认值。
+Bot.PARAMS = {
+    heroMul = 2.2,          -- 英雄打分倍率（先到二级英雄占优）
+    heroProd = 1000,        -- 生产力到多少开始考虑英雄
+    heroSaveRatio = 1.5,    -- 攒钱出英雄：别的选项要比英雄好这么多倍才不攒
+    counterGain = 2.0,      -- 克制系数放大
+    upgradeMinCount = 4,    -- 兵营数到多少开始升级
+    upgradeCrowd = 0.15,    -- 兵营每多 1 个（超过 6），升级权重加多少
+    lateRound = 12,         -- 后期从第几回合算
+    lateMagic = 1.12,       -- 后期魔法/穿刺加成
+    lateTank = 1.1,         -- 后期中远程能抗能打加成
+    earlyRound = 3,         -- 开局到第几回合
+    earlyCheap = 1.15,      -- 开局便宜兵加成
+    tacticCycle = 560,      -- 屯兵→冲锋周期（逻辑帧）
+    holdTime = 60,          -- 屯兵后多少帧冲锋
+    tacticMinCount = 4,     -- 兵营数到多少开始用战术
+    zhushouAt = 0.6,        -- 战神血量低于多少放驻守
+}
+Bot.PARAM_KEYS = {}
+for k in pairs(Bot.PARAMS) do Bot.PARAM_KEYS[#Bot.PARAM_KEYS + 1] = k end
+table.sort(Bot.PARAM_KEYS)
+
+-- 档位 + 参数覆盖 → 一张表
+local function makeLevel(levelNo, params)
+    local base = Bot.LEVELS[levelNo] or Bot.LEVELS[3]
+    local L = {}
+    for k, v in pairs(Bot.PARAMS) do L[k] = v end
+    -- 档位表可能是带 __index 的变体，逐个键取
+    for _, k in ipairs({ "name", "think", "reserve", "noise", "counter", "upgrade", "heroes", "extraGold", "tactics" }) do
+        L[k] = base[k]
+    end
+    for k, v in pairs(base) do L[k] = v end
+    for k, v in pairs(params or {}) do L[k] = v end
+    return L
+end
+Bot.makeLevel = makeLevel
+
+-- 训练出来的参数（Offline/BotParams.lua），按档位覆盖
+do
+    local ok, t = pcall(require, "Offline/BotParams")
+    Bot.overrides = (ok and type(t) == "table") and t or {}
+end
+
+-- 可复现的随机数（Park-Miller），无画面模拟和训练用
+local function newRand(seed)
+    local state = (math.floor(tonumber(seed) or 1) % 2147483646) + 1
+    return function()
+        state = (state * 16807) % 2147483647
+        return state / 2147483647
+    end
+end
+Bot.newRand = newRand
+
 -- 评测用变体：30 = 困难但不用战术技能
 Bot.LEVELS[30] = setmetatable({ tactics = false, name = "困难(无战术)" }, { __index = Bot.LEVELS[3] })
 
@@ -145,14 +198,15 @@ local function counterFactor(me, enemies)
 end
 
 -- 后期偏好魔法/穿刺、中远程能抗能打（社区战术）
-local function phaseFactor(info, round)
+local function phaseFactor(info, round, L)
+    L = L or Bot.PARAMS
     local f = 1
-    if round >= 12 then
-        if info.atk == 2 or info.atk == 3 then f = f * 1.12 end
-        if info.range >= 300 and info.ehp >= 700 then f = f * 1.1 end
-    elseif round <= 3 then
+    if round >= L.lateRound then
+        if info.atk == 2 or info.atk == 3 then f = f * L.lateMagic end
+        if info.range >= 300 and info.ehp >= 700 then f = f * L.lateTank end
+    elseif round <= L.earlyRound then
         -- 开局：便宜的先放，留钱针对
-        if info.cost <= 150 then f = f * 1.15 end
+        if info.cost <= 150 then f = f * L.earlyCheap end
     end
     return f
 end
@@ -199,7 +253,7 @@ local HOLD_TIME = 60
 local function useSkill(ctx, bt, id)
     local r = refl()
     local ok = pcall(function() r.useSkill:Call(bt, id, ctx.pid, tolua.createinstance(r.tV3), 0) end)
-    if ok and S.Recorder then S.Recorder.Input(ctx.pid, "bot_skill", { id = id }) end
+    if ok and S.Recorder and not ctx.sim then S.Recorder.Input(ctx.pid, "bot_skill", { id = id }) end
     return ok
 end
 
@@ -211,18 +265,25 @@ local function godHpRate(pid)
     return ok and tonumber(v) or 1
 end
 
+local function nowFrame(ctx)
+    if ctx.sim then return ctx.sim.frame end
+    return S.Recorder and S.Recorder.frame() or 0
+end
+
 local function tactics(ctx, bt, myCount)
-    local now = S.Recorder and S.Recorder.frame() or 0
+    local L = ctx.level
+    local now = nowFrame(ctx)
     -- 紧急驻守
-    if not ctx.zhushouUsed and godHpRate(ctx.pid) < 0.6 then
+    local rate = ctx.sim and ctx.sim:GodRate(ctx.pid) or godHpRate(ctx.pid)
+    if not ctx.zhushouUsed and rate < (L.zhushouAt or 0.6) then
         if useSkill(ctx, bt, SK_ZHUSHOU) then ctx.zhushouUsed = true end
     end
-    if myCount < 4 then return end
+    if myCount < (L.tacticMinCount or 4) then return end
     -- 屯兵攒一波，再冲锋
     if not ctx.nextTun or now >= ctx.nextTun then
         if useSkill(ctx, bt, SK_TUN) then
-            ctx.chongAt = now + HOLD_TIME
-            ctx.nextTun = now + TACTIC_CYCLE
+            ctx.chongAt = now + (L.holdTime or HOLD_TIME)
+            ctx.nextTun = now + (L.tacticCycle or TACTIC_CYCLE)
         end
     elseif ctx.chongAt and now >= ctx.chongAt then
         useSkill(ctx, bt, SK_CHONG)
@@ -235,19 +296,23 @@ end
 -------------------------------------------------------------------------------
 local function think(ctx)
     local r = refl()
-    local bt = battle()
+    local bt = ctx.bt or battle()
     if not bt then return false end
     local me = player(bt, ctx.pid)
     local foe = player(bt, 1 - ctx.pid)
     local L = ctx.level
-    local round = tonumber(BattleField.curRound) or 0
+    local rand = ctx.rand or math.random
+    local record = function(...) if not ctx.sim and S.Recorder then S.Recorder.Input(...) end end
+    local round
+    if ctx.sim then round = tonumber(ctx.sim:Round()) or 0 else round = tonumber(BattleField.curRound) or 0 end
+    ctx.round = round
 
     -- 额外经济（高难度）
     if L.extraGold > 0 and round ~= ctx.lastRound then
         ctx.lastRound = round
         if round > 0 then
             local ok = pcall(function() r.changeGold:Call(me, L.extraGold, r.goldSalary) end)
-            if ok and S.Recorder then S.Recorder.Input(ctx.pid, "bot_gold", { v = L.extraGold, round = round }) end
+            if ok then record(ctx.pid, "bot_gold", { v = L.extraGold, round = round }) end
         end
     end
 
@@ -274,17 +339,17 @@ local function think(ctx)
     -- 候选：兵营（0~23）、英雄（24/25）、升级，统一按"每金币带来的战力"比较
     local heroSlot = nil
     for _, hs in ipairs({ 24, 25 }) do if mine[hs] == nil then heroSlot = hs break end end
-    local wantHero = L.heroes and heroSlot and productivity >= 1000
+    local wantHero = L.heroes and heroSlot and productivity >= L.heroProd
     local options = {}
     local heroSave = nil
     for _, bid in ipairs(hand) do
         local info = unitOfBuilding(bid)
         if info and (not info.hero or wantHero) then
             local score = info.power / info.cost
-            score = score * (1 + L.counter * (counterFactor(info, enemies) - 1) * 2)
-            score = score * phaseFactor(info, round)
-            if info.hero then score = score * 2.2 end      -- 先到二级英雄占优（社区共识）
-            score = score * (1 + (math.random() * 2 - 1) * L.noise)
+            score = score * (1 + L.counter * (counterFactor(info, enemies) - 1) * L.counterGain)
+            score = score * phaseFactor(info, round, L)
+            if info.hero then score = score * L.heroMul end      -- 先到二级英雄占优（社区共识）
+            score = score * (1 + (rand() * 2 - 1) * L.noise)
             if info.cost <= gold - L.reserve then
                 options[#options + 1] = { kind = info.hero and "hero" or "build", info = info, score = score }
             elseif info.hero and (not heroSave or score > heroSave.score) then
@@ -292,7 +357,7 @@ local function think(ctx)
             end
         end
     end
-    if L.upgrade and myCount >= 4 then
+    if L.upgrade and myCount >= L.upgradeMinCount then
         for slot, uid in pairs(mine) do
             local cur = unitInfoByUnitID(uid)
             if cur and not cur.hero and type(cur.upgrade) == "table" then
@@ -300,10 +365,10 @@ local function think(ctx)
                     local nxt = unitOfBuilding(nid)
                     if nxt and nxt.cost > 0 and nxt.cost <= gold - L.reserve then
                         local gain = math.max(0, nxt.power - cur.power) / nxt.cost
-                        gain = gain * (1 + L.counter * (counterFactor(nxt, enemies) - 1) * 2)
-                        gain = gain * (1 + (math.random() * 2 - 1) * L.noise)
+                        gain = gain * (1 + L.counter * (counterFactor(nxt, enemies) - 1) * L.counterGain)
+                        gain = gain * (1 + (rand() * 2 - 1) * L.noise)
                         -- 兵营越多越该升级而不是再铺便宜兵（"不要早期铺太多"）
-                        gain = gain * (1 + math.max(0, myCount - 6) * 0.15)
+                        gain = gain * (1 + math.max(0, myCount - 6) * L.upgradeCrowd)
                         options[#options + 1] = { kind = "upgrade", info = nxt, score = gain, slot = slot, idx = idx - 1 }
                     end
                 end
@@ -313,7 +378,7 @@ local function think(ctx)
     -- 想出英雄但钱不够：攒钱（高档）
     if heroSave and L.heroes and L.counter >= 0.8 then
         local cheaperBetter = false
-        for _, o in ipairs(options) do if o.score > heroSave.score * 1.5 then cheaperBetter = true end end
+        for _, o in ipairs(options) do if o.score > heroSave.score * L.heroSaveRatio then cheaperBetter = true end end
         if not cheaperBetter then return true end
     end
     table.sort(options, function(a, b) return a.score > b.score end)
@@ -321,7 +386,7 @@ local function think(ctx)
         if o.kind == "upgrade" then
             r.upgrade:Call(bt, o.slot, o.idx, ctx.pid)
             ctx.upgraded = ctx.upgraded + 1
-            if S.Recorder then S.Recorder.Input(ctx.pid, "bot_upgrade", { slot = o.slot, branch = o.idx, id = tonumber(o.info.bid) }) end
+            record(ctx.pid, "bot_upgrade", { slot = o.slot, branch = o.idx, id = tonumber(o.info.bid) })
             return true
         end
         local slot = (o.kind == "hero") and heroSlot or pickSlot(o.info, mine)
@@ -329,7 +394,7 @@ local function think(ctx)
             local actor = r.add:Call(bt, slot, ctx.pid, tonumber(o.info.bid))
             if actor ~= nil then
                 if o.kind == "hero" then ctx.heroes = (ctx.heroes or 0) + 1 else ctx.built = ctx.built + 1 end
-                if S.Recorder then S.Recorder.Input(ctx.pid, "bot_" .. o.kind, { slot = slot, id = tonumber(o.info.bid) }) end
+                record(ctx.pid, "bot_" .. o.kind, { slot = slot, id = tonumber(o.info.bid) })
                 return true
             end
         end
@@ -343,7 +408,7 @@ end
 local tokens = {}
 
 local function run(slotName, pid, levelNo)
-    local level = Bot.LEVELS[levelNo] or Bot.LEVELS[3]
+    local level = makeLevel(levelNo, Bot.overrides and Bot.overrides[levelNo])
     local token = {}
     tokens[slotName] = token
     local runToken = token
@@ -373,6 +438,26 @@ function Bot.StartSelf(pid, levelNo) Bot.selfCtx = run("self", pid, levelNo) end
 
 function Bot.Stop()
     tokens = {}
+end
+
+-- 无画面模拟：sim 来自 Offline/Sim，按逻辑帧思考（level.think 秒 = think*10 帧）
+function Bot.NewHeadless(sim, pid, levelNo, params, seed)
+    local level = makeLevel(levelNo, params)
+    return { pid = pid, level = level, levelNo = levelNo, built = 0, upgraded = 0, lastRound = -1,
+        sim = sim, bt = sim.bt, rand = newRand(seed), nextThink = 10 }
+end
+
+function Bot.Tick(ctx)
+    if ctx.dead or ctx.sim.frame < ctx.nextThink then return end
+    ctx.nextThink = ctx.sim.frame + math.max(1, math.floor(ctx.level.think * 10 + 0.5))
+    local ok, alive = pcall(think, ctx)
+    if not ok then
+        ctx.errors = (ctx.errors or 0) + 1
+        ctx.lastError = tostring(alive)
+        if ctx.errors > 20 then ctx.dead = true end
+    elseif alive == false then
+        ctx.dead = true
+    end
 end
 
 -- 离开战场时停掉

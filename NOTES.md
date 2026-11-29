@@ -54,6 +54,9 @@
 
 ## 开发工具
 - `tools/deploy.sh`：推 mods 到模拟器、重启、自动点开始、抓 Lua 报错。
+- `tools/lua.sh '<lua>'`：在运行中的游戏里执行 Lua（开发包的 DevConsole）。
+- `tools/re/il2cpp_dis.py`：按方法名/地址反汇编 libil2cpp.so，标出调用目标和字符串（原名 dis.py，和标准库 dis 重名导致 capstone 导入失败）。
+- 开发专用模块（DevConsole、Eval、Sim、Train）在 `build_apk.py --release` 时排除。
 - 注意：雷电模拟器开飞行模式会断 adb。
 
 ## 战斗初始化改走 PvP 路径（Offline/BattleBoot.lua）
@@ -159,6 +162,33 @@
 - 离开战场时（包括录像面板自己的退出）清掉重放状态，否则会一直屏蔽界面操作。
 - 进度条：原版按每步通知累加 deltaTime，总长取 fightData.duration。观看时改为直接用已执行步数 × 步长，总长 = 原记录步数 × 步长，不会因为切后台或丢通知漂移。实测和期望值逐点一致（0.0621 / 0.4972 / 0.9166）。对局结束时原版会隐藏录像面板。
 - 观看时同样做事件对比：一局 57 个操作、3418 条事件，看完逐条一致。
+
+## 无画面模拟（Offline/Sim.lua，开发包专用）
+- `BattleField.run()` 反汇编：`Battle.Update(0.1)` → `SyncSystem.GetBattleEvents()` → 复制成新的 SyncFrameEvent → `ClearBattleEvent()` → `ServerStateManager.receiveFrameEvent`。画面只吃这条事件流（和原版联机同一个入口）。
+- 所以直接 `new Battle()` + `Init(user_list, seed, 0, cfg, 1)`，自己循环 `Update` + 取事件 + 清空，不建 BattleField、不渲染。
+- 进程里没进过战斗场景时 `Battle.Init` 会抛异常（连 `Init(null)` 也是），`CustomHelper.InitBattleConfig()` 不够；进过一次战斗场景（哪怕马上退出）之后就正常。`Sim.EnsureWarm()` 自动进一局训练赛再退。原因未查（推测是战神 Actor 创建时依赖场景留下的静态状态）。
+- `Battle` 有静态字段（地图尺寸等），模拟只能在主界面一局一局跑，不能和正在进行的对战并行。
+- 确定性：4 局 v2 记录（原版 AI 对规则机器人、正式包录的排位）无画面重放，14207 条事件逐条一致、胜负一致。
+- 画面层转给 Lua 前改写了个别事件（`Sim.LearnViewMap` 从记录里推出来）：事件 1（单位死亡）对调 id/iArg1；事件 33（击杀飘字）(id, iArg1, fArg2) = 逻辑层 (iArg1, fArg2, id)；事件 27（突破）改了坐标。逻辑层不发事件 49（战神血条），战神血量直接读 `Battle.LeftGOW/RightGOW` 的 `AttriComponent.Get(curHp/maxHp)`。
+- 速度：收集全部事件约 2000–4700 步/秒；两个规则机器人对打一整局 1.5–3 秒（雷电模拟器）。
+
+## 训练（Offline/Train.lua + tools/train）
+- 游戏里 `Train` 轮询 `files/train/job.json`，按时间片（每帧最多 40 ms）跑 `Sim.Match`，结果写 `files/train/<id>.out.json`。目录和结果文件要 chmod，adb shell 才能读写；推任务用 `adb exec-in` 写 stdin（`adb push` 进应用目录会因为 chown 失败报错）。
+- `tools/train/tune.py`：交叉熵法调 `Bot.PARAMS`（16 个参数）。每个候选和基线在同一批种子上各打一次、交换左右。同一种子下多数局由发牌运气决定输赢（换边后还是同一侧输），配对后运气抵消，赢下同一种子的两边才算真的更强。`--apply` 把结果写进 `Offline/BotParams.lua`，游戏里的机器人按档位读取。
+- `Bot.NewHeadless/Tick`：机器人在无画面对局里按逻辑帧思考（think 秒 × 10 帧），随机数用带种子的 Park-Miller，同一种子结果可复现。
+
+## 战斗配置覆盖（Offline/Mods.lua）
+- 配置是 `config.unity3d` 里的 JSON TextAsset。C# `GameConfig.ReadConfig(name)` 先查静态缓存 `_configContentCache`，没有才从 AssetBundle 读（反汇编确认）；`CustomHelper.ReadConfig` 直接转调它，所以 Lua 和 C# 读的是同一份。
+- C# 配置类（`DataBaseConfig<T>` 单例，Newtonsoft 反序列化）：Unit/Building/Skill/Buff/Projectile/Target/SkillCondition/Battle/Rune/AIstrategy/Const/Title 有 `ReloadData()`；Magic/Effect/WarBoss 只有 `Init()`（反射调）。
+- 模组 `files/mods/*.json`：`{"name":..., "patches": {"Unit.json": {"1101": {"HP": 900}}}}`，RFC 7386 合并补丁。只重编码改动过的顶层记录，其余保持原文（`Offline/Json.lua` 保留数组/对象和数字原文；cjson 会把 `[]` 写成 `{}`，Newtonsoft 读 int[] 会报错）。
+- 注入缓存 → 对应 C# 配置类重载 → Lua `BattleData.configs` 原地合并。启动时自动应用。
+- 战斗记录 header 写 `modHash`（FNV-1a）。重放时 hash 不同会提示：数值不同，结果对不上。
+- 能做到的：调整已有单位/建筑/技能/Buff/符文/战神的数值，组合已有技能类型，加新 ID 复用已有模型。做不到的：全新的技能逻辑（技能类在 C# 里，要等战斗核心移植）。
+
+## 战斗核心移植评估（tools/re/fp_audit.py）
+- 扫描 `BattleManager.*` 2622 个方法：没有融合乘加指令（fmadd 等 0 处），普通浮点运算移植后可逐位一致；`sqrtf`/`fsqrt` 66 处（IEEE 精确）。
+- 超越函数只有：`sin` 26、`cos` 16、`pow` 2、`tan` 2、`acos` 2（双精度，bionic libm = FreeBSD msun）、`fmodf` 2、`modf` 1，托管 `Math.Max/Min/IEEERemainder`。照搬 msun 的实现即可和手机端一致。
+- 移植目标：一个脱离 Unity 的战斗核心，产出同样的 SyncFrameEvent 事件流。客户端可以照原版联机的方式渲染它（入口 `ServerStateManager.receiveFrameEvent`），新技能逻辑也能写在里面。验证用现有战斗记录逐事件对比。
 
 ## 联机评估（未实现）
 - 原版 PvP 是服务器跑战斗、逐帧下发 SyncFrameEvent，客户端只渲染。本地 AI 模式 `BattleField.run()` 也把本地 Battle 的事件打包成 SyncFrameEvent 交给 `ServerStateManager.receiveFrameEvent`——渲染入口相同。

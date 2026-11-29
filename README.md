@@ -18,6 +18,9 @@ A single-player build of *Zhan Jiu Zhan* (com.dygame.fight), which has shut down
 - All units, spells and war gods are unlocked, with plenty of gold and gems.
 - The save is `/sdcard/Android/data/com.dygame.fight/files/offline_save.json`. Uninstalling the game deletes it, so back it up first.
 
+## Mods (battle numbers)
+Put mod JSON files in `/sdcard/Android/data/com.dygame.fight/files/mods/` and restart the game. Mods can change the numbers of units, buildings, skills, buffs, runes and war gods, and add new records. See [mods/examples](mods/examples/README.md) for the format. New skill logic is not possible yet.
+
 ## Limits
 - 1v1 against bots only. 2v2, tournaments, guilds, friends and leaderboards show a "not available" tip.
 - No season rewards, rank protection or rank-drop chests.
@@ -31,5 +34,13 @@ python tools/build_apk.py --release
 Needs Python 3 and Java. Put the original APK in the repo root, the runtime resources in `device_baseline/luaframework/`, and [uber-apk-signer 1.3.0](https://github.com/patrickfav/uber-apk-signer/releases/tag/v1.3.0) in `tools/bin/`. None of these are in git.
 
 The `Build APK` GitHub Actions workflow downloads the original APK and resources from the private `build-inputs` release, builds, and uploads the APK to the release for that version. It runs on `v*` tags or by hand. Release notes come from the matching [CHANGELOG.md](CHANGELOG.md) entry.
+
+## Training the bot (dev build)
+Dev builds (`python tools/build_apk.py` without `--release`) include a headless battle simulator. It runs the original battle logic without rendering, one match in 1.5–3 seconds, and matches recorded games event for event. With the game on the main screen, tune the rule bot on the emulator:
+```
+python tools/train/tune.py --level 3 --gens 8 --pop 8 --seeds 4
+python tools/train/tune.py --level 3 --eval tools/train/runs/<run>/best.json --seeds 20 --apply
+```
+`--apply` writes the parameters into `mods/offline/lua/Offline/BotParams.lua`. Rebuild and the in-game bot uses them.
 
 Implementation notes are in [NOTES.md](NOTES.md) (Chinese).

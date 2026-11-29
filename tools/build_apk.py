@@ -26,6 +26,8 @@ SIGNER = os.path.join(ROOT, "tools", "bin", "uber-apk-signer-1.3.0.jar")
 RES_VERSION = "1.0.0.26102301"
 
 RELEASE = "--release" in sys.argv
+# dev / training modules left out of release builds
+DEV_ONLY = {"DevConsole.lua", "Eval.lua", "Sim.lua", "Train.lua"}
 
 sys.path.insert(0, os.path.dirname(__file__))
 from patch_metadata import patch as patch_metadata  # noqa: E402
@@ -68,7 +70,7 @@ def mod_files():
     out = {}
     for dp, _, fns in os.walk(MODS):
         for fn in fns:
-            if RELEASE and fn in ("DevConsole.lua", "Eval.lua"):
+            if RELEASE and fn in DEV_ONLY:
                 continue
             full = os.path.join(dp, fn)
             rel = "lua/" + os.path.relpath(full, MODS).replace(os.sep, "/")

@@ -1,0 +1,7 @@
+{
+  "name": "示例：步兵 4242 血、兵营 7 金币",
+  "patches": {
+    "Unit.json": { "1111": { "HP": 4242 } },
+    "Building.json": { "611110": { "GoldCost": 7 } }
+  }
+}

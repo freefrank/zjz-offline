@@ -11,3 +11,5 @@ mods/capture/
 __pycache__/
 *.pyc
 *.part
+# Training runs (local results)
+tools/train/runs/
