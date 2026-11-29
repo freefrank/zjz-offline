@@ -68,9 +68,10 @@ local function battle()
     return b.fBM:Get(b.inst:Get(nil, nil))
 end
 
-local function apply(inp, st)
+-- bt：指定战斗（无画面模拟用），默认当前战场
+local function apply(inp, st, bt)
     local r = refl()
-    local bt = battle()
+    bt = bt or battle()
     local p, a, t = inp.p, inp.a or {}, inp.t
     if t == "build" or t == "bot_build" or t == "bot_hero" then
         r.add:Call(bt, a.slot, p, a.id)
@@ -188,6 +189,12 @@ function Replay.Check(id, mode)
     local h = rec.header
     if not h.seed or type(h.players) ~= "table" then error("record has no seed/players (old or fallback record)") end
     local me, opp = h.players[1], h.players[2]
+    -- 模组不同，数值不同，重放会和原局对不上
+    local curHash = S.Mods and S.Mods.hash or "vanilla"
+    if (h.modHash or "vanilla") ~= curHash then
+        S.log("replay " .. tostring(id) .. ": mod hash " .. tostring(h.modHash or "vanilla") .. " ~= current " .. curHash)
+        pcall(function() (require "Common/commonFuncs").ShowTips("这局用的模组和当前不同，录像可能和原局不一致") end)
+    end
 
     -- 同一步内保持记录顺序（table.sort 不稳定，同步里两边的操作顺序会被打乱，随机数消耗顺序也会变）
     for i, inp in ipairs(rec.inputs) do inp._i = i end
@@ -237,6 +244,9 @@ function Replay.Check(id, mode)
     Loading.LoadFightScene(1, LoadSceneType._1v1)
     return true
 end
+
+Replay.Load = load
+Replay.Apply = apply
 
 function Replay.Watch(id)
     return Replay.Check(id, "watch")

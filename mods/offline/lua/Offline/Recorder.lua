@@ -51,6 +51,7 @@ function Rec.Start(header)
             score = u._1v1_score }
     end
     header.fightType = FightManager.fightData and FightManager.fightData.fight_type
+    header.modHash = S.Mods and S.Mods.hash or "vanilla"   -- 用了模组的局，重放时要同样的模组
     cur = { v = 2, header = header, inputs = {}, events = {} }
     cur.header.id = os.date("%Y%m%d_%H%M%S") .. "_" .. math.random(1000, 9999)
     cur.header.time = os.time()

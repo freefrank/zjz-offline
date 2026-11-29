@@ -18,6 +18,9 @@
 - 所有兵种、法术、战神已解锁，金币钻石充足。
 - 存档在 `/sdcard/Android/data/com.dygame.fight/files/offline_save.json`，卸载游戏会一起删掉，需要的话先备份。
 
+## 模组（改战斗数值）
+把模组 JSON 放到 `/sdcard/Android/data/com.dygame.fight/files/mods/`，重启游戏生效，可以改单位、建筑、技能、Buff、符文、战神等配置的数值，也能加新记录。格式和示例见 [mods/examples](mods/examples/README.md)。全新的技能逻辑还做不到。
+
 ## 限制
 - 只支持 1v1 对机器人。2v2、锦标赛、公会、好友、排行榜等联网玩法会提示不可用。
 - 没有赛季结算、段位保护和段位掉落包。
@@ -31,5 +34,13 @@ python tools/build_apk.py --release
 需要 Python 3 和 Java。原版 APK 放在仓库根目录，运行资源放在 `device_baseline/luaframework/`，签名工具 [uber-apk-signer 1.3.0](https://github.com/patrickfav/uber-apk-signer/releases/tag/v1.3.0) 放在 `tools/bin/`。这些都不进仓库。
 
 GitHub Actions 的 `Build APK` 工作流从私有 release `build-inputs` 下载原版 APK 和运行资源，构建后把 APK 发到对应版本的 release。推送 `v*` 标签或手动运行都会触发，发布说明取自 [CHANGELOG.md](CHANGELOG.md) 的同版本条目。
+
+## 训练机器人（开发包）
+开发包（`python tools/build_apk.py`，不加 `--release`）带无画面战斗模拟：不渲染，直接跑原版战斗逻辑，一局 1.5–3 秒，和原局逐事件一致。游戏停在主界面时，用下面的命令在模拟器里调规则机器人的参数：
+```
+python tools/train/tune.py --level 3 --gens 8 --pop 8 --seeds 4
+python tools/train/tune.py --level 3 --eval tools/train/runs/<时间>/best.json --seeds 20 --apply
+```
+`--apply` 把参数写进 `mods/offline/lua/Offline/BotParams.lua`，重新打包后游戏里的机器人就用新参数。
 
 实现细节见 [NOTES.md](NOTES.md)。

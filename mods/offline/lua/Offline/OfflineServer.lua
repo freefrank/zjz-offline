@@ -266,6 +266,8 @@ function this.Install()
     if not okc then logError("[Offline] Recorder: " .. tostring(errc)) end
     local okbt, errbt = pcall(require, "Offline/Bot")
     if not okbt then logError("[Offline] Bot: " .. tostring(errbt)) end
+    local okm, errm = pcall(require, "Offline/Mods")        -- 战斗配置覆盖（files/mods/*.json）
+    if not okm then logError("[Offline] mods: " .. tostring(errm)) end
     local okb, errb = pcall(require, "Offline/BattleBoot")
     if not okb then logError("[Offline] BattleBoot: " .. tostring(errb)) end
     local ok, err = pcall(require, "Offline/UIPatches")
@@ -276,6 +278,8 @@ function this.Install()
     if not okp then logError("[Offline] Replay: " .. tostring(errp)) end
     pcall(require, "Offline/DevConsole")
     pcall(require, "Offline/Eval")
+    pcall(require, "Offline/Sim")          -- 开发用：无画面模拟 / 训练（正式包不带）
+    pcall(require, "Offline/Train")
     log("installed")
 end
 

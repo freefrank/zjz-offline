@@ -1,6 +1,6 @@
 """Disassemble IL2CPP methods (arm64) with call targets and literals resolved.
 
-Usage: python tools/re/dis.py <libil2cpp.so> <script.json> <name-substring | 0xaddr> [...]
+Usage: python tools/re/il2cpp_dis.py <libil2cpp.so> <script.json> <name-substring | 0xaddr> [...]
 """
 import bisect
 import json
