@@ -11,7 +11,7 @@ public class BounceCure : TargetedProjectile
 	protected List<Actor> _candicates;
 
 	// RVA 0xD35B20
-	public BounceCure(int bulletID) : base(default(int))
+	public BounceCure(int bulletID) : base(bulletID)
 	{
 		// PORT-CHECK: skeleton header is ': base(default(int))' but the original calls TargetedProjectile(bulletID); header must be ': base(bulletID)'
 		_config = ProjectileConfig.Instance.GetData(bulletID);

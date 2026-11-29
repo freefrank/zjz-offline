@@ -11,7 +11,7 @@ public class BounceArrow : TargetedProjectile
 	protected List<Actor> _candicates;
 
 	// RVA 0xD34A20
-	public BounceArrow(int bulletID) : base(default(int))
+	public BounceArrow(int bulletID) : base(bulletID)
 	{
 		// PORT-CHECK: the skeleton declares ': base(default(int))' for this constructor, but the original calls TargetedProjectile..ctor(bulletID) (same GetData(bulletID) lookup; NRE when the config is missing). The initializer must be ': base(bulletID)'.
 		_config = ProjectileConfig.Instance.GetData(bulletID);

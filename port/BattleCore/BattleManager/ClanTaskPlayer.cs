@@ -21,7 +21,7 @@ public class ClanTaskPlayer : Player
 	protected List<int> _aiBuildingID;
 
 	// RVA 0xD48384
-	public ClanTaskPlayer(GroupDef mygroup, GroupDef enemyGroup, int AIIndex) : base(default(GroupDef), default(GroupDef), default(int))
+	public ClanTaskPlayer(GroupDef mygroup, GroupDef enemyGroup, int AIIndex) : base(mygroup, enemyGroup, 3)
 	{
 		_placedBuilding = new Dictionary<int, int>();
 		_placedBuildingIndex = new List<int>();

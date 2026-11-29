@@ -7,7 +7,7 @@ public class AddtionArrow : TargetedProjectile
 	protected List<Actor> candidates;
 
 	// RVA 0xBE9708
-	public AddtionArrow(int bulletID) : base(default(int))
+	public AddtionArrow(int bulletID) : base(bulletID)
 	{
 		// PORT-CHECK: the skeleton header passes base(default(int)); the original calls TargetedProjectile(bulletID) first. The header must become `: base(bulletID)`.
 		_config = DataBaseConfig<ProjectileConfig>.Instance.GetData(bulletID);

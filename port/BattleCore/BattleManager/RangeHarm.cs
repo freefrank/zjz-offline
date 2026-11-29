@@ -7,7 +7,7 @@ public class RangeHarm : TargetedProjectile
 	protected List<Actor> candidates;
 
 	// RVA 0x1123B10
-	public RangeHarm(int bulletID) : base(default(int))
+	public RangeHarm(int bulletID) : base(bulletID)
 	{
 		// PORT-CHECK: the skeleton declares ': base(default(int))' but the original calls TargetedProjectile..ctor(bulletID). The initializer must be ': base(bulletID)'.
 		_config = ProjectileConfig.Instance.GetData(bulletID);
@@ -35,8 +35,8 @@ public class RangeHarm : TargetedProjectile
 				}
 			}
 			Vector3 rhDiff = target.Transform.Position - rhCand.Transform.Position;
-			// PORT-CHECK: rt_da6824(&diff, 0) read as Vector3.Length(), as in the other batches
-			float rhDist = rhDiff.Length();
+			// rt_da6824(&diff, 0) = Vector3.LengthSquared() (no sqrt)
+			float rhDist = rhDiff.LengthSquared();
 			DamageSource rhOld = _damageSource;
 			Actor rhAtker = rhOld.Atker;
 			float rhReduce = rhOld.NormalReduce;

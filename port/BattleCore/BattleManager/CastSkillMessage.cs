@@ -32,7 +32,7 @@ public class CastSkillMessage : FSMMessage
 	}
 
 	// RVA 0xD3C6FC
-	public CastSkillMessage(Actor src, int skillID) : base(default(FSMMessageType))
+	public CastSkillMessage(Actor src, int skillID) : base((FSMMessageType)1)
 	{
 		// the skeleton's base(default(FSMMessageType)) cannot carry the original base(1) (CastSkill); set it through the property
 		MessageType = FSMMessageType.CastSkill;

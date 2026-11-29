@@ -43,8 +43,8 @@ public class StiffSkill : SkillBase
 			{
 				Actor a = all[i];
 				Vector3 diff = a.Transform.Position - _sourceActor.Transform.Position;
-				// PORT-CHECK: rt_da6824(&diff) read as Vector3.Length()
-				float dist = diff.Length();
+				// rt_da6824(&diff) = Vector3.LengthSquared() (no sqrt)
+				float dist = diff.LengthSquared();
 				if (dist <= _targetCfg.CheckRange)
 				{
 					cand.Add(a);

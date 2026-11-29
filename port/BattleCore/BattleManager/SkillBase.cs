@@ -500,7 +500,7 @@ public class SkillBase
 					for (int i7 = 0; i7 < targets7.Count; i7++)
 					{
 						Vector3 d7 = _owner.Transform.Position - targets7[i7].Transform.Position;
-						float dist7 = d7.Length();
+						float dist7 = d7.LengthSquared();
 						int con7 = closure.triCon.CheckCon[0];
 						if (con7 == 1)
 						{
@@ -533,7 +533,7 @@ public class SkillBase
 				case 8:
 				{
 					Vector3 d8 = _owner.Transform.Position - _skillTargetList[0].Transform.Position;
-					float dist8 = d8.Length();
+					float dist8 = d8.LengthSquared();
 					int con8 = closure.triCon.CheckCon[0];
 					if (con8 == 1)
 					{
@@ -576,7 +576,7 @@ public class SkillBase
 	public bool CheckInRange(Actor _caster)
 	{
 		Vector3 diff = _owner.Transform.Position - _caster.Transform.Position;
-		float len = diff.Length();
+		float len = diff.LengthSquared();
 		return len <= _triggerCondition.CheckRange;
 	}
 

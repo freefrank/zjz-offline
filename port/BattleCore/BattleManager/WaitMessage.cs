@@ -18,7 +18,7 @@ public class WaitMessage : FSMMessage
 	}
 
 	// RVA 0xDAF514
-	public WaitMessage(float time) : base(default(FSMMessageType))
+	public WaitMessage(float time) : base((FSMMessageType)2)
 	{
 		// the skeleton's base(default(FSMMessageType)) cannot carry the original base(2) (Wait); set it through the property
 		MessageType = FSMMessageType.Wait;

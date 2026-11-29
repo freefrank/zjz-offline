@@ -85,8 +85,8 @@ public class NeighbourComponent : ActorComponent
 						Vector3 pos = candidate.Transform.Position;
 						Vector3 myPos = _actor.Transform.Position;
 						Vector3 diff = pos - myPos;
-						// PORT-CHECK: rt_da6824(&diff, 0) read as Vector3.Length() (compared against rangeSqr, as in the pseudo-C)
-						float dist = diff.Length();
+						// rt_da6824(&diff, 0) = Vector3.LengthSquared() (no sqrt), compared against rangeSqr
+						float dist = diff.LengthSquared();
 						if (dist <= rangeSqr)
 						{
 							neighbours.Add(candidate);

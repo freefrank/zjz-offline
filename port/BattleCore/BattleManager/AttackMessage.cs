@@ -18,7 +18,7 @@ public class AttackMessage : FSMMessage
 	}
 
 	// RVA 0xBF34C0
-	public AttackMessage(Actor target) : base(default(FSMMessageType))
+	public AttackMessage(Actor target) : base((FSMMessageType)0)
 	{
 		// base(FSMMessageType.Attack = 0) is the skeleton's base(default(FSMMessageType))
 		_Target_k__BackingField = target;

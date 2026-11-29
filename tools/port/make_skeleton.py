@@ -112,6 +112,18 @@ def split_params(p):
     return [" ".join(x.split(" = ")[0].split()[:-1]) for x in out]
 
 
+# real base-constructor arguments, read from each derived .ctor's pseudo-C
+BASE_ARGS = {
+    "AIPlayer": "mygroup, enemyGroup, AIGold",
+    "ClanTaskPlayer": "mygroup, enemyGroup, 3",
+    "AddtionArrow": "bulletID", "BounceArrow": "bulletID", "BounceCure": "bulletID",
+    "RangeHarm": "bulletID", "SoulLink": "bulletID", "TouchHurtArrow": "bulletID",
+    "AttackMessage": "(FSMMessageType)0", "CastSkillMessage": "(FSMMessageType)1",
+    "WaitMessage": "(FSMMessageType)2", "ChangeStateMessage": "(FSMMessageType)3",
+    "ChangeSenseTargetMessage": "(FSMMessageType)4",
+}
+
+
 def fix_base_ctors(paths):
     """Derived constructors need `: base(...)` when the base has no parameterless constructor."""
     texts = {p: open(p, encoding="utf-8").read() for p in paths}
@@ -125,7 +137,7 @@ def fix_base_ctors(paths):
     for name, base in bases.items():
         if not base or base not in ctors or not ctors[base] or any(len(c) == 0 for c in ctors[base]):
             continue
-        args = ", ".join(f"default({t})" for t in ctors[base][0])
+        args = BASE_ARGS.get(name) or ", ".join(f"default({t})" for t in ctors[base][0])
         p = where[name]
         texts[p] = ctor_re(name).sub(lambda m: f"{m.group(1)}({m.group(2)}) : base({args})", texts[p])
     for p, t in texts.items():

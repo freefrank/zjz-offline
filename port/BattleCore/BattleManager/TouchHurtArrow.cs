@@ -7,7 +7,7 @@ public class TouchHurtArrow : TargetedProjectile
 	private List<int> _harmedActorIDs;
 
 	// RVA 0xDA7910
-	public TouchHurtArrow(int bulletID) : base(default(int))
+	public TouchHurtArrow(int bulletID) : base(bulletID)
 	{
 		// PORT-CHECK: the skeleton declares ": base(default(int))" but the original forwards bulletID (TargetedProjectile..ctor(bulletID)); the base initializer must be ": base(bulletID)"
 		_harmedActorIDs = new List<int>();
@@ -49,7 +49,7 @@ public class TouchHurtArrow : TargetedProjectile
 				}
 			}
 			Vector3 diff = Transform.Position - _nextPosition;
-			float dist = diff.Length();
+			float dist = diff.LengthSquared();
 			if (dist <= 0.001f)
 			{
 				_needMove = false;

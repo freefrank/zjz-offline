@@ -31,7 +31,7 @@ public class AIPlayer : Player
 	protected List<int> _aiBuildingID;
 
 	// RVA 0x238B408
-	public AIPlayer(GroupDef mygroup, GroupDef enemyGroup, int AIGold, int AIIndex) : base(default(GroupDef), default(GroupDef), default(int))
+	public AIPlayer(GroupDef mygroup, GroupDef enemyGroup, int AIGold, int AIIndex) : base(mygroup, enemyGroup, AIGold)
 	{
 		// PORT-CHECK: the skeleton header passes base(default(GroupDef), default(GroupDef), default(int)); the original calls Player(mygroup, enemyGroup, AIGold) (after creating the lists below). The header must become `: base(mygroup, enemyGroup, AIGold)`.
 		_placedBuilding = new Dictionary<int, int>();

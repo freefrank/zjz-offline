@@ -34,8 +34,8 @@ public class ThunderDieSkill : SkillBase
 				d.X = pa.X - po.X;
 				d.Y = pa.Y - po.Y;
 				d.Z = pa.Z - po.Z;
-				// PORT-CHECK: rt_da6824(&vec) assumed to be Vector3.Length()
-				float dist = d.Length();
+				// rt_da6824(&vec) = Vector3.LengthSquared() (no sqrt)
+				float dist = d.LengthSquared();
 				if ((range * (float)curT) / (float)maxT < dist && dist < (range * (float)(curT + 1)) / (float)maxT)
 				{
 					_skillTargetList.Add(a);

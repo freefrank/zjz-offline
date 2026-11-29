@@ -25,8 +25,8 @@ public class WildSputterSkill : SkillBase
 			d.X = pa.X - pt.X;
 			d.Y = pa.Y - pt.Y;
 			d.Z = pa.Z - pt.Z;
-			// PORT-CHECK: rt_da6824(&vec) assumed to be Vector3.Length()
-			float dist = d.Length();
+			// rt_da6824(&vec) = Vector3.LengthSquared() (no sqrt)
+			float dist = d.LengthSquared();
 			DamageSource ds = new DamageSource(owner, 1.0f, (eDamageType)2);
 			SkillBase linked;
 			if (owner.GetComponent<SkillComponent>(ComponentType.SkillComponent).UnitAllSkills.TryGetValue((int)skillData.SpecialValue, out linked))

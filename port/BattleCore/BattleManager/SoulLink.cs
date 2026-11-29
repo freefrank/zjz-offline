@@ -8,7 +8,7 @@ public class SoulLink : TargetedProjectile
 	protected List<Actor> _candicates;
 
 	// RVA 0x1131A58
-	public SoulLink(int bulletID, List<Actor> targets = default) : base(default(int))
+	public SoulLink(int bulletID, List<Actor> targets = default) : base(bulletID)
 	{
 		// PORT-CHECK: the skeleton initializer is `: base(default(int))`, which calls TargetedProjectile(0); the original passes bulletID (TargetedProjectile(bulletID)). The skeleton line must be `: base(bulletID)`.
 		_config = DataBaseConfig<ProjectileConfig>.Instance.GetData(bulletID);

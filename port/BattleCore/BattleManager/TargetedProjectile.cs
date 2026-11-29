@@ -72,7 +72,7 @@ public class TargetedProjectile : Projectile
 			Transform.Position = _movement.Step(deltaTime);
 			Vector3 diff = Transform.Position - _nextPosition;
 			// PORT-CHECK: literal 0.001 compared with a float; assumed float literal 0.001f
-			if (diff.Length() <= 0.001f)
+			if (diff.LengthSquared() <= 0.001f)
 			{
 				_needMove = false;
 				OnHitTarget(_currentTarget);
