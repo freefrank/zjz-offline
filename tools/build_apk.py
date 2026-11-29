@@ -122,7 +122,7 @@ def main():
     # files.txt: refresh md5/size of modded Lua so the client sees them as current
     files_txt = open(base["files.txt"], encoding="utf-8").read().splitlines()
     index = {l.split("|")[0]: i for i, l in enumerate(files_txt) if "|" in l}
-    for rel, full in mods.items():
+    for rel, full in sorted(mods.items()):   # sorted: same bytes on every OS
         b = open(full, "rb").read()
         line = f"{rel}|{md5_bytes(b)}|{len(b)}|0"
         if rel in index:
