@@ -19,7 +19,7 @@
 - 存档在 `/sdcard/Android/data/com.dygame.fight/files/offline_save.json`，卸载游戏会一起删掉，需要的话先备份。
 
 ## 模组（改战斗数值）
-把模组 JSON 放到 `/sdcard/Android/data/com.dygame.fight/files/mods/`，重启游戏生效，可以改单位、建筑、技能、Buff、符文、战神等配置的数值，也能加新记录。格式和示例见 [mods/examples](mods/examples/README.md)。全新的技能逻辑还做不到。
+把模组 JSON 放到 `/sdcard/Android/data/com.dygame.fight/files/mods/`，重启游戏生效，可以改单位、建筑、技能、Buff、符文、战神等配置的数值，也能复制已有记录做新单位、新兵营（沿用原模型）。格式和示例见 [mods/examples](mods/examples/README.md)。全新的技能逻辑还做不到。
 
 ## 限制
 - 只支持 1v1 对机器人。2v2、锦标赛、公会、好友、排行榜等联网玩法会提示不可用。

@@ -19,7 +19,7 @@ A single-player build of *Zhan Jiu Zhan* (com.dygame.fight), which has shut down
 - The save is `/sdcard/Android/data/com.dygame.fight/files/offline_save.json`. Uninstalling the game deletes it, so back it up first.
 
 ## Mods (battle numbers)
-Put mod JSON files in `/sdcard/Android/data/com.dygame.fight/files/mods/` and restart the game. Mods can change the numbers of units, buildings, skills, buffs, runes and war gods, and add new records. See [mods/examples](mods/examples/README.md) for the format. New skill logic is not possible yet.
+Put mod JSON files in `/sdcard/Android/data/com.dygame.fight/files/mods/` and restart the game. Mods can change the numbers of units, buildings, skills, buffs, runes and war gods, and clone existing records into new units or buildings (reusing their models). See [mods/examples](mods/examples/README.md) for the format. New skill logic is not possible yet.
 
 ## Limits
 - 1v1 against bots only. 2v2, tournaments, guilds, friends and leaderboards show a "not available" tip.

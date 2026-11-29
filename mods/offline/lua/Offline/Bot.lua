@@ -442,7 +442,11 @@ end
 
 -- 无画面模拟：sim 来自 Offline/Sim，按逻辑帧思考（level.think 秒 = think*10 帧）
 function Bot.NewHeadless(sim, pid, levelNo, params, seed)
-    local level = makeLevel(levelNo, params)
+    -- 和游戏里一样先套 BotParams 的档位覆盖，再套这次给的参数
+    local merged = {}
+    for k, v in pairs(Bot.overrides and Bot.overrides[levelNo] or {}) do merged[k] = v end
+    for k, v in pairs(params or {}) do merged[k] = v end
+    local level = makeLevel(levelNo, merged)
     return { pid = pid, level = level, levelNo = levelNo, built = 0, upgraded = 0, lastRound = -1,
         sim = sim, bt = sim.bt, rand = newRand(seed), nextThink = 10 }
 end

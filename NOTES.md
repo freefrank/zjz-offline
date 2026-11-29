@@ -175,7 +175,10 @@
 ## 训练（Offline/Train.lua + tools/train）
 - 游戏里 `Train` 轮询 `files/train/job.json`，按时间片（每帧最多 40 ms）跑 `Sim.Match`，结果写 `files/train/<id>.out.json`。目录和结果文件要 chmod，adb shell 才能读写；推任务用 `adb exec-in` 写 stdin（`adb push` 进应用目录会因为 chown 失败报错）。
 - `tools/train/tune.py`：交叉熵法调 `Bot.PARAMS`（16 个参数）。每个候选和基线在同一批种子上各打一次、交换左右。同一种子下多数局由发牌运气决定输赢（换边后还是同一侧输），配对后运气抵消，赢下同一种子的两边才算真的更强。`--apply` 把结果写进 `Offline/BotParams.lua`，游戏里的机器人按档位读取。
-- `Bot.NewHeadless/Tick`：机器人在无画面对局里按逻辑帧思考（think 秒 × 10 帧），随机数用带种子的 Park-Miller，同一种子结果可复现。
+- `Bot.NewHeadless/Tick`：机器人在无画面对局里按逻辑帧思考（think 秒 × 10 帧），随机数用带种子的 Park-Miller，同一种子结果可复现；和游戏里一样先套 `BotParams.lua` 的档位覆盖。
+- 调参的基线默认是当前发布的参数（`--baseline shipped`），起点也从 `BotParams.lua` 开始，重跑 `--apply` 不会倒退。
+- 第一轮结果：3 档调后对旧 3 档，120 局胜率 60.4%（95% CI 0.515–0.687）；对 4 档（大师）31.7%（60 局，大师仍更强，难度梯度没倒挂）；同样 40 个种子对原版困难 AI（40007）：调后 87.5%，旧参数 75%。
+- 战术技能确实生效：无画面对局里屯兵 700001、冲锋 700002 都有成功事件 37（双方每局 2–4 次）。驻守 700003 调用不报错但没有成功事件，`zhushouAt` 可能是无效参数。
 
 ## 战斗配置覆盖（Offline/Mods.lua）
 - 配置是 `config.unity3d` 里的 JSON TextAsset。C# `GameConfig.ReadConfig(name)` 先查静态缓存 `_configContentCache`，没有才从 AssetBundle 读（反汇编确认）；`CustomHelper.ReadConfig` 直接转调它，所以 Lua 和 C# 读的是同一份。
@@ -183,11 +186,12 @@
 - 模组 `files/mods/*.json`：`{"name":..., "patches": {"Unit.json": {"1101": {"HP": 900}}}}`，RFC 7386 合并补丁。只重编码改动过的顶层记录，其余保持原文（`Offline/Json.lua` 保留数组/对象和数字原文；cjson 会把 `[]` 写成 `{}`，Newtonsoft 读 int[] 会报错）。
 - 注入缓存 → 对应 C# 配置类重载 → Lua `BattleData.configs` 原地合并。启动时自动应用。
 - 战斗记录 header 写 `modHash`（FNV-1a）。重放时 hash 不同会提示：数值不同，结果对不上。
-- 能做到的：调整已有单位/建筑/技能/Buff/符文/战神的数值，组合已有技能类型，加新 ID 复用已有模型。做不到的：全新的技能逻辑（技能类在 C# 里，要等战斗核心移植）。
+- 新记录：`"$extends": "<已有ID>"` 复制原文记录再合并。实测复制步兵 1111 → 1119（777 血）、兵营 611110 → 611190（UnitGo=1119）：无画面里造出来的单位最大血量 777；真实战斗里兵营和单位正常显示（沿用原模型）、正常出兵，没有异常。
+- 能做到的：调整已有单位/建筑/技能/Buff/符文/战神的数值，组合已有技能类型，复制已有记录做新单位/建筑。做不到的：全新的技能逻辑（技能类在 C# 里，要等战斗核心移植）、新模型。
 
 ## 战斗核心移植评估（tools/re/fp_audit.py）
-- 扫描 `BattleManager.*` 2622 个方法：没有融合乘加指令（fmadd 等 0 处），普通浮点运算移植后可逐位一致；`sqrtf`/`fsqrt` 66 处（IEEE 精确）。
-- 超越函数只有：`sin` 26、`cos` 16、`pow` 2、`tan` 2、`acos` 2（双精度，bionic libm = FreeBSD msun）、`fmodf` 2、`modf` 1，托管 `Math.Max/Min/IEEERemainder`。照搬 msun 的实现即可和手机端一致。
+- 扫描 `BattleManager.*` 2622 个方法（只看这个命名空间和直接调用，没跟进被调用的其他命名空间代码）：没有融合乘加指令（fmadd 等 0 处），普通浮点运算移植后大概率能逐位一致；`sqrtf`/`fsqrt` 66 处（IEEE 精确）。
+- 超越函数只有：`sin` 26、`cos` 16、`pow` 2、`tan` 2、`acos` 2（双精度，bionic libm = FreeBSD msun）、`fmodf` 2、`modf` 1，托管 `Math.Max/Min/IEEERemainder`。照搬 msun 的实现应能和手机端一致（未验证）。
 - 移植目标：一个脱离 Unity 的战斗核心，产出同样的 SyncFrameEvent 事件流。客户端可以照原版联机的方式渲染它（入口 `ServerStateManager.receiveFrameEvent`），新技能逻辑也能写在里面。验证用现有战斗记录逐事件对比。
 
 ## 联机评估（未实现）
