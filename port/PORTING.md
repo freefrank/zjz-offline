@@ -82,8 +82,9 @@ Determinism first, readability second. The port must compute exactly what the ph
 
 ```
 dotnet build port/BattleCore
-dotnet run --project port/BattleCli -- leaf data/oracle/leaf.json
-dotnet run --project port/BattleCli -- replay data/oracle/<id>.json
+dotnet run --project port/BattleCli -c Release -- leaf C:/Users/freefrank/tools/zjz-oracle/leaf.json
+dotnet run --project port/BattleCli -c Release -- replay C:/Users/freefrank/tools/zjz-oracle/<id>.json
+bash tools/port/rebuild.sh replay <oracle.json>   # regenerate + merge + build + compare
 ```
 
 `replay` runs the recorded inputs and compares RNG state, every actor's position and HP per frame, and every

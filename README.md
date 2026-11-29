@@ -43,4 +43,13 @@ python tools/train/tune.py --level 3 --eval tools/train/runs/<run>/best.json --s
 ```
 `--apply` writes the parameters into `mods/offline/lua/Offline/BotParams.lua`. Rebuild and the in-game bot uses them.
 
+## Battle core port (dev)
+`port/` holds a C# port of the battle logic. It is not in the APK yet. Replays of five recorded phone battles match the phone frame by frame: RNG state, unit positions and HP, and winners. Needs the .NET 10 SDK.
+```
+dotnet build port/BattleCore
+dotnet run --project port/BattleCli -- leaf data/oracle/leaf.json
+dotnet run --project port/BattleCli -- replay data/oracle/<record-id>.json
+```
+The oracle files are written by a dev build on the phone (`Oracle.Dump`) and are not in git. Pipeline, determinism notes and results are in [NOTES.md](NOTES.md) (Chinese); translation rules are in [port/PORTING.md](port/PORTING.md).
+
 Implementation notes are in [NOTES.md](NOTES.md) (Chinese).

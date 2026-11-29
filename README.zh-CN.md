@@ -43,4 +43,13 @@ python tools/train/tune.py --level 3 --eval tools/train/runs/<时间>/best.json 
 ```
 `--apply` 把参数写进 `mods/offline/lua/Offline/BotParams.lua`，重新打包后游戏里的机器人就用新参数。
 
+## 战斗核心移植（开发）
+`port/` 是战斗逻辑的 C# 移植版，还没进 APK。5 局手机录像逐帧重放结果一致：随机数状态、单位位置和血量、胜负都相同。需要 .NET 10 SDK。
+```
+dotnet build port/BattleCore
+dotnet run --project port/BattleCli -- leaf data/oracle/leaf.json
+dotnet run --project port/BattleCli -- replay data/oracle/<记录ID>.json
+```
+oracle 文件由开发包在手机上生成（`Oracle.Dump`），不进 git。流水线、确定性说明和结果见 [NOTES.md](NOTES.md)；翻译规则见 [port/PORTING.md](port/PORTING.md)。
+
 实现细节见 [NOTES.md](NOTES.md)。

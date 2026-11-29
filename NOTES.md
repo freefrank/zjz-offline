@@ -190,10 +190,62 @@
 - 能做到的：调整已有单位/建筑/技能/Buff/符文/战神的数值，组合已有技能类型，复制已有记录做新单位/建筑。做不到的：全新的技能逻辑（技能类在 C# 里，要等战斗核心移植）、新模型。
 
 ## 战斗核心移植评估（tools/re/fp_audit.py）
+- 2026-11-29 状态：本节是移植前的评估，保留作历史记录。移植已完成并逐帧验证，见下一节「战斗核心移植（port/）」。
 - 扫描 `BattleManager.*` 2622 个方法（只看这个命名空间和直接调用，没跟进被调用的其他命名空间代码）：没有融合乘加指令（fmadd 等 0 处），普通浮点运算移植后大概率能逐位一致；`sqrtf`/`fsqrt` 66 处（IEEE 精确）。
-- 超越函数只有：`sin` 26、`cos` 16、`pow` 2、`tan` 2、`acos` 2（双精度，bionic libm = FreeBSD msun）、`fmodf` 2、`modf` 1，托管 `Math.Max/Min/IEEERemainder`。照搬 msun 的实现应能和手机端一致（未验证）。
-- 移植目标：一个脱离 Unity 的战斗核心，产出同样的 SyncFrameEvent 事件流。客户端可以照原版联机的方式渲染它（入口 `ServerStateManager.receiveFrameEvent`），新技能逻辑也能写在里面。验证用现有战斗记录逐事件对比。
+- 超越函数只有：`sin` 26、`cos` 16、`pow` 2、`tan` 2、`acos` 2（双精度，bionic libm = FreeBSD msun）、`fmodf` 2、`modf` 1，托管 `Math.Max/Min/IEEERemainder`。照搬 msun 的实现应能和手机端一致（移植前未验证；2026-11-29 更新：5 局手机对照逐帧一致，但没有对每个 libm 分支单独验证）。
+- 移植目标：一个脱离 Unity 的战斗核心，产出同样的 SyncFrameEvent 事件流。客户端可以照原版联机的方式渲染它（入口 `ServerStateManager.receiveFrameEvent`），新技能逻辑也能写在里面。验证用现有战斗记录逐事件对比。（2026-11-29：纯战斗核心部分已达到，见下一节；渲染和 APK 集成未做。）
 
+## 战斗核心移植（port/）
+2026-11-29 完成并验证。仅限开发用，APK 不使用，PC 端也还没有 C# 版机器人。
+
+### 布局
+- `port/BattleCore/`：类库（.NET 10），命名空间 `BattleManager` / `MsgDef` / `Priority_Queue`，约 380 个类型，一类型一文件。骨架由 IL2CPP 元数据生成（`tools/port/make_skeleton.py`），每个成员带 `// RVA 0x...`，未翻译的方法体是 `throw null;`。
+- `port/BattleCore/Shims/Compat.cs`：补偿原版运行时和 .NET 10 的差异（排序、`Math.Max/Min`、浮点转字符串）。
+- `port/BattleCli/`：验证工具。`leaf <leaf.json>` 数学探针；`replay <oracle.json>...` 逐帧对比；`bench <oracle.json> [n]` 测速；`timers`、`mv` 是调试探针。
+- `port/work/out/*.cs.txt`：翻译好的方法体；`port/work/batches.json` 是分批表。
+- 翻译和维护规则见 [port/PORTING.md](port/PORTING.md)。
+
+### 流水线
+1. Ghidra 12.2 无界面反编译：`tools/re/decompile.py prep|import|run`，Java 脚本在 `tools/re/ghidra/`，需要 JDK 25。
+2. 去噪：`tools/re/clean_c.py` 去掉 IL2CPP 运行时噪声，输出到 `data/re/clean/`（不进 git）。可达性：`tools/re/reach.py`、`tools/re/reach_methods.py`，只翻译战斗用到的方法。
+3. 骨架：Il2CppDumper 的 DummyDll 经 ilspycmd 转成 C#（`tools/port/make_skeleton.py`）。
+4. 翻译：`tools/port/batches.py` 分批；译文由 `tools/port/merge.py` 合并进骨架，同名重跑安全（后写的覆盖先写的）。
+5. 一键重建：`tools/port/rebuild.sh [replay <oracle.json> ...]`，依次重新生成骨架、合并、构建，可选再跑重放。
+
+### 验证方法
+```
+dotnet build port/BattleCore
+dotnet run --project port/BattleCli -- leaf data/oracle/leaf.json
+dotnet run --project port/BattleCli -- replay data/oracle/<记录ID>.json
+dotnet run --project port/BattleCli -- bench data/oracle/<记录ID>.json 5
+```
+- oracle 文件（`data/oracle/<记录ID>.json`）由开发包在手机上生成：游戏里对已有战斗记录执行 `Oracle.Dump("<记录ID>")`（可用 `tools/lua.sh`），输出 `files/oracle/<id>.json`，用 adb 拉到 `data/oracle/`。`data/` 不进 git；大文件也可放在仓库外（当前在 `C:/Users/freefrank/tools/zjz-oracle/`）。
+- `replay` 对比每帧的随机数内部状态、每个单位的位置和血量，以及每条事件，并打印第一处分歧。
+- 手机端的 `Offline/Oracle.lua` 只在开发包加载（`OfflineServer.lua` 里 `pcall(require, ...)`，`tools/build_apk.py` 的 `DEV_ONLY` 排除），正式包不带。
+
+### 结果（2026-11-29，PC 单线程）
+| 检查 | 结果 |
+|---|---|
+| 5 局手机 oracle 逐帧重放 | 20,461 帧、182,329 条事件全部一致：每帧随机数状态、每个单位位置和血量，胜负一致 |
+| `leaf` 数学探针 | 500/500 一致（System.Random 等价、Vector3 运算） |
+| 速度 | 15,000–22,000 步/秒；每核 3.5–7.4 局/秒（对照：游戏内无画面模拟一局 1.5–3 秒，约 0.3–0.7 局/秒） |
+
+- 战斗代码用了静态字段（地图尺寸等），一个进程只能跑一局，并行靠多进程，一局一进程。
+- 这些结论只针对这 5 局和 500 个探针。没有覆盖的路径（例如未出现在这 5 局里的兵种、技能组合）还没有单独验证。
+
+### 确定性要点（移植中踩过的坑）
+- Ghidra 的 C 输出会丢掉连续 `+`、`*` 的括号（`a+(b+c)` 显示成 `a+b+c`）。`DecompileList.java` 从 P-code 生成 `FP-ORDER` 块，翻译时按它的分组写。
+- 原版 `List.Sort` 是 referencesource 的 introsort（递归深度上限取决于数组容量），和 .NET 10 的实现不同，用 `Compat.Sort` 复刻。
+- `Math.Max/Min` 对浮点的 NaN 和 ±0 处理与 .NET 10 不同，用 `Compat.cs` 里的版本。
+- NaN 相关比较要照反汇编写：C# 的 `<=` 遇到 NaN 返回 false，而原版 `fcmp` 后的 `b.le`/`b.pl` 在无序时为真。`checkConnectivity` 和 AABB 的比较已按这个修正（2026-11-29）。
+- 战斗代码里没有融合乘加（FMA），普通浮点运算可以直接移植。
+- `Offline/Replay.lua` 的旧问题（2026-11-29 已修，见 CHANGELOG）：把技能坐标用小写 `x/y/z` 传给 `BattleManager.Vector3`，字段是大写 `X/Y/Z`，回放的人类技能释放全在 (0,0,0)。
+
+### 集成状态
+- 可行性已验证：战斗核心可用 NativeAOT 编译为 `linux-bionic-arm64`，在游戏的 LuaJIT 里经 ffi 调用（探针 `.so` 已在游戏里跑通）。未集成，不在 APK 中。
+- 未完成：C# 版机器人（PC 上的机器人还只能在游戏里跑 Lua 版）；渲染侧接入；APK 不使用移植版。
+
+## 联机评估（未实现）
 ## 联机评估（未实现）
 - 原版 PvP 是服务器跑战斗、逐帧下发 SyncFrameEvent，客户端只渲染。本地 AI 模式 `BattleField.run()` 也把本地 Battle 的事件打包成 SyncFrameEvent 交给 `ServerStateManager.receiveFrameEvent`——渲染入口相同。
 - 可行方案：一台当主机跑 Battle（对手是远程 Player），把帧事件经 luasocket 发给另一台，另一台用反射喂 `receiveFrameEvent` 渲染、把操作发回主机。待验证：luasocket 是否可用、远程玩家操作注入、主机帧流是否泄露迷雾信息。

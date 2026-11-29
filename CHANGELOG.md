@@ -8,6 +8,9 @@
 - The Hard bot (level 3) uses tuned parameters. It won 60% of 120 headless games against the old Hard bot and 88% (was 75%) against the original Hard AI. Master is still stronger.
 - Rule bot parameters are now tunable, and the bot can run inside headless matches with seeded randomness.
 - Release builds are byte-identical across operating systems.
+- Battle core port (dev only, not in the APK): a C# version of the battle logic in `port/`. It replays the five recorded phone battles bit for bit (20,461 frames, 182,329 events): RNG state, every unit's position and HP on every frame, and the winners all match. Runs about 15,000–22,000 steps per second on a PC core. The Lua rule bot still runs only in the game.
+- Oracle dump (dev only, excluded from release builds): `Offline/Oracle.lua` writes a recorded battle's inputs, events and per-frame state to `files/oracle/<id>.json`, so the PC port can find the first frame where it differs from the phone.
+- Fixed replayed skill casts at a position: the replay code passed `x/y/z` to a vector type whose fields are `X/Y/Z`, so human skill casts replayed at (0,0,0). The recorded replays still check identical after the fix.
 
 ## v0.1.0 - 2026-11-29
 

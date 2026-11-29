@@ -6,7 +6,7 @@ static class Program
     {
         if (args.Length == 0)
         {
-            Console.WriteLine("usage: BattleCli leaf <leaf.json> | replay <oracle.json> [...]");
+            Console.WriteLine("usage: BattleCli leaf <leaf.json> | replay <oracle.json> [...] | bench <oracle.json> [n] | timers <oracle.json> <from> <to> | mv <oracle.json> <actor> <from> <to>");
             return 2;
         }
         switch (args[0])
