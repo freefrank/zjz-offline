@@ -1,0 +1,38 @@
+using System.Collections.Generic;
+
+namespace BattleManager;
+
+public class DataStringConfig : DataBaseConfig<DataStringConfig>
+{
+	private Dictionary<string, DataString> _data;
+
+	// RVA 0x10EEDA0
+	protected override void Init()
+	{
+		throw null;
+	}
+
+	// RVA 0x10EEE24
+	public void ReloadData()
+	{
+		throw null;
+	}
+
+	// RVA 0x10EEEA8
+	public Dictionary<string, DataString> GetAllData()
+	{
+		throw null;
+	}
+
+	// RVA 0x10EEEF8
+	public DataString GetData(string key)
+	{
+		throw null;
+	}
+
+	// RVA 0x10EEFE0
+	public DataStringConfig()
+	{
+		throw null;
+	}
+}

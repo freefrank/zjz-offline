@@ -1,0 +1,90 @@
+# Porting the battle core (IL2CPP → C#)
+
+The goal is a C# battle core whose simulation is **bit-identical** to the phone, so it can replace the
+original for headless training, mods with new mechanics, and (via NativeAOT + LuaJIT ffi) the game itself.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `port/BattleCore/` | the library. One file per type, generated from the IL2CPP metadata (`tools/port/make_skeleton.py`). Every member carries `// RVA 0x...`. Bodies start as `throw null;`. |
+| `port/BattleCore/Shims/Compat.cs` | runtime behaviour of the original that .NET 10 does differently (sort, Math.Max/Min, float formatting). |
+| `port/BattleCli/` | harness: `leaf` (math probes) and `replay` (whole battles against the phone's oracle). |
+| `port/work/batches.json` | translation batches (`tools/port/batches.py`). |
+| `port/work/out/*.cs.txt` | translated bodies, merged into the skeleton by `tools/port/merge.py`. |
+| `data/re/clean/*.c` | Ghidra pseudo-C with IL2CPP noise removed (`tools/re/decompile.py`, `tools/re/clean_c.py`). Not in git. |
+| `data/re/vtables.json` | vtable slot → method name per class. |
+| `data/oracle/*.json` | phone oracle: users, inputs, every event, per-frame RNG + actor state (`Offline/Oracle.lua`). |
+
+## Snippet format (what translators write)
+
+```
+//@@ 0xBFC738
+<statements of the member whose skeleton line is `// RVA 0xBFC738`, without the outer braces>
+//@@ SIG BattleManager/Actor.cs | public T GetComponent<T>()
+<statements for a member that has no RVA comment (generic methods); text after | = its declaration line>
+//@@ NEW BattleManager/Battle.cs | Battle
+<new member declarations inside type Battle: static constructor, private helpers, ...>
+```
+
+`python tools/port/merge.py` applies all snippet files; re-running is safe (later snippets win).
+
+## Translation rules
+
+Determinism first, readability second. The port must compute exactly what the phone computes.
+
+1. **Signatures and names are fixed** by the skeleton. Do not rename, re-type or remove members. You may add
+   private helpers with `NEW`. Use the C# signature, not Ghidra's (struct methods often show `this` in the
+   wrong parameter).
+2. **Float arithmetic:** keep `float` as `float` and `double` as `double`, with the same conversions the
+   pseudo-C shows. Never simplify, reorder or merge float expressions. No `MathF.FusedMultiplyAdd`.
+   - Ghidra drops parentheses in chains of `+` and `*`: `a + b + c` in the C text may be `a + (b + c)`.
+     When the function ends with a `/* FP-ORDER ... */` block, **use the grouping shown there** (leaves like
+     `vector1@8` are byte offsets into a struct: 0 = X, 4 = Y, 8 = Z).
+   - `SQRT(x)` on a float → `MathF.Sqrt(x)`. `ABS` → `MathF.Abs` / `Math.Abs`. Calls into libm
+     (`plt_sin`, `plt_cos`, `plt_pow`, `plt_atan2f`, ...) → the `System.Math`/`MathF` function of the same
+     precision.
+   - `NAN(x)` checks followed by `halt_baddata()` or a second `plt_sqrtf` call are the compiler's errno path
+     for sqrt; ignore them.
+3. **`Math.Max/Min` on float/double → `MonoMath.Max/Min`** (NaN and signed-zero rules differ in .NET 10).
+   Integer Max/Min may use `Math.Max/Min`.
+4. **Sorting:** `List<T>.Sort(...)` / `Array.Sort(...)` → `Compat.Sort(list, comparison)`. Never LINQ
+   `OrderBy` unless the original used LINQ.
+5. **float/double → string:** `Compat.F2S(f)` / `Compat.D2S(d)`; ints with `.ToString()`.
+6. **Collections:** same .NET types (`List`, `Dictionary`, `HashSet`, `Queue`), same iteration order, same
+   insert/remove order. Inlined `List.Add` (writes to `_items`, `_size`, `_version`) is just `list.Add(x)`.
+   Shared generic code shows odd type names (`List<lfAniSpeed>`, `Dictionary<Material,Material>`); the
+   `_MI_Method_...` argument names the real instantiation, and the skeleton field type is authoritative.
+7. **Virtual calls** look like `(*(x->klass->vtable)._5_Update.methodPtr)(x, ...)` → `x.Update(...)`.
+   `_N_unknown` slots: look the slot up in `data/re/vtables.json` under the receiver's static type.
+   Interface calls go through `il2cpp_interface_method(obj, IFoo_TypeInfo, slot)`.
+8. **Runtime helpers** (already renamed in the pseudo-C): `il2cpp_object_new(T_TypeInfo)` + `T___ctor(...)`
+   → `new T(...)`; `il2cpp_box` → boxing; `il2cpp_raise(ex)` → `throw`; array creation
+   (`il2cpp_array_new`-like calls with a TypeInfo and a length) → `new T[n]`.
+   `STR("...")` is a string literal. Hex constants stay as written (`0x54` may be an enum value: cast to the
+   enum type the skeleton uses).
+9. **Null checks** were removed from the pseudo-C because C# throws the same exceptions. Keep explicit
+   `if (x == null)` tests that are real logic.
+10. **Closures and iterators:** compiler-generated classes (`_003C_003Ec__DisplayClass1_0`, `<X>b__0`
+    methods) exist in the skeleton. Port them literally: create the closure object, set its fields,
+    make the delegate from its method. Same for `<>c` static lambda holders. Iterator classes were
+    dropped from the skeleton; write those methods with `yield return`.
+11. **Static constructors** (`.cctor` in the pseudo-C, no skeleton slot): add `static T() { ... }` with `NEW`.
+12. **Events:** the skeleton has `event` declarations with backing fields `m_XEvent`; raise them as the
+    pseudo-C does (`X?.Invoke(...)` on the backing delegate). Adding/removing handlers: `+=` / `-=`.
+13. **Config loading:** `DataBaseConfig<T>.Read(path)` reads a JSON text; route it through
+    `ConfigSource.Read(path)` (`Shims`), which the harness points at `data/re/config/`.
+14. Do not port code that only serves the Unity client or the network (`MsgFormat` encode/decode,
+    ZipHelper, file IO, DYLog bodies may become no-ops that return nothing).
+15. When something cannot be determined, write the best reading and put `// PORT-CHECK: <why>` above it.
+
+## Verifying
+
+```
+dotnet build port/BattleCore
+dotnet run --project port/BattleCli -- leaf data/oracle/leaf.json
+dotnet run --project port/BattleCli -- replay data/oracle/<id>.json
+```
+
+`replay` runs the recorded inputs and compares RNG state, every actor's position and HP per frame, and every
+event against the phone, and prints the first divergence.

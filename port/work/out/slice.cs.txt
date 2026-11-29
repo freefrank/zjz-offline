@@ -1,0 +1,132 @@
+//@@ 0x11239F4
+random = new System.Random(seed);
+//@@ 0x1123A64
+return (end - start) * (float)random.NextDouble() + start;
+//@@ 0x1123ABC
+return random.Next(start, end);
+//@@ 0x1123B08
+//@@ 0x10FCAD0
+return MonoMath.Max(value1, value2);
+//@@ 0x10FCB48
+return value2 <= value1 ? value1 : value2;
+//@@ 0x10FCBC0
+return MonoMath.Min(value1, value2);
+//@@ 0x10FCC38
+return value1 <= value2 ? value1 : value2;
+//@@ 0x10FCE64
+return MathF.Abs(f);
+//@@ 0x10FCED0
+return i < 0 ? -i : i;
+//@@ 0xAB7980
+if (obj is Vector3 v)
+{
+	return X == v.X && Z == v.Z && Y == v.Y;
+}
+return false;
+//@@ 0xAB7988
+return X == other.X && Y == other.Y && Z == other.Z;
+//@@ 0xAB79B8
+this = Normalize(this);
+//@@ 0xAB79C0
+var sb = new System.Text.StringBuilder(32);
+sb.Append("{X:");
+sb.Append(Compat.F2S(X));
+sb.Append(" Y:");
+sb.Append(Compat.F2S(Y));
+sb.Append(" Z:");
+sb.Append(Compat.F2S(Z));
+sb.Append("}");
+return sb.ToString();
+//@@ 0xDA5BC4
+Vector3 r;
+r.X = value1.X + value2.X;
+r.Y = value1.Y + value2.Y;
+r.Z = value1.Z + value2.Z;
+return r;
+//@@ 0xDA6814
+Vector3 r;
+r.X = value1.X - value2.X;
+r.Y = value1.Y - value2.Y;
+r.Z = value1.Z - value2.Z;
+return r;
+//@@ 0xDA7DC0
+return up;
+//@@ 0xDA7E2C
+Vector3 r;
+r.X = value.X * scaleFactor;
+r.Y = value.Y * scaleFactor;
+r.Z = value.Z * scaleFactor;
+return r;
+//@@ 0xDA8200
+Vector3 r;
+r.X = -value.X;
+r.Y = -value.Y;
+r.Z = -value.Z;
+return r;
+//@@ 0xDA8210
+// association from FP-ORDER: z*z + (x*x + y*y)
+return vector1.Z * vector2.Z + (vector1.X * vector2.X + vector1.Y * vector2.Y);
+//@@ 0xDA84A0
+Normalize(ref vector, out vector);
+return vector;
+//@@ 0xDAB1C8
+return zero;
+//@@ 0xDABCCC
+float dx = vector1.X - vector2.X;
+float dy = vector1.Y - vector2.Y;
+float dz = vector1.Z - vector2.Z;
+return MathF.Sqrt(dz * dz + (dx * dx + dy * dy));
+//@@ 0xDABDF8
+float dx = value1.X - value2.X;
+float dy = value1.Y - value2.Y;
+float dz = value1.Z - value2.Z;
+result = MathF.Sqrt(dx * dx + dy * dy + dz * dz);
+//@@ 0xDAC014
+result = vector1.X * vector2.X + vector1.Y * vector2.Y + vector1.Z * vector2.Z;
+//@@ 0xDAC7BC
+float inv = 1f / divider;
+Vector3 r;
+r.X = value.X * inv;
+r.Y = value.Y * inv;
+r.Z = value.Z * inv;
+return r;
+//@@ 0xDAC7D4
+Vector3 r;
+r.X = value.X * scaleFactor;
+r.Y = value.Y * scaleFactor;
+r.Z = value.Z * scaleFactor;
+return r;
+//@@ 0xDAC920
+Distance(ref value, ref zero, out float len);
+float inv = 1f / len;
+result.X = inv * value.X;
+result.Y = value.Y * inv;
+result.Z = inv * value.Z;
+//@@ 0xDAD380
+Vector3 r;
+r.X = value1.X * value2.X;
+r.Y = value1.Y * value2.Y;
+r.Z = value1.Z * value2.Z;
+return r;
+//@@ 0xDAD390
+Vector3 r;
+r.X = value1.X / value2.X;
+r.Y = value1.Y / value2.Y;
+r.Z = value1.Z / value2.Z;
+return r;
+//@@ NEW BattleManager/Vector3.cs | Vector3
+// RVA 0xDAD3A0 (.cctor)
+static Vector3()
+{
+	zero = new Vector3 { X = 0f, Y = 0f, Z = 0f };
+	one = new Vector3 { X = 1f, Y = 1f, Z = 1f };
+	unitX = new Vector3 { X = 1f, Y = 0f, Z = 0f };
+	unitY = new Vector3 { X = 0f, Y = 1f, Z = 0f };
+	unitZ = new Vector3 { X = 0f, Y = 0f, Z = 1f };
+	up = new Vector3 { X = 0f, Y = 1f, Z = 0f };
+	down = new Vector3 { X = 0f, Y = -1f, Z = 0f };
+	right = new Vector3 { X = 1f, Y = 0f, Z = 0f };
+	left = new Vector3 { X = -1f, Y = 0f, Z = 0f };
+	forward = new Vector3 { X = 0f, Y = 0f, Z = -1f };
+	backward = new Vector3 { X = 0f, Y = 0f, Z = 1f };
+}

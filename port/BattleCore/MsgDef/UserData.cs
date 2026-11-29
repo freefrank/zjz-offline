@@ -1,0 +1,216 @@
+using System;
+using System.Collections.Generic;
+using ProtoBuf;
+
+namespace MsgDef;
+
+[Serializable]
+public class UserData : IExtensible
+{
+	private long _uid;
+
+	private int _order;
+
+	private int _king_id;
+
+	private readonly List<int> _talent_list;
+
+	private readonly List<int> _skill_list;
+
+	private readonly List<int> _building_list;
+
+	private int _is_ai_mode;
+
+	private int _ai_strategy;
+
+	private int _ai_gold_level;
+
+	private int _diamond_num;
+
+	private int _war_coin_num;
+
+	private string _rune_list;
+
+	private string _free_card_data;
+
+	private IExtension extensionObject;
+
+	public long uid
+	{
+		// RVA 0xD967C0
+		get
+		{
+			throw null;
+		}
+		// RVA 0xD967C8
+		set
+		{
+			throw null;
+		}
+	}
+
+	public int order
+	{
+		// RVA 0xD967D0
+		get
+		{
+			throw null;
+		}
+		// RVA 0xD967D8
+		set
+		{
+			throw null;
+		}
+	}
+
+	public int king_id
+	{
+		// RVA 0xD967E0
+		get
+		{
+			throw null;
+		}
+		// RVA 0xD967E8
+		set
+		{
+			throw null;
+		}
+	}
+
+	public List<int> talent_list
+	{
+		// RVA 0xD967F0
+		get
+		{
+			throw null;
+		}
+	}
+
+	public List<int> skill_list
+	{
+		// RVA 0xD967F8
+		get
+		{
+			throw null;
+		}
+	}
+
+	public List<int> building_list
+	{
+		// RVA 0xD96800
+		get
+		{
+			throw null;
+		}
+	}
+
+	public int is_ai_mode
+	{
+		// RVA 0xD96808
+		get
+		{
+			throw null;
+		}
+		// RVA 0xD96810
+		set
+		{
+			throw null;
+		}
+	}
+
+	public int ai_strategy
+	{
+		// RVA 0xD96818
+		get
+		{
+			throw null;
+		}
+		// RVA 0xD96820
+		set
+		{
+			throw null;
+		}
+	}
+
+	public int ai_gold_level
+	{
+		// RVA 0xD96828
+		get
+		{
+			throw null;
+		}
+		// RVA 0xD96830
+		set
+		{
+			throw null;
+		}
+	}
+
+	public int diamond_num
+	{
+		// RVA 0xD96838
+		get
+		{
+			throw null;
+		}
+		// RVA 0xD96840
+		set
+		{
+			throw null;
+		}
+	}
+
+	public int war_coin_num
+	{
+		// RVA 0xD96848
+		get
+		{
+			throw null;
+		}
+		// RVA 0xD96850
+		set
+		{
+			throw null;
+		}
+	}
+
+	public string rune_list
+	{
+		// RVA 0xD96858
+		get
+		{
+			throw null;
+		}
+		// RVA 0xD96860
+		set
+		{
+			throw null;
+		}
+	}
+
+	public string free_card_data
+	{
+		// RVA 0xD96868
+		get
+		{
+			throw null;
+		}
+		// RVA 0xD96870
+		set
+		{
+			throw null;
+		}
+	}
+
+	// RVA 0xD96708
+	public UserData()
+	{
+		throw null;
+	}
+
+	// RVA 0xD96878
+	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
+	{
+		throw null;
+	}
+}

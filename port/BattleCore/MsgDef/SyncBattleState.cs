@@ -1,0 +1,179 @@
+using System;
+using System.Collections.Generic;
+using ProtoBuf;
+
+namespace MsgDef;
+
+[Serializable]
+public class SyncBattleState : IExtensible
+{
+	private readonly List<SyncActorState> _syncActors;
+
+	private readonly List<SyncBuilding> _syncBuildings;
+
+	private int _currentRound;
+
+	private int _goldCount;
+
+	private int _foodCount;
+
+	private int _fight_id;
+
+	private int _group;
+
+	private int _productivityCount;
+
+	private int _frameCount;
+
+	private readonly List<int> _card_list;
+
+	private readonly List<SkillData> _skill_list;
+
+	private IExtension extensionObject;
+
+	public List<SyncActorState> syncActors
+	{
+		// RVA 0xD96370
+		get
+		{
+			throw null;
+		}
+	}
+
+	public List<SyncBuilding> syncBuildings
+	{
+		// RVA 0xD96378
+		get
+		{
+			throw null;
+		}
+	}
+
+	public int currentRound
+	{
+		// RVA 0xD96380
+		get
+		{
+			throw null;
+		}
+		// RVA 0xD96388
+		set
+		{
+			throw null;
+		}
+	}
+
+	public int goldCount
+	{
+		// RVA 0xD96390
+		get
+		{
+			throw null;
+		}
+		// RVA 0xD96398
+		set
+		{
+			throw null;
+		}
+	}
+
+	public int foodCount
+	{
+		// RVA 0xD963A0
+		get
+		{
+			throw null;
+		}
+		// RVA 0xD963A8
+		set
+		{
+			throw null;
+		}
+	}
+
+	public int fight_id
+	{
+		// RVA 0xD963B0
+		get
+		{
+			throw null;
+		}
+		// RVA 0xD963B8
+		set
+		{
+			throw null;
+		}
+	}
+
+	public int group
+	{
+		// RVA 0xD963C0
+		get
+		{
+			throw null;
+		}
+		// RVA 0xD963C8
+		set
+		{
+			throw null;
+		}
+	}
+
+	public int productivityCount
+	{
+		// RVA 0xD963D0
+		get
+		{
+			throw null;
+		}
+		// RVA 0xD963D8
+		set
+		{
+			throw null;
+		}
+	}
+
+	public int frameCount
+	{
+		// RVA 0xD963E0
+		get
+		{
+			throw null;
+		}
+		// RVA 0xD963E8
+		set
+		{
+			throw null;
+		}
+	}
+
+	public List<int> card_list
+	{
+		// RVA 0xD963F0
+		get
+		{
+			throw null;
+		}
+	}
+
+	public List<SkillData> skill_list
+	{
+		// RVA 0xD963F8
+		get
+		{
+			throw null;
+		}
+	}
+
+	// RVA 0xD96288
+	public SyncBattleState()
+	{
+		throw null;
+	}
+
+	// RVA 0xD96400
+	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
+	{
+		throw null;
+	}
+}

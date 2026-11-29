@@ -1,0 +1,61 @@
+
+namespace BattleManager;
+
+public class DamageResult
+{
+	private eDamageResult _atkResult;
+
+	private float _atkDmg;
+
+	private Actor _defer;
+
+	private int _hitEffect;
+
+	public eDamageResult AtkResult
+	{
+		// RVA 0x10EE1E8
+		get
+		{
+			throw null;
+		}
+	}
+
+	public float AtkDamage
+	{
+		// RVA 0x10EE1F0
+		get
+		{
+			throw null;
+		}
+	}
+
+	public Actor defer
+	{
+		// RVA 0x10EE1F8
+		get
+		{
+			throw null;
+		}
+	}
+
+	public int HitEffect
+	{
+		// RVA 0x10EE200
+		get
+		{
+			throw null;
+		}
+	}
+
+	// RVA 0x10EE208
+	public void Set(eDamageResult atkResult, float atkDamge, Actor def, int hitEffect = 0)
+	{
+		throw null;
+	}
+
+	// RVA 0x10EE21C
+	public DamageResult()
+	{
+		throw null;
+	}
+}

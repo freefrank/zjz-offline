@@ -47,9 +47,9 @@ local function refl()
     r.changeGold = tolua.getmethod(b.tPlayer, "ChangeMyGold", I, r.tGold)
     local toEnum = tolua.getmethod(tolua.findtype("System.Enum"), "ToObject", typeof("System.Type"), I)
     r.salary = toEnum:Call(r.tGold, 2)
-    local fx = tolua.getfield(r.tV3, "x", b.BF.Instance + b.BF.Public)
-    local fy = tolua.getfield(r.tV3, "y", b.BF.Instance + b.BF.Public)
-    local fz = tolua.getfield(r.tV3, "z", b.BF.Instance + b.BF.Public)
+    local fx = tolua.getfield(r.tV3, "X", b.BF.Instance + b.BF.Public)   -- BattleManager.Vector3 字段是大写
+    local fy = tolua.getfield(r.tV3, "Y", b.BF.Instance + b.BF.Public)
+    local fz = tolua.getfield(r.tV3, "Z", b.BF.Instance + b.BF.Public)
     r.v3 = function(p)
         local v = tolua.createinstance(r.tV3)
         if p then

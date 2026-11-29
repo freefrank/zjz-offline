@@ -13,3 +13,5 @@ __pycache__/
 *.part
 # Training runs (local results)
 tools/train/runs/
+port/**/bin/
+port/**/obj/
