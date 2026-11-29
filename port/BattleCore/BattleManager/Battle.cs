@@ -166,12 +166,12 @@ public class Battle
 		// RVA 0xBF4DF0
 		get
 		{
-			throw null;
+			return _GameMode_k__BackingField;
 		}
 		// RVA 0xBFAAD8
 		set
 		{
-			throw null;
+			_GameMode_k__BackingField = value;
 		}
 	}
 
@@ -181,12 +181,12 @@ public class Battle
 		// RVA 0xBFAAE0
 		get
 		{
-			throw null;
+			return _LineCapacity_k__BackingField;
 		}
 		// RVA 0xBFAAE8
 		set
 		{
-			throw null;
+			_LineCapacity_k__BackingField = value;
 		}
 	}
 
@@ -195,7 +195,7 @@ public class Battle
 		// RVA 0xBFAAF0
 		get
 		{
-			throw null;
+			return _leftPlayers;
 		}
 	}
 
@@ -204,7 +204,7 @@ public class Battle
 		// RVA 0xBFAAF8
 		get
 		{
-			throw null;
+			return _rightPlayers;
 		}
 	}
 
@@ -213,7 +213,7 @@ public class Battle
 		// RVA 0xBF5864
 		get
 		{
-			throw null;
+			return _battleData;
 		}
 	}
 
@@ -249,7 +249,7 @@ public class Battle
 		// RVA 0xBFAB18
 		get
 		{
-			throw null;
+			return _playerSkillInfo;
 		}
 		// RVA 0xBFAB20
 		set
@@ -263,7 +263,7 @@ public class Battle
 		// RVA 0xBFAB28
 		get
 		{
-			throw null;
+			return _timerSystem;
 		}
 	}
 
@@ -272,7 +272,7 @@ public class Battle
 		// RVA 0xBFAB30
 		get
 		{
-			throw null;
+			return _pathSystem;
 		}
 	}
 
@@ -281,7 +281,7 @@ public class Battle
 		// RVA 0xBF1058
 		get
 		{
-			throw null;
+			return _battleSyncSystem;
 		}
 	}
 
@@ -290,7 +290,7 @@ public class Battle
 		// RVA 0xBFAB38
 		get
 		{
-			throw null;
+			return (int)_mapWidth;
 		}
 	}
 
@@ -299,7 +299,7 @@ public class Battle
 		// RVA 0xBFAB40
 		get
 		{
-			throw null;
+			return (int)_mapHeight;
 		}
 	}
 
@@ -317,7 +317,7 @@ public class Battle
 		// RVA 0xBFAB54
 		get
 		{
-			throw null;
+			return _battleEnd;
 		}
 		// RVA 0xBFAB48
 		set
@@ -331,7 +331,7 @@ public class Battle
 		// RVA 0xBFAB5C
 		get
 		{
-			throw null;
+			return _winner;
 		}
 		// RVA 0xBFAB64
 		set
@@ -345,7 +345,7 @@ public class Battle
 		// RVA 0xBFAB6C
 		get
 		{
-			throw null;
+			return _fightID;
 		}
 		// RVA 0xBFAB74
 		set
@@ -373,7 +373,7 @@ public class Battle
 		// RVA 0xBFAB8C
 		get
 		{
-			throw null;
+			return _isDebug;
 		}
 		// RVA 0xBFAB94
 		set
@@ -401,7 +401,7 @@ public class Battle
 		// RVA 0xBFABB0
 		get
 		{
-			throw null;
+			return _leftGOW;
 		}
 	}
 
@@ -410,7 +410,7 @@ public class Battle
 		// RVA 0xBFABB8
 		get
 		{
-			throw null;
+			return _rightGOW;
 		}
 	}
 
@@ -419,7 +419,7 @@ public class Battle
 		// RVA 0xBFABC0
 		get
 		{
-			throw null;
+			return _battleLines;
 		}
 	}
 
@@ -428,7 +428,7 @@ public class Battle
 		// RVA 0xBFABC8
 		get
 		{
-			throw null;
+			return _frameCount;
 		}
 	}
 
@@ -446,7 +446,7 @@ public class Battle
 		// RVA 0xBFABD8
 		get
 		{
-			throw null;
+			return _is2v2;
 		}
 	}
 
@@ -455,7 +455,7 @@ public class Battle
 		// RVA 0xBFABE0
 		get
 		{
-			throw null;
+			return _heroNum;
 		}
 	}
 
@@ -476,10 +476,12 @@ public class Battle
 		// RVA 0xBFACD8
 		add
 		{
+			m_BattleRoundEvent = (BattleRoundEventHandler)System.Delegate.Combine(m_BattleRoundEvent, value);
 		}
 		// RVA 0xBFADC8
 		remove
 		{
+			m_BattleRoundEvent = (BattleRoundEventHandler)System.Delegate.Remove(m_BattleRoundEvent, value);
 		}
 	}
 
@@ -488,6 +490,7 @@ public class Battle
 		// RVA 0xBFAEB8
 		add
 		{
+			m_BattleMapChangedEvent = (BattleMapChangedEventHandler)System.Delegate.Combine(m_BattleMapChangedEvent, value);
 		}
 		// RVA 0xBFAFA8
 		remove
@@ -510,73 +513,181 @@ public class Battle
 	// RVA 0xBF465C
 	public Actor GetActor(int actorID)
 	{
-		throw null;
+		foreach (KeyValuePair<int, Dictionary<int, List<Actor>>> line in _battleLineActors)
+		{
+			foreach (KeyValuePair<int, List<Actor>> group in line.Value)
+			{
+				foreach (Actor a in group.Value)
+				{
+					if (a.ActorID == actorID)
+					{
+						return a;
+					}
+				}
+			}
+		}
+		return null;
 	}
 
 	// RVA 0xBFB278
 	public void SetFocusActor(int actorID, int playerID)
 	{
-		throw null;
+		Actor actor;
+		if (_allActors.TryGetValue(actorID, out actor) && actor != null && !actor.Dead)
+		{
+			if (_focusActorDict.ContainsKey(playerID))
+			{
+				Actor old = _focusActorDict[playerID];
+				if (old != null)
+				{
+					old.IsFocus = false;
+				}
+			}
+			actor.IsFocus = true;
+			_focusActorDict[playerID] = actor;
+			actor.OnActorForceSycnAttriEvent();
+		}
 	}
 
 	// RVA 0xBF4E14
 	public Player GetPlayer(int playerID)
 	{
-		throw null;
+		return _allPlayers[playerID];
 	}
 
 	// RVA 0xBFB3E8
 	public Map GetBattleLineMap(int battleLine)
 	{
-		throw null;
+		Map map;
+		if (!_battleMap.TryGetValue(battleLine, out map))
+		{
+			map = null;
+		}
+		return map;
 	}
 
 	// RVA 0xBFB470
 	public Dictionary<int, Map> GetBattleMaps()
 	{
-		throw null;
+		return _battleMap;
 	}
 
 	// RVA 0xBFB478
 	public List<Actor> GetBattleLineActors(int battleLine, GroupDef groupDef)
 	{
-		throw null;
+		return _battleLineActors[battleLine][(int)groupDef];
 	}
 
 	// RVA 0xBFB510
 	public List<Actor> GetMagicActors()
 	{
-		throw null;
+		return _magicActors;
 	}
 
 	// RVA 0xBFB518
 	public void AddLastGoldHPState(int winner)
 	{
-		throw null;
+		Actor gow;
+		int gowIndex;
+		if (winner % 2 != 1)
+		{
+			gow = _leftGOW;
+			gowIndex = _leftGOWIndex;
+		}
+		else
+		{
+			gow = _rightGOW;
+			gowIndex = _rightGOWIndex;
+		}
+		float hp = gow.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get(AttriType.curHp);
+		if (_allPlayers.ContainsKey(gowIndex + 2))
+		{
+			Player godPlayer = _allPlayers[gowIndex + 2];
+			if (!godPlayer.IsDummy)
+			{
+				hp = hp + UnitConfig.Instance.GetData(godPlayer.GodID).HP;
+			}
+			hp = hp * 0.5f;
+		}
+		foreach (KeyValuePair<int, Player> kv in _allPlayers)
+		{
+			Player p = kv.Value;
+			if (!p.IsDummy)
+			{
+				if ((int)p.MyGroup == winner)
+				{
+					p.AddGoldBlood((int)hp);
+				}
+			}
+		}
 	}
 
 	// RVA 0xBFB81C
 	public virtual bool SpecialBreakout()
 	{
-		throw null;
+		return false;
 	}
 
 	// RVA 0xBFB824
 	public virtual void GiveUp(int group)
 	{
-		throw null;
+		bool canGiveUp = CanGiveUp();
+		SyncEvent ev = new SyncEvent();
+		if (!canGiveUp)
+		{
+			ev.eventType = 0x19;
+			ev.id = group;
+			ev.iArg1 = 0x12;
+		}
+		else
+		{
+			ev.eventType = 0x3f;
+			ev.id = group;
+			_battleSyncSystem.PushBattleEvent(ev);
+			// ((group + 1) % 2) + 1 with truncating remainder, as the compiler emitted it
+			int winGroup = ((group + 1) % 2) + 1;
+			AddLastGoldHPState(winGroup);
+			CalGodFinalHpRate();
+			_battleEnd = true;
+			_winner = winGroup;
+			ev = new SyncEvent();
+			ev.eventType = 0x3c;
+			ev.iArg1 = 1;
+			Actor gow = (_winner == 1) ? _rightGOW : _leftGOW;
+			ev.id = gow.ActorID;
+			_battleSyncSystem.PushBattleEvent(ev);
+			ev = new SyncEvent();
+			ev.eventType = 0x1c;
+			ev.id = group;
+		}
+		_battleSyncSystem.GetBattleEvents().events.Add(ev);
 	}
 
 	// RVA 0xBFBF60
 	protected virtual bool CanGiveUp()
 	{
-		throw null;
+		if (((uint)_fightType < 10u && ((1 << _fightType) & 0x206) != 0) || _isDebug)
+		{
+			return true;
+		}
+		return 9 < _currentRound;
 	}
 
 	// RVA 0xBFBFA0
 	public void BattleOver(int winGroup)
 	{
-		throw null;
+		_winner = winGroup;
+		_battleEnd = true;
+		SyncEvent ev = new SyncEvent();
+		ev.eventType = 0x3c;
+		ev.iArg1 = 1;
+		Actor gow = (_winner == 1) ? _rightGOW : _leftGOW;
+		ev.id = gow.ActorID;
+		_battleSyncSystem.PushBattleEvent(ev);
+		ev = new SyncEvent();
+		ev.eventType = 0x1c;
+		ev.id = winGroup % 2 + 1;
+		_battleSyncSystem.GetBattleEvents().events.Add(ev);
 	}
 
 	// RVA 0xBFC160
@@ -588,19 +699,107 @@ public class Battle
 	// RVA 0xBFC174
 	public virtual void ActorChangeBattleLine(Actor actor, int nextBattleLine)
 	{
-		throw null;
+		int group = (int)actor.Player.MyGroup;
+		removeActorFormBattline(actor.MyBattleLine, group, actor);
+		int newGroup = (int)actor.Player.MyGroup;
+		_battleLineActors[nextBattleLine][newGroup].Add(actor);
+		if (m_BattleActorChangeEvent == null)
+		{
+			return;
+		}
+		m_BattleActorChangeEvent(nextBattleLine, newGroup, actor.ActorID);
 	}
 
 	// RVA 0xBFC418
 	public virtual void FirstBlood(Player player)
 	{
-		throw null;
+		_hasFirstBlood = false;
+		player.ChangeMyGold(_battleData.FirstBloodGold, eGoldChange.FirstBlood);
+		Player other = null;
+		int otherID = (player.ID + 2) % 4;
+		if (_allPlayers.TryGetValue(otherID, out other))
+		{
+			other.ChangeMyGold(_battleData.FirstBloodGold, eGoldChange.FirstBlood);
+		}
+		Dictionary<int, int> achieve = player.MyAchieve;
+		if (achieve.ContainsKey(9))
+		{
+			achieve[9] = achieve[9] + 1;
+		}
+		else
+		{
+			achieve.Add(9, 1);
+		}
+		player.IsFirstBlood = 1;
+		_firstBloodGroup = (GroupDef)(((uint)player.ID & 1u) + 1u);
+		SyncEvent ev = new SyncEvent();
+		ev.eventType = 0x22;
+		ev.id = player.ID;
+		ev.iArg1 = 1;
+		_battleSyncSystem.PushBattleEvent(ev);
 	}
 
 	// RVA 0xBFC738
 	public void Update(float deltaTime)
 	{
-		throw null;
+		if (_battleEnd)
+		{
+			return;
+		}
+		if (!_finishChooseRune)
+		{
+			_finishChooseRune = true;
+			foreach (KeyValuePair<int, Player> kv in _allPlayers)
+			{
+				Player p = kv.Value;
+				if (!p.FinishRuneChoose)
+				{
+					int runePage = p.DefaltRunePage;
+					p.FinishRuneChoose = true;
+					string key = runePage.ToString();
+					if (p.PlayerRunePages.ContainsKey(key))
+					{
+						Dictionary<string, float> runeList = p.PlayerRunePages[key];
+						p.SetNewRunePage(runeList);
+						p.CurChooseRunePage = runePage;
+						SyncEvent runeEv = new SyncEvent();
+						runeEv.eventType = 0x54;
+						runeEv.id = p.ID;
+						runeEv.iArg1 = runePage;
+						_battleSyncSystem.PushBattleEvent(runeEv);
+					}
+				}
+			}
+			return;
+		}
+		if (checkCareerBattleEnd())
+		{
+			return;
+		}
+		ReconnectHandler reconnect = _reconnectHandler;
+		_currentTime = _currentTime + deltaTime;
+		_leftTime = _leftTime - deltaTime;
+		_frameCount = _frameCount + 1;
+		if (reconnect != null)
+		{
+			SyncBattleState state = _battleSyncSystem.GetCurrentBattleState(_reconnectPlayerID);
+			reconnect(state);
+			_reconnectHandler = null;
+		}
+		// the list may grow/shrink while actors update: Count is re-read every iteration
+		for (int i = 0; i < _updateActorList.Count; i++)
+		{
+			_updateActorList[i].Update(deltaTime);
+		}
+		BattleTickEventHandler tick = m_BattleTickEvent;
+		if (tick != null)
+		{
+			tick(deltaTime);
+		}
+		ClearDeadActor();
+		SyncEvent frameEv = new SyncEvent();
+		frameEv.eventType = 6;
+		_battleSyncSystem.GetBattleEvents().events.Add(frameEv);
 	}
 
 	// RVA 0xBFD188
@@ -618,7 +817,31 @@ public class Battle
 	// RVA 0xBFCDB4
 	public void ClearDeadActor()
 	{
-		throw null;
+		for (int li = 0; li < _battleLines.Count; li++)
+		{
+			int line = (int)_battleLines[li];
+			foreach (KeyValuePair<int, List<Actor>> kv in _battleLineActors[line])
+			{
+				List<Actor> list = kv.Value;
+				for (int index = list.Count - 1; index >= 0; index--)
+				{
+					Actor a = list[index];
+					if (a.Dead)
+					{
+						list.RemoveAt(index);
+						_allActors.Remove(a.ActorID);
+						battleLineActorChange(line, (int)a.Player.MyGroup, a);
+					}
+					else
+					{
+						if ((int)a.ActorType == 0)
+						{
+							a.GetComponent<BuffComponent>(ComponentType.BuffComponent).ClearDeadBuff();
+						}
+					}
+				}
+			}
+		}
 	}
 
 	// RVA 0xC0081C
@@ -696,7 +919,11 @@ public class Battle
 	// RVA 0xBF9D90
 	public void PandaTriSkill(int playerID, int killGold, Actor atker, Actor defer)
 	{
-		throw null;
+		Player ply;
+		if (_allPlayers.TryGetValue(playerID, out ply))
+		{
+			ply.KillReward(killGold, atker, defer, false, false);
+		}
 	}
 
 	// RVA 0xC05F54
@@ -708,7 +935,33 @@ public class Battle
 	// RVA 0xBFF30C
 	public void SyncPlayerSkillInfo()
 	{
-		throw null;
+		string value = "";
+		foreach (KeyValuePair<int, List<int>> kv in _playerSkillInfo)
+		{
+			if (kv.Value.Count < 1)
+			{
+				value = value + kv.Key + ";";
+			}
+			else
+			{
+				value = value + kv.Key + ",";
+				for (int index = 0; index < kv.Value.Count; index++)
+				{
+					if (index == kv.Value.Count - 1)
+					{
+						value = value + kv.Value[index] + ";";
+					}
+					else
+					{
+						value = value + kv.Value[index] + ",";
+					}
+				}
+			}
+		}
+		SyncEvent ev = new SyncEvent();
+		ev.eventType = 0x4e;
+		ev.sArg3 = value;
+		_battleSyncSystem.PushBattleEvent(ev);
 	}
 
 	// RVA 0xC062E8
@@ -720,7 +973,27 @@ public class Battle
 	// RVA 0xBF18AC
 	public void AssistTeammate(int placementIndex, int playerID)
 	{
-		throw null;
+		Actor actor = null;
+		Player ply = null;
+		if (_battleLineActors.Count > 2)
+		{
+			ply = null;
+			if (_allPlayers.TryGetValue(playerID, out ply))
+			{
+				Dictionary<int, Actor> buildings = ply.Buildings;
+				if (maxBuildingCount <= placementIndex)
+				{
+					buildings = ply.ReinBuildings;
+				}
+				// MyGroup / PlayerBattleLine getters were called and their results dropped
+				actor = null;
+				if (buildings.TryGetValue(placementIndex, out actor))
+				{
+					CreatorComponent creator = actor.GetComponent<CreatorComponent>(ComponentType.CreatorComponent);
+					creator.IsAssisted = true;
+				}
+			}
+		}
 	}
 
 	// RVA 0xC06D8C
@@ -822,7 +1095,14 @@ public class Battle
 	// RVA 0xBF3248
 	public Projectile AddBullet(Vector3 pos, Player player, int bulletID, int battleLine, List<Actor> targets = default)
 	{
-		throw null;
+		int actorID = _idCount;
+		_idCount = actorID + 1;
+		Actor actor = ActorFactory.BuildActor(ActorType.Projectile, pos, bulletID, actorID, targets, null);
+		actor.Player = player;
+		actor.Transform.Position = pos;
+		actor.SetBattleLine(battleLine);
+		actor.Init();
+		return actor.GetComponent<Projectile>(ComponentType.ProjectComponet);
 	}
 
 	// RVA 0xC0B45C
@@ -858,7 +1138,7 @@ public class Battle
 	// RVA 0xBF4DF8
 	public static int getReinforcementPlayerID(int playerID)
 	{
-		throw null;
+		return (playerID + 2) % 4;
 	}
 
 	// RVA 0xC0B798
@@ -960,7 +1240,38 @@ public class Battle
 	// RVA 0xC00110
 	public void syncBanHero()
 	{
-		throw null;
+		Dictionary<int, List<int>> banByGroup = new Dictionary<int, List<int>>();
+		banByGroup.Add(1, new List<int>());
+		banByGroup.Add(2, new List<int>());
+		foreach (KeyValuePair<int, Player> kv in _allPlayers)
+		{
+			Player p = kv.Value;
+			banByGroup[(int)p.MyGroup].Add(p.FixUnitBanHero);
+		}
+		foreach (KeyValuePair<int, Player> kv in _allPlayers)
+		{
+			Player p = kv.Value;
+			p.BanedHeroID = banByGroup[(int)p.EnemyGroup];
+			System.Text.StringBuilder sb = new System.Text.StringBuilder();
+			for (int index = 0; index < p.BanedHeroID.Count; index++)
+			{
+				if (p.BanedHeroID[index] != 0)
+				{
+					sb.Append(p.BanedHeroID[index] + ",");
+				}
+			}
+			string s = sb.ToString();
+			if (!string.IsNullOrEmpty(s))
+			{
+				// PORT-CHECK: the original discards the result of Remove (strings are immutable), so the trailing ',' stays; kept as is
+				s.Remove(s.Length - 1);
+			}
+			SyncEvent ev = new SyncEvent();
+			ev.eventType = 0x57;
+			ev.id = p.ID;
+			ev.sArg3 = s;
+			_battleSyncSystem.PushBattleEvent(ev);
+		}
 	}
 
 	// RVA 0xBFDF18
@@ -1050,7 +1361,50 @@ public class Battle
 	// RVA 0xBFBAEC
 	protected void CalGodFinalHpRate()
 	{
-		throw null;
+		float leftHp = _leftGOW.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get(AttriType.curHp);
+		if (_allPlayers.ContainsKey(_leftGOWIndex + 2))
+		{
+			Player godPlayer = _allPlayers[_leftGOWIndex + 2];
+			if (!godPlayer.IsDummy)
+			{
+				leftHp = leftHp + UnitConfig.Instance.GetData(godPlayer.GodID).HP;
+			}
+		}
+		float leftSum = 0f;
+		for (int i = -2; i < 2; i += 2)
+		{
+			if (_allPlayers.ContainsKey(i + 2))
+			{
+				Player p = _allPlayers[i + 2];
+				if (!p.IsDummy)
+				{
+					leftSum = leftSum + UnitConfig.Instance.GetData(p.GodID).HP;
+				}
+			}
+		}
+		_godHpRate[1] = leftHp / leftSum;
+		float rightHp = _rightGOW.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get(AttriType.curHp);
+		if (_allPlayers.ContainsKey(_rightGOWIndex + 2))
+		{
+			Player godPlayer = _allPlayers[_rightGOWIndex + 2];
+			if (!godPlayer.IsDummy)
+			{
+				rightHp = rightHp + UnitConfig.Instance.GetData(godPlayer.GodID).HP;
+			}
+		}
+		float rightSum = 0f;
+		for (int i = -1; i < 2; i += 2)
+		{
+			if (_allPlayers.ContainsKey(i + 2))
+			{
+				Player p = _allPlayers[i + 2];
+				if (!p.IsDummy)
+				{
+					rightSum = rightSum + UnitConfig.Instance.GetData(p.GodID).HP;
+				}
+			}
+		}
+		_godHpRate[2] = rightHp / rightSum;
 	}
 
 	// RVA 0xC0DAE4
@@ -1068,7 +1422,12 @@ public class Battle
 	// RVA 0xBFCCD0
 	protected bool checkCareerBattleEnd()
 	{
-		throw null;
+		// PORT-CHECK: original also looked up BattleDataConfig.GetData(BattleField.Instance.BattleDataID) and dropped the result (BattleField is a client class, not ported)
+		if (checkCareerFinalRound())
+		{
+			return true;
+		}
+		return checkBattleEnd();
 	}
 
 	// RVA 0xC0E26C
@@ -1086,13 +1445,23 @@ public class Battle
 	// RVA 0xBFC33C
 	protected void addActorToBattleLine(int battleLine, int group, Actor actor)
 	{
-		throw null;
+		_battleLineActors[battleLine][group].Add(actor);
+		if (m_BattleActorChangeEvent == null)
+		{
+			return;
+		}
+		m_BattleActorChangeEvent(battleLine, group, actor.ActorID);
 	}
 
 	// RVA 0xBFC260
 	protected void removeActorFormBattline(int battleLine, int group, Actor actor)
 	{
-		throw null;
+		_battleLineActors[battleLine][group].Remove(actor);
+		if (m_BattleActorChangeEvent == null)
+		{
+			return;
+		}
+		m_BattleActorChangeEvent(battleLine, group, actor.ActorID);
 	}
 
 	// RVA 0xC007AC
@@ -1154,4 +1523,10 @@ public class Battle
 	{
 		throw null;
 	}
+
+	// @@new Battle: // backing fields of the auto-properties GameMode / LineCapacity (the skeleton declares only the properties)
+	// backing fields of the auto-properties GameMode / LineCapacity (the skeleton declares only the properties)
+	private eGameMode _GameMode_k__BackingField;
+	private int _LineCapacity_k__BackingField;
+	// @@end
 }

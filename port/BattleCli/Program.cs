@@ -12,6 +12,10 @@ static class Program
         switch (args[0])
         {
             case "leaf": return Leaf.Run(args[1]);
+            case "replay":
+                int rc = 0;
+                for (int i = 1; i < args.Length; i++) rc |= Replay.Run(args[i]);
+                return rc;
             default: Console.WriteLine("unknown command " + args[0]); return 2;
         }
     }
