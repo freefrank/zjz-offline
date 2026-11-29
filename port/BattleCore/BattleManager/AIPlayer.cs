@@ -245,7 +245,6 @@ public class AIPlayer : Player
 	// RVA 0x238C840
 	private void AIStrategyStart()
 	{
-		// the clean pseudo-C dropped the loop-exit tests (4 < depth || FrontBuliding == 0, Upgrade.Length <= u); taken from data/re/decomp
 		List<int> area = null;
 		if (_buildingWaitForUpdate == 0)
 		{
@@ -334,7 +333,6 @@ public class AIPlayer : Player
 	// RVA 0x238C424
 	private void AIStrategyRandom()
 	{
-		// the Ghidra text lost the loop-exit test of the first loop; `i < Count` is read from the same loop in ReadyBuild (0x238C414)
 		int total = _totalBuildingID.Count;
 		float placed = (float)_placedCount;
 		float roll = Battle.random.Range(0f, 1f);

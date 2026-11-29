@@ -94,7 +94,6 @@ public class BuffComponent : ActorComponent
 		}
 		else if (!buffConfig.NoRefresh)
 		{
-			// PORT-CHECK: loop exit condition lost in pseudo-C; assumed index < _buffList.Count
 			for (int index = 0; index < _buffList.Count; index++)
 			{
 				BuffBase b = _buffList[index];

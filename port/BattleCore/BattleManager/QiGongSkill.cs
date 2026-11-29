@@ -26,7 +26,6 @@ public class QiGongSkill : SkillBase
 		{
 			harm = _data.SpecialValue;
 		}
-		// PORT-CHECK: loop condition was dropped by the decompiler; read as index < targets.Count (get_Count is called every iteration)
 		for (int index = 0; index < targets.Count; index++)
 		{
 			Actor target = targets[index];

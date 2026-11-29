@@ -53,7 +53,6 @@ public class BeheadingSkill : SkillBase
 		}
 		for (int index = 0; index < targets.Count; index++)
 		{
-			// PORT-CHECK: inner loop condition was dropped by the decompiler; read as j < skillData.BuffId.Length
 			for (int j = 0; j < skillData.BuffId.Length; j++)
 			{
 				targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(_owner, skillData.BuffId[j], 0f);

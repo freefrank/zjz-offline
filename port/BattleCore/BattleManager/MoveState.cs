@@ -122,8 +122,8 @@ public class MoveState : FSMState
 			goto keepTarget;
 		}
 		diff = cand.Transform.Position - _senseTarget.Transform.Position;
-		// PORT-CHECK: rt_da6824(&diff) read as Vector3.Length()
-		if (diff.Length() < 1.0f)
+		// rt_da6824 is Vector3.LengthSquared (Vector3.LengthSquared 0xAB79B0 tail-branches to 0xDA6824; Length 0xAB79A8 goes to 0xDA8B08), so the threshold is compared against the squared distance
+		if (diff.LengthSquared() < 1.0f)
 		{
 			goto keepTarget;
 		}
@@ -152,8 +152,8 @@ public class MoveState : FSMState
 		{
 			Actor mover = Owner;
 			diff = mover.Transform.Position - _center;
-			// PORT-CHECK: rt_da6824(&diff) read as Vector3.Length()
-			if (diff.Length() <= 150.0f)
+			// rt_da6824 is Vector3.LengthSquared (see above)
+			if (diff.LengthSquared() <= 150.0f)
 			{
 				dest = _center;
 			}

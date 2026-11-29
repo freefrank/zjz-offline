@@ -40,7 +40,6 @@ public class HolyLightSkill : GeneralSkill
 	// RVA 0x10F7090
 	public Actor CheckAttri(List<Actor> rtnList)
 	{
-		// PORT-CHECK: the pseudo-C lost the loop exit (while(true) without a return); read as: loop while index < rtnList.Count, then return the best actor
 		int index = 0;
 		float best = 0f;
 		Actor chosen = null;

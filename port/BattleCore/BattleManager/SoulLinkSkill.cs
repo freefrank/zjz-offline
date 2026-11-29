@@ -17,7 +17,6 @@ public class SoulLinkSkill : SkillBase
 		DYLog.Log("灵魂连接");
 		for (int index = 0; index < targets.Count; index++)
 		{
-			// PORT-CHECK: inner loop condition was dropped by the decompiler; read as j < _data.BuffId.Length
 			for (int j = 0; j < _data.BuffId.Length; j++)
 			{
 				targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, _data.BuffId[j], 0f);

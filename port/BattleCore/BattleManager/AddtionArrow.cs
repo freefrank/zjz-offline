@@ -32,7 +32,6 @@ public class AddtionArrow : TargetedProjectile
 		float range = _config.AHarmRange;
 		ChooseTarget.ChooseTargetHandler chooser = ChooseTarget.ChooseDic[(eTargetType)4];
 		chooser(ref candidates, _actor, count, range);
-		// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < candidates.Count
 		for (int index = 0; index < candidates.Count; index++)
 		{
 			Actor cand = candidates[index];

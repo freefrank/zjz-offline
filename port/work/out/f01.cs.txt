@@ -1,0 +1,606 @@
+//@@ 0xC062E8
+Player ply = null;
+Actor actor = null;
+if (!_allPlayers.TryGetValue(playerID, out ply))
+{
+	return;
+}
+Dictionary<int, Actor> buildings = ply.Buildings;
+int partnerId = ply.ID;
+bool isRein;
+if (placementIndex < maxBuildingCount)
+{
+	isRein = false;
+}
+else
+{
+	buildings = ply.ReinBuildings;
+	int pid = ply.ID;
+	partnerId = (pid + 2) % 4;
+	isRein = true;
+}
+int group = (int)ply.MyGroup;
+int battleLine = ply.PlayerBattleLine;
+actor = null;
+Map map = _battleMap[battleLine];
+if (!buildings.TryGetValue(placementIndex, out actor))
+{
+	ply.RefreshIdleFlag();
+	return;
+}
+DYLog.Log(string.Concat("actor.DataID: ", actor.DataID.ToString()));
+int parsed = 0;
+if (int.TryParse(string.Concat("6", actor.DataID.ToString(), "0"), out parsed))
+{
+	DataBuilding heroCfg = DataBaseConfig<BuildingDataConfig>.Instance.GetData(parsed);
+	if (heroCfg != null && heroCfg.IfHero == 1)
+	{
+		return;
+	}
+}
+actor.Destroy();
+buildings.Remove(placementIndex);
+List<Rectangle> areas;
+int areaIndex;
+if (group == 1)
+{
+	if (isRein)
+	{
+		areas = _leftReinforcePlacementArea;
+		areaIndex = placementIndex - maxBuildingCount;
+	}
+	else
+	{
+		areas = _leftPlacementArea;
+		areaIndex = placementIndex;
+	}
+}
+else
+{
+	if (!isRein)
+	{
+		areas = _rightPlacementArea;
+		areaIndex = placementIndex;
+	}
+	else
+	{
+		areas = _rightReinforcePlacementArea;
+		areaIndex = placementIndex - maxBuildingCount;
+	}
+}
+map.CancelBlock(areas[areaIndex]);
+CreatorComponent creator = actor.GetComponent<CreatorComponent>(ComponentType.CreatorComponent);
+if (isAllPrice)
+{
+	ply.ChangeMyGold(creator.Price, (eGoldChange)7);
+	ply.StaticPlayerData("Sell", true, _currentRound, creator.BuildUnitID, _leftTime, _is2v2);
+}
+else
+{
+	ply.ChangeMyGold(creator.GetRefundPrice(), (eGoldChange)6);
+	int price = creator.Price;
+	if (price != creator.GetRefundPrice())
+	{
+		ply.StaticPlayerData("Sell", true, _currentRound, creator.BuildUnitID, _leftTime, _is2v2);
+	}
+	else
+	{
+		int front = DataBaseConfig<BuildingDataConfig>.Instance.GetData(creator.BuildUnitID).FrontBuliding;
+		int cur = creator.BuildUnitID;
+		int last = cur;
+		if (front != 0)
+		{
+			int param = cur;
+			int count = 0;
+			while (true)
+			{
+				last = front;
+				ply.StaticPlayerData("Upgrade", false, _currentRound, param, _leftTime, _is2v2);
+				front = DataBaseConfig<BuildingDataConfig>.Instance.GetData(last).FrontBuliding;
+				if (front == 0)
+				{
+					break;
+				}
+				bool more = count < 4;
+				param = last;
+				count++;
+				if (!more)
+				{
+					break;
+				}
+			}
+		}
+		ply.StaticPlayerData("Struct", false, _currentRound, last, _leftTime, _is2v2);
+	}
+}
+ply.MyProductivity = ply.MyProductivity - creator.Price;
+DataBuilding soldCfg = DataBaseConfig<BuildingDataConfig>.Instance.GetData(creator.BuildUnitID);
+int structNum = ply.StructureNum.GetValue(soldCfg.UnitGo, 0);
+if (0 < structNum)
+{
+	ply.StructureNum[soldCfg.UnitGo] = structNum - 1;
+}
+SyncEvent ev = new SyncEvent();
+ev.eventType = 0x1f;
+ev.id = placementIndex;
+ev.fArg2 = (float)(ply.ID | (partnerId << 2));
+ev.pos = new MsgDef.Vector3();
+ev.pos.vX = actor.Transform.Position.X;
+ev.pos.vZ = actor.Transform.Position.Z;
+_battleSyncSystem.PushBattleEvent(ev);
+ply.RefreshIdleFlag();
+//@@ 0xC07324
+Player ply = null;
+Actor actor = null;
+if (!_allPlayers.TryGetValue(playerID, out ply))
+{
+	return;
+}
+Dictionary<int, Actor> buildings = ply.Buildings;
+if (maxBuildingCount <= placementIndex)
+{
+	buildings = ply.ReinBuildings;
+}
+GroupDef group = ply.MyGroup;
+int battleLine = ply.PlayerBattleLine;
+Map map = _battleMap[battleLine];
+actor = null;
+if (buildings.TryGetValue(placementIndex, out actor))
+{
+	CreatorComponent creator = actor.GetComponent<CreatorComponent>(ComponentType.CreatorComponent);
+	DataBuilding curCfg = DataBaseConfig<BuildingDataConfig>.Instance.GetData(creator.BuildUnitID);
+	int[] upgrades = curCfg.Upgrade;
+	if (upgrades.Length <= upgradeIndex)
+	{
+		ply.RefreshIdleFlag();
+		return;
+	}
+	int newID = upgrades[upgradeIndex];
+	DataBuilding newCfg = DataBaseConfig<BuildingDataConfig>.Instance.GetData(newID);
+	if (newCfg == null)
+	{
+		DYLog.Log(string.Concat("can't upgrade: ", newID.ToString()));
+		return;
+	}
+	if (newCfg.PoBulid == 8)
+	{
+		if (ply.MyProductivity < 0xdac)
+		{
+			SyncEvent lackEv = new SyncEvent();
+			lackEv.eventType = 0x19;
+			lackEv.id = ply.ID;
+			lackEv.iArg1 = 0x10;
+			_battleSyncSystem.PushBattleEvent(lackEv);
+			return;
+		}
+	}
+	if (ply.MyGold < newCfg.GoldCost)
+	{
+		SyncEvent goldEv = new SyncEvent();
+		goldEv.eventType = 0x19;
+		goldEv.id = ply.ID;
+		goldEv.iArg1 = 1;
+		_battleSyncSystem.PushBattleEvent(goldEv);
+		return;
+	}
+	int oldNum = ply.StructureNum.GetValue(curCfg.UnitGo, 0);
+	if (0 < oldNum)
+	{
+		ply.StructureNum[curCfg.UnitGo] = oldNum - 1;
+	}
+	int newNum = ply.StructureNum.GetValue(newCfg.UnitGo, 0);
+	ply.StructureNum[newCfg.UnitGo] = newNum + 1;
+	int poBulid = newCfg.PoBulid;
+	int goldCost = newCfg.GoldCost;
+	ply.ChangeMyGold(-goldCost, poBulid == 8 ? (eGoldChange)0xb : (eGoldChange)9);
+	ply.MyProductivity = ply.MyProductivity + newCfg.GoldCost;
+	creator.Price = creator.Price + newCfg.GoldCost;
+	creator.Generated = false;
+	actor.DataID = newCfg.UnitGo;
+	creator.BuildUnitID = newID;
+	ply.StaticPlayerData("Upgrade", true, _currentRound, creator.BuildUnitID, _leftTime, _is2v2);
+	SyncEvent ev = new SyncEvent();
+	ev.eventType = 0x16;
+	ev.id = placementIndex;
+	ev.pos = new MsgDef.Vector3();
+	ev.pos.vX = actor.Transform.Position.X;
+	ev.pos.vZ = actor.Transform.Position.Z;
+	ev.iArg1 = newID;
+	ev.fArg2 = (float)ply.ID;
+	_battleSyncSystem.PushBattleEvent(ev);
+}
+ply.RefreshIdleFlag();
+//@@ 0xC0C5F4
+_leftTime = _waveInterval;
+if (m_BattleRoundEvent != null)
+{
+	m_BattleRoundEvent(_currentRound);
+}
+DataBattle battleData = _battleData;
+int gold = battleData.FirstPay + _currentRound * battleData.PayUp;
+_currentRound = _currentRound + 1;
+foreach (KeyValuePair<int, Player> kv in _allPlayers)
+{
+	Player p = kv.Value;
+	int[] keys = new int[p.PassiveSkillID.Count];
+	int idx = 0;
+	foreach (KeyValuePair<int, int> pkv in p.PassiveSkillID)
+	{
+		keys[idx] = pkv.Key;
+		idx++;
+	}
+	for (int i = 0; i < p.PassiveSkillID.Count; i++)
+	{
+		p.PassiveSkillID[keys[i]] = 0;
+	}
+}
+SyncEvent ev = new SyncEvent();
+ev.eventType = 0x1a;
+ev.id = 0;
+ev.iArg1 = _currentRound;
+ev.fArg2 = (float)gold;
+_battleSyncSystem.PushBattleEvent(ev);
+AIReplaceBuilding();
+RereshPlayerIdle();
+addPlayerGold(gold);
+OnAssistRoundEnd();
+FixunitGodBuff();
+//@@ 0xC0D0BC
+if (_leftGOW == null || _rightGOW == null)
+{
+	return _battleEnd;
+}
+if (_leftGOW.Dead)
+{
+	if (_allPlayers.ContainsKey(_leftGOWIndex))
+	{
+		Player deadPlayer = _allPlayers[_leftGOWIndex];
+		SyncEvent deadEv = new SyncEvent();
+		deadEv.eventType = 0x28;
+		deadEv.id = deadPlayer.ID;
+		deadEv.iArg1 = deadPlayer.GodID;
+		deadEv.fArg2 = 1f;
+		_battleSyncSystem.PushBattleEvent(deadEv);
+		deadPlayer.GodIsDead = true;
+	}
+	Actor deadGow = _leftGOW;
+	_leftGOWIndex = _leftGOWIndex + 2;
+	int deadActorID = deadGow.ActorID;
+	bool hasNext;
+	if (_allPlayers.ContainsKey(_leftGOWIndex))
+	{
+		Player nextPlayer = _allPlayers[_leftGOWIndex];
+		if (nextPlayer.IsDummy)
+		{
+			hasNext = false;
+		}
+		else
+		{
+			int godID = nextPlayer.GodID;
+			_leftGOW = AddActor(ActorType.GodOfWar, _leftCenterPos, _leftGOW.Player, godID, 2, CreateActorType.Normal);
+			AttriComponent attri = _leftGOW.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+			if (attri != null)
+			{
+				attri.Set((AttriType)0x4c, (float)_leftGOWIndex);
+			}
+			hasNext = true;
+		}
+	}
+	else
+	{
+		hasNext = false;
+	}
+	SyncEvent changeEv = new SyncEvent();
+	changeEv.eventType = 0x3c;
+	if (hasNext)
+	{
+		changeEv.id = deadActorID;
+		changeEv.iArg1 = 0;
+		_battleSyncSystem.PushBattleEvent(changeEv);
+	}
+	else
+	{
+		changeEv.id = _leftGOW.ActorID;
+		changeEv.iArg1 = 1;
+		_battleSyncSystem.PushBattleEvent(changeEv);
+		CalGodFinalHpRate();
+		SyncEvent endEv = new SyncEvent();
+		endEv.eventType = 0x1c;
+		endEv.id = 1;
+		endEv.iArg1 = _leftGOW.ActorID;
+		_battleSyncSystem.PushBattleEvent(endEv);
+		_battleEnd = true;
+	}
+	_winner = 2;
+}
+else if (_rightGOW.Dead)
+{
+	if (_allPlayers.ContainsKey(_rightGOWIndex))
+	{
+		Player deadPlayer = _allPlayers[_rightGOWIndex];
+		SyncEvent deadEv = new SyncEvent();
+		deadEv.eventType = 0x28;
+		deadEv.id = deadPlayer.ID;
+		deadEv.iArg1 = deadPlayer.GodID;
+		deadEv.fArg2 = 1f;
+		_battleSyncSystem.PushBattleEvent(deadEv);
+		deadPlayer.GodIsDead = true;
+	}
+	Actor deadGow = _rightGOW;
+	_rightGOWIndex = _rightGOWIndex + 2;
+	int deadActorID = deadGow.ActorID;
+	bool hasNext;
+	if (_allPlayers.ContainsKey(_rightGOWIndex))
+	{
+		Player nextPlayer = _allPlayers[_rightGOWIndex];
+		if (nextPlayer.IsDummy)
+		{
+			hasNext = false;
+		}
+		else
+		{
+			int godID = nextPlayer.GodID;
+			_rightGOW = AddActor(ActorType.GodOfWar, _rightCenterPos, _rightGOW.Player, godID, 2, CreateActorType.Normal);
+			AttriComponent attri = _rightGOW.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+			if (attri != null)
+			{
+				attri.Set((AttriType)0x4c, (float)_rightGOWIndex);
+			}
+			hasNext = true;
+		}
+	}
+	else
+	{
+		hasNext = false;
+	}
+	SyncEvent changeEv = new SyncEvent();
+	changeEv.eventType = 0x3c;
+	if (hasNext)
+	{
+		changeEv.id = deadActorID;
+		changeEv.iArg1 = 0;
+		_battleSyncSystem.PushBattleEvent(changeEv);
+	}
+	else
+	{
+		changeEv.id = _rightGOW.ActorID;
+		changeEv.iArg1 = 1;
+		_battleSyncSystem.PushBattleEvent(changeEv);
+		CalGodFinalHpRate();
+		SyncEvent endEv = new SyncEvent();
+		endEv.eventType = 0x1c;
+		endEv.id = 2;
+		endEv.iArg1 = _rightGOW.ActorID;
+		_battleSyncSystem.PushBattleEvent(endEv);
+		_battleEnd = true;
+	}
+	_winner = 1;
+}
+return _battleEnd;
+//@@ 0xC0DC14
+if (_currentRound == _battleData.FinalRound)
+{
+	float leftHp = _leftGOW.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get(AttriType.curHp);
+	float leftRate = _leftGOW.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get(AttriType.curHPRate);
+	if (_allPlayers.ContainsKey(_leftGOWIndex + 2))
+	{
+		Player leftGod = _allPlayers[_leftGOWIndex + 2];
+		if (!leftGod.IsDummy)
+		{
+			leftHp = leftHp + UnitConfig.Instance.GetData(leftGod.GodID).HP;
+		}
+	}
+	float rightHp = _rightGOW.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get(AttriType.curHp);
+	float rightRate = _rightGOW.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get(AttriType.curHPRate);
+	if (_allPlayers.ContainsKey(_rightGOWIndex + 2))
+	{
+		Player rightGod = _allPlayers[_rightGOWIndex + 2];
+		if (!rightGod.IsDummy)
+		{
+			rightHp = rightHp + UnitConfig.Instance.GetData(rightGod.GodID).HP;
+		}
+	}
+	int winner;
+	bool tie = false;
+	if ((uint)((int)_GameMode_k__BackingField - 3) < 2u)
+	{
+		if (leftRate < rightRate)
+		{
+			winner = 2;
+		}
+		else if (leftRate <= rightRate)
+		{
+			winner = 0;
+			tie = true;
+		}
+		else
+		{
+			winner = 1;
+		}
+	}
+	else
+	{
+		if (rightHp < leftHp)
+		{
+			winner = 1;
+		}
+		else if (rightHp <= leftHp)
+		{
+			winner = 0;
+			tie = true;
+		}
+		else
+		{
+			winner = 2;
+		}
+	}
+	if (tie)
+	{
+		int total = _allPlayers.Count;
+		int sumA = _allPlayers[0].MyProductivity;
+		int sumB;
+		if (total < 5)
+		{
+			sumB = _allPlayers[1].MyProductivity;
+		}
+		else
+		{
+			int p2 = _allPlayers[2].MyProductivity;
+			int p1 = _allPlayers[1].MyProductivity;
+			sumA = p2 + sumA;
+			int p3 = _allPlayers[3].MyProductivity;
+			sumB = p3 + p1;
+		}
+		if (sumB < sumA)
+		{
+			winner = 1;
+		}
+		else if (sumA < sumB)
+		{
+			winner = 2;
+		}
+		else
+		{
+			winner = (int)_firstBloodGroup;
+		}
+	}
+	_winner = winner;
+	_battleEnd = true;
+	AddLastGoldHPState(winner);
+	SyncEvent ev = new SyncEvent();
+	ev.eventType = 0x3c;
+	ev.iArg1 = 1;
+	Actor gow = (_winner == 1) ? _rightGOW : _leftGOW;
+	ev.id = gow.ActorID;
+	_battleSyncSystem.PushBattleEvent(ev);
+	CalGodFinalHpRate();
+	ev = new SyncEvent();
+	ev.eventType = 0x1c;
+	ev.id = _winner % 2 + 1;
+	_battleSyncSystem.PushBattleEvent(ev);
+}
+return _battleEnd;
+//@@ 0xBEFFEC
+if (((int)eType == 0x34) && (value == 1.0f))
+{
+	// PORT-CHECK: vtable slot 7 of BuffBase (shown as WeakReference.set_Target) assumed to be OnBuffVanish
+	List<BuffBase> buffList = _actor.GetComponent<BuffComponent>(ComponentType.BuffComponent).BuffList;
+	for (int index = 0; index < buffList.Count; index++)
+	{
+		BuffBase buff = buffList[index];
+		DataBuff buffData = BuffConfig.Instance.GetData(buff.ID);
+		if (buffData.CanDispel)
+		{
+			buffList[index].OnBuffVanish();
+		}
+	}
+}
+float fVar10 = _attriData[(int)eType];
+if ((int)eType == 0xf)
+{
+	if (value <= 0.0f)
+	{
+		if (0.0f <= value)
+		{
+			_attriData[0xf] = 1.0f;
+		}
+		else
+		{
+			// FP-ORDER: items[0xf] / (value * -0.01f)
+			_attriData[0xf] = _attriData[0xf] / (value * -0.01f);
+		}
+	}
+	else
+	{
+		_attriData[0xf] = value * 0.01f * _attriData[0xf];
+	}
+}
+else
+{
+	_attriData[(int)eType] = _attriData[(int)eType] + value;
+}
+float fVar9 = _attriData[(int)eType];
+if (fVar9 != fVar10)
+{
+	_actor.OnActorAttriChgEventHandler(eType, fVar9);
+}
+return fVar9;
+//@@ 0xBF37C4
+if (_tmpAtriList.Count > 0)
+{
+	for (int index = 0; index < _tmpAtriList.Count; index++)
+	{
+		IntFloat item = _tmpAtriList[index];
+		int eType = item.k;
+		if ((eType < 0x1f) || ((uint)(eType - 0x65) < 0x1eu))
+		{
+			Add((AttriType)eType, -item.v);
+			_tmpAtriList.Remove(item);
+			index = index - 1;
+		}
+	}
+}
+//@@ 0xBF5018
+if (_tmpAtriList.Count > 0)
+{
+	for (int index = 0; index < _tmpAtriList.Count; index++)
+	{
+		IntFloat item = _tmpAtriList[index];
+		int eType = item.k;
+		if ((0x1e < eType) && (0x1eu < (uint)(eType - 100)))
+		{
+			Add((AttriType)eType, -item.v);
+			_tmpAtriList.Remove(item);
+			index = index - 1;
+		}
+	}
+}
+//@@ 0xBF5228
+float fVar20 = Get((AttriType)0x3f);
+if ((int)fVar20 == 4)
+{
+	return;
+}
+if (_actor.Battle.HasFirstBlood)
+{
+	Battle fbBattle = _actor.Battle;
+	fbBattle.FirstBlood(_actor.Player);
+}
+DataBattle battleData = _actor.Battle.BattleData;
+int iVar3 = _myData.KillGold;
+int iVar14 = battleData.BreakGoldRate;
+int iVar6 = _actor.Battle.random.Range(0, 99);
+fVar20 = _actor.Player.MyRuneDic.GetValue(0xc, 0.0f);
+int iVar7 = _actor.Player.DoubleBreaken;
+float fVar21 = _actor.Player.NewMyRune.GetValue(0x14, 0.0f);
+eGameMode gameMode = _actor.Battle.GameMode;
+iVar3 = (iVar3 * iVar14 * 2) << (((float)iVar6 < fVar20 + (float)iVar7 + fVar21) ? 1 : 0);
+Player pBVar9 = _actor.Player;
+if (gameMode == eGameMode.Crowded)
+{
+	if (pBVar9.PlayerBattleLine != 2)
+	{
+		int half = iVar3;
+		if (iVar3 < 0)
+		{
+			half = iVar3 + 1;
+		}
+		half = half >> 1;
+		_actor.Player.ChangeMyGold(half, eGoldChange.Breakout);
+		int pid = _actor.Player.ID;
+		pBVar9 = _actor.Battle.GetPlayer((pid + 2) % 4);
+		pBVar9.ChangeMyGold(half, eGoldChange.Breakout);
+	}
+}
+else
+{
+	pBVar9.ChangeMyGold(iVar3, eGoldChange.Breakout);
+}
+MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+ev.eventType = 0x1b;
+ev.id = _actor.ActorID;
+ev.iArg1 = iVar3;
+ev.fArg2 = (float)_actor.Player.ID;
+ev.pos = new MsgDef.Vector3();
+ev.pos.vX = (float)(int)_actor.Player.MyGroup;
+_actor.Battle.SyncSystem.GetBattleEvents().events.Add(ev);

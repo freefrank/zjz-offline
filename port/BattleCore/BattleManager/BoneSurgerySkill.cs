@@ -15,7 +15,6 @@ public class BoneSurgerySkill : GeneralSkill
 	private void BoneSurgery(Actor owner, List<Actor> targets, DataSkill skillData)
 	{
 		DYLog.Log("这才是真的献祭啊，我不服。。。。");
-		// PORT-CHECK: loop exit test was lost in the decompile (while(true)); assumed index < targets.Count (Count is re-read every iteration)
 		for (int i = 0; i < targets.Count; i++)
 		{
 			Actor t = targets[i];

@@ -15,7 +15,6 @@ public class ObsessionSkill : GeneralSkill
 	// RVA 0xD54A50
 	private void Obsession(Actor owner, List<Actor> targets, DataSkill skillData)
 	{
-		// PORT-CHECK: loop exit tests were lost by the decompiler; assumed index < targets.Count and i < skillData.BuffId.Length; the BuffComponent source is an uninitialised variable in the pseudo-C, read as target.GetComponent<BuffComponent>(6) inside the inner loop (same shape as other skills)
 		DYLog.Log("冲冲冲。。。。");
 		for (int index = 0; index < targets.Count; index++)
 		{

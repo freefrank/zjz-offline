@@ -18,7 +18,6 @@ public class MissileSkill : SkillBase
 		c0.owner = owner;
 		c0.skillData = skillData;
 		DYLog.Log("NNNN连发。");
-		// PORT-CHECK: loop condition was dropped by the decompiler; read as index < targets.Count (get_Count is called every iteration)
 		for (int index = 0; index < targets.Count; index++)
 		{
 			_003C_003Ec__DisplayClass1_1 c1 = new _003C_003Ec__DisplayClass1_1();

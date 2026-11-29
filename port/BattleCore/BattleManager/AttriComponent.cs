@@ -102,7 +102,7 @@ public class AttriComponent : ActorComponent
 	{
 		if (((int)eType == 0x34) && (value == 1.0f))
 		{
-			// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < BuffList.Count; slot 7 of BuffBase = OnBuffVanish
+			// PORT-CHECK: vtable slot 7 of BuffBase (shown as WeakReference.set_Target) assumed to be OnBuffVanish
 			List<BuffBase> buffList = _actor.GetComponent<BuffComponent>(ComponentType.BuffComponent).BuffList;
 			for (int index = 0; index < buffList.Count; index++)
 			{
@@ -287,7 +287,6 @@ public class AttriComponent : ActorComponent
 	{
 		if (_tmpAtriList.Count > 0)
 		{
-			// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < _tmpAtriList.Count
 			for (int index = 0; index < _tmpAtriList.Count; index++)
 			{
 				IntFloat item = _tmpAtriList[index];
@@ -307,7 +306,6 @@ public class AttriComponent : ActorComponent
 	{
 		if (_tmpAtriList.Count > 0)
 		{
-			// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < _tmpAtriList.Count
 			for (int index = 0; index < _tmpAtriList.Count; index++)
 			{
 				IntFloat item = _tmpAtriList[index];
@@ -501,22 +499,24 @@ public class AttriComponent : ActorComponent
 		Player pBVar9 = _actor.Player;
 		if (gameMode == eGameMode.Crowded)
 		{
-			int half = iVar3;
-			if (iVar3 < 0)
+			if (pBVar9.PlayerBattleLine != 2)
 			{
-				half = iVar3 + 1;
+				int half = iVar3;
+				if (iVar3 < 0)
+				{
+					half = iVar3 + 1;
+				}
+				half = half >> 1;
+				_actor.Player.ChangeMyGold(half, eGoldChange.Breakout);
+				int pid = _actor.Player.ID;
+				pBVar9 = _actor.Battle.GetPlayer((pid + 2) % 4);
+				pBVar9.ChangeMyGold(half, eGoldChange.Breakout);
 			}
-			half = half >> 1;
-			_actor.Player.ChangeMyGold(half, eGoldChange.Breakout);
-			int pid = _actor.Player.ID;
-			pBVar9 = _actor.Battle.GetPlayer((pid + 2) % 4);
-			iVar14 = half;
 		}
 		else
 		{
-			iVar14 = iVar3;
+			pBVar9.ChangeMyGold(iVar3, eGoldChange.Breakout);
 		}
-		pBVar9.ChangeMyGold(iVar14, eGoldChange.Breakout);
 		MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
 		ev.eventType = 0x1b;
 		ev.id = _actor.ActorID;
@@ -876,8 +876,6 @@ public class AttriComponent : ActorComponent
 					Set((AttriType)0x4b, 0f);
 					BuffComponent buffComp = _actor.GetComponent<BuffComponent>(ComponentType.BuffComponent);
 					List<BuffBase> buffList = buffComp.BuffList;
-					// PORT-CHECK: loop bounds are not visible in the decompile (exit tests optimised away); assumed i < Count and j < AddAttri.Length
-					// PORT-CHECK: BuffConfig instance is not visible (pseudo-C shows a stale UnitConfig instance); assumed BuffConfig.Instance
 					for (int i = 0; i < buffList.Count; i++)
 					{
 						DataBuff buffCfg = BuffConfig.Instance.GetData(buffList[i].ID);
@@ -1085,15 +1083,14 @@ public class AttriComponent : ActorComponent
 		NeighbourComponent neighbour = _actor.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent);
 		List<Actor> allies = neighbour.Allies;
 		List<Actor> linked = new List<Actor>();
-		// PORT-CHECK: loop bound is not visible in the decompile (exit test optimised away); assumed i < allies.Count
-		// PORT-CHECK: rt_da6824(&diff) read as Vector3.Length()
+		// rt_da6824 is Vector3.LengthSquared (0xAB79B0 tail-branches to 0xDA6824); 49 = 7^2
 		for (int i = 0; i < allies.Count; i++)
 		{
 			Actor ally = allies[i];
 			if (ally.ActorID != _actor.ActorID)
 			{
 				Vector3 diff = ally.Transform.Position - _actor.Transform.Position;
-				float dist = diff.Length();
+				float dist = diff.LengthSquared();
 				AttriComponent allyAttr = ally.GetComponent<AttriComponent>(ComponentType.AttriComponent);
 				if (dist < 49f)
 				{
@@ -1111,7 +1108,6 @@ public class AttriComponent : ActorComponent
 		{
 			int share = (int)(((double)damage * 0.4) / (double)linked.Count);
 			float shareF = (float)share;
-			// PORT-CHECK: loop bound assumed i < linked.Count
 			for (int k = 0; k < linked.Count; k++)
 			{
 				Actor la = linked[k];
@@ -1464,8 +1460,6 @@ public class AttriComponent : ActorComponent
 					Set((AttriType)0x4b, 0f);
 					BuffComponent buffComp = _actor.GetComponent<BuffComponent>(ComponentType.BuffComponent);
 					List<BuffBase> buffList = buffComp.BuffList;
-					// PORT-CHECK: loop bounds are not visible in the decompile (exit tests optimised away); assumed i < Count and j < AddAttri.Length
-					// PORT-CHECK: BuffConfig instance is not visible (pseudo-C shows a stale UnitConfig instance); assumed BuffConfig.Instance
 					for (int i = 0; i < buffList.Count; i++)
 					{
 						DataBuff buffCfg = BuffConfig.Instance.GetData(buffList[i].ID);
@@ -1649,7 +1643,6 @@ public class AttriComponent : ActorComponent
 				if (from.ActorID == kv.Key)
 				{
 					float pct = linkPercent;
-					// PORT-CHECK: loop bound is not visible in the decompile (exit test optimised away); assumed i < kv.Value.Count
 					for (int i = 0; i < kv.Value.Count; i++)
 					{
 						Actor target = kv.Value[i];

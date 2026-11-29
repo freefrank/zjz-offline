@@ -14,7 +14,7 @@ public class UnholyFrenzySkill : GeneralSkill
 	// RVA 0xDA8F98
 	private void UnholyFrenzy(Actor owner, List<Actor> targets, DataSkill skillData)
 	{
-		// PORT-CHECK: the loops in the pseudo-C lost their exit tests; read as index < targets.Count and i < skillData.BuffId.Length. AddTimer count is (int)DataSkill.AHarmRange (field at 0xD4).
+		// AddTimer count is (int)DataSkill.AHarmRange (field at 0xD4).
 		_003C_003Ec__DisplayClass1_0 locals = new _003C_003Ec__DisplayClass1_0();
 		locals.skillData = skillData;
 		locals.owner = owner;

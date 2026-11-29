@@ -62,7 +62,6 @@ public class PullSkill : SkillBase
 				closure.target.OnActorChgPositionEvent(gridPos);
 			}
 			closure.target.GetComponent<FocusComponent>(ComponentType.ForcusComponent).onFocusStateChangeEvent();
-			// PORT-CHECK: loop exit was lost by the decompiler; assumed i < _data.BuffId.Length
 			for (int i = 0; i < _data.BuffId.Length; i++)
 			{
 				BuffComponent buffComponent = closure.target.GetComponent<BuffComponent>(ComponentType.BuffComponent);

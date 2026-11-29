@@ -19,7 +19,6 @@ public class SoulAttackSkill : SkillBase
 		c0.skillData = skillData;
 		c0.owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set((AttriType)0x28, 1.0f);
 		DYLog.Log("biu biu biu,6连发。");
-		// PORT-CHECK: loop condition was dropped by the decompiler; read as index < targets.Count (get_Count is called every iteration)
 		for (int index = 0; index < targets.Count; index++)
 		{
 			_003C_003Ec__DisplayClass1_1 c1 = new _003C_003Ec__DisplayClass1_1();

@@ -47,7 +47,6 @@ public class GodAttriComponent : AttriComponent
 		SetRawData((AttriType)0x47, 0f);
 		SetRawData((AttriType)0x28, 1.0f);
 		SetRawData((AttriType)0xa0, 0f);
-		// PORT-CHECK: the copy loop was garbled in the decompile; same tail as AttriComponent.InitData (_attriData[i] = _rawData[i] over _rawData.Length)
 		for (int i = 0; i < _rawData.Length; i++)
 		{
 			_attriData[i] = _rawData[i];

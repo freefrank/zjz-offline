@@ -38,7 +38,6 @@ public class TouchHurtArrow : TargetedProjectile
 			List<Actor> hit = CheckTarget();
 			if (0 < hit.Count)
 			{
-				// PORT-CHECK: loop exit test was lost by the decompiler; assumed index < hit.Count
 				for (int index = 0; index < hit.Count; index++)
 				{
 					Actor a = hit[index];

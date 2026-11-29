@@ -21,7 +21,6 @@ public class DeadlyLinkSkill : SkillBase
 		for (int n = 0; n < _targetCfg.TargetNum; n++)
 		{
 			Actor best = null;
-			// PORT-CHECK: inner loop condition dropped by the decompiler; read as index < neighbours.Count
 			for (int index = 0; index < neighbours.Count; index++)
 			{
 				_003C_003Ec__DisplayClass1_0 closure = new _003C_003Ec__DisplayClass1_0();
@@ -40,8 +39,8 @@ public class DeadlyLinkSkill : SkillBase
 								Vector3 pos = closure.aCandidate.Transform.Position;
 								Vector3 ownerPos = _owner.Transform.Position;
 								Vector3 diff = pos - ownerPos;
-								// PORT-CHECK: rt_da6824(&diff) read as Vector3.Length()
-								float dist = diff.Length();
+								// rt_da6824 is Vector3.LengthSquared (0xAB79B0 tail-branches to 0xDA6824), compared directly against CheckRange
+								float dist = diff.LengthSquared();
 								if (dist < _targetCfg.CheckRange)
 								{
 									if (best == null)
@@ -102,7 +101,6 @@ public class DeadlyLinkSkill : SkillBase
 	private void DeadlyLink(List<Actor> targets, DataSkill skillData)
 	{
 		_003C_003Ec__DisplayClass3_0 closure = new _003C_003Ec__DisplayClass3_0();
-		// PORT-CHECK: loop condition was dropped by the decompiler; read as i < targets.Count (Count is fetched at the loop head)
 		for (int index = 0; index < targets.Count; index++)
 		{
 			BuffComponent buff = targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent);

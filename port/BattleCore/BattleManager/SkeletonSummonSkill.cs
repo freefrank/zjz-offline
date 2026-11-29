@@ -23,7 +23,6 @@ public class SkeletonSummonSkill : SkillBase
 		pos = pos + new Vector3(0f, 0f, 1f);
 		owner.Battle.AddActor((ActorType)0, pos, owner.Player, skillData.SummonID[0], owner.MyBattleLine, (CreateActorType)0);
 		List<Actor> allies = owner.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent).Allies;
-		// PORT-CHECK: loop condition was dropped by the decompiler; read as i < allies.Count (Count is fetched at the loop head)
 		for (int i = 0; i < allies.Count; i++)
 		{
 			Actor ally = allies[i];

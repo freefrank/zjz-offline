@@ -18,7 +18,6 @@ public class StrengthSkeleton : SkillBase
 		NeighbourComponent ssNeighbour = owner.GetComponent<NeighbourComponent>((ComponentType)1);
 		List<Actor> ssAllies = ssNeighbour.Allies;
 		int ssCount = 0;
-		// PORT-CHECK: loop conditions were lost in the pseudo-C; read as index < Allies.Count and i < skillData.ChangeAttriId.Length
 		for (int ssIndex = 0; ssIndex < ssAllies.Count; ssIndex++)
 		{
 			Actor ssAlly = ssAllies[ssIndex];

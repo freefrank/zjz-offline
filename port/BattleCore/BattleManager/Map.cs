@@ -410,7 +410,6 @@ public class Map
 			for (int gy = ys; gy <= highY; gy++)
 			{
 				GridNode gn = _grids[gx, gy];
-				// PORT-CHECK: inner loop bound lost in pseudo-C (Count is fetched each iteration, then get_Item(i)); read as i < holdingActors.Count
 				for (int i = 0; i < gn.HoldingActors.Count; i++)
 				{
 					Actor item = gn.HoldingActors[i];
@@ -428,7 +427,6 @@ public class Map
 	private GridNode[] getNeighbours(GridNode node)
 	{
 		GridNode[] result = new GridNode[_neighbourOffset.Length];
-		// PORT-CHECK: loop bound lost in pseudo-C; read as i < _neighbourOffset.Length
 		for (int i = 0; i < _neighbourOffset.Length; i++)
 		{
 			Point off = _neighbourOffset[i];
@@ -447,7 +445,6 @@ public class Map
 			bool[,] visited = new bool[_width, _height];
 			queue.Enqueue(node);
 			visited[node.X, node.Y] = true;
-			// PORT-CHECK: loop condition lost in pseudo-C (Ghidra shows while(true) with Count/Dequeue); read as while (queue.Count > 0)
 			while (queue.Count > 0)
 			{
 				GridNode current = queue.Dequeue();

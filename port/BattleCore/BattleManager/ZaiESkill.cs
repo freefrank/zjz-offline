@@ -18,7 +18,6 @@ public class ZaiESkill : SkillBase
 	private void ZaiE(Actor owner, List<Actor> targets)
 	{
 		DYLog.Log("灾厄杀人回血");
-		// PORT-CHECK: loop exit test was lost by the decompiler; assumed i < targets.Count
 		for (int i = 0; i < targets.Count; i++)
 		{
 			Actor t = targets[i];

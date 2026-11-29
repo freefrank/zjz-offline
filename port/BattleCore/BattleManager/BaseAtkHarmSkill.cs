@@ -15,7 +15,6 @@ public class BaseAtkHarmSkill : SkillBase
 	// RVA 0xBFA600
 	private void BaseAtkHarm(Actor owner, List<Actor> targets, DataSkill skillData)
 	{
-		// PORT-CHECK: loop exit tests were lost by the decompiler; assumed index < targets.Count and i < skillData.BuffId.Length; the BuffComponent source is an uninitialised variable in the pseudo-C, read as target.GetComponent<BuffComponent>(6) inside the inner loop
 		DYLog.Log("邪能风暴");
 		AttriComponent ownerAttri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
 		for (int index = 0; index < targets.Count; index++)

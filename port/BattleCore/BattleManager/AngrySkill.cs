@@ -45,7 +45,6 @@ public class AngrySkill : SkillBase
 	{
 		DYLog.Log("怒不可遏");
 		AttriComponent ownerAttri = _owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
-		// PORT-CHECK: the loop exit tests were lost by the decompiler; assumed i < targets.Count and k < skillData.BuffId.Length
 		for (int i = 0; i < targets.Count; i++)
 		{
 			Actor target = targets[i];
@@ -65,7 +64,7 @@ public class AngrySkill : SkillBase
 				}
 			}
 		}
-		// PORT-CHECK: after the loop the pseudo-C shows AttriComponent.RecoverHp(hp, isJiban) (RVA 0xBEFA7C) inlined with hp = SpecialValue and isJiban = false (the linked-actor branch has no isJiban test); written as the call
+		// after the loop the pseudo-C shows AttriComponent.RecoverHp(hp, isJiban) (RVA 0xBEFA7C) inlined with hp = SpecialValue and isJiban = false (the linked-actor branch has no isJiban test); written as the call (RecoverHp with isJiban = false: the inlined copy has no isJiban test, checked line by line)
 		ownerAttri.RecoverHp(skillData.SpecialValue, false);
 	}
 

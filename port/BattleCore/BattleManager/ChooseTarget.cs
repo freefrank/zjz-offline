@@ -626,7 +626,7 @@ public static class ChooseTarget
 				{
 					float candValue = target.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get(AttriType.curHPRate);
 					float bestValue = best.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get(AttriType.curHPRate);
-					if (candValue < bestValue)
+					if (!(bestValue <= candValue))
 					{
 						best = target;
 					}
@@ -925,7 +925,6 @@ public static class ChooseTarget
 	// RVA 0xD45B94
 	private static void chooseRepeatTargetByNum(ref List<Actor> rtnList, ref List<Actor> tempList, Actor owner, int maxnum, bool isSort)
 	{
-		// PORT-CHECK: loop condition recovered from disassembly: while (rtnList.Count < maxnum) { if (tempList.Count == 0) return; ... }
 		while (rtnList.Count < maxnum)
 		{
 			if (tempList.Count == 0)

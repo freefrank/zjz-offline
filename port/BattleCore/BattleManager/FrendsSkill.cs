@@ -12,7 +12,6 @@ public class FrendsSkill : SkillBase
 		_castCount = _castCount + 1;
 		for (int i = 0; i < data.SummonID.Length; i++)
 		{
-			// PORT-CHECK: inner loop exit test was optimised away in the decompile; assumed j < data.SummonCount[i]
 			for (int j = 0; j < data.SummonCount[i]; j++)
 			{
 				Vector3 pos = owner.Transform.Position;
@@ -41,7 +40,6 @@ public class FrendsSkill : SkillBase
 	{
 		for (int i = 0; i < skillData.SummonID.Length; i++)
 		{
-			// PORT-CHECK: inner loop exit test was optimised away in the decompile; assumed j < skillData.SummonCount[i]
 			for (int j = 0; j < skillData.SummonCount[i]; j++)
 			{
 				Vector3 pos = owner.Transform.Position;

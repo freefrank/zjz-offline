@@ -1,0 +1,478 @@
+//@@ 0xD3D8C4
+DYLog.Log(string.Concat("释放被动技能", skillData.Name));
+for (int index = 0; index < targets.Count; index++)
+{
+	for (int j = 0; j < skillData.ChangeAttriId.Length; j++)
+	{
+		AttriComponent attri = targets[index].GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		attri.Add((AttriType)skillData.ChangeAttriId[j], skillData.ChangeAttriNum[j]);
+	}
+}
+//@@ 0xD3E410
+if (owner == null)
+{
+	return;
+}
+DYLog.Log(string.Concat("施放召唤技能 ", skillData.Name));
+if ((int)owner.ActorType == 3)
+{
+	// ActorType 3 = GeneralSkillActor: summon at the position passed in args[1]
+	for (int i = 0; i < skillData.SummonCount[0]; i++)
+	{
+		Battle battle = owner.Battle;
+		int summonType = skillData.SummonType;
+		object posObj = args[1];
+		Player player = owner.Player;
+		int dataID = skillData.SummonID[0];
+		int line = owner.MyBattleLine;
+		// PORT-CHECK: args[1] is unboxed as Vector3 (InvalidCast / IndexOutOfRange as in the original)
+		Actor summoned = battle.AddActor((ActorType)summonType, (Vector3)posObj, player, dataID, line, (CreateActorType)0);
+		if (summoned == null)
+		{
+			return;
+		}
+		if (skillData.SummonSkill[0] != 0)
+		{
+			summoned.GetComponent<SkillComponent>(ComponentType.SkillComponent).AddSkills(skillData.SummonSkill);
+		}
+		AttriComponent attri = summoned.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		attri.Set((AttriType)0x36, skillData.SummonPosition[0]);
+		if (skillData.ChangeAttriId[0] != 0)
+		{
+			for (int j = 0; j < skillData.ChangeAttriId.Length; j++)
+			{
+				attri = summoned.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+				attri.Add((AttriType)skillData.ChangeAttriId[j], skillData.ChangeAttriNum[j]);
+			}
+		}
+		if (skillData.EffectMe != 0)
+		{
+			summoned.OnActorCreateEffectEvent(summoned.ActorID, skillData.EffectMe, summoned.Transform.Position, 0f);
+		}
+	}
+}
+else
+{
+	for (int u = 0; u < skillData.SummonID.Length; u++)
+	{
+		for (int i = 0; i < skillData.SummonCount[u]; i++)
+		{
+			float summonPos = skillData.SummonPosition[u];
+			Vector3 pos = owner.Transform.Position;
+			Battle battle;
+			Player player;
+			int dataID;
+			int line;
+			int summonType;
+			if (summonPos == 0f)
+			{
+				battle = owner.Battle;
+				player = owner.Player;
+				dataID = skillData.SummonID[u];
+				line = owner.MyBattleLine;
+				summonType = 0;
+			}
+			else
+			{
+				Vector3 heading = owner.Transform.Heading;
+				summonPos = skillData.SummonPosition[u];
+				heading = heading * summonPos;
+				pos = pos + heading;
+				battle = owner.Battle;
+				summonType = skillData.SummonType;
+				player = owner.Player;
+				dataID = skillData.SummonID[u];
+				line = owner.MyBattleLine;
+			}
+			Actor summoned = battle.AddActor((ActorType)summonType, pos, player, dataID, line, (CreateActorType)0);
+			if (skillData.SummonSkill[0] != 0)
+			{
+				summoned.GetComponent<SkillComponent>(ComponentType.SkillComponent).AddSkills(skillData.SummonSkill);
+			}
+		}
+		if (skillData.EffectMe != 0)
+		{
+			owner.OnActorCreateEffectEvent(owner.ActorID, skillData.EffectMe, owner.Transform.Position, 0f);
+		}
+	}
+}
+//@@ 0xD2DE1C
+Battle battle = _battle;
+SyncBattleState state = new SyncBattleState();
+Player localPlayer = battle.GetPlayer(playerID);
+state.group = localPlayer.ID;
+state.fight_id = _battle.FightID;
+System.Collections.Generic.List<BattleLine> lines = _battle.BattleLines;
+for (int li = 0; li < lines.Count; li++)
+{
+	int line = (int)lines[li];
+	for (int g = 1; g <= 2; g++)
+	{
+		System.Collections.Generic.List<Actor> lineActors = battle.GetBattleLineActors(line, (GroupDef)g);
+		System.Collections.Generic.List<SyncActorState> syncActors = state.syncActors;
+		foreach (Actor actor in lineActors)
+		{
+			if (actor.Dead)
+			{
+				continue;
+			}
+			MovementComponent move = actor.GetComponent<MovementComponent>(ComponentType.MovementComponent);
+			AttriComponent attri = actor.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+			BuffComponent buff = actor.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+			SyncActorState s = new SyncActorState();
+			s.actorState = (int)actor.CurrentState;
+			if (move == null)
+			{
+				s.moveState = 0;
+			}
+			else
+			{
+				s.moveState = (int)move.CurrentMovingStatus;
+				s.waypoint = move.CurrentWaypoint.ToMsgVector();
+			}
+			s.position = actor.Transform.Position.ToMsgVector();
+			s.heading = actor.Transform.Heading.ToMsgVector();
+			s.hp = (int)attri.Get((AttriType)1);
+			s.maxHP = (int)attri.Get((AttriType)2);
+			s.speed = attri.Get((AttriType)0x11);
+			s.hide = attri.Get((AttriType)0x35);
+			float atkSpeedRate = attri.Get((AttriType)0x6d);
+			if (atkSpeedRate <= -90.0f)
+			{
+				atkSpeedRate = -90.0f;
+			}
+			s.atkSpeedRate = atkSpeedRate;
+			s.defNum = attri.Get((AttriType)0x12);
+			s.atkRate = attri.Get((AttriType)0x6b);
+			s.maxAtk = attri.Get((AttriType)8);
+			s.defNumRate = attri.Get((AttriType)0x76);
+			s.actorID = actor.ActorID;
+			s.typeID = actor.DataID;
+			s.group = (int)actor.Player.MyGroup | ((int)actor.CreateActorType << 3);
+			s.battleLine = actor.MyBattleLine;
+			if (buff != null)
+			{
+				foreach (BuffBase b in buff.BuffList)
+				{
+					s.buffList.Add(b.ID);
+				}
+			}
+			syncActors.Add(s);
+		}
+	}
+}
+foreach (Actor actor in battle.GetMagicActors())
+{
+	if (actor.Dead)
+	{
+		continue;
+	}
+	SyncActorState s = new SyncActorState();
+	s.actorState = (int)actor.CurrentState;
+	s.position = actor.Transform.Position.ToMsgVector();
+	s.heading = actor.Transform.Heading.ToMsgVector();
+	s.waypoint = new MsgDef.Vector3();
+	s.actorID = actor.ActorID;
+	s.typeID = actor.DataID;
+	s.group = (int)actor.Player.MyGroup;
+	s.battleLine = actor.MyBattleLine;
+	state.syncActors.Add(s);
+}
+System.Collections.Generic.List<SyncBuilding> syncBuildings = state.syncBuildings;
+foreach (Player p in _battle.LeftPlayers)
+{
+	foreach (System.Collections.Generic.KeyValuePair<int, Actor> kv in p.Buildings)
+	{
+		Actor a = kv.Value;
+		int pid = a.Player.ID;
+		int pid2 = a.Player.ID;
+		SyncBuilding sb = new SyncBuilding();
+		sb.buildingID = a.GetComponent<CreatorComponent>(ComponentType.CreatorComponent).BuildUnitID;
+		sb.pos = a.Transform.Position.ToMsgVector();
+		sb.index = kv.Key;
+		sb.group = pid2 | (pid << 2);
+		syncBuildings.Add(sb);
+	}
+	foreach (System.Collections.Generic.KeyValuePair<int, Actor> kv in p.ReinBuildings)
+	{
+		Actor a = kv.Value;
+		int pid = Battle.getReinforcementPlayerID(a.Player.ID);
+		int pid2 = a.Player.ID;
+		SyncBuilding sb = new SyncBuilding();
+		sb.buildingID = a.GetComponent<CreatorComponent>(ComponentType.CreatorComponent).BuildUnitID;
+		sb.pos = a.Transform.Position.ToMsgVector();
+		sb.index = kv.Key;
+		sb.group = pid2 | (pid << 2);
+		syncBuildings.Add(sb);
+	}
+}
+foreach (Player p in _battle.RightPlayers)
+{
+	foreach (System.Collections.Generic.KeyValuePair<int, Actor> kv in p.Buildings)
+	{
+		Actor a = kv.Value;
+		int pid = a.Player.ID;
+		int pid2 = a.Player.ID;
+		SyncBuilding sb = new SyncBuilding();
+		sb.buildingID = a.GetComponent<CreatorComponent>(ComponentType.CreatorComponent).BuildUnitID;
+		sb.pos = a.Transform.Position.ToMsgVector();
+		sb.index = kv.Key;
+		sb.group = pid2 | (pid << 2);
+		syncBuildings.Add(sb);
+	}
+	foreach (System.Collections.Generic.KeyValuePair<int, Actor> kv in p.ReinBuildings)
+	{
+		Actor a = kv.Value;
+		int pid = Battle.getReinforcementPlayerID(a.Player.ID);
+		int pid2 = a.Player.ID;
+		SyncBuilding sb = new SyncBuilding();
+		sb.buildingID = a.GetComponent<CreatorComponent>(ComponentType.CreatorComponent).BuildUnitID;
+		sb.pos = a.Transform.Position.ToMsgVector();
+		sb.index = kv.Key;
+		sb.group = pid2 | (pid << 2);
+		syncBuildings.Add(sb);
+	}
+}
+state.goldCount = localPlayer.MyGold;
+state.productivityCount = localPlayer.MyProductivity;
+state.frameCount = battle.FrameCount;
+System.Collections.Generic.List<int> cards = localPlayer.CurrentBuildingCards;
+for (int ci = 0; ci < cards.Count; ci++)
+{
+	state.card_list.Add(cards[ci]);
+}
+SkillComponent skillComp = localPlayer.GeneralSkillActor.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+foreach (System.Collections.Generic.KeyValuePair<int, SkillBase> kv in skillComp.UnitAllSkills)
+{
+	SkillData sd = new SkillData();
+	sd.id = kv.Key;
+	sd.cool_time = kv.Value.GetCurCD();
+	sd.args = kv.Value.SkillLevel + kv.Value.MagicBottonIndex * 10;
+	if (sd.id == 0xaae6e)
+	{
+		PridictionSkill ps = (PridictionSkill)kv.Value;
+		sd.args = ps.RemindCount + ps.PredictionIndex * 10;
+		sd.cool_time = ps.PredictionCD;
+	}
+	if (sd.id == 0xaae72)
+	{
+		UnionPridictionSkill ups = (UnionPridictionSkill)kv.Value;
+		sd.args = ups.RemindCount + ups.PredictionIndex * 10;
+		sd.cool_time = ups.PredictionCD;
+	}
+	if (sd.id == 0xaae63 || sd.id == 0xaae64)
+	{
+		sd.args = kv.Value.GetCastCount();
+	}
+	state.skill_list.Add(sd);
+}
+return state;
+//@@ 0xD34B38
+base.OnHitTarget(target);
+_hitedActors.Add(_currentTarget);
+int hitCount = _hitCount;
+int remaining = hitCount - 1;
+if (hitCount < 1)
+{
+	Arrived();
+	return;
+}
+_hitCount = remaining;
+if (remaining != _config.TargCount)
+{
+	if (_config.DamageLoss < 1.0f)
+	{
+		DamageSource.NormalReduce = DamageSource.NormalReduce * (1.0f - _config.DamageLoss);
+		DamageSource.A3_addtionAtkValue = DamageSource.A3_addtionAtkValue * (1.0f - _config.DamageLoss);
+		DamageSource.Damagetype = (eDamageType)2;
+	}
+}
+_candicates.Clear();
+DYLog.Log(string.Concat("当前弹射数为 ", (object)_hitCount));
+ChooseTarget.ChooseTargetHandler chooseHandler = ChooseTarget.ChooseDic[(eTargetType)4];
+chooseHandler(ref _candicates, _actor, 0, _config.TargRange);
+Compat.Sort(_candicates, new System.Comparison<Actor>(_003CFindNeastTarget_003Eb__5_0));
+if (_config.TargType != 1)
+{
+	int i = 0;
+	while (true)
+	{
+		if (_candicates.Count <= i)
+		{
+			Arrived();
+			return;
+		}
+		Actor cand = _candicates[i];
+		AttriComponent candAttri = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		float hideVal = candAttri.Get((AttriType)0x35);
+		float invVal = candAttri.Get((AttriType)0x33);
+		if (hideVal == 0.0f && invVal == 0.0f)
+		{
+			if (_actor != cand)
+			{
+				if (!_hitedActors.Contains(cand))
+				{
+					AttriComponent candAttri2 = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+					float immuneVal = candAttri2.Get((AttriType)0x34);
+					bool fireAtCand = false;
+					if ((int)immuneVal != 1)
+					{
+						fireAtCand = true;
+					}
+					else if (_config.AHarmType != 3)
+					{
+						if (_config.AHarmType != 7)
+						{
+							fireAtCand = true;
+						}
+					}
+					if (fireAtCand)
+					{
+						_caster.OnActorBulletChgTargetEvent(_actor.ActorID, cand.ActorID);
+						FireToTarget(cand, _caster);
+						return;
+					}
+				}
+			}
+			int count = _candicates.Count;
+			if (i != 0 && i == count - 1)
+			{
+				if (_config.TargType != 3)
+				{
+					_caster.OnActorBulletChgTargetEvent(_actor.ActorID, _candicates[1].ActorID);
+					FireToTarget(_candicates[1], _caster);
+					return;
+				}
+			}
+		}
+		i = i + 1;
+	}
+}
+if (_candicates.Count > 1)
+{
+	int tries = -1;
+	int idx;
+	int cnt;
+	do
+	{
+		Random random = _caster.Battle.random;
+		idx = random.Range(1, _candicates.Count);
+		Actor cand = _candicates[idx];
+		AttriComponent candAttri = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		float hideVal = candAttri.Get((AttriType)0x35);
+		float invVal = candAttri.Get((AttriType)0x33);
+		if (hideVal == 0.0f && invVal == 0.0f)
+		{
+			if (!_hitedActors.Contains(cand))
+			{
+				_caster.OnActorBulletChgTargetEvent(_actor.ActorID, cand.ActorID);
+				FireToTarget(cand, _caster);
+				return;
+			}
+		}
+		_candicates.RemoveAt(idx);
+		cnt = _candicates.Count;
+		if (cnt == 1)
+		{
+			break;
+		}
+		tries = tries + 1;
+	}
+	while (tries < 9);
+}
+Arrived();
+//@@ 0xD34D44
+_candicates.Clear();
+DYLog.Log(string.Concat("当前弹射数为 ", (object)_hitCount));
+ChooseTarget.ChooseTargetHandler chooseHandler = ChooseTarget.ChooseDic[(eTargetType)4];
+chooseHandler(ref _candicates, _actor, 0, _config.TargRange);
+Compat.Sort(_candicates, new System.Comparison<Actor>(_003CFindNeastTarget_003Eb__5_0));
+if (_config.TargType != 1)
+{
+	int i = 0;
+	while (true)
+	{
+		if (_candicates.Count <= i)
+		{
+			Arrived();
+			return;
+		}
+		Actor cand = _candicates[i];
+		AttriComponent candAttri = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		float hideVal = candAttri.Get((AttriType)0x35);
+		float invVal = candAttri.Get((AttriType)0x33);
+		if (hideVal == 0.0f && invVal == 0.0f)
+		{
+			if (_actor != cand)
+			{
+				if (!_hitedActors.Contains(cand))
+				{
+					AttriComponent candAttri2 = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+					float immuneVal = candAttri2.Get((AttriType)0x34);
+					bool fireAtCand = false;
+					if ((int)immuneVal != 1)
+					{
+						fireAtCand = true;
+					}
+					else if (_config.AHarmType != 3)
+					{
+						if (_config.AHarmType != 7)
+						{
+							fireAtCand = true;
+						}
+					}
+					if (fireAtCand)
+					{
+						_caster.OnActorBulletChgTargetEvent(_actor.ActorID, cand.ActorID);
+						FireToTarget(cand, _caster);
+						return;
+					}
+				}
+			}
+			int count = _candicates.Count;
+			if (i != 0 && i == count - 1)
+			{
+				if (_config.TargType != 3)
+				{
+					_caster.OnActorBulletChgTargetEvent(_actor.ActorID, _candicates[1].ActorID);
+					FireToTarget(_candicates[1], _caster);
+					return;
+				}
+			}
+		}
+		i = i + 1;
+	}
+}
+if (_candicates.Count > 1)
+{
+	int tries = -1;
+	int idx;
+	int cnt;
+	do
+	{
+		Random random = _caster.Battle.random;
+		idx = random.Range(1, _candicates.Count);
+		Actor cand = _candicates[idx];
+		AttriComponent candAttri = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		float hideVal = candAttri.Get((AttriType)0x35);
+		float invVal = candAttri.Get((AttriType)0x33);
+		if (hideVal == 0.0f && invVal == 0.0f)
+		{
+			if (!_hitedActors.Contains(cand))
+			{
+				_caster.OnActorBulletChgTargetEvent(_actor.ActorID, cand.ActorID);
+				FireToTarget(cand, _caster);
+				return;
+			}
+		}
+		_candicates.RemoveAt(idx);
+		cnt = _candicates.Count;
+		if (cnt == 1)
+		{
+			break;
+		}
+		tries = tries + 1;
+	}
+	while (tries < 9);
+}
+Arrived();

@@ -358,7 +358,6 @@ public class SkillBase
 	// RVA 0x112A2D4
 	protected virtual bool checkCouldCast()
 	{
-		// PORT-CHECK: decompiled output lost the loop bounds and several break targets; loops reconstructed from the shapes of the sibling cases
 		_003C_003Ec__DisplayClass51_0 closure = new _003C_003Ec__DisplayClass51_0();
 		if (_skillTargetList.Count == 0)
 		{
@@ -491,39 +490,44 @@ public class SkillBase
 					break;
 				}
 				case 6:
+					detailOk = closure.triCon.CheckNumber[0] <= (float)_skillTargetList.Count;
+					break;
+				case 7:
 				{
-					// PORT-CHECK: first-iteration actor in the pseudo-C is an uninitialised var (owner); loop exit/true-break reconstructed (any matching target -> true)
-					List<Actor> targets6 = _owner.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent).Targets;
-					for (int i6 = 0; i6 < targets6.Count; i6++)
+					// loop exhausted -> true; a matching target leaves the switch with false
+					List<Actor> targets7 = _owner.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent).Targets;
+					bool noneMatched = true;
+					for (int i7 = 0; i7 < targets7.Count; i7++)
 					{
-						Vector3 d6 = _owner.Transform.Position - targets6[i6].Transform.Position;
-						float dist6 = d6.Length();
-						int con6 = closure.triCon.CheckCon[0];
-						if (con6 == 1)
+						Vector3 d7 = _owner.Transform.Position - targets7[i7].Transform.Position;
+						float dist7 = d7.Length();
+						int con7 = closure.triCon.CheckCon[0];
+						if (con7 == 1)
 						{
-							if (closure.triCon.CheckNumber[0] <= dist6)
+							if (closure.triCon.CheckNumber[0] <= dist7)
 							{
-								detailOk = true;
+								noneMatched = false;
 								break;
 							}
 						}
-						else if (con6 == 0)
+						else if (con7 == 0)
 						{
-							if (dist6 == closure.triCon.CheckNumber[0])
+							if (dist7 == closure.triCon.CheckNumber[0])
 							{
-								detailOk = true;
+								noneMatched = false;
 								break;
 							}
 						}
-						else if (con6 == -1)
+						else if (con7 == -1)
 						{
-							if (dist6 <= closure.triCon.CheckNumber[0])
+							if (dist7 <= closure.triCon.CheckNumber[0])
 							{
-								detailOk = true;
+								noneMatched = false;
 								break;
 							}
 						}
 					}
+					detailOk = noneMatched;
 					break;
 				}
 				case 8:
@@ -630,7 +634,6 @@ public class SkillBase
 		}
 		if (((uint)tt & 0xfffffffe) != 8)
 		{
-			// PORT-CHECK: loop condition lost in pseudo-C; assumed i < Count with unconditional i++ (no i-- after RemoveAt)
 			for (int i = 0; i < _skillTargetList.Count; i++)
 			{
 				if (_skillTargetList[i].Dead)
@@ -643,7 +646,6 @@ public class SkillBase
 		{
 			for (int i = 0; i < _skillTargetList.Count; i++)
 			{
-				// PORT-CHECK: inner loop bound lost; assumed j < RuneBuffId.Length
 				for (int j = 0; j < _data.RuneBuffId.Length; j++)
 				{
 					BuffComponent buffComp = _skillTargetList[i].GetComponent<BuffComponent>(ComponentType.BuffComponent);
@@ -700,7 +702,6 @@ public class SkillBase
 				BuffComponent buff = target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
 				if (buff != null)
 				{
-					// PORT-CHECK: dictionary var is uninitialised in pseudo-C; BuffCount (same field CheckKickBuff reads) assumed; loop bound assumed RejectBuff.Length
 					for (int i = 0; i < con.RejectBuff.Length; i++)
 					{
 						int cnt = buff.BuffCount.GetValue<int, int>(con.RejectBuff[i], 0);

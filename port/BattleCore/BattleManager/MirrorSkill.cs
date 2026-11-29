@@ -16,7 +16,6 @@ public class MirrorSkill : SkillBase
 	private void Mirror(Actor owner, List<Actor> targets, DataSkill skillData)
 	{
 		DYLog.Log("施放恶魔分身技能 " + skillData.Name);
-		// PORT-CHECK: loop conditions were lost in the pseudo-C; read as u < SummonID.Length and i < SummonCount[u]
 		for (int miU = 0; miU < skillData.SummonID.Length; miU++)
 		{
 			for (int miI = 0; miI < skillData.SummonCount[miU]; miI++)

@@ -17,7 +17,6 @@ public class ExtinctionSkill : SkillBase
 	// RVA 0x10F1650
 	private void Extinction(List<Actor> targets, DataSkill skillData)
 	{
-		// PORT-CHECK: loop condition was dropped by the decompiler; read as i < targets.Count (Count is fetched at the loop head)
 		for (int i = 0; i < targets.Count; i++)
 		{
 			BuffComponent targetBuff = targets[i].GetComponent<BuffComponent>(ComponentType.BuffComponent);

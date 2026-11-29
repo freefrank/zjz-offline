@@ -1706,8 +1706,6 @@ public class Battle
 	// RVA 0xC062E8
 	public void SellBuilding(int placementIndex, int playerID, bool isAllPrice = false)
 	{
-		// PORT-CHECK: Ghidra lost three conditions here; they were recovered from the arm64 disassembly:
-		//   (1) TryGetValue(placementIndex) false -> RefreshIdleFlag + return, (2) isAllPrice branch, (3) Price != GetRefundPrice() branch.
 		Player ply = null;
 		Actor actor = null;
 		if (!_allPlayers.TryGetValue(playerID, out ply))
@@ -1901,7 +1899,6 @@ public class Battle
 	// RVA 0xC07324
 	public void UpgradeStructure(int placementIndex, int upgradeIndex, int playerID)
 	{
-		// PORT-CHECK: the "Upgrade.Length <= upgradeIndex -> RefreshIdleFlag" test was dropped by Ghidra; recovered from the disassembly.
 		Player ply = null;
 		Actor actor = null;
 		if (!_allPlayers.TryGetValue(playerID, out ply))
@@ -3294,14 +3291,21 @@ public class Battle
 			if (_allPlayers.ContainsKey(_leftGOWIndex))
 			{
 				Player nextPlayer = _allPlayers[_leftGOWIndex];
-				int godID = nextPlayer.GodID;
-				_leftGOW = AddActor(ActorType.GodOfWar, _leftCenterPos, _leftGOW.Player, godID, 2, CreateActorType.Normal);
-				AttriComponent attri = _leftGOW.GetComponent<AttriComponent>(ComponentType.AttriComponent);
-				if (attri != null)
+				if (nextPlayer.IsDummy)
 				{
-					attri.Set((AttriType)0x4c, (float)_leftGOWIndex);
+					hasNext = false;
 				}
-				hasNext = true;
+				else
+				{
+					int godID = nextPlayer.GodID;
+					_leftGOW = AddActor(ActorType.GodOfWar, _leftCenterPos, _leftGOW.Player, godID, 2, CreateActorType.Normal);
+					AttriComponent attri = _leftGOW.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+					if (attri != null)
+					{
+						attri.Set((AttriType)0x4c, (float)_leftGOWIndex);
+					}
+					hasNext = true;
+				}
 			}
 			else
 			{
@@ -3330,7 +3334,6 @@ public class Battle
 			}
 			_winner = 2;
 		}
-		// PORT-CHECK: the decompiled text lost the test of the right branch (only the call to _rightGOW.Dead remains, its result overwritten); read as else-if (_rightGOW.Dead), mirroring the left branch
 		else if (_rightGOW.Dead)
 		{
 			if (_allPlayers.ContainsKey(_rightGOWIndex))
@@ -3351,14 +3354,21 @@ public class Battle
 			if (_allPlayers.ContainsKey(_rightGOWIndex))
 			{
 				Player nextPlayer = _allPlayers[_rightGOWIndex];
-				int godID = nextPlayer.GodID;
-				_rightGOW = AddActor(ActorType.GodOfWar, _rightCenterPos, _rightGOW.Player, godID, 2, CreateActorType.Normal);
-				AttriComponent attri = _rightGOW.GetComponent<AttriComponent>(ComponentType.AttriComponent);
-				if (attri != null)
+				if (nextPlayer.IsDummy)
 				{
-					attri.Set((AttriType)0x4c, (float)_rightGOWIndex);
+					hasNext = false;
 				}
-				hasNext = true;
+				else
+				{
+					int godID = nextPlayer.GodID;
+					_rightGOW = AddActor(ActorType.GodOfWar, _rightCenterPos, _rightGOW.Player, godID, 2, CreateActorType.Normal);
+					AttriComponent attri = _rightGOW.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+					if (attri != null)
+					{
+						attri.Set((AttriType)0x4c, (float)_rightGOWIndex);
+					}
+					hasNext = true;
+				}
 			}
 			else
 			{

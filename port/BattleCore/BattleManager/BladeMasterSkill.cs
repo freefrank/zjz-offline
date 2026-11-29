@@ -20,7 +20,6 @@ public class BladeMasterSkill : SkillBase
 		Player player = owner.Player;
 		Actor summon = battle.AddActor(ActorType.Creature, pos, player, _data.SummonID[0], owner.MyBattleLine, CreateActorType.Normal);
 		AttriComponent summonAttri = summon.GetComponent<AttriComponent>(ComponentType.AttriComponent);
-		// PORT-CHECK: loop exit was dropped by the decompiler; read as i < ChangeAttriId.Length (max_length was loaded in the body)
 		for (int i = 0; i < _data.ChangeAttriId.Length; i++)
 		{
 			summonAttri.Set((AttriType)_data.ChangeAttriId[i], _data.ChangeAttriNum[i]);

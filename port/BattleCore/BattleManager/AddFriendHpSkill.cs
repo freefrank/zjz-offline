@@ -23,7 +23,6 @@ public class AddFriendHpSkill : SkillBase
 		{
 			Actor best = null;
 			int bestMissing = 0;
-			// PORT-CHECK: loop bound lost in pseudo-C; read as index < FriendList.Count
 			for (int index = 0; index < entry.FriendList.Count; index++)
 			{
 				if (entry.FriendList[index] != null)

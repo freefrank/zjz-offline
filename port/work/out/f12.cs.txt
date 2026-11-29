@@ -1,0 +1,644 @@
+//@@ 0x1134014
+NeighbourComponent ssNeighbour = owner.GetComponent<NeighbourComponent>((ComponentType)1);
+List<Actor> ssAllies = ssNeighbour.Allies;
+int ssCount = 0;
+for (int ssIndex = 0; ssIndex < ssAllies.Count; ssIndex++)
+{
+	Actor ssAlly = ssAllies[ssIndex];
+	if (0f < _triggerCondition.CheckRange && CheckInRange(ssAlly))
+	{
+		AttriComponent ssAllyAttri = ssAlly.GetComponent<AttriComponent>((ComponentType)7);
+		float ssMark = ssAllyAttri.Get((AttriType)0x1c);
+		if ((int)ssMark == 0x5ad)
+		{
+			ssCount = ssCount + 1;
+		}
+	}
+}
+if (3 < ssCount)
+{
+	ssCount = 4;
+}
+AttriComponent ssAttri = _owner.GetComponent<AttriComponent>((ComponentType)7);
+for (int ssI = 0; ssI < skillData.ChangeAttriId.Length; ssI++)
+{
+	int ssAttriId = skillData.ChangeAttriId[ssI];
+	float ssAttriNum = skillData.ChangeAttriNum[ssI];
+	ssAttri.Add((AttriType)ssAttriId, ssAttriNum * (float)ssCount);
+}
+MsgDef.SyncEvent ssEvent = new MsgDef.SyncEvent();
+ssEvent.eventType = 5;
+ssEvent.id = owner.ActorID;
+ssEvent.iArg1 = 0x36;
+ssEvent.fArg2 = ssAttri.Get((AttriType)0x36);
+_owner.Battle.SyncSystem.PushBattleEvent(ssEvent);
+float ssAfter = ssAttri.Get((AttriType)skillData.ChangeAttriId[0]);
+DYLog.Log("属性改变后:" + Compat.F2S(ssAfter));
+//@@ 0xBEF310
+_skillTargetList.Clear();
+SkillComponent skillComp = _owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+SkillBase entry;
+// PORT-CHECK: the pseudo-C reads a Dictionary<int, X> at SkillComponent+0x40 and an X.List<Actor> at X+0x10; read as UnitAllSkills / SkillBase.FriendList (first-declared fields)
+if (skillComp.UnitAllSkills.TryGetValue((int)_data.SpecialValue, out entry))
+{
+	Actor best = null;
+	int bestMissing = 0;
+	for (int index = 0; index < entry.FriendList.Count; index++)
+	{
+		if (entry.FriendList[index] != null)
+		{
+			if (!entry.FriendList[index].Dead)
+			{
+				Actor cand = entry.FriendList[index];
+				AttriComponent ca = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+				float cur = ca.Get((AttriType)1);
+				float max = ca.Get((AttriType)2);
+				if (CheckAttri(entry.FriendList[index], _data.AttriId, _data.CheckCon, _data.AttriValue) && bestMissing <= (int)(max - cur))
+				{
+					best = entry.FriendList[index];
+					bestMissing = (int)(max - cur);
+				}
+			}
+		}
+	}
+	if (best != null)
+	{
+		_skillTargetList.Add(best);
+	}
+}
+//@@ 0xD63EF8
+DYLog.Log("气功");
+float perTarget = _data.AHarmValue;
+float quotient = perTarget / (float)targets.Count;
+float harm;
+if (_data.SpecialValue <= quotient)
+{
+	harm = _data.AHarmValue / (float)targets.Count;
+}
+else
+{
+	harm = _data.SpecialValue;
+}
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor target = targets[index];
+	DamageSource source = new DamageSource(owner, 1.0f, (eDamageType)2);
+	source.A3_addtionAtkValue = harm;
+	source.A4_addtionAtkType = (eAttackType)_data.AHarmType;
+	source.A1_baseAtkValue = 0f;
+	source.EffectID = _data.EffectTarget;
+	target.OnActorUnderAttackEvent(source);
+}
+//@@ 0x1134464
+DYLog.Log("直击英雄");
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor target = targets[index];
+	if (target != null && !target.Dead)
+	{
+		float attri10 = target.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)10);
+		BuffComponent buffComp = target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+		int buffId;
+		if (attri10 == 1.0f)
+		{
+			buffId = skillData.BuffId[0];
+		}
+		else
+		{
+			buffId = skillData.BuffId[1];
+		}
+		buffComp.AddBuff(_owner, buffId, 0f);
+		if ((int)skillData.AHarmValue != 0)
+		{
+			DamageSource ds = new DamageSource(_owner, 1.0f, (eDamageType)2);
+			ds.A3_addtionAtkValue = skillData.AHarmValue;
+			ds.A4_addtionAtkType = (eAttackType)skillData.AHarmType;
+			ds.A1_baseAtkValue = 0f;
+			target.OnActorUnderAttackEvent(ds);
+		}
+		if (skillData.EffectTarget != 0)
+		{
+			int actorID = target.ActorID;
+			int effectID = skillData.EffectTarget;
+			Vector3 pos = target.Transform.Position;
+			target.OnActorCreateEffectEvent(actorID, effectID, pos, 0f);
+		}
+	}
+}
+//@@ 0xD4B62C
+DYLog.Log("施放恶魔分身技能 " + skillData.Name);
+for (int miU = 0; miU < skillData.SummonID.Length; miU++)
+{
+	for (int miI = 0; miI < skillData.SummonCount[miU]; miI++)
+	{
+		Vector3 miPos = owner.Transform.Position;
+		int miRx = owner.Battle.random.Range(-1, 1);
+		int miRz = owner.Battle.random.Range(-1, 1);
+		// PORT-CHECK: rt_da5bb8(x, 0, z, &v) read as the Vector3(x, y, z) constructor
+		Vector3 miOff = new Vector3((float)miRx, 0f, (float)miRz);
+		miPos = miPos + miOff;
+		Actor miActor = owner.Battle.AddActor((ActorType)0, miPos, owner.Player, skillData.SummonID[miU], owner.MyBattleLine, (CreateActorType)0);
+		owner.OnActorCreateEffectEvent(miActor.ActorID, skillData.EffectMe, miPos, 0f);
+		AttriComponent miNew = miActor.GetComponent<AttriComponent>((ComponentType)7);
+		AttriComponent miSrc = owner.GetComponent<AttriComponent>((ComponentType)7);
+		miNew.Set((AttriType)1, miSrc.Get((AttriType)1));
+		miNew.Set((AttriType)7, miSrc.Get((AttriType)7) * 0.5f);
+		miNew.Set((AttriType)8, miSrc.Get((AttriType)8) * 0.5f);
+		miNew.Set((AttriType)0x37, 2f);
+	}
+}
+//@@ 0xDA5760
+DYLog.Log("分出3个净魂技能 " + skillData.Name);
+for (int tsU = 0; tsU < skillData.SummonID.Length; tsU++)
+{
+	for (int tsI = 0; tsI < skillData.SummonCount[tsU]; tsI++)
+	{
+		Vector3 tsCur = owner.Transform.Position;
+		float tsX = tsCur.X;
+		float tsY = tsCur.Y;
+		float tsZ = tsCur.Z;
+		int tsRx = owner.Battle.random.Range(-1, 1);
+		int tsRz = owner.Battle.random.Range(-1, 1);
+		Vector3 tsPos = new Vector3(tsX + (float)tsRx, tsY + 0f, tsZ + (float)tsRz);
+		Actor tsActor = owner.Battle.AddActor((ActorType)0, tsPos, owner.Player, skillData.SummonID[tsU], owner.MyBattleLine, (CreateActorType)0);
+		AttriComponent tsNew = tsActor.GetComponent<AttriComponent>((ComponentType)7);
+		AttriComponent tsSrc = owner.GetComponent<AttriComponent>((ComponentType)7);
+		float tsHp = tsSrc.Get((AttriType)7);
+		tsNew.Set((AttriType)7, (tsHp * skillData.SpecialValue) / 100f);
+		float tsAtk = tsSrc.Get((AttriType)8);
+		tsNew.Set((AttriType)8, (tsAtk * skillData.SpecialValue) / 100f);
+		tsNew.Set((AttriType)skillData.ChangeAttriId[0], skillData.ChangeAttriNum[0]);
+	}
+}
+//@@ 0x10FAAD8
+Actor msFirst = targets[0];
+if (!msFirst.Dead)
+{
+	for (int msI = 0; msI < _data.SummonCount[0]; msI++)
+	{
+		Battle msBattle = owner.Battle;
+		int msType = _data.SummonType;
+		Vector3 msPos = targets[0].Transform.Position;
+		Player msPlayer = owner.Player;
+		int msDataID = _data.SummonID[0];
+		int msLine = owner.MyBattleLine;
+		Actor msActor = msBattle.AddActor((ActorType)msType, msPos, msPlayer, msDataID, msLine, (CreateActorType)0);
+		if (msActor == null)
+		{
+			return;
+		}
+		if (_data.SummonSkill[0] != 0)
+		{
+			SkillComponent msSkills = msActor.GetComponent<SkillComponent>((ComponentType)5);
+			msSkills.AddSkills(_data.SummonSkill);
+		}
+		AttriComponent msAttri = msActor.GetComponent<AttriComponent>((ComponentType)7);
+		msAttri.Set((AttriType)0x36, _data.SummonPosition[0]);
+		if ((int)_data.SpecialValue != 0)
+		{
+			int msActorID = msActor.ActorID;
+			float msEffect = _data.SpecialValue;
+			Vector3 msEffPos = msActor.Transform.Position;
+			msActor.OnActorCreateEffectEvent(msActorID, (int)msEffect, msEffPos, 0f);
+		}
+	}
+}
+//@@ 0xBFA600
+DYLog.Log("邪能风暴");
+AttriComponent ownerAttri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor target = targets[index];
+	if (target != null && !target.Dead)
+	{
+		DamageSource ds = new DamageSource(owner, 1.0f, (eDamageType)2);
+		float special = skillData.SpecialValue;
+		float baseAtk = ds.A1_baseAtkValue;
+		ds.A3_addtionAtkValue = (special * baseAtk) / 100.0f;
+		float atkType = ownerAttri.Get((AttriType)0x3e);
+		ds.A4_addtionAtkType = (eAttackType)(int)atkType;
+		ds.A1_baseAtkValue = 0f;
+		if (skillData.BuffId[0] != 0)
+		{
+			for (int i = 0; i < skillData.BuffId.Length; i++)
+			{
+				target.GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, skillData.BuffId[i], 0f);
+			}
+		}
+		ds.EffectID = skillData.EffectTarget;
+		target.OnActorUnderAttackEvent(ds);
+	}
+}
+//@@ 0xD54A50
+DYLog.Log("冲冲冲。。。。");
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor target = targets[index];
+	for (int i = 0; i < skillData.BuffId.Length; i++)
+	{
+		target.GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, skillData.BuffId[i], 0f);
+	}
+	if (skillData.EffectTarget != 0)
+	{
+		int actorID = target.ActorID;
+		int effectID = skillData.EffectTarget;
+		Vector3 pos = target.Transform.Position;
+		target.OnActorCreateEffectEvent(actorID, effectID, pos, 0f);
+	}
+	target.GetComponent<AttackComponent>(ComponentType.AttackComponent).SetTarget(null);
+	target.GetComponent<AIComponent>(ComponentType.AIComponent).FSM.SetActiveState(typeof(IdleState));
+}
+//@@ 0x10F5060
+DataUnit unit = DataBaseConfig<UnitConfig>.Instance.GetData(id);
+float hpV = unit.HP;
+int dmgMin = unit.DmgMin;
+int dmgMax = unit.DmgMax;
+SetRawData((AttriType)1, hpV);
+SetRawData((AttriType)2, hpV);
+SetRawData((AttriType)4, (float)unit.ManaO);
+SetRawData((AttriType)5, (float)unit.ManaN);
+SetRawData((AttriType)3, unit.RegenHP);
+SetRawData((AttriType)6, unit.RegenMana);
+SetRawData((AttriType)7, (float)dmgMin);
+SetRawData((AttriType)8, (float)dmgMax);
+SetRawData((AttriType)9, unit.AtkCool);
+SetRawData((AttriType)0x6d, 0f);
+SetRawData((AttriType)10, (float)unit.WeaponType);
+SetRawData((AttriType)0xd, unit.RangeN * 0.01f);
+SetRawData((AttriType)0xe, 0f);
+SetRawData((AttriType)0xf, 150.0f);
+SetRawData((AttriType)0x11, unit.MoveSpeed);
+SetRawData((AttriType)0x12, (float)unit.DefNum);
+SetRawData((AttriType)0x13, (float)unit.DefType);
+SetRawData((AttriType)0x15, 0f);
+SetRawData((AttriType)0x14, (float)unit.UnitType);
+SetRawData((AttriType)0x3f, (float)unit.UnitSpType);
+SetRawData((AttriType)0x1c, (float)unit.ID);
+SetRawData((AttriType)0x65, 100.0f);
+SetRawData((AttriType)0x3e, (float)unit.AtkType);
+int aliveTime = unit.AliveTime;
+float aliveF = 3600.0f;
+if (aliveTime != 0)
+{
+	aliveF = (float)aliveTime;
+}
+SetRawData((AttriType)0x36, aliveF);
+SetRawData((AttriType)0x37, 1.0f);
+SetRawData((AttriType)0x38, -1.0f);
+SetRawData((AttriType)0x39, 0f);
+SetRawData((AttriType)0x47, 0f);
+SetRawData((AttriType)0x28, 1.0f);
+SetRawData((AttriType)0xa0, 0f);
+for (int i = 0; i < _rawData.Length; i++)
+{
+	_attriData[i] = _rawData[i];
+}
+//@@ 0xDA7994
+if (_needMove)
+{
+	if (_currentTarget != null)
+	{
+		int targetLine = _currentTarget.MyBattleLine;
+		int casterLine = _caster.MyBattleLine;
+		if (targetLine == casterLine)
+		{
+			Vector3 tp = _currentTarget.Transform.Position;
+			float impactY = _impactY;
+			Vector3 up = Vector3.Up;
+			_nextPosition.X = tp.X + impactY * up.X;
+			_nextPosition.Y = tp.Y + impactY * up.Y;
+			_nextPosition.Z = tp.Z + impactY * up.Z;
+		}
+	}
+	_movement.SetDestination(_nextPosition);
+	// PORT-CHECK: Y/Z of the Step() result are lost in the decompile (struct returned in s0-s2); same shape as TargetedProjectile.Update, which stores the whole result through set_Position
+	Transform.Position = _movement.Step(deltaTime);
+	List<Actor> hit = CheckTarget();
+	if (0 < hit.Count)
+	{
+		for (int index = 0; index < hit.Count; index++)
+		{
+			Actor a = hit[index];
+			if (!_harmedActorIDs.Contains(a.ActorID))
+			{
+				_harmedActorIDs.Add(a.ActorID);
+				OnHitTarget(a);
+			}
+		}
+	}
+	Vector3 diff = Transform.Position - _nextPosition;
+	float dist = diff.Length();
+	if (dist <= 0.001f)
+	{
+		_needMove = false;
+		OnHitTarget(_currentTarget);
+	}
+}
+//@@ 0x10F6ADC
+List<Actor> targets = _skillTargetList;
+Actor caster = _owner;
+DataSkill data = _data;
+_castCount = _castCount + 1;
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor target = targets[index];
+	target.GetComponent<BuffComponent>(ComponentType.BuffComponent).AddAureoleBuff(caster, data.BuffId[0], data.TargetRange, 0.0f);
+	DamageSource ds = new DamageSource(caster, 1.0f, (eDamageType)2);
+	AttriComponent attri = caster.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	float harm = data.AHarmValue;
+	float add = attri.Get((AttriType)0x29);
+	float v = harm + add;
+	ds.A3_addtionAtkValue = v;
+	if (20.0f < v)
+	{
+		ds.A3_addtionAtkValue = 20.0f;
+	}
+	ds.A4_addtionAtkType = (eAttackType)data.AHarmType;
+	ds.A1_baseAtkValue = 0.0f;
+	target.OnActorUnderAttackEvent(ds);
+}
+//@@ 0x10F6AF4
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor target = targets[index];
+	target.GetComponent<BuffComponent>(ComponentType.BuffComponent).AddAureoleBuff(owner, skillData.BuffId[0], skillData.TargetRange, 0.0f);
+	DamageSource ds = new DamageSource(owner, 1.0f, (eDamageType)2);
+	AttriComponent attri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	float harm = skillData.AHarmValue;
+	float add = attri.Get((AttriType)0x29);
+	float v = harm + add;
+	ds.A3_addtionAtkValue = v;
+	if (20.0f < v)
+	{
+		ds.A3_addtionAtkValue = 20.0f;
+	}
+	ds.A4_addtionAtkType = (eAttackType)skillData.AHarmType;
+	ds.A1_baseAtkValue = 0.0f;
+	target.OnActorUnderAttackEvent(ds);
+}
+//@@ 0x10F2E98
+Actor owner = _owner;
+DataSkill data = _data;
+_castCount = _castCount + 1;
+for (int i = 0; i < data.SummonID.Length; i++)
+{
+	for (int j = 0; j < data.SummonCount[i]; j++)
+	{
+		Vector3 pos = owner.Transform.Position;
+		Battle battle = owner.Battle;
+		Player player = owner.Player;
+		int dataID = data.SummonID[i];
+		int battleLine = owner.MyBattleLine;
+		Actor friend = battle.AddActor((ActorType)0, pos, player, dataID, battleLine, (CreateActorType)0);
+		AttriComponent attri = friend.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		int ownerId = owner.ActorID;
+		attri.Set((AttriType)0x53, (float)ownerId);
+		FriendList.Add(friend);
+	}
+	if (data.EffectMe != 0)
+	{
+		int ownerId2 = owner.ActorID;
+		int effectMe = data.EffectMe;
+		Vector3 effPos = owner.Transform.Position;
+		owner.OnActorCreateEffectEvent(ownerId2, effectMe, effPos, 0.0f);
+	}
+}
+//@@ 0x10F2EB0
+for (int i = 0; i < skillData.SummonID.Length; i++)
+{
+	for (int j = 0; j < skillData.SummonCount[i]; j++)
+	{
+		Vector3 pos = owner.Transform.Position;
+		Battle battle = owner.Battle;
+		Player player = owner.Player;
+		int dataID = skillData.SummonID[i];
+		int battleLine = owner.MyBattleLine;
+		Actor friend = battle.AddActor((ActorType)0, pos, player, dataID, battleLine, (CreateActorType)0);
+		AttriComponent attri = friend.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		int ownerId = owner.ActorID;
+		attri.Set((AttriType)0x53, (float)ownerId);
+		FriendList.Add(friend);
+	}
+	if (skillData.EffectMe != 0)
+	{
+		int ownerId2 = owner.ActorID;
+		int effectMe = skillData.EffectMe;
+		Vector3 effPos = owner.Transform.Position;
+		owner.OnActorCreateEffectEvent(ownerId2, effectMe, effPos, 0.0f);
+	}
+}
+//@@ 0xDA8F98
+// AddTimer count is (int)DataSkill.AHarmRange (field at 0xD4).
+_003C_003Ec__DisplayClass1_0 locals = new _003C_003Ec__DisplayClass1_0();
+locals.skillData = skillData;
+locals.owner = owner;
+DYLog.Log("就为了爽几秒。。。。");
+int index = 0;
+while (index < targets.Count)
+{
+	_003C_003Ec__DisplayClass1_1 locals1 = new _003C_003Ec__DisplayClass1_1();
+	locals1.CS_0024_003C_003E8__locals1 = locals;
+	locals1.aTarget = targets[index];
+	for (int i = 0; i < locals1.CS_0024_003C_003E8__locals1.skillData.BuffId.Length; i++)
+	{
+		BuffComponent buffComp = locals1.aTarget.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+		buffComp.AddBuff(locals1.CS_0024_003C_003E8__locals1.owner, locals1.CS_0024_003C_003E8__locals1.skillData.BuffId[i], 0.0f);
+	}
+	float count = locals1.CS_0024_003C_003E8__locals1.skillData.AHarmRange;
+	OnTime task = new OnTime(locals1._003CUnholyFrenzy_003Eb__0);
+	locals1.aTarget.AddTimer(1.0f, (int)count, task);
+	if (locals1.CS_0024_003C_003E8__locals1.skillData.EffectTarget != 0)
+	{
+		int targetId = locals1.aTarget.ActorID;
+		int effectId = locals1.CS_0024_003C_003E8__locals1.skillData.EffectTarget;
+		Vector3 effPos = locals1.aTarget.Transform.Position;
+		locals1.aTarget.OnActorCreateEffectEvent(targetId, effectId, effPos, 0.0f);
+	}
+	index = index + 1;
+}
+//@@ 0xBEF0DC
+BuffComponent aaBuffComp = owner.GetComponent<BuffComponent>((ComponentType)6);
+uint aaId = (uint)skillData.BuffId[0];
+DataBuff aaConfig = BuffConfig.Instance.GetData((int)aaId);
+int aaCount = aaBuffComp.BuffCount.GetValue((int)aaId, 0);
+// PORT-CHECK: the original reads the BuffComponent's own _actor field (ActorComponent._actor, protected); it is the actor the component was fetched from, i.e. owner
+if ((int)owner.ActorType == 5)
+{
+	if (aaConfig.ActiveToGod == 0f)
+	{
+		return;
+	}
+}
+if (aaCount < aaConfig.MaxCount)
+{
+	int aaActorID = owner.ActorID;
+	DYLog.Log(aaActorID.ToString() + "添加buff: " + aaConfig.Name);
+	BuffBase aaBuff = BuffFactory.CreateBuff(owner, owner, aaConfig, 0f);
+	aaBuffComp.BuffList.Add(aaBuff);
+	aaBuffComp.BuffCount.AddOrReplace((int)aaId, aaCount + 1);
+}
+else if (aaConfig.NoRefresh == false)
+{
+	// The original touches (WeakReference-typed) offsets +0x14 and +0x18 of BuffBase = _totalTimer and _id.
+	for (int aaIndex = 0; aaIndex < aaBuffComp.BuffList.Count; aaIndex++)
+	{
+		BuffBase aaItem = aaBuffComp.BuffList[aaIndex];
+		if ((uint)aaItem.ID == aaId)
+		{
+			aaItem._totalTimer = 0f;
+			if (0 < aaConfig.BuffAtkCount)
+			{
+				AttriComponent aaAttri = owner.GetComponent<AttriComponent>((ComponentType)7);
+				aaAttri.Set((AttriType)0x38, 0f);
+			}
+		}
+	}
+}
+//@@ 0x10F7E5C
+if ((int)_attriComponent.Get((AttriType)0x4b) == 1)
+{
+	return;
+}
+if ((int)_attriComponent.Get((AttriType)0x3c) == 1)
+{
+	return;
+}
+if ((int)_attriComponent.Get((AttriType)0x35) == 1)
+{
+	return;
+}
+if ((int)_attriComponent.Get((AttriType)0x46) == 1)
+{
+	return;
+}
+System.Type nextType = null;
+if (_fsm.Owner.MyBattleLine != 2)
+{
+	if ((int)_attriComponent.Get((AttriType)0x3f) != 4)
+	{
+		IArea area = _fsm.Owner.Player.Target.TeleportArea;
+		Vector3 selfPos = _fsm.Owner.Transform.Position;
+		if (area.IsInArea(selfPos))
+		{
+			_fsm.Owner.OnActorBreakout();
+			nextType = typeof(IdleState);
+		}
+	}
+}
+if (nextType == null)
+{
+	Actor target = _attackComponent.Target;
+	bool needSense;
+	if (target == null || target.Dead)
+	{
+		needSense = true;
+	}
+	else
+	{
+		needSense = target.MyBattleLine != _fsm.Owner.MyBattleLine || (int)target.ActorType == 5;
+	}
+	if (needSense)
+	{
+		target = _attackComponent.CanSenseTarget(null);
+	}
+	if (target != null)
+	{
+		if (_attackComponent.IsInAttackRange(target))
+		{
+			if (_attackComponent.CanAttack(target))
+			{
+				_attackComponent.SetTarget(target);
+				_fsm.SetActiveState(typeof(AttackState));
+			}
+			// inlined TransformComponent.LookAt(target.Transform)
+			_fsm.Owner.Transform.LookAt(target.Transform);
+			return;
+		}
+	}
+	if (_attriComponent.Get((AttriType)0x11) == 0f)
+	{
+		return;
+	}
+	nextType = typeof(MoveState);
+}
+FSMState state;
+if (_fsm.StateDict.TryGetValue(nextType, out state))
+{
+	_fsm.SetActiveState(state);
+}
+//@@ 0x1123C70
+DYLog.Log("范围伤害击中敌人ID " + target.ActorID.ToString());
+float rhArea = _config.Qarea;
+ChooseTarget.ChooseTargetHandler rhChoose = ChooseTarget.ChooseDic[(eTargetType)5];
+Actor rhSelf = _actor;
+rhChoose(ref candidates, rhSelf, 99, rhArea);
+for (int rhIndex = 0; rhIndex < candidates.Count; rhIndex++)
+{
+	Actor rhCand = candidates[rhIndex];
+	if (_config.buffID[0] != 0)
+	{
+		BuffComponent rhBuff = rhCand.GetComponent<BuffComponent>((ComponentType)6);
+		for (int rhB = 0; rhB < Config.buffID.Length; rhB++)
+		{
+			rhBuff.AddBuff(_caster, Config.buffID[rhB], 0f);
+		}
+	}
+	Vector3 rhDiff = target.Transform.Position - rhCand.Transform.Position;
+	// PORT-CHECK: rt_da6824(&diff, 0) read as Vector3.Length(), as in the other batches
+	float rhDist = rhDiff.Length();
+	DamageSource rhOld = _damageSource;
+	Actor rhAtker = rhOld.Atker;
+	float rhReduce = rhOld.NormalReduce;
+	eDamageType rhType = _damageSource.Damagetype;
+	DamageSource rhSource = new DamageSource(rhAtker, rhReduce, rhType);
+	AttriComponent rhAttri = rhCand.GetComponent<AttriComponent>((ComponentType)7);
+	float rhArmor = rhAttri.Get((AttriType)0x34);
+	eAttackType rhBaseType = _damageSource.A2_baseAtkType;
+	if (rhArmor < 1f || (int)rhBaseType != 3)
+	{
+		if (rhDist != 0f)
+		{
+			if ((float)_config.Fareal < rhDist)
+			{
+				// the two Fareal tests read the same field: the first inner test can never hold, so the Harea test decides
+				bool rhQCheck;
+				if (rhDist <= (float)_config.Fareal)
+				{
+					rhQCheck = true;
+				}
+				else
+				{
+					rhQCheck = _config.Harea < rhDist;
+				}
+				if (rhQCheck)
+				{
+					if (!(_config.Qarea < rhDist))
+					{
+						float rhV1 = rhSource.A1_baseAtkValue;
+						float rhF1 = _config.Qfact;
+						rhSource.A3_addtionAtkValue = rhV1 * rhF1;
+						rhSource.A4_addtionAtkType = rhSource.A2_baseAtkType;
+						rhSource.A1_baseAtkValue = 0f;
+					}
+				}
+				else
+				{
+					float rhV2 = rhSource.A1_baseAtkValue;
+					float rhF2 = _config.Hfact;
+					rhSource.A3_addtionAtkValue = rhV2 * rhF2;
+					rhSource.A4_addtionAtkType = rhSource.A2_baseAtkType;
+					rhSource.A1_baseAtkValue = 0f;
+				}
+			}
+		}
+		if (rhDist <= _config.AHarmRange)
+		{
+			rhSource.A4_addtionAtkType = (eAttackType)_config.AHarmType;
+			float rhCur = rhSource.A3_addtionAtkValue;
+			float rhAdd = _config.AHarmValue;
+			rhSource.A3_addtionAtkValue = rhCur + rhAdd;
+		}
+		rhCand.OnActorUnderAttackEvent(rhSource);
+	}
+}
+Destroy();

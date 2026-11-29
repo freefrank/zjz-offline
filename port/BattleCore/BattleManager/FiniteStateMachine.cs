@@ -101,9 +101,10 @@ public class FiniteStateMachine
 		{
 			return false;
 		}
-		// PORT-CHECK: loop exit test is not visible in the decompile; reconstructed as index < Count, falling out to LAB_011f1dd4 (return false)
-		for (int index = 0; index < transitions.Count; index++)
+		int index = 0;
+		while (index < transitions.Count)
 		{
+			transitions = state.Transitions;
 			FSMTransition transition = transitions[index];
 			if (transition.IsValid())
 			{
@@ -111,6 +112,7 @@ public class FiniteStateMachine
 				return true;
 			}
 			transitions = state.Transitions;
+			index = index + 1;
 		}
 		return false;
 	}

@@ -73,7 +73,6 @@ public class NeighbourComponent : ActorComponent
 	// RVA 0xD523F8
 	private void getNeighbour(List<Actor> neighbours, List<Actor> candidates, float rangeSqr)
 	{
-		// PORT-CHECK: loop exit was dropped by the decompiler; read as for (index = 0; index < candidates.Count; index++)
 		for (int index = 0; index < candidates.Count; index++)
 		{
 			Actor candidate = candidates[index];

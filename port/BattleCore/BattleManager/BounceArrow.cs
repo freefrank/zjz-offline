@@ -24,7 +24,6 @@ public class BounceArrow : TargetedProjectile
 	// RVA 0xD34B38
 	protected override void OnHitTarget(Actor target)
 	{
-		// PORT-CHECK: the pseudo-C of the constructor (0xD34A20) contains a copy of this method after a null-deref trap; this body was read from the standalone OnHitTarget decompile.
 		base.OnHitTarget(target);
 		_hitedActors.Add(_currentTarget);
 		int hitCount = _hitCount;
@@ -54,8 +53,11 @@ public class BounceArrow : TargetedProjectile
 			int i = 0;
 			while (true)
 			{
-				// the pseudo-C evaluates List.Count here and discards it
-				int unusedCount = _candicates.Count;
+				if (_candicates.Count <= i)
+				{
+					Arrived();
+					return;
+				}
 				Actor cand = _candicates[i];
 				AttriComponent candAttri = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
 				float hideVal = candAttri.Get((AttriType)0x35);

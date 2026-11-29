@@ -37,7 +37,7 @@ public class AddAtcSpeedSkill : SkillBase
 		}
 		else if (aaConfig.NoRefresh == false)
 		{
-			// PORT-CHECK: the loop condition was lost in the pseudo-C (while(true) with no exit); read as index < BuffList.Count. The original touches (WeakReference-typed) offsets +0x14 and +0x18 of BuffBase = _totalTimer and _id.
+			// The original touches (WeakReference-typed) offsets +0x14 and +0x18 of BuffBase = _totalTimer and _id.
 			for (int aaIndex = 0; aaIndex < aaBuffComp.BuffList.Count; aaIndex++)
 			{
 				BuffBase aaItem = aaBuffComp.BuffList[aaIndex];

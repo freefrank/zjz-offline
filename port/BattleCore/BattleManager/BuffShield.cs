@@ -17,7 +17,6 @@ public class BuffShield : BuffBase
 				OnBuffVanish();
 			}
 			float v = 0f;
-			// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < _config.AddAttri.Length
 			for (int i = 0; i < _config.AddAttri.Length; i++)
 			{
 				int eType = _config.AddAttri[i];
@@ -36,7 +35,6 @@ public class BuffShield : BuffBase
 	// RVA 0xD3B014
 	public override void OnBuffVanish()
 	{
-		// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < _config.AddAttri.Length
 		for (int i = 0; i < _config.AddAttri.Length; i++)
 		{
 			int eType = _config.AddAttri[i];

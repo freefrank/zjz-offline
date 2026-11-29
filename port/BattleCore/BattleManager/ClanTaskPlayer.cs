@@ -139,7 +139,6 @@ public class ClanTaskPlayer : Player
 	{
 		Battle.SellAllBuilding(ID);
 		GetClanAIStrategy(round);
-		// PORT-CHECK: loop exit test was lost in the decompile (while(true)); assumed index < _AIunit.Length
 		for (int i = 0; i < _AIunit.Length; i++)
 		{
 			placeBuilding(_AIunit[i] * 10 + 600000, _AIunit_Position[i]);

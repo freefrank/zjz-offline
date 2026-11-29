@@ -24,7 +24,6 @@ public class DivisionSkill : SkillBase
 		float minAtk = ownerAttri.Get((AttriType)7);
 		float maxAtk = ownerAttri.Get((AttriType)8);
 		float baseHarm = ((minAtk + maxAtk) * (float)(int)(special / 10000.0f)) / 200.0f;
-		// PORT-CHECK: loop exit test lost by the decompiler; the Count call at the loop head suggests index < targets.Count
 		for (int index = 0; index < targets.Count; index++)
 		{
 			if (targets[index] != null)

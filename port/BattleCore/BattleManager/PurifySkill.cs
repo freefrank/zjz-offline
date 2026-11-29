@@ -18,7 +18,6 @@ public class PurifySkill : SkillBase
 		Actor target = targets[0];
 		BuffComponent buffComp = target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
 		List<BuffBase> buffList = buffComp.BuffList;
-		// PORT-CHECK: loop exit condition lost in pseudo-C; assumed i < buffList.Count
 		for (int i = 0; i < buffList.Count; i++)
 		{
 			DataBuff cfg = BuffConfig.Instance.GetData(buffList[i].ID);

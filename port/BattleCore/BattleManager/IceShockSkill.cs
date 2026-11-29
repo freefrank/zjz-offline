@@ -14,7 +14,6 @@ public class IceShockSkill : SkillBase
 	// RVA 0x10F7838
 	private void IceShock(Actor owner, List<Actor> targets, DataSkill skillData)
 	{
-		// PORT-CHECK: loop exit test was lost in the decompile (while(true)); assumed index < skillData.BuffId.Length
 		for (int i = 0; i < skillData.BuffId.Length; i++)
 		{
 			targets[0].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, skillData.BuffId[i], 0.0f);

@@ -11,7 +11,6 @@ public class HellFlamesSkill : SkillBase
 		Actor caster = _owner;
 		DataSkill data = _data;
 		_castCount = _castCount + 1;
-		// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < targets.Count
 		for (int index = 0; index < targets.Count; index++)
 		{
 			Actor target = targets[index];
@@ -35,7 +34,6 @@ public class HellFlamesSkill : SkillBase
 	// RVA 0x10F6AF4
 	private void HellFlames(Actor owner, List<Actor> targets, DataSkill skillData)
 	{
-		// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < targets.Count
 		for (int index = 0; index < targets.Count; index++)
 		{
 			Actor target = targets[index];

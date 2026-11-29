@@ -31,7 +31,6 @@ public class ClanTaskBattle : Battle
 		List<BattleLine> lines = new List<BattleLine>();
 		lines.Add((BattleLine)0);
 		_battleLines = lines;
-		// PORT-CHECK: loop condition is not visible in the decompile (the exit test was optimised away); assumed i < _battleLines.Count, same as Battle.Init
 		for (int i = 0; i < _battleLines.Count; i++)
 		{
 			int lineKey = (int)_battleLines[i];
@@ -53,7 +52,6 @@ public class ClanTaskBattle : Battle
 		_mapWidth = Battle.mapWidth;
 		_mapHeight = Battle.mapHeight;
 		float spaceLength = bd.SpaceLength;
-		// PORT-CHECK: loop condition is not visible in the decompile; assumed i < _battleLines.Count
 		for (int i = 0; i < _battleLines.Count; i++)
 		{
 			Vector3 startBase = Battle.mapStartPos;

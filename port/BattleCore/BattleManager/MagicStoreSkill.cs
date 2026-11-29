@@ -18,7 +18,6 @@ public class MagicStoreSkill : SkillBase
 		Actor msFirst = targets[0];
 		if (!msFirst.Dead)
 		{
-			// PORT-CHECK: loop condition was lost in the pseudo-C; read as i < _data.SummonCount[0]
 			for (int msI = 0; msI < _data.SummonCount[0]; msI++)
 			{
 				Battle msBattle = owner.Battle;

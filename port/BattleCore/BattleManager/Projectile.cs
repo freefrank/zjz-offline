@@ -137,7 +137,6 @@ public abstract class Projectile : ActorComponent
 			if (!skipBuff)
 			{
 				BuffComponent targetBuff = target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
-				// PORT-CHECK: loop condition was dropped by the decompiler; read as i < buffID.Length; the AddBuff caster is _caster (register reused by the compiler)
 				for (int i = 0; i < _config.buffID.Length; i++)
 				{
 					targetBuff.AddBuff(_caster, _config.buffID[i], 0f);

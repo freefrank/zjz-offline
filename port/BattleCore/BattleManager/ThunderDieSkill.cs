@@ -23,7 +23,6 @@ public class ThunderDieSkill : SkillBase
 		int maxT = maxTick;
 		int curT = curTick;
 		List<Actor> candidates = _owner.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent).Targets;
-		// PORT-CHECK: loop exit condition lost in pseudo-C; assumed i < candidates.Count
 		for (int i = 0; i < candidates.Count; i++)
 		{
 			Actor a = candidates[i];
@@ -55,7 +54,6 @@ public class ThunderDieSkill : SkillBase
 		c.skillData = skillData;
 		DYLog.Log("雷霆之怒，死亡之波");
 		GetTarget(c.args);
-		// PORT-CHECK: loop head garbled in pseudo-C (no Dead check visible, exit condition lost); assumed i < _skillTargetList.Count
 		for (int i = 0; i < _skillTargetList.Count; i++)
 		{
 			_skillTargetList[i].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(_owner, c.skillData.BuffId[0], 0.0f);

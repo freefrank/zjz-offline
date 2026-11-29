@@ -52,7 +52,6 @@ public class StiffSkill : SkillBase
 			}
 			if (_targetCfg.TargetNum != -1 && _targetCfg.TargetNum < cand.Count)
 			{
-				// PORT-CHECK: loop condition lost in decompile; reconstructed as _skillTargetList.Count < TargetNum
 				while (_skillTargetList.Count < _targetCfg.TargetNum)
 				{
 					if (cand.Count == 0)

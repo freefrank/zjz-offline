@@ -1182,7 +1182,6 @@ public class Player
 	// RVA 0xD5C270
 	public void InitRuneData(List<int> runeList)
 	{
-		// PORT-CHECK: loop conditions were lost in the decompile; read as index < runeList.Count and j < data.AddID.Length
 		for (int index = 0; index < runeList.Count; index++)
 		{
 			int runeId = runeList[index];
@@ -1237,7 +1236,6 @@ public class Player
 	// RVA 0xD5C908
 	public void InitMagicData(List<int> MagicList)
 	{
-		// PORT-CHECK: loop condition lost in the decompile; read as index < MagicList.Count
 		for (int index = 0; index < MagicList.Count; index++)
 		{
 			_myMagic.Add(MagicList[index], true);
@@ -1545,7 +1543,6 @@ public class Player
 	{
 		GetRandomCards();
 		System.Text.StringBuilder sb = new System.Text.StringBuilder();
-		// PORT-CHECK: loop condition lost in the decompile; read as index < _currentBuildingCards.Count
 		for (int index = 0; index < _currentBuildingCards.Count; index++)
 		{
 			int shown;
@@ -1587,7 +1584,6 @@ public class Player
 			_currentBuildingCards.Add(cardId);
 		}
 		System.Text.StringBuilder sb = new System.Text.StringBuilder();
-		// PORT-CHECK: loop condition lost in the decompile; read as index < _currentBuildingCards.Count
 		for (int index = 0; index < _currentBuildingCards.Count; index++)
 		{
 			int shown;
@@ -1782,7 +1778,6 @@ public class Player
 		foreach (KeyValuePair<int, List<int>> kv in _candidateBuild)
 		{
 			int idx;
-			// PORT-CHECK: control flow rebuilt from the arm64 disassembly (Ghidra lost the branch conditions)
 			if (_currentBuildingCards.Count >= 1 && picked.Contains(kv.Key))
 			{
 				int card = kv.Value[_battle.random.Range(0, kv.Value.Count)];
@@ -1904,7 +1899,6 @@ public class Player
 				_candidateBuild.Add(k, new List<int>());
 			}
 		}
-		// PORT-CHECK: loop exit condition recovered from disassembly (i < _totalBuildingID.Count)
 		for (int i = 0; i < _totalBuildingID.Count; i++)
 		{
 			DataBuilding cfg = BuildingDataConfig.Instance.GetData(_totalBuildingID[i]);

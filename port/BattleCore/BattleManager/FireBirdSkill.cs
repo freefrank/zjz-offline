@@ -18,7 +18,6 @@ public class FireBirdSkill : GeneralSkill
 		c.targets = targets;
 		c.owner = owner;
 		c.skillData = skillData;
-		// PORT-CHECK: pseudo-C loop head is garbled; no Dead check is visible in this copy of the loop (the b__0 copy has one)
 		for (int i = 0; i < targets.Count; i++)
 		{
 			Battle battle = owner.Battle;

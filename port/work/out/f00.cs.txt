@@ -1,0 +1,72 @@
+//@@ 0xBFDC4C
+foreach (KeyValuePair<int, Player> kv in _allPlayers)
+{
+	Player p = kv.Value;
+	SkillBase skill = null;
+	Dictionary<int, SkillBase> skills = p.GeneralSkillActor.GetComponent<SkillComponent>(ComponentType.SkillComponent).UnitAllSkills;
+	if (!skills.TryGetValue(0xaae63, out skill))
+	{
+		// a missing skill 0xAAE63 ends the whole loop
+		break;
+	}
+	if (skill.GetCastCount() == 1)
+	{
+		SyncEvent ev = new SyncEvent();
+		ev.eventType = 0x42;
+		ev.id = p.ID;
+		_battleSyncSystem.PushBattleEvent(ev);
+	}
+}
+//@@ 0xBFE180
+Player p;
+// ((playerID + 2) % 4) with truncating remainder, as the compiler emitted it
+if (_allPlayers.TryGetValue((playerID + 2) % 4, out p))
+{
+	Dictionary<int, SkillBase> skills = p.GeneralSkillActor.GetComponent<SkillComponent>(ComponentType.SkillComponent).UnitAllSkills;
+	int[] abilList = p.GeneralSkillActor.GetComponent<DataComponent>(ComponentType.DataComponent).GetData().AbilList;
+	SyncEvent ev = new SyncEvent();
+	ev.eventType = 0x46;
+	ev.id = playerID;
+	ev.sArg3 = "";
+	foreach (KeyValuePair<int, SkillBase> kv in skills)
+	{
+		int key = kv.Key;
+		for (int i = 0; i < abilList.Length; i++)
+		{
+			if (key == abilList[i])
+			{
+				break;
+			}
+			if (i == abilList.Length - 1)
+			{
+				ev.sArg3 = string.Concat((object)ev.sArg3, (object)key, (object)",");
+			}
+		}
+	}
+	_battleSyncSystem.PushBattleEvent(ev);
+}
+//@@ 0xBFEC28
+foreach (KeyValuePair<int, Player> kv in _allPlayers)
+{
+	Player p = kv.Value;
+	if (!p.IsDummy)
+	{
+		List<int> cards = p.CurrentBuildingCards;
+		string value = "";
+		if (0 < cards.Count)
+		{
+			value = string.Concat((object)cards[0]);
+			for (int index = 1; index < cards.Count; index++)
+			{
+				value = string.Concat((object)value, (object)",", (object)cards[index]);
+			}
+		}
+		SyncEvent ev = new SyncEvent();
+		ev.eventType = 0x49;
+		ev.id = p.ID;
+		ev.iArg1 = 0;
+		ev.fArg2 = 0.0f;
+		ev.sArg3 = value;
+		_battleSyncSystem.PushBattleEvent(ev);
+	}
+}

@@ -14,7 +14,6 @@ public class NinjaAtcSkill : SkillBase
 	// RVA 0xD52958
 	private void NinjaAtc(Actor owner, List<Actor> targets, DataSkill skillData)
 	{
-		// PORT-CHECK: the BuffId loop in the pseudo-C lost its exit test and the BuffComponent source (uninitialised variable); read as target.GetComponent<BuffComponent>(6) inside the loop (the same shape survives in UnholyFrenzy) and i < BuffId.Length.
 		_003C_003Ec__DisplayClass1_0 locals = new _003C_003Ec__DisplayClass1_0();
 		locals.owner = owner;
 		locals.__4__this = this;

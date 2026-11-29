@@ -202,9 +202,17 @@ public abstract class BuffBase
 				float val;
 				if (!_config.IsBaseAttri)
 				{
-					float runeValue = _owner.Player.NewMyRune.GetValue(0x24, 0f);
-					val = -runeValue;
-					attri = 0x6d;
+					if (_config.AddAttri[i] != 0x7a)
+					{
+						attri = _config.AddAttri[i];
+						val = _config.AddNum[i];
+					}
+					else
+					{
+						float runeValue = _caster.Player.NewMyRune.GetValue(0x24, 0f);
+						val = -runeValue;
+						attri = 0x6d;
+					}
 				}
 				else
 				{
@@ -242,15 +250,24 @@ public abstract class BuffBase
 					{
 						int attri;
 						float val;
+						int cfgAttri = _config.AddAttri[i];
 						if (!_config.IsBaseAttri)
 						{
-							val = _owner.Player.NewMyRune.GetValue(0x24, 0f);
-							attri = 0x6d;
+							if (cfgAttri != 0x7a)
+							{
+								attri = _config.AddAttri[i];
+								val = -_config.AddNum[i];
+							}
+							else
+							{
+								val = _caster.Player.NewMyRune.GetValue(0x24, 0f);
+								attri = 0x6d;
+							}
 						}
 						else
 						{
 							attri = _config.AddAttri[i];
-							if (_config.AddAttri[i] < 0x65)
+							if (cfgAttri < 0x65)
 							{
 								_ownerAttriComponent.GetRawData((AttriType)attri);
 								attri = _config.AddAttri[i];

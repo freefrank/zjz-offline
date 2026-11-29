@@ -37,7 +37,6 @@ public class OgreMultiHarmSkill : SkillBase
 			closure.aTarget.OnActorUnderAttackEvent(closure.dmg);
 			if (closure.skillData.BuffId[0] != 0)
 			{
-				// PORT-CHECK: loop exit test lost by the decompiler; assumed i < BuffId.Length
 				for (int i = 0; i < closure.skillData.BuffId.Length; i++)
 				{
 					BuffComponent buff = closure.aTarget.GetComponent<BuffComponent>(ComponentType.BuffComponent);
@@ -76,7 +75,6 @@ public class OgreMultiHarmSkill : SkillBase
 			closure.aTarget.OnActorUnderAttackEvent(closure.dmg);
 			if (closure.skillData.BuffId[0] != 0)
 			{
-				// PORT-CHECK: loop exit test lost by the decompiler; assumed i < BuffId.Length
 				for (int i = 0; i < closure.skillData.BuffId.Length; i++)
 				{
 					BuffComponent buff = closure.aTarget.GetComponent<BuffComponent>(ComponentType.BuffComponent);

@@ -11,7 +11,6 @@ public class ThunderAddMaxHPSkill : SkillBase
 		_castCount = _castCount + 1;
 		DYLog.Log("雷霆之怒，全体加血");
 		float rate = data.SpecialValue / 100.0f + 1.0f;
-		// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < _skillTargetList.Count
 		for (int index = 0; index < _skillTargetList.Count; index++)
 		{
 			Actor a = _skillTargetList[index];
@@ -28,7 +27,6 @@ public class ThunderAddMaxHPSkill : SkillBase
 	{
 		DYLog.Log("雷霆之怒，全体加血");
 		float rate = skillData.SpecialValue / 100.0f + 1.0f;
-		// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < _skillTargetList.Count (the pseudo-C iterates this._skillTargetList, not the parameter `targets`)
 		for (int index = 0; index < _skillTargetList.Count; index++)
 		{
 			Actor a = _skillTargetList[index];

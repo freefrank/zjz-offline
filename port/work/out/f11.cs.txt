@@ -1,0 +1,170 @@
+//@@ 0x10FC4A4
+List<Actor> result = new List<Actor>();
+_cachedHashset.Clear();
+Point g1 = GetGridByPosition(pos1);
+Point g2 = GetGridByPosition(pos2);
+int lowX = g1.X;
+int highX = g2.X;
+if (!(g1.X <= g2.X))
+{
+	lowX = g2.X;
+	highX = g1.X;
+}
+int lowY = g1.Y;
+int highY = g2.Y;
+if (!(g1.Y <= g2.Y))
+{
+	lowY = g2.Y;
+	highY = g1.Y;
+}
+int xs = lowX - (0 < lowX ? 1 : 0);
+if (highX < _width - 1)
+{
+	highX = highX + 1;
+}
+if (highY < _height - 1)
+{
+	highY = highY + 1;
+}
+for (int gx = xs; gx <= highX; gx++)
+{
+	int ys = lowY - (0 < lowY ? 1 : 0);
+	for (int gy = ys; gy <= highY; gy++)
+	{
+		GridNode gn = _grids[gx, gy];
+		for (int i = 0; i < gn.HoldingActors.Count; i++)
+		{
+			Actor item = gn.HoldingActors[i];
+			if (_cachedHashset.Add(item))
+			{
+				result.Add(item);
+			}
+		}
+	}
+}
+return result;
+//@@ 0x10FC798
+GridNode[] result = new GridNode[_neighbourOffset.Length];
+for (int i = 0; i < _neighbourOffset.Length; i++)
+{
+	Point off = _neighbourOffset[i];
+	GridNode nb = GetGridNodeWithCheck(off.X + (int)node.X, (int)node.Y + off.Y);
+	result[i] = nb;
+}
+return result;
+//@@ 0x10F2078
+var c = new _003C_003Ec__DisplayClass1_0();
+c.targets = targets;
+c.owner = owner;
+c.skillData = skillData;
+for (int i = 0; i < targets.Count; i++)
+{
+	Battle battle = owner.Battle;
+	Vector3 pos = c.owner.Transform.Position;
+	Player player = c.owner.Player;
+	Projectile bullet = battle.AddBullet(pos, player, c.skillData.BulletID, c.owner.MyBattleLine, null);
+	c.owner.OnActorCreateBulletEvent(bullet.ActorID, bullet.Config.id, (float)c.owner.ActorID, (float)c.targets[i].ActorID);
+	bullet.InitProjectile(c.owner, c.targets[i], (eDamageType)c.skillData.BulletType);
+}
+if (c.skillData.SummonCount[0] < 2)
+{
+	return;
+}
+int repeat = c.skillData.SummonCount[0];
+// PORT-CHECK: OnTime delegate target not visible in pseudo-C; assumed c.b__0
+OnTime task = new OnTime(c._003CFireBird_003Eb__0);
+TimerSystem ts = owner.Battle.TimerSystem;
+ts.AddTimer(1.5f, repeat - 1, task, owner);
+//@@ 0x1132724
+AttriComponent targetAttri = targets[0].GetComponent<AttriComponent>(ComponentType.AttriComponent);
+if ((int)targetAttri.Get((AttriType)0x3f) == 0)
+{
+	float summonID = targetAttri.Get((AttriType)0x1c);
+	DYLog.Log("想死？没那么容易，活过来为我战斗吧！！！" + Compat.F2S(summonID));
+	Vector3 pos = targets[0].Transform.Position;
+	targets[0].OnActorAfterDeadEvent(owner);
+	targets[0].OnActorBuryEvent(owner);
+	Battle battle = owner.Battle;
+	Player player = owner.Player;
+	Actor revived = battle.AddActor(ActorType.Creature, pos, player, (int)summonID, owner.MyBattleLine, CreateActorType.Normal);
+	AttriComponent revivedAttri = revived.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	for (int i = 0; i < _data.ChangeAttriId.Length; i++)
+	{
+		revivedAttri.Set((AttriType)_data.ChangeAttriId[i], _data.ChangeAttriNum[i]);
+	}
+	MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+	ev.eventType = 0x2b;
+	ev.id = revived.ActorID;
+	revived.Battle.SyncSystem.PushBattleEvent(ev);
+	ev = new MsgDef.SyncEvent();
+	ev.eventType = 0x34;
+	ev.id = revived.ActorID;
+	revived.Battle.SyncSystem.PushBattleEvent(ev);
+}
+//@@ 0xD337F0
+DYLog.Log("剑圣分身");
+Vector3 pos = owner.Transform.Position;
+Battle battle = owner.Battle;
+Player player = owner.Player;
+Actor summon = battle.AddActor(ActorType.Creature, pos, player, _data.SummonID[0], owner.MyBattleLine, CreateActorType.Normal);
+AttriComponent summonAttri = summon.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+for (int i = 0; i < _data.ChangeAttriId.Length; i++)
+{
+	summonAttri.Set((AttriType)_data.ChangeAttriId[i], _data.ChangeAttriNum[i]);
+}
+if (_data.SummonSkill[0] != 0)
+{
+	summon.GetComponent<SkillComponent>(ComponentType.SkillComponent).AddSkills(_data.SummonSkill);
+}
+MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+ev.eventType = 0x2b;
+ev.id = summon.ActorID;
+summon.Battle.SyncSystem.PushBattleEvent(ev);
+ev = new MsgDef.SyncEvent();
+ev.eventType = 0x34;
+ev.id = summon.ActorID;
+// inlined: _frameEvents.events.Add(ev)
+summon.Battle.SyncSystem.GetBattleEvents().events.Add(ev);
+//@@ 0x10F1650
+for (int i = 0; i < targets.Count; i++)
+{
+	BuffComponent targetBuff = targets[i].GetComponent<BuffComponent>(ComponentType.BuffComponent);
+	targetBuff.AddBuff(_owner, skillData.BuffId[0], 0f);
+}
+BuffComponent ownerBuff = _owner.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+// the original inlines BuffComponent.AddBuff(_owner, BuffId[1], 0f) on the owner here (identical statements)
+ownerBuff.AddBuff(_owner, skillData.BuffId[1], 0f);
+//@@ 0xD316A4
+DataBuff buffConfig = BuffConfig.Instance.GetData(buffId);
+int count = _buffCount.GetValue(buffId, 0);
+if (_actor.ActorType == (ActorType)5)
+{
+	if (buffConfig.ActiveToGod == 0.0f)
+	{
+		return;
+	}
+}
+if (count < buffConfig.MaxCount)
+{
+	DYLog.Log(string.Concat((object)_actor.ActorID, (object)"添加buff: ", (object)buffConfig.Name));
+	BuffBase buff = BuffFactory.CreateBuff(_actor, caster, buffConfig, durationTime);
+	_buffList.Add(buff);
+	_buffCount.AddOrReplace(buffId, count + 1);
+}
+else if (!buffConfig.NoRefresh)
+{
+	for (int index = 0; index < _buffList.Count; index++)
+	{
+		BuffBase b = _buffList[index];
+		if (b.ID == buffId)
+		{
+			// PORT-CHECK: store of int 0 at BuffBase+0x14 (_totalTimer, float 0.0f)
+			b._totalTimer = 0.0f;
+			if (0 < buffConfig.BuffAtkCount)
+			{
+				AttriComponent attri = _actor.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+				attri.Set((AttriType)0x38, 0.0f);
+			}
+		}
+	}
+}

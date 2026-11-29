@@ -26,7 +26,6 @@ public class SpectreSkill : SkillBase
 			Player player = owner.Player;
 			Actor revived = battle.AddActor(ActorType.Creature, pos, player, (int)summonID, owner.MyBattleLine, CreateActorType.Normal);
 			AttriComponent revivedAttri = revived.GetComponent<AttriComponent>(ComponentType.AttriComponent);
-			// PORT-CHECK: loop exit was dropped by the decompiler; read as i < ChangeAttriId.Length
 			for (int i = 0; i < _data.ChangeAttriId.Length; i++)
 			{
 				revivedAttri.Set((AttriType)_data.ChangeAttriId[i], _data.ChangeAttriNum[i]);

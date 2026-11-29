@@ -6,8 +6,7 @@ public class BuffAddSkill : BuffBase
 	// RVA 0xD36FC0
 	public override void OnApply()
 	{
-		// PORT-CHECK: the pseudo-C is AddSkills(int[]) inlined by the compiler with a one-element array {AddSkillID}
-		// (loop exit lost by the decompiler); expressed as a call, the result is identical.
+		// the pseudo-C is AddSkills(int[]) inlined by the compiler with a one-element array {AddSkillID}; expressed as a call, the result is identical.
 		AddAttri();
 		SkillComponent skillComponent = _owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
 		skillComponent.AddSkills(new int[] { _config.AddSkillID });

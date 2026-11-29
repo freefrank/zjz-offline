@@ -117,7 +117,6 @@ public class BattleSyncSystem : BaseSystem
 			state.syncActors.Add(s);
 		}
 		System.Collections.Generic.List<SyncBuilding> syncBuildings = state.syncBuildings;
-		// PORT-CHECK: the decompile lost the current-player variable of the Left/Right player loops; read as foreach (Player p in LeftPlayers/RightPlayers) over p.Buildings then p.ReinBuildings
 		foreach (Player p in _battle.LeftPlayers)
 		{
 			foreach (System.Collections.Generic.KeyValuePair<int, Actor> kv in p.Buildings)

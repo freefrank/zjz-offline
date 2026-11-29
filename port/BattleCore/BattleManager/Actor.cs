@@ -1244,7 +1244,6 @@ public class Actor
 		{
 			return;
 		}
-		// PORT-CHECK: loop bound is not visible in the decompile (the exit test was optimised away); assumed _components.Length
 		for (int i = 0; i < _components.Length; i++)
 		{
 			if (_components[i] != null)
@@ -1260,7 +1259,6 @@ public class Actor
 	{
 		_battle = _player.Battle;
 		_battle.AddActorToUpdateList(this);
-		// PORT-CHECK: loop bound assumed _components.Length (not visible in the decompile)
 		for (int i = 0; i < _components.Length; i++)
 		{
 			if (_components[i] != null)
@@ -1277,7 +1275,6 @@ public class Actor
 	public virtual void BuildDone()
 	{
 		_transform = GetComponent<TransformComponent>(ComponentType.TransformComponent);
-		// PORT-CHECK: loop bound assumed _components.Length (not visible in the decompile)
 		for (int i = 0; i < _components.Length; i++)
 		{
 			if (_components[i] != null)
@@ -1293,7 +1290,6 @@ public class Actor
 		_deposed = true;
 		m_ActorDeposeEvent?.Invoke();
 		_battle.RemoveActorFromUpdateList(this);
-		// PORT-CHECK: loop bound assumed _components.Length (not visible in the decompile)
 		for (int i = 0; i < _components.Length; i++)
 		{
 			if (_components[i] != null)

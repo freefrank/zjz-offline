@@ -121,7 +121,6 @@ internal class ZipHelper
 	// RVA 0xDB1004
 	private static void getAllDirsFiles(DirectoryInfo[] dirs, Hashtable filesList)
 	{
-		// PORT-CHECK: loop conditions were dropped by the decompiler; read as loops over dirs and over each dir's GetFiles("*.*"), then recursion into GetDirectories()
 		for (int d = 0; d < dirs.Length; d++)
 		{
 			DirectoryInfo subDir = dirs[d];
@@ -137,7 +136,6 @@ internal class ZipHelper
 	// RVA 0xDB0EB8
 	private static void getAllDirFiles(DirectoryInfo dir, Hashtable filesList)
 	{
-		// PORT-CHECK: loop condition was dropped by the decompiler; read as a plain loop over GetFiles("*.*")
 		FileInfo[] files = dir.GetFiles("*.*");
 		for (int f = 0; f < files.Length; f++)
 		{

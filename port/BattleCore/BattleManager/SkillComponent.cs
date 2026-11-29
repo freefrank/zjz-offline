@@ -134,7 +134,7 @@ public class SkillComponent : ActorComponent
 				skill.Init(skillIds[i], _actor);
 				if (skill._triggerCondition.TriggerType == 8)
 				{
-					// PORT-CHECK: original stores into slot 9 (not 8) although the test is TriggerType == 8
+					// the original stores into slot 9 (not 8) although the test is TriggerType == 8
 					_skillArray[9] += skill.CheckCondition;
 				}
 				UnitAllSkills.Add(skillIds[i], skill);
@@ -152,7 +152,6 @@ public class SkillComponent : ActorComponent
 					{
 						Battle battle = _actor.Battle;
 						List<Actor> lineActors = battle.GetBattleLineActors(_actor.Player.PlayerBattleLine, _actor.Player.MyGroup);
-						// PORT-CHECK: the loop exit was lost by the decompiler; assumed i < Count
 						for (int j = 0; j < lineActors.Count; j++)
 						{
 							Actor a = lineActors[j];
@@ -178,7 +177,6 @@ public class SkillComponent : ActorComponent
 				UnitAllSkills.Add(skillIds[i], skill);
 			}
 		}
-		// PORT-CHECK: outer loop exit was lost by the decompiler; assumed i < skillIds.Length
 	}
 
 	// RVA 0x112C324
@@ -320,7 +318,6 @@ public class SkillComponent : ActorComponent
 						if (skill._data.RealTime)
 						{
 							List<Actor> lineActors = _actor.Battle.GetBattleLineActors(_actor.Player.PlayerBattleLine, _actor.Player.MyGroup);
-							// PORT-CHECK: the loop exit was lost by the decompiler; assumed i < Count
 							for (int i = 0; i < lineActors.Count; i++)
 							{
 								Actor a = lineActors[i];

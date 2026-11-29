@@ -51,8 +51,16 @@ public class IdleState : FSMState
 		if (nextType == null)
 		{
 			Actor target = _attackComponent.Target;
-			// PORT-CHECK: LAB_011f81f8 (target found by CanSenseTarget) is not printed by the decompiler; read as joining the in-range branch below
+			bool needSense;
 			if (target == null || target.Dead)
+			{
+				needSense = true;
+			}
+			else
+			{
+				needSense = target.MyBattleLine != _fsm.Owner.MyBattleLine || (int)target.ActorType == 5;
+			}
+			if (needSense)
 			{
 				target = _attackComponent.CanSenseTarget(null);
 			}

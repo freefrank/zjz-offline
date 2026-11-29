@@ -16,7 +16,6 @@ public class ThreeSelfSkill : SkillBase
 	private void ThreeSelf(Actor owner, List<Actor> targets, DataSkill skillData)
 	{
 		DYLog.Log("分出3个净魂技能 " + skillData.Name);
-		// PORT-CHECK: loop conditions were lost in the pseudo-C; read as u < SummonID.Length and i < SummonCount[u]
 		for (int tsU = 0; tsU < skillData.SummonID.Length; tsU++)
 		{
 			for (int tsI = 0; tsI < skillData.SummonCount[tsU]; tsI++)

@@ -14,10 +14,8 @@ public class AbsorbBuffSkill : SkillBase
 		for (int index = 0; index < targets.Count; index++)
 		{
 			List<BuffBase> buffList = targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent).BuffList;
-			// PORT-CHECK: loop exit tests are not visible in the decompile; reconstructed as index < Count
 			for (int j = 0; j < buffList.Count; j++)
 			{
-				// PORT-CHECK: the BuffConfig instance is not visible (stale local in the pseudo-C); assumed BuffConfig.Instance
 				DataBuff buffData = BuffConfig.Instance.GetData(buffList[j].ID);
 				if (buffData.CanDispel)
 				{
@@ -44,10 +42,8 @@ public class AbsorbBuffSkill : SkillBase
 		for (int index = 0; index < targets.Count; index++)
 		{
 			List<BuffBase> buffList = targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent).BuffList;
-			// PORT-CHECK: loop exit tests are not visible in the decompile; reconstructed as index < Count
 			for (int j = 0; j < buffList.Count; j++)
 			{
-				// PORT-CHECK: the BuffConfig instance is not visible (stale local in the pseudo-C); assumed BuffConfig.Instance
 				DataBuff buffData = BuffConfig.Instance.GetData(buffList[j].ID);
 				if (buffData.CanDispel)
 				{

@@ -43,9 +43,13 @@ public class GeneralSkill : SkillBase
 		}
 		Dictionary<int, Map> maps = _owner.Battle.GetBattleMaps();
 		List<BattleLine> lines = _owner.Battle.BattleLines;
-		// PORT-CHECK: decompiled loop is rotated (exit test at the bottom: i == Count - 1); read as for (i = 0; i < Count; i++)
-		for (int i = 0; i < lines.Count; i++)
+		int i = 0;
+		while (true)
 		{
+			if (lines.Count <= i)
+			{
+				goto Start;
+			}
 			int lineKey = (int)lines[i];
 			Map m = maps[lineKey];
 			Vector3 q = (Vector3)args[1];
@@ -74,6 +78,11 @@ public class GeneralSkill : SkillBase
 				_owner.ChangeBattleLine(lineArg, newPoint);
 				goto Start;
 			}
+			if (i == lines.Count - 1)
+			{
+				break;
+			}
+			i = i + 1;
 		}
 		SendShowLackTips((ResouceLackType)10);
 		return false;
@@ -119,7 +128,6 @@ public class GeneralSkill : SkillBase
 		{
 			for (int index = 0; index < _skillTargetList.Count; index++)
 			{
-				// PORT-CHECK: inner loop condition dropped by the decompiler; read as j < RuneBuffId.Length
 				for (int j = 0; j < _data.RuneBuffId.Length; j++)
 				{
 					BuffComponent buff = _skillTargetList[index].GetComponent<BuffComponent>(ComponentType.BuffComponent);
@@ -133,7 +141,7 @@ public class GeneralSkill : SkillBase
 			float runeCd = _owner.Player.MyRuneDic.GetValue(0x14, 0f);
 			float newRuneCd = _owner.Player.NewMyRune.GetValue(0x16, 0f);
 			float cd;
-			if (runeCd + newRuneCd == 0f)
+			if (runeCd + newRuneCd == 0f || _data.Id == 0xaae61 || _data.Id == 0xaae62 || _data.Id == 0xaae6f || _data.Id == 0xaae70)
 			{
 				cd = _triggerCondition.CD;
 			}

@@ -1,0 +1,390 @@
+//@@ 0xD4C7A4
+Actor tgt = null;
+Actor cand;
+Vector3 diff;
+Vector3 dest;
+float stopDis;
+if (Owner.MyBattleLine != 2)
+{
+	if ((int)_attriComponent.Get((AttriType)0x3f) != 4)
+	{
+		// IArea slot 2 = IsInArea
+		if (_targetPlayer.TeleportArea.IsInArea(Owner.Transform.Position))
+		{
+			Owner.OnActorBreakout();
+			_fsm.SetActiveState(typeof(IdleState));
+			return;
+		}
+	}
+}
+// LAB_00e4c964
+if (_senseTarget == null || _senseTarget.Dead)
+{
+	goto findNew;
+}
+if (_senseTarget.MyBattleLine != Owner.MyBattleLine)
+{
+	goto findNew;
+}
+if (_senseTarget.ActorType == (ActorType)5)
+{
+	goto findNew;
+}
+if (!_attackComponent.isValidTarget(_senseTarget))
+{
+	goto findNew;
+}
+if (_needChange == false)
+{
+	goto keepTarget;
+}
+cand = _attackComponent.CanSenseTarget(_moveComponent.ExcludedActors);
+if (cand == null)
+{
+	goto keepTarget;
+}
+diff = cand.Transform.Position - _senseTarget.Transform.Position;
+// rt_da6824 is Vector3.LengthSquared (Vector3.LengthSquared 0xAB79B0 tail-branches to 0xDA6824; Length 0xAB79A8 goes to 0xDA8B08), so the threshold is compared against the squared distance
+if (diff.LengthSquared() < 1.0f)
+{
+	goto keepTarget;
+}
+_senseTarget = cand;
+_needChange = false;
+tgt = cand;
+goto haveTarget;
+findNew:
+// LAB_00e4cb30
+cand = _attackComponent.CanSenseTarget(_moveComponent.ExcludedActors);
+if (cand == null)
+{
+	_senseTarget = null;
+	goto noTarget;
+}
+_senseTarget = cand;
+_moveComponent.SenseTarget = cand;
+keepTarget:
+// LAB_00e4cb80
+tgt = _senseTarget;
+if (tgt != null)
+{
+	goto haveTarget;
+}
+noTarget:
+{
+	Actor mover = Owner;
+	diff = mover.Transform.Position - _center;
+	// rt_da6824 is Vector3.LengthSquared (see above)
+	if (diff.LengthSquared() <= 150.0f)
+	{
+		dest = _center;
+	}
+	else
+	{
+		dest = _tmpDes;
+	}
+	stopDis = 0.0f;
+	mover.OnActorMovement(dest, stopDis);
+	return;
+}
+haveTarget:
+// LAB_00e4cb8c
+if (_attackComponent.IsInAttackRange(tgt))
+{
+	_attackComponent.SetTarget(_senseTarget);
+	Owner.Transform.LookAt(_senseTarget.Transform);
+	bool canAttack = _attackComponent.CanAttack(_senseTarget);
+	FiniteStateMachine fsm = _fsm;
+	if (!canAttack)
+	{
+		fsm.SetActiveState(typeof(IdleState));
+	}
+	else
+	{
+		fsm.SetActiveState(typeof(AttackState));
+	}
+	return;
+}
+{
+	Actor mover2 = Owner;
+	dest = _senseTarget.Transform.Position;
+	stopDis = _attackComponent.AttackRange;
+	stopDis = stopDis + -0.2f;
+	mover2.OnActorMovement(dest, stopDis);
+}
+//@@ 0xD476DC
+// PORT-CHECK: original is PVEDataCache(1); the Shims stub PVEDataCache has no constructor argument (client-only cache), so the default constructor is used
+pveData = new PVEDataCache();
+LineCapacity = 2;
+_finishChooseRune = false;
+GameMode = (eGameMode)5;
+_battleLineActors = new Dictionary<int, Dictionary<int, List<Actor>>>();
+_magicActors = new List<Actor>();
+List<BattleLine> lines = new List<BattleLine>();
+lines.Add((BattleLine)0);
+_battleLines = lines;
+for (int i = 0; i < _battleLines.Count; i++)
+{
+	int lineKey = (int)_battleLines[i];
+	List<Actor> leftList = new List<Actor>();
+	List<Actor> rightList = new List<Actor>();
+	_battleLineActors[lineKey] = new Dictionary<int, List<Actor>>();
+	_battleLineActors[lineKey][1] = leftList;
+	_battleLineActors[lineKey][2] = rightList;
+}
+// the battleData argument is ignored: this mode always uses row 3
+_battleData = BattleDataConfig.Instance.GetData(3);
+_firstWaveInterval = (float)_battleData.FirstTurnTime;
+_waveInterval = (float)_battleData.TurnTime;
+random = new Random();
+random.Init(seed);
+_currentTime = 0f;
+_leftTime = _firstWaveInterval;
+DataBattle bd = _battleData;
+_mapWidth = Battle.mapWidth;
+_mapHeight = Battle.mapHeight;
+float spaceLength = bd.SpaceLength;
+for (int i = 0; i < _battleLines.Count; i++)
+{
+	Vector3 startBase = Battle.mapStartPos;
+	// rt_da5bb8(0, 0, spaceLength, &v) is the Vector3(x, y, z) constructor
+	Vector3 lineOffset = new Vector3(0f, 0f, spaceLength);
+	lineOffset = lineOffset * (float)i;
+	Vector3 linePos = startBase + lineOffset;
+	_mapStartPos = linePos;
+	short mapH = _mapHeight;
+	short mapW = _mapWidth;
+	float gridSize = Battle.mapGridSize;
+	_gridSize = gridSize;
+	Map map = new Map(mapW, mapH, linePos, gridSize);
+	map.Init();
+	_battleMap[(int)_battleLines[i]] = map;
+}
+_leftPlacementArea = new List<Rectangle>();
+_rightPlacementArea = new List<Rectangle>();
+Battle.GetPlacementAreas((GroupDef)1, _leftPlacementArea);
+Battle.GetPlacementAreas((GroupDef)2, _rightPlacementArea);
+_leftReinforcePlacementArea = new List<Rectangle>();
+_rightReinforcePlacementArea = new List<Rectangle>();
+Battle.GetReinforcementAreas((GroupDef)1, _leftReinforcePlacementArea);
+Battle.GetReinforcementAreas((GroupDef)2, _rightReinforcePlacementArea);
+_timerSystem = new TimerSystem();
+_timerSystem.Init(this);
+// PORT-CHECK: the OnTime delegate target is not visible in the decompile; startBattleRound assumed (Battle.Init does the same, and startBattleRound is what starts the rounds)
+_timerSystem.AddTimer(_firstWaveInterval, 1, new OnTime(startBattleRound), null);
+_pathSystem = new PathSystem();
+_pathSystem.Init(this);
+_battleSyncSystem = new BattleSyncSystem();
+_battleSyncSystem.Init(this);
+addPlayerToBattle(UserList, ai);
+addPlayerResource(_battleData.InitialGlod);
+_leftBreakout = 0;
+_rightBreakout = 0;
+_breakoutLevel = 0;
+onAIRefreshBuild();
+//@@ 0x10F0950
+float special = skillData.SpecialValue;
+float rest = special % 10000.0f;
+float low = skillData.SpecialValue % 100.0f;
+float harmCap = skillData.AHarmValue;
+// PORT-CHECK: the original builds string.Concat("分裂1: ", (int)(special / 10000), "  2:  ", (int)(rest / 100), "  3:  ", (int)low) and drops it (no DYLog call is visible); omitted, no side effects
+AttriComponent ownerAttri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float minAtk = ownerAttri.Get((AttriType)7);
+float maxAtk = ownerAttri.Get((AttriType)8);
+float baseHarm = ((minAtk + maxAtk) * (float)(int)(special / 10000.0f)) / 200.0f;
+for (int index = 0; index < targets.Count; index++)
+{
+	if (targets[index] != null)
+	{
+		if (!targets[index].Dead)
+		{
+			AttriComponent targetAttri = targets[index].GetComponent<AttriComponent>(ComponentType.AttriComponent);
+			Projectile proj = owner.Battle.AddBullet(owner.Transform.Position, owner.Player, _data.BulletID, owner.MyBattleLine, null);
+			owner.OnActorCreateBulletEvent(proj.ActorID, proj.Config.id, (float)owner.ActorID, (float)targets[index].ActorID);
+			proj.InitProjectile(owner, targets[index], (eDamageType)_data.BulletType);
+			float addHarm;
+			int atkType;
+			if (targetAttri.Get((AttriType)0x65) <= (float)(int)(rest / 100.0f))
+			{
+				float maxHp = targetAttri.Get((AttriType)2);
+				float extra = MonoMath.Min((maxHp * (float)(int)low) / 100.0f, harmCap);
+				addHarm = baseHarm + extra;
+				atkType = 7;
+			}
+			else
+			{
+				atkType = (int)ownerAttri.Get((AttriType)0x3e);
+				addHarm = baseHarm;
+			}
+			proj.SetAddHarm(addHarm, (eAttackType)atkType);
+		}
+	}
+}
+//@@ 0xD38030
+// the pseudo-C is AddSkills(int[]) inlined by the compiler with a one-element array {AddSkillID}; expressed as a call, the result is identical.
+AddAttri();
+SkillComponent skillComponent = _owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+skillComponent.AddSkills(new int[] { _config.AddSkillID });
+//@@ 0xD36FC0
+// the pseudo-C is AddSkills(int[]) inlined by the compiler with a one-element array {AddSkillID}; expressed as a call, the result is identical.
+AddAttri();
+SkillComponent skillComponent = _owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+skillComponent.AddSkills(new int[] { _config.AddSkillID });
+//@@ 0xD55048
+_003C_003Ec__DisplayClass1_0 closure = new _003C_003Ec__DisplayClass1_0();
+closure.skillData = skillData;
+closure.owner = owner;
+DYLog.Log("一下，两下，三下，哈哈哈，人品大爆发。");
+closure.aTarget = targets[0];
+closure.dmg = new DamageSource(closure.owner, 1.0f, (eDamageType)2);
+closure.dmg.A1_baseAtkValue = 0.0f;
+// PORT-CHECK: DataSkill field offsets read from Il2CppClass-typed accesses in the pseudo-C (A3 = AHarmValue @0xdc, A4 = AHarmType @0xd8, EffectID = EffectTarget @0xe4, compare field = SpecialValue @0xe8), same triple as the sibling skills
+closure.dmg.A3_addtionAtkValue = closure.skillData.AHarmValue;
+closure.dmg.A4_addtionAtkType = (eAttackType)closure.skillData.AHarmType;
+closure.dmg.EffectID = closure.skillData.EffectTarget;
+AttriComponent ownerAttri = closure.owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+if ((int)ownerAttri.Get((AttriType)0x4e) == 0)
+{
+	Vector3 basePos = closure.aTarget.Transform.Position;
+	// PORT-CHECK: rt_da5bb8 is the Vector3 ctor (x=0, y=0x3f000000=0.5f, z=0); its result is read back from the stack as value2
+	Vector3 offset = new Vector3(0.0f, 0.5f, 0.0f);
+	Vector3 showPos = basePos + offset;
+	closure.owner.OnActorShowDragonEvent(1.0f, showPos, 2.0f);
+	closure.aTarget.OnActorUnderAttackEvent(closure.dmg);
+	if (closure.skillData.BuffId[0] != 0)
+	{
+		for (int i = 0; i < closure.skillData.BuffId.Length; i++)
+		{
+			BuffComponent buff = closure.aTarget.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+			buff.AddBuff(closure.owner, closure.skillData.BuffId[i], 0.0f);
+		}
+	}
+}
+else
+{
+	int roll = closure.owner.Battle.random.Range(0, 100);
+	int count;
+	if ((int)closure.skillData.SpecialValue == 2)
+	{
+		count = 2;
+		if (roll < 0x32)
+		{
+			count = 3;
+		}
+	}
+	else if (roll < 0x19)
+	{
+		count = 3;
+	}
+	else
+	{
+		count = 1;
+		if (roll < 0x32)
+		{
+			count = 2;
+		}
+	}
+	Vector3 basePos = closure.aTarget.Transform.Position;
+	Vector3 offset = new Vector3(0.0f, 0.5f, 0.0f);
+	Vector3 showPos = basePos + offset;
+	closure.owner.OnActorShowDragonEvent((float)count, showPos, 2.0f);
+	closure.aTarget.OnActorUnderAttackEvent(closure.dmg);
+	if (closure.skillData.BuffId[0] != 0)
+	{
+		for (int i = 0; i < closure.skillData.BuffId.Length; i++)
+		{
+			BuffComponent buff = closure.aTarget.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+			buff.AddBuff(closure.owner, closure.skillData.BuffId[i], 0.0f);
+		}
+	}
+	if (1 < count)
+	{
+		Actor timerOwner = closure.owner;
+		OnTime task = new OnTime(closure._003COgreMultiHarm_003Eb__0);
+		timerOwner.AddTimer(0.5f, count - 1, task);
+	}
+}
+//@@ 0xD63B38
+DYLog.Log("净化吧！！！");
+Actor target = targets[0];
+BuffComponent buffComp = target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+List<BuffBase> buffList = buffComp.BuffList;
+for (int i = 0; i < buffList.Count; i++)
+{
+	DataBuff cfg = BuffConfig.Instance.GetData(buffList[i].ID);
+	if (cfg.CanDispel)
+	{
+		// vtable slot 7 of BuffBase
+		buffList[i].OnBuffVanish();
+	}
+}
+AttriComponent attri = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+if ((int)attri.Get((AttriType)0x3f) == 1)
+{
+	DamageSource ds = new DamageSource(owner, 0.0f, 300.0f, 8, (eDamageType)2);
+	attri.TakenDamage(ds);
+}
+if (skillData.EffectTarget != 0)
+{
+	target.OnActorCreateEffectEvent(target.ActorID, skillData.EffectTarget, target.Transform.Position, 0.0f);
+}
+// inlined BuffComponent.AddBuff(owner, skillData.BuffId[0], 0f) on the target's BuffComponent
+target.GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, skillData.BuffId[0], 0.0f);
+//@@ 0xDB0EB8
+FileInfo[] files = dir.GetFiles("*.*");
+for (int f = 0; f < files.Length; f++)
+{
+	filesList.Add(files[f].FullName, files[f].LastWriteTime);
+}
+//@@ 0xDB1004
+for (int d = 0; d < dirs.Length; d++)
+{
+	DirectoryInfo subDir = dirs[d];
+	FileInfo[] files = subDir.GetFiles("*.*");
+	for (int f = 0; f < files.Length; f++)
+	{
+		filesList.Add(files[f].FullName, files[f].LastWriteTime);
+	}
+	getAllDirsFiles(subDir.GetDirectories(), filesList);
+}
+//@@ 0xD383B4
+for (int i = 0; i < _config.AddAttri.Length; i++)
+{
+	if (_config.AddAttri[i] != 0)
+	{
+		int attri;
+		float val;
+		if (!_config.IsBaseAttri)
+		{
+			if (_config.AddAttri[i] != 0x7a)
+			{
+				attri = _config.AddAttri[i];
+				val = _config.AddNum[i];
+			}
+			else
+			{
+				float runeValue = _caster.Player.NewMyRune.GetValue(0x24, 0f);
+				val = -runeValue;
+				attri = 0x6d;
+			}
+		}
+		else
+		{
+			attri = _config.AddAttri[i];
+			if (_config.AddAttri[i] < 0x65)
+			{
+				_ownerAttriComponent.GetRawData((AttriType)attri);
+				attri = _config.AddAttri[i];
+				val = _config.AddNum[i];
+			}
+			else
+			{
+				float raw = _ownerAttriComponent.GetRawData((AttriType)(attri - 100));
+				float num = _config.AddNum[i];
+				attri = _config.AddAttri[i] - 100;
+				val = (raw * num) / 100f;
+			}
+		}
+		_ownerAttriComponent.Add((AttriType)attri, val);
+	}
+}

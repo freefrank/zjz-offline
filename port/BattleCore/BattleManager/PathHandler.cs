@@ -220,7 +220,6 @@ public class PathHandler
 		node.Closed = true;
 		Array.Clear(_neighbours, 0, _neighbours.Length);
 		getPathNodeNeighbour(node, ref _neighbours);
-		// PORT-CHECK: loop bound was lost by the decompiler; assumed _neighbours.Length (8)
 		for (int i = 0; i < _neighbours.Length; i++)
 		{
 			PathNode n = _neighbours[i];
@@ -345,7 +344,6 @@ public class PathHandler
 							if (start < _blockNeighbour.Length)
 							{
 								int[] arr = _blockNeighbour[start];
-								// PORT-CHECK: loop bound lost by the decompiler; assumed arr.Length
 								for (int j = 0; j < arr.Length; j++)
 								{
 									flag = 1 << (arr[j] & 0x1f) | flag;
@@ -426,7 +424,6 @@ public class PathHandler
 							float dist = dir.Length();
 							dir.Normalize();
 							bool blocked = false;
-							// PORT-CHECK: loop bound lost by the decompiler; assumed index < neighbourActors.Count
 							for (int index = 0; index < neighbourActors.Count; index++)
 							{
 								Actor a = neighbourActors[index];
@@ -480,7 +477,6 @@ public class PathHandler
 						float dist = dir.Length();
 						dir.Normalize();
 						bool blocked = false;
-						// PORT-CHECK: loop bound lost by the decompiler; assumed index < neighbourActors.Count
 						for (int index = 0; index < neighbourActors.Count; index++)
 						{
 							Actor a = neighbourActors[index];

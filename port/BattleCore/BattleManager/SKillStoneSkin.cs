@@ -49,7 +49,6 @@ public class SKillStoneSkin : SkillBase
 	{
 		for (int index = 0; index < targets.Count; index++)
 		{
-			// PORT-CHECK: inner loop exit test lost by the decompiler; assumed j < skillData.BuffId.Length
 			for (int j = 0; j < skillData.BuffId.Length; j++)
 			{
 				AttriComponent targetAttri = targets[index].GetComponent<AttriComponent>(ComponentType.AttriComponent);

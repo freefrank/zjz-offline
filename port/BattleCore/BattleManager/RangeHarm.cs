@@ -29,7 +29,6 @@ public class RangeHarm : TargetedProjectile
 			if (_config.buffID[0] != 0)
 			{
 				BuffComponent rhBuff = rhCand.GetComponent<BuffComponent>((ComponentType)6);
-				// PORT-CHECK: loop condition lost in the pseudo-C (read as i < Config.buffID.Length); the caster argument of AddBuff is an unassigned variable in the pseudo-C, read as _caster by analogy with Projectile.OnHitTarget (0xD6233C)
 				for (int rhB = 0; rhB < Config.buffID.Length; rhB++)
 				{
 					rhBuff.AddBuff(_caster, Config.buffID[rhB], 0f);
@@ -50,15 +49,28 @@ public class RangeHarm : TargetedProjectile
 			{
 				if (rhDist != 0f)
 				{
-					// PORT-CHECK: both comparisons read the same field (Fareal, int) in the pseudo-C, so the inner test can never be true and the Qfact branch is dead; kept literally
 					if ((float)_config.Fareal < rhDist)
 					{
+						// the two Fareal tests read the same field: the first inner test can never hold, so the Harea test decides
+						bool rhQCheck;
 						if (rhDist <= (float)_config.Fareal)
 						{
-							float rhV1 = rhSource.A1_baseAtkValue;
-							float rhF1 = _config.Qfact;
-							rhSource.A3_addtionAtkValue = rhV1 * rhF1;
-							rhSource.A4_addtionAtkType = rhSource.A2_baseAtkType;
+							rhQCheck = true;
+						}
+						else
+						{
+							rhQCheck = _config.Harea < rhDist;
+						}
+						if (rhQCheck)
+						{
+							if (!(_config.Qarea < rhDist))
+							{
+								float rhV1 = rhSource.A1_baseAtkValue;
+								float rhF1 = _config.Qfact;
+								rhSource.A3_addtionAtkValue = rhV1 * rhF1;
+								rhSource.A4_addtionAtkType = rhSource.A2_baseAtkType;
+								rhSource.A1_baseAtkValue = 0f;
+							}
 						}
 						else
 						{
@@ -66,8 +78,8 @@ public class RangeHarm : TargetedProjectile
 							float rhF2 = _config.Hfact;
 							rhSource.A3_addtionAtkValue = rhV2 * rhF2;
 							rhSource.A4_addtionAtkType = rhSource.A2_baseAtkType;
+							rhSource.A1_baseAtkValue = 0f;
 						}
-						rhSource.A1_baseAtkValue = 0f;
 					}
 				}
 				if (rhDist <= _config.AHarmRange)

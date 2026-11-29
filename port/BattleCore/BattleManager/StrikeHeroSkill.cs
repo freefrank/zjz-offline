@@ -15,7 +15,6 @@ public class StrikeHeroSkill : SkillBase
 	// RVA 0x1134464
 	private void StrikeHero(List<Actor> targets, DataSkill skillData)
 	{
-		// PORT-CHECK: loop exit test was lost by the decompiler; assumed index < targets.Count
 		DYLog.Log("直击英雄");
 		for (int index = 0; index < targets.Count; index++)
 		{

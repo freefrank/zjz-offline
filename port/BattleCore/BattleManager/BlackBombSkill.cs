@@ -13,7 +13,6 @@ public class BlackBombSkill : SkillBase
 	// RVA 0xD32C7C
 	public override void Excute(params object[] args)
 	{
-		// PORT-CHECK: loop bounds (i < Count) were dropped by the decompiler; first loop removes the owner from the target list and breaks
 		for (int i = 0; i < _skillTargetList.Count; i++)
 		{
 			if (_skillTargetList[i].ActorID == _owner.ActorID)
