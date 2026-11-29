@@ -14,7 +14,7 @@ original for headless training, mods with new mechanics, and (via NativeAOT + Lu
 | `port/work/out/*.cs.txt` | translated bodies, merged into the skeleton by `tools/port/merge.py`. |
 | `data/re/clean/*.c` | Ghidra pseudo-C with IL2CPP noise removed (`tools/re/decompile.py`, `tools/re/clean_c.py`). Not in git. |
 | `data/re/vtables.json` | vtable slot → method name per class. |
-| `data/oracle/*.json` | phone oracle: users, inputs, every event, per-frame RNG + actor state (`Offline/Oracle.lua`). |
+| `C:/Users/freefrank/tools/zjz-oracle/*.json` (large, outside the repo) | phone oracle: users, inputs, every event, per-frame RNG + actor state (`Offline/Oracle.lua`). |
 
 ## Snippet format (what translators write)
 

@@ -1,0 +1,75 @@
+//@@ 0x238ACD8
+// arm64: fcmp/b.gt exits and fcsel gt/mi selects; NaN (inf * 0 for axis-parallel rays) passes the exits and picks the
+// second operand of each select, so the comparisons are written in the same direction as the machine code.
+Vector3 inverDir = ray.InverDir;
+int[] sign = ray.Sign;
+Vector3 origin = ray.Origin;
+float lowX = _bounds[sign[0]].X;
+float highX = _bounds[1 - sign[0]].X;
+float lowZ = _bounds[sign[2]].Z;
+float tmaxX = inverDir.X * (highX - origin.X);
+float tminZ = inverDir.Z * (lowZ - origin.Z);
+if (tminZ > tmaxX)
+{
+	return false;
+}
+float tminX = inverDir.X * (lowX - origin.X);
+float tmaxZ = inverDir.Z * (_bounds[1 - sign[2]].Z - origin.Z);
+if (tminX > tmaxZ)
+{
+	return false;
+}
+float tmin = tminZ > tminX ? tminZ : tminX;
+float tmax = tmaxZ < tmaxX ? tmaxZ : tmaxX;
+return tmin > 0f && tmax < t;
+//@@ 0xD5058C
+Vector3 segment = endPos - startPos;
+float divider = segment.Length();
+Vector3 dir = segment / divider;
+float negDirZ = -dir.Z;
+Vector3 perp = new Vector3(negDirZ, 0f, dir.X);
+float radius1 = _transform.Radius;
+Vector3 offset1 = perp * radius1;
+Vector3 originA = startPos + offset1;
+if (intersectWithBlocks(originA, dir, divider))
+{
+	return false;
+}
+float radius2 = _transform.Radius;
+Vector3 offset2 = perp * radius2;
+Vector3 originB = startPos - offset2;
+if (intersectWithBlocks(originB, dir, divider))
+{
+	return false;
+}
+Vector3 negStart = -startPos;
+float startAlong = Vector3.Dot(negStart, dir);
+negStart = -startPos;
+float startSide = Vector3.Dot(negStart, perp);
+foreach (Actor candidate in neighbours)
+{
+	if (_actor == candidate)
+	{
+		continue;
+	}
+	TransformComponent candidateTransform = candidate.Transform;
+	MovementComponent candidateMove = candidate.GetComponent<MovementComponent>(ComponentType.MovementComponent);
+	Vector3 candidatePos = candidateTransform.Position;
+	Vector3 candidatePos2 = candidateTransform.Position;
+	float px = candidatePos.X;
+	float py = candidatePos2.Z;
+	float along = startAlong + (dir.X * px + dir.Z * py);
+	// arm64 b.le / b.pl: taken (continue) when unordered, e.g. a zero-length segment (dir = NaN)
+	if (!(along > 0f) || !(along < divider + _boundingRaduis))
+	{
+		continue;
+	}
+	float side = MathHelper.Abs(startSide + (px * negDirZ + dir.X * py));
+	// arm64 b.pl: continue when unordered
+	if (!(side < _boundingRaduis + candidateMove._boundingRaduis))
+	{
+		continue;
+	}
+	return false;
+}
+return true;

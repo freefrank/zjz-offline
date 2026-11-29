@@ -134,9 +134,27 @@ static class Replay
         return string.Join(" ", parts);
     }
 
+    // Lua's %.9g and .NET's G9 round exact decimal ties differently (6.416015625 -> ...562 vs ...563) and spell
+    // exponents differently; compare floats by value: every token with '.', 'e' or 'E' is re-printed from its float.
+    static string NormTok(string t) =>
+        t.IndexOfAny(new[] { '.', 'e', 'E' }) >= 0 && !t.Contains("inf") && float.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? F(v) : t;
+    static string Norm(string s)
+    {
+        var sb = new System.Text.StringBuilder();
+        int st = 0;
+        for (int i = 0; i <= s.Length; i++)
+            if (i == s.Length || s[i] == ' ' || s[i] == ':' || s[i] == ',' || s[i] == '|' || s[i] == ';')
+            {
+                sb.Append(NormTok(s.Substring(st, i - st)));
+                if (i < s.Length) sb.Append(s[i]);
+                st = i + 1;
+            }
+        return sb.ToString();
+    }
+
     static string Ev(JsonElement e)
     {
-        string S(int i) => e[i].ValueKind == JsonValueKind.Null ? "" : e[i].ToString();
+        string S(int i) => e[i].ValueKind == JsonValueKind.Null ? "" : NormTok(e[i].ToString());
         return string.Join("|", Enumerable.Range(1, 8).Select(S));
     }
 
@@ -183,11 +201,11 @@ static class Replay
             bt.SyncSystem.ClearBattleEvent();
             if (f < trace.Count && traceBad < 0)
             {
-                string mine = Frame(bt);
-                if (mine != trace[f])
+                string mine = Norm(Frame(bt));
+                if (mine != Norm(trace[f]))
                 {
                     traceBad = f;
-                    var a = trace[f].Split(' '); var b = mine.Split(' ');
+                    var a = Norm(trace[f]).Split(' '); var b = mine.Split(' ');
                     int k = 0; while (k < Math.Min(a.Length, b.Length) && a[k] == b[k]) k++;
                     Console.WriteLine($"state f{f}: first difference at item {k} (0 = rng)\n  phone {(k < a.Length ? a[k] : "<end>")}\n  port  {(k < b.Length ? b[k] : "<end>")}  ({a.Length} vs {b.Length} items)");
                 }

@@ -17,30 +17,29 @@ public class AABB
 	// RVA 0x238ACD8
 	public bool InsectRay(Ray ray, float t)
 	{
-		// PORT-CHECK: the decompile lost which Vector3 return (s2) feeds the Z terms; read as the standard slab test with InverDir * (bound - Origin) for both X and Z
+		// arm64: fcmp/b.gt exits and fcsel gt/mi selects; NaN (inf * 0 for axis-parallel rays) passes the exits and picks the
+		// second operand of each select, so the comparisons are written in the same direction as the machine code.
 		Vector3 inverDir = ray.InverDir;
-		Vector3 origin = ray.Origin;
 		int[] sign = ray.Sign;
-		float tminX = inverDir.X * (_bounds[sign[0]].X - origin.X);
-		float tmaxX = inverDir.X * (_bounds[1 - sign[0]].X - origin.X);
-		float tminZ = inverDir.Z * (_bounds[sign[2]].Z - origin.Z);
-		float tmaxZ = inverDir.Z * (_bounds[1 - sign[2]].Z - origin.Z);
-		if (tminZ <= tmaxX)
+		Vector3 origin = ray.Origin;
+		float lowX = _bounds[sign[0]].X;
+		float highX = _bounds[1 - sign[0]].X;
+		float lowZ = _bounds[sign[2]].Z;
+		float tmaxX = inverDir.X * (highX - origin.X);
+		float tminZ = inverDir.Z * (lowZ - origin.Z);
+		if (tminZ > tmaxX)
 		{
-			if (tminX <= tmaxZ)
-			{
-				if (tminZ <= tminX)
-				{
-					tminZ = tminX;
-				}
-				if (tmaxX <= tmaxZ)
-				{
-					tmaxZ = tmaxX;
-				}
-				return 0.0f < tminZ && tmaxZ < t;
-			}
+			return false;
 		}
-		return false;
+		float tminX = inverDir.X * (lowX - origin.X);
+		float tmaxZ = inverDir.Z * (_bounds[1 - sign[2]].Z - origin.Z);
+		if (tminX > tmaxZ)
+		{
+			return false;
+		}
+		float tmin = tminZ > tminX ? tminZ : tminX;
+		float tmax = tmaxZ < tmaxX ? tmaxZ : tmaxX;
+		return tmin > 0f && tmax < t;
 	}
 
 	// RVA 0x238AF08

@@ -1037,18 +1037,17 @@ public class MovementComponent : ActorComponent
 			MovementComponent candidateMove = candidate.GetComponent<MovementComponent>(ComponentType.MovementComponent);
 			Vector3 candidatePos = candidateTransform.Position;
 			Vector3 candidatePos2 = candidateTransform.Position;
-			// Vector2 (X, Z) of the candidate position
 			float px = candidatePos.X;
 			float py = candidatePos2.Z;
-			// FP-ORDER: (startAlong + ((dir.X * px) + (dir.Z * py)))
 			float along = startAlong + (dir.X * px + dir.Z * py);
-			if (along <= 0f || divider + _boundingRaduis <= along)
+			// arm64 b.le / b.pl: taken (continue) when unordered, e.g. a zero-length segment (dir = NaN)
+			if (!(along > 0f) || !(along < divider + _boundingRaduis))
 			{
 				continue;
 			}
-			// FP-ORDER: (startSide + ((px * negDirZ) + (dir.X * py)))
 			float side = MathHelper.Abs(startSide + (px * negDirZ + dir.X * py));
-			if (_boundingRaduis + candidateMove._boundingRaduis <= side)
+			// arm64 b.pl: continue when unordered
+			if (!(side < _boundingRaduis + candidateMove._boundingRaduis))
 			{
 				continue;
 			}

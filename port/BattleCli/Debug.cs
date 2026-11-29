@@ -38,4 +38,67 @@ static class Debug
         }
         return 0;
     }
+
+    static string V(object v) { var x = (BattleManager.Vector3)v; return $"({x.X:R},{x.Z:R})"; }
+
+    // mv <oracle> <actorId> <from> <to>: dump the actor's movement fields each frame in [from, to]
+    public static int Mv(string path, int id, int from, int to)
+    {
+        ConfigSource.Directory = Replay.ConfigDir;
+        var o = JsonDocument.Parse(File.ReadAllText(path)).RootElement;
+        var inputs = o.GetProperty("inputs").EnumerateArray().ToList();
+        var bt = new Battle();
+        bt.Init(Replay.Users(o.GetProperty("users")), o.GetProperty("seed").GetInt32(), o.GetProperty("ai").GetInt32(),
+            o.GetProperty("cfg").GetInt32(), o.GetProperty("gameMode").GetInt32());
+        float interval = o.GetProperty("interval").GetSingle();
+        int next = 0;
+        for (int f = 0; f <= to; f++)
+        {
+            while (next < inputs.Count && inputs[next].GetProperty("f").GetInt32() <= f) Replay.Apply(bt, inputs[next++]);
+            bt.Update(interval);
+            var evs = bt.SyncSystem.GetBattleEvents().events.Where(e => e.id == id).Select(e => e.eventType + (e.pos != null ? $"@({e.pos.vX:R},{e.pos.vZ:R})" : "") + ":" + e.iArg1).ToList();
+            bt.SyncSystem.ClearBattleEvent();
+            if (f < from) continue;
+            var upd = (System.Collections.Generic.List<Actor>)typeof(Battle).GetField("_updateActorList", ANY).GetValue(bt);
+            var a = upd.FirstOrDefault(x => x.ActorID == id);
+            if (a == null) { Console.WriteLine($"f{f} (no actor) ev[{string.Join(",", evs)}]"); continue; }
+            var mc = a.GetComponent<MovementComponent>(ComponentType.MovementComponent);
+            var wps = (System.Collections.Generic.List<BattleManager.Vector3>)Get(mc, "_waypoints");
+            Console.WriteLine($"f{f} pos={V(a.Transform.Position)} st={Get(mc, "_currentMovingState")} need={Get(mc, "_needMove")} idx={Get(mc, "_currentWaypointIndex")} wp={V(Get(mc, "_currentWaypoint"))} tgt={Get(mc,"_targetGridPos")} ev[{string.Join(",", evs)}]");
+            Console.WriteLine("    wps " + string.Join(" ", wps.Select(w => V(w))));
+        }
+        return 0;
+    }
+}
+
+static class Bench
+{
+    // bench <oracle> [repeat]: replay inputs only (no per-frame comparison), report steps/s
+    public static int Run(string path, int repeat)
+    {
+        ConfigSource.Directory = Replay.ConfigDir;
+        var o = JsonDocument.Parse(File.ReadAllText(path)).RootElement;
+        var inputs = o.GetProperty("inputs").EnumerateArray().ToList();
+        int frames = o.GetProperty("frames").GetInt32();
+        long total = 0;
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        int winner = 0;
+        for (int r = 0; r < repeat; r++)
+        {
+            var bt = new Battle();
+            bt.Init(Replay.Users(o.GetProperty("users")), o.GetProperty("seed").GetInt32(), 0, o.GetProperty("cfg").GetInt32(), 1);
+            int next = 0;
+            for (int f = 0; f < frames && !bt.BattleEnd; f++)
+            {
+                while (next < inputs.Count && inputs[next].GetProperty("f").GetInt32() <= f) Replay.Apply(bt, inputs[next++]);
+                bt.Update(0.1f);
+                bt.SyncSystem.ClearBattleEvent();
+                total++;
+            }
+            winner = bt.Winner;
+        }
+        double s = sw.Elapsed.TotalSeconds;
+        Console.WriteLine($"{Path.GetFileNameWithoutExtension(path)}: {repeat} runs, {total} steps in {s:F1}s = {total / s:F0} steps/s, {repeat / s:F1} battles/s (winner {winner})");
+        return 0;
+    }
 }
