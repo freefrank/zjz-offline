@@ -9,7 +9,7 @@ public class AIstrategyConfig : DataBaseConfig<AIstrategyConfig>
 	// RVA 0x238CFE4
 	protected override void Init()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataAIstrategy>>(Config.PATH.AIstrategy_CONFIG);
 	}
 
 	// RVA 0x238D068
@@ -27,7 +27,7 @@ public class AIstrategyConfig : DataBaseConfig<AIstrategyConfig>
 	// RVA 0x238C304
 	public DataAIstrategy GetData(int id)
 	{
-		throw null;
+		return _data[id];
 	}
 
 	// RVA 0x238D13C

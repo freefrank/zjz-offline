@@ -18,7 +18,7 @@ public class UnitConfig : DataBaseConfig<UnitConfig>
 	// RVA 0xDA9898
 	protected override void Init()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataUnit>>(Config.PATH.UNIT_CONFIG);
 	}
 
 	// RVA 0xDA991C
@@ -36,7 +36,7 @@ public class UnitConfig : DataBaseConfig<UnitConfig>
 	// RVA 0xDA99F0
 	public DataUnit GetData(int id)
 	{
-		throw null;
+		return _data[id];
 	}
 
 	// RVA 0xDA9B04

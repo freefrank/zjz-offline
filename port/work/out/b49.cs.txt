@@ -1,0 +1,687 @@
+//@@ 0xD4C00C
+Actor owner = _owner;
+DataSkill data = _data;
+_castCount = _castCount + 1;
+DYLog.Log("a一下，练一点。");
+SkillBase skill = null;
+SkillComponent skillComp = owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+if (skillComp.UnitAllSkills.TryGetValue(0x351bc, out skill))
+{
+	// the null branch of the pseudo-C (data == null reads garbage) is not reproduced: data.SpecialValue throws like the original would on a null
+	float sv = data.SpecialValue;
+	int v = owner.Battle.random.Range((int)sv / 100, (int)sv % 100);
+	float cd = skill.CurCDTime;
+	skill.CurCDTime = cd - (float)v;
+	MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+	ev.eventType = 0x48;
+	ev.id = owner.ActorID;
+	ev.iArg1 = 0x351bc;
+	ev.fArg2 = (float)v;
+	owner = _owner;
+	owner.Battle.SyncSystem.PushBattleEvent(ev);
+}
+//@@ 0xD4C024
+DYLog.Log("a一下，练一点。");
+SkillBase skill = null;
+SkillComponent skillComp = owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+if (skillComp.UnitAllSkills.TryGetValue(0x351bc, out skill))
+{
+	float sv = skillData.SpecialValue;
+	int v = owner.Battle.random.Range((int)sv / 100, (int)sv % 100);
+	float cd = skill.CurCDTime;
+	skill.CurCDTime = cd - (float)v;
+	MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+	ev.eventType = 0x48;
+	ev.id = owner.ActorID;
+	ev.iArg1 = 0x351bc;
+	ev.fArg2 = (float)v;
+	// the pseudo-C reads this._owner here, not the parameter
+	_owner.Battle.SyncSystem.PushBattleEvent(ev);
+}
+//@@ 0xD4C324
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0x10F6ADC
+List<Actor> targets = _skillTargetList;
+Actor caster = _owner;
+DataSkill data = _data;
+_castCount = _castCount + 1;
+// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < targets.Count
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor target = targets[index];
+	target.GetComponent<BuffComponent>(ComponentType.BuffComponent).AddAureoleBuff(caster, data.BuffId[0], data.TargetRange, 0.0f);
+	DamageSource ds = new DamageSource(caster, 1.0f, (eDamageType)2);
+	AttriComponent attri = caster.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	float harm = data.AHarmValue;
+	float add = attri.Get((AttriType)0x29);
+	float v = harm + add;
+	ds.A3_addtionAtkValue = v;
+	if (20.0f < v)
+	{
+		ds.A3_addtionAtkValue = 20.0f;
+	}
+	ds.A4_addtionAtkType = (eAttackType)data.AHarmType;
+	ds.A1_baseAtkValue = 0.0f;
+	target.OnActorUnderAttackEvent(ds);
+}
+//@@ 0x10F6AF4
+// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < targets.Count
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor target = targets[index];
+	target.GetComponent<BuffComponent>(ComponentType.BuffComponent).AddAureoleBuff(owner, skillData.BuffId[0], skillData.TargetRange, 0.0f);
+	DamageSource ds = new DamageSource(owner, 1.0f, (eDamageType)2);
+	AttriComponent attri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	float harm = skillData.AHarmValue;
+	float add = attri.Get((AttriType)0x29);
+	float v = harm + add;
+	ds.A3_addtionAtkValue = v;
+	if (20.0f < v)
+	{
+		ds.A3_addtionAtkValue = 20.0f;
+	}
+	ds.A4_addtionAtkType = (eAttackType)skillData.AHarmType;
+	ds.A1_baseAtkValue = 0.0f;
+	target.OnActorUnderAttackEvent(ds);
+}
+//@@ 0x10F6D5C
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0x10F377C
+DataSkill data = _data;
+_castCount = _castCount + 1;
+SkillBase skill = null;
+Actor owner = _owner;
+BuffComponent buff = owner.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+owner = _owner;
+buff.AddBuff(owner, data.BuffId[0], 0.0f);
+skill = null;
+owner = _owner;
+SkillComponent skillComp = owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+float sv = data.SpecialValue;
+if (skillComp.UnitAllSkills.TryGetValue((int)sv, out skill))
+{
+	skill.CurCDTime = 0.0f;
+	MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+	ev.eventType = 0x39;
+	owner = _owner;
+	int actorId = owner.ActorID;
+	ev.id = actorId;
+	ev.iArg1 = (int)data.SpecialValue;
+	ev.fArg2 = 0.0f;
+	owner = _owner;
+	owner.Battle.SyncSystem.PushBattleEvent(ev);
+}
+//@@ 0x10F3790
+SkillBase skill = null;
+Actor owner = _owner;
+BuffComponent buff = owner.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+owner = _owner;
+buff.AddBuff(owner, skillData.BuffId[0], 0.0f);
+skill = null;
+owner = _owner;
+SkillComponent skillComp = owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+float sv = skillData.SpecialValue;
+if (skillComp.UnitAllSkills.TryGetValue((int)sv, out skill))
+{
+	skill.CurCDTime = 0.0f;
+	MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+	ev.eventType = 0x39;
+	owner = _owner;
+	int actorId = owner.ActorID;
+	ev.id = actorId;
+	ev.iArg1 = (int)skillData.SpecialValue;
+	ev.fArg2 = 0.0f;
+	owner = _owner;
+	owner.Battle.SyncSystem.PushBattleEvent(ev);
+}
+//@@ 0x10F3A30
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0x1134754
+List<Actor> targets = _skillTargetList;
+Actor owner = _owner;
+_castCount = _castCount + 1;
+DYLog.Log("召唤彗星");
+Actor first = targets[0];
+Vector3 pos = first.Transform.Position;
+Battle battle = owner.Battle;
+int summonType = _data.SummonType;
+Player player = owner.Player;
+int dataID = _data.SummonID[0];
+int battleLine = owner.MyBattleLine;
+Actor summoned = battle.AddActor((ActorType)summonType, pos, player, dataID, battleLine, (CreateActorType)0);
+if (_data.SummonSkill[0] != 0)
+{
+	SkillComponent skillComp = summoned.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+	skillComp.AddSkills(_data.SummonSkill);
+}
+if (_data.SpecialValue != 0.0f)
+{
+	int summonedId = summoned.ActorID;
+	float effectF = _data.SpecialValue;
+	Vector3 effPos = summoned.Transform.Position;
+	summoned.OnActorCreateEffectEvent(summonedId, (int)effectF, effPos, 0.0f);
+}
+AttriComponent attri = summoned.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float lifeTime = _data.SummonPosition[0];
+// the pseudo-C inlines AttriComponent.Set(0x36, value): old = _attriData[0x36]; store; if changed -> Actor.OnActorAttriChgEventHandler(0x36, new)
+attri.Set((AttriType)0x36, lifeTime);
+//@@ 0x1134768
+DYLog.Log("召唤彗星");
+Actor first = targets[0];
+Vector3 pos = first.Transform.Position;
+Battle battle = owner.Battle;
+int summonType = _data.SummonType;
+Player player = owner.Player;
+int dataID = _data.SummonID[0];
+int battleLine = owner.MyBattleLine;
+Actor summoned = battle.AddActor((ActorType)summonType, pos, player, dataID, battleLine, (CreateActorType)0);
+if (_data.SummonSkill[0] != 0)
+{
+	SkillComponent skillComp = summoned.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+	skillComp.AddSkills(_data.SummonSkill);
+}
+if (_data.SpecialValue != 0.0f)
+{
+	int summonedId = summoned.ActorID;
+	float effectF = _data.SpecialValue;
+	Vector3 effPos = summoned.Transform.Position;
+	summoned.OnActorCreateEffectEvent(summonedId, (int)effectF, effPos, 0.0f);
+}
+AttriComponent attri = summoned.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float lifeTime = _data.SummonPosition[0];
+// the pseudo-C inlines AttriComponent.Set(0x36, value): old = _attriData[0x36]; store; if changed -> Actor.OnActorAttriChgEventHandler(0x36, new)
+attri.Set((AttriType)0x36, lifeTime);
+//@@ 0xD56290
+Actor owner = _owner;
+DataSkill data = _data;
+_castCount = _castCount + 1;
+DYLog.Log("再给我8个金币，不然我不干了。");
+Player ply = owner.Player;
+float sv = data.SpecialValue;
+int delta = -(int)sv;
+// PORT-CHECK: the pseudo-C inlines Player.ChangeMyGold(delta, (eGoldChange)0x12): return if delta == 0 or IsDummy, add to _myGold clamped at 0 via MathHelper.Max, push SyncEvent(0xf, id, gold, 18.0) to the frame events; type 18 skips the 0x11-range accounting
+ply.ChangeMyGold(delta, (eGoldChange)0x12);
+//@@ 0xD562A8
+DYLog.Log("再给我8个金币，不然我不干了。");
+Player ply = owner.Player;
+float sv = skillData.SpecialValue;
+int delta = -(int)sv;
+// PORT-CHECK: the pseudo-C inlines Player.ChangeMyGold(delta, (eGoldChange)0x12): return if delta == 0 or IsDummy, add to _myGold clamped at 0 via MathHelper.Max, push SyncEvent(0xf, id, gold, 18.0) to the frame events; type 18 skips the 0x11-range accounting
+ply.ChangeMyGold(delta, (eGoldChange)0x12);
+//@@ 0xD56538
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0x10F2E98
+Actor owner = _owner;
+DataSkill data = _data;
+_castCount = _castCount + 1;
+for (int i = 0; i < data.SummonID.Length; i++)
+{
+	// PORT-CHECK: inner loop exit test was optimised away in the decompile; assumed j < data.SummonCount[i]
+	for (int j = 0; j < data.SummonCount[i]; j++)
+	{
+		Vector3 pos = owner.Transform.Position;
+		Battle battle = owner.Battle;
+		Player player = owner.Player;
+		int dataID = data.SummonID[i];
+		int battleLine = owner.MyBattleLine;
+		Actor friend = battle.AddActor((ActorType)0, pos, player, dataID, battleLine, (CreateActorType)0);
+		AttriComponent attri = friend.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		int ownerId = owner.ActorID;
+		attri.Set((AttriType)0x53, (float)ownerId);
+		FriendList.Add(friend);
+	}
+	if (data.EffectMe != 0)
+	{
+		int ownerId2 = owner.ActorID;
+		int effectMe = data.EffectMe;
+		Vector3 effPos = owner.Transform.Position;
+		owner.OnActorCreateEffectEvent(ownerId2, effectMe, effPos, 0.0f);
+	}
+}
+//@@ 0x10F2EB0
+for (int i = 0; i < skillData.SummonID.Length; i++)
+{
+	// PORT-CHECK: inner loop exit test was optimised away in the decompile; assumed j < skillData.SummonCount[i]
+	for (int j = 0; j < skillData.SummonCount[i]; j++)
+	{
+		Vector3 pos = owner.Transform.Position;
+		Battle battle = owner.Battle;
+		Player player = owner.Player;
+		int dataID = skillData.SummonID[i];
+		int battleLine = owner.MyBattleLine;
+		Actor friend = battle.AddActor((ActorType)0, pos, player, dataID, battleLine, (CreateActorType)0);
+		AttriComponent attri = friend.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		int ownerId = owner.ActorID;
+		attri.Set((AttriType)0x53, (float)ownerId);
+		FriendList.Add(friend);
+	}
+	if (skillData.EffectMe != 0)
+	{
+		int ownerId2 = owner.ActorID;
+		int effectMe = skillData.EffectMe;
+		Vector3 effPos = owner.Transform.Position;
+		owner.OnActorCreateEffectEvent(ownerId2, effectMe, effPos, 0.0f);
+	}
+}
+//@@ 0x10F31E8
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0xD61210
+return _remindCount;
+//@@ 0xD61E2C
+// NOTE: the pseudo-C names its fields by shifted offsets: float[] at *(long*)&_useCount is _castCD, *(int*)&_castCD is _remindCount, field_0x84 is _useCount
+float[] cd = _castCD;
+int idx = _remindCount + _useCount;
+float cdAt = cd[idx];
+float now = _owner.Battle.TimerSystem.TimeSinceStart;
+return cdAt - now;
+//@@ 0xD61EEC
+return _remindCount + _useCount;
+//@@ 0xD61F04
+_pridictionID = value;
+//@@ 0xD61F0C
+if (_remindCount < 1)
+{
+	int flag = (int)args[2];
+	if (flag == 0)
+	{
+		return false;
+	}
+}
+Excute(args);
+return false;
+//@@ 0xD61FC0
+float now = _owner.Battle.TimerSystem.TimeSinceStart;
+float[] cd = _castCD;
+int idx = _remindCount + _useCount;
+if (cd[idx] < now)
+{
+	_remindCount = _remindCount + 1;
+}
+//@@ 0xD62094
+Actor owner = _owner;
+Player ply = owner.Player;
+// the pseudo-C reads DicExtMethod.GetValue(ply._myRuneLevel, 0x1d, 0f) and discards the result (no side effects)
+int flag = (int)args[2];
+if (flag == 0)
+{
+	int old = _remindCount;
+	_useCount = _useCount + 1;
+	_remindCount = old - 1;
+}
+owner = _owner;
+int pid = _pridictionID;
+Battle battle = owner.Battle;
+if (pid == -1)
+{
+	owner = _owner;
+	ply = owner.Player;
+	battle.Prediction(ply.ID);
+}
+else
+{
+	battle.Prediction(_pridictionID);
+	_pridictionID = -1;
+}
+// PORT-CHECK: original ends with Console.Out.WriteLine("释放预言技能") (debug output only, dropped)
+//@@ 0xD62230
+// PORT-CHECK: _castCD initial data is the static array blob 81C31529... read from global-metadata.dat at 0x590DC8 (5 floats: 0, 240, 600, 1080, 99999)
+_castCD = new float[] { 0f, 240f, 600f, 1080f, 99999f };
+_pridictionID = -1;
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0x10F5060
+DataUnit unit = DataBaseConfig<UnitConfig>.Instance.GetData(id);
+float hpV = unit.HP;
+int dmgMin = unit.DmgMin;
+int dmgMax = unit.DmgMax;
+SetRawData((AttriType)1, hpV);
+SetRawData((AttriType)2, hpV);
+SetRawData((AttriType)4, (float)unit.ManaO);
+SetRawData((AttriType)5, (float)unit.ManaN);
+SetRawData((AttriType)3, unit.RegenHP);
+SetRawData((AttriType)6, unit.RegenMana);
+SetRawData((AttriType)7, (float)dmgMin);
+SetRawData((AttriType)8, (float)dmgMax);
+SetRawData((AttriType)9, unit.AtkCool);
+SetRawData((AttriType)0x6d, 0f);
+SetRawData((AttriType)10, (float)unit.WeaponType);
+SetRawData((AttriType)0xd, unit.RangeN * 0.01f);
+SetRawData((AttriType)0xe, 0f);
+SetRawData((AttriType)0xf, 150.0f);
+SetRawData((AttriType)0x11, unit.MoveSpeed);
+SetRawData((AttriType)0x12, (float)unit.DefNum);
+SetRawData((AttriType)0x13, (float)unit.DefType);
+SetRawData((AttriType)0x15, 0f);
+SetRawData((AttriType)0x14, (float)unit.UnitType);
+SetRawData((AttriType)0x3f, (float)unit.UnitSpType);
+SetRawData((AttriType)0x1c, (float)unit.ID);
+SetRawData((AttriType)0x65, 100.0f);
+SetRawData((AttriType)0x3e, (float)unit.AtkType);
+int aliveTime = unit.AliveTime;
+float aliveF = 3600.0f;
+if (aliveTime != 0)
+{
+	aliveF = (float)aliveTime;
+}
+SetRawData((AttriType)0x36, aliveF);
+SetRawData((AttriType)0x37, 1.0f);
+SetRawData((AttriType)0x38, -1.0f);
+SetRawData((AttriType)0x39, 0f);
+SetRawData((AttriType)0x47, 0f);
+SetRawData((AttriType)0x28, 1.0f);
+SetRawData((AttriType)0xa0, 0f);
+// PORT-CHECK: the copy loop was garbled in the decompile; same tail as AttriComponent.InitData (_attriData[i] = _rawData[i] over _rawData.Length)
+for (int i = 0; i < _rawData.Length; i++)
+{
+	_attriData[i] = _rawData[i];
+}
+//@@ 0xD54D7C
+Actor owner = _owner;
+DataSkill data = _data;
+_castCount = _castCount + 1;
+DYLog.Log("打一下减cd");
+SkillBase skill = null;
+SkillComponent skillComp = owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+int skillId = data.SummonSkill[0];
+if (skillComp.UnitAllSkills.TryGetValue(skillId, out skill))
+{
+	float value = data.SpecialValue;
+	float cd = skill.CurCDTime;
+	skill.CurCDTime = cd - value;
+	MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+	ev.eventType = 0x48;
+	ev.id = owner.ActorID;
+	ev.iArg1 = data.SummonSkill[0];
+	ev.fArg2 = value;
+	owner = _owner;
+	owner.Battle.SyncSystem.PushBattleEvent(ev);
+}
+//@@ 0xD54D94
+DYLog.Log("打一下减cd");
+SkillBase skill = null;
+SkillComponent skillComp = owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+int skillId = skillData.SummonSkill[0];
+if (skillComp.UnitAllSkills.TryGetValue(skillId, out skill))
+{
+	float value = skillData.SpecialValue;
+	float cd = skill.CurCDTime;
+	skill.CurCDTime = cd - value;
+	MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+	ev.eventType = 0x48;
+	ev.id = owner.ActorID;
+	ev.iArg1 = skillData.SummonSkill[0];
+	ev.fArg2 = value;
+	// the pseudo-C reads this._owner here, not the parameter
+	_owner.Battle.SyncSystem.PushBattleEvent(ev);
+}
+//@@ 0xD55028
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0x238AF68
+return _fsm;
+//@@ 0x238AF70
+FiniteStateMachine fsm = new FiniteStateMachine();
+Actor actor = _actor;
+_fsm = fsm;
+fsm.Owner = actor;
+MoveState moveState = new MoveState();
+IdleState idleState = new IdleState();
+AttackState attackState = new AttackState();
+WaitingState waitingState = new WaitingState();
+GlobalState globalState = new GlobalState();
+_fsm.SetGlobalState(globalState);
+_fsm.AddState(moveState, null);
+_fsm.AddState(idleState, null);
+_fsm.AddState(attackState, null);
+_fsm.Init(moveState);
+_fsm.AddState(waitingState, null);
+_actor.ActorChangeOwnerEvent += new ActorChangeOwnerEventHandler(ToIdle);
+_transform = _actor.GetComponent<TransformComponent>(ComponentType.TransformComponent);
+//@@ 0x238B2A8
+_fsm.Update();
+//@@ 0x238B2DC
+FiniteStateMachine fsm = _fsm;
+fsm.HandlerMessage(new WaitMessage(deltaTime));
+//@@ 0x238B368
+FiniteStateMachine fsm = _fsm;
+FSMState state = null;
+if (fsm.StateDict.TryGetValue(typeof(IdleState), out state))
+{
+	fsm.SetActiveState(state);
+}
+//@@ 0x238B400
+//@@ 0xBF15FC
+int arg1;
+if (_remindCount < 1)
+{
+	arg1 = 0x1d;
+}
+else
+{
+	List<int> sel = selectedPos;
+	int placement = (int)args[2];
+	if (!sel.Contains(placement))
+	{
+		Excute(args);
+		return true;
+	}
+	arg1 = 0x1e;
+}
+SendShowLackTips((ResouceLackType)arg1);
+return false;
+//@@ 0xBF16F8
+_castCount = _castCount + 1;
+int playerID = (int)args[0];
+int placementIndex = (int)args[2];
+DYLog.Warn("援助技能!!!!");
+_owner.Player.Battle.AssistTeammate(placementIndex, playerID);
+_remindCount = _remindCount - 1;
+selectedPos.Add(placementIndex);
+//@@ 0xBF17C8
+DYLog.Warn("援助技能!!!!");
+_owner.Player.Battle.AssistTeammate(flag, playerID);
+_remindCount = _remindCount - 1;
+selectedPos.Add(flag);
+//@@ 0xBF1A8C
+_remindCount = 1;
+selectedPos = new List<int>();
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0x10F4C18
+Actor owner = _owner;
+_castCount = _castCount + 1;
+SkillBase skill = null;
+SkillComponent skillComp = owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+if (skillComp.UnitAllSkills.TryGetValue(_data.SummonSkill[0], out skill))
+{
+	float cd = skill.CurCDTime;
+	float sv = _data.SpecialValue;
+	skill.CurCDTime = cd - sv;
+	MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+	ev.eventType = 0x48;
+	ev.id = owner.ActorID;
+	ev.iArg1 = _data.SummonSkill[0];
+	ev.fArg2 = _data.SpecialValue;
+	owner = _owner;
+	owner.Battle.SyncSystem.PushBattleEvent(ev);
+}
+//@@ 0x10F4C2C
+SkillBase skill = null;
+SkillComponent skillComp = owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+if (skillComp.UnitAllSkills.TryGetValue(_data.SummonSkill[0], out skill))
+{
+	float cd = skill.CurCDTime;
+	float sv = _data.SpecialValue;
+	skill.CurCDTime = cd - sv;
+	MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+	ev.eventType = 0x48;
+	ev.id = owner.ActorID;
+	ev.iArg1 = _data.SummonSkill[0];
+	ev.fArg2 = _data.SpecialValue;
+	// the pseudo-C reads this._owner here, not the parameter
+	_owner.Battle.SyncSystem.PushBattleEvent(ev);
+}
+//@@ 0x10F4EC0
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0x10F2B28
+Actor actor = _actor;
+// PORT-CHECK: delegate target methods are elided in the pseudo-C; ActorBecomeFocus -> onActorBecomeFocusEvent and ActorAttriChg -> onActorAttriChgEvent assumed (onActorFocuserChangeEvent is never subscribed here)
+actor.ActorBecomeFocusEvent += new ActorBecomeFocusHandler(onActorBecomeFocusEvent);
+actor = _actor;
+actor.ActorAttriChgEvent += new ActorAttriChgEventHandler(onActorAttriChgEvent);
+_transform = _actor.GetComponent<TransformComponent>(ComponentType.TransformComponent);
+//@@ 0x10F2C10
+if (_sourcesList.Contains(source))
+{
+	return;
+}
+_sourcesList.Add(source);
+//@@ 0x10F2CBC
+// the pseudo-C inlines List<Actor>.Remove (IndexOf + RemoveAt)
+List<Actor> list = _sourcesList;
+int idx = list.IndexOf(source);
+if (idx > -1)
+{
+	list.RemoveAt(idx);
+}
+//@@ 0x10F2E14
+if ((uint)((int)attriType - 0x33) > 2u)
+{
+	return;
+}
+int index = 0;
+while (index < _sourcesList.Count)
+{
+	Actor a = _sourcesList[index];
+	if (a != null && !a.Dead)
+	{
+		a.OnActorFocusStateChangeEvent();
+	}
+	index = index + 1;
+}
+_sourcesList.Clear();
+//@@ 0x10F2E28
+_sourcesList = new List<Actor>();
+//@@ 0xD343C8
+List<Actor> targets = _skillTargetList;
+DataSkill data = _data;
+_castCount = _castCount + 1;
+DYLog.Log("法神血祭。");
+if (targets.Count != 0)
+{
+	Actor target = targets[0];
+	AttriComponent attri = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	float sv = data.SpecialValue;
+	float raw = attri.GetRawData((AttriType)8);
+	float hpPct = attri.Get((AttriType)0x65);
+	int last = _lastrate;
+	int rate = (int)((100.0f - hpPct) / 10.0f);
+	if (last != rate)
+	{
+		sv = (sv * raw) / 100.0f;
+		attri.Add((AttriType)7, sv * (float)(rate - last));
+		last = _lastrate;
+		attri.Add((AttriType)8, sv * (float)(rate - last));
+		_lastrate = rate;
+	}
+}
+//@@ 0xD343E0
+DYLog.Log("法神血祭。");
+if (targets.Count != 0)
+{
+	Actor target = targets[0];
+	AttriComponent attri = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	float sv = skillData.SpecialValue;
+	float raw = attri.GetRawData((AttriType)8);
+	float hpPct = attri.Get((AttriType)0x65);
+	int last = _lastrate;
+	int rate = (int)((100.0f - hpPct) / 10.0f);
+	if (last != rate)
+	{
+		sv = (sv * raw) / 100.0f;
+		attri.Add((AttriType)7, sv * (float)(rate - last));
+		last = _lastrate;
+		attri.Add((AttriType)8, sv * (float)(rate - last));
+		_lastrate = rate;
+	}
+}
+//@@ 0xD345A8
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0xBE9708
+// PORT-CHECK: the skeleton header passes base(default(int)); the original calls TargetedProjectile(bulletID) first. The header must become `: base(bulletID)`.
+_config = DataBaseConfig<ProjectileConfig>.Instance.GetData(bulletID);
+_speed = _config.speed;
+candidates = new List<Actor>();
+//@@ 0xBF0354
+int targetId = target.ActorID;
+DYLog.Log("大炮子弹击中敌人ID " + (object)targetId);
+int count;
+if (_config.AHarmCount == -1)
+{
+	count = 0x14;
+}
+else
+{
+	count = _config.AHarmCount;
+}
+float range = _config.AHarmRange;
+ChooseTarget.ChooseTargetHandler chooser = ChooseTarget.ChooseDic[(eTargetType)4];
+chooser(ref candidates, _actor, count, range);
+// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < candidates.Count
+for (int index = 0; index < candidates.Count; index++)
+{
+	Actor cand = candidates[index];
+	if (!cand.Dead)
+	{
+		float reduce = 1.0f;
+		if (cand != target)
+		{
+			reduce = 0.0f;
+		}
+		_damageSource.NormalReduce = reduce;
+		if (cand.ActorID == target.ActorID)
+		{
+			int tid = target.ActorID;
+			DYLog.Log("target" + (object)tid);
+			Actor atker = _damageSource.Atker;
+			float nr = _damageSource.NormalReduce;
+			float a3 = _damageSource.A3_addtionAtkValue;
+			int a4 = (int)_damageSource.A4_addtionAtkType;
+			eDamageType dt = _damageSource.Damagetype;
+			DamageSource ds = new DamageSource(atker, nr, a3, a4, dt);
+			cand.OnActorUnderAttackEvent(ds);
+		}
+		else
+		{
+			cand.OnActorUnderAttackEvent(_damageSource);
+		}
+	}
+}
+Destroy();
+//@@ 0xDA5BDC
+DataSkill data = _data;
+_castCount = _castCount + 1;
+DYLog.Log("雷霆之怒，全体加血");
+float rate = data.SpecialValue / 100.0f + 1.0f;
+// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < _skillTargetList.Count
+for (int index = 0; index < _skillTargetList.Count; index++)
+{
+	Actor a = _skillTargetList[index];
+	AttriComponent attri = a.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	float maxHp = attri.Get((AttriType)2);
+	float hp = attri.Get((AttriType)1);
+	attri.Set((AttriType)2, rate * maxHp);
+	attri.Set((AttriType)1, rate * hp);
+}
+//@@ 0xDA5BF0
+DYLog.Log("雷霆之怒，全体加血");
+float rate = skillData.SpecialValue / 100.0f + 1.0f;
+// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < _skillTargetList.Count (the pseudo-C iterates this._skillTargetList, not the parameter `targets`)
+for (int index = 0; index < _skillTargetList.Count; index++)
+{
+	Actor a = _skillTargetList[index];
+	AttriComponent attri = a.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	float maxHp = attri.Get((AttriType)2);
+	float hp = attri.Get((AttriType)1);
+	attri.Set((AttriType)2, rate * maxHp);
+	attri.Set((AttriType)1, rate * hp);
+}
+//@@ 0xDA5DC4
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)

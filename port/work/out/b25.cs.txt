@@ -1,0 +1,673 @@
+//@@ 0x112BFDC
+DataSkill data = DataBaseConfig<SkillConfig>.Instance.GetData(skillID);
+if (data.SkillType != 9)
+{
+	return new GeneralSkill();
+}
+switch (skillID)
+{
+	case 0xAAE61:
+		return new StationTroopsSkill();
+	case 0xAAE62:
+		return new ChargeSkill();
+	case 0xAAE63:
+		return new TroopsSkill();
+	case 0xAAE64:
+		return new InverseStrategySkill();
+	case 0xAAE6E:
+		return new PridictionSkill();
+	case 0xAAE70:
+		return new HelpRefreshSkill();
+	case 0xAAE71:
+		return new AssistTeammateSkill();
+	case 0xAAE72:
+		return new UnionPridictionSkill();
+	case 0xAB253:
+		return new FireBirdSkill();
+	case 0xAB64F:
+		return new GroundFissureSkill();
+	case 0xABE0B:
+		return new HolyLightSkill();
+	case 0xABE15:
+		return new FrostNovaSkill();
+	case 0xABE3D:
+		return new BoneSurgerySkill();
+	case 0xABE51:
+		return new UnholyFrenzySkill();
+	case 0xABE5B:
+		return new ObsessionSkill();
+	default:
+		return null;
+}
+//@@ 0x112C874
+// PORT-CHECK: the original is a nested if/goto binary search over skillID (decompiled as a maze of labels); this switch was extracted by executing that control flow for every skillID 0..0xBFFFF and regrouping
+DataSkill data = DataBaseConfig<SkillConfig>.Instance.GetData(skillID);
+if (data.SkillType != 9)
+{
+	return new SkillBase();
+}
+switch (skillID)
+{
+	case 0x31135:
+		return new KillSkill();
+	case 0x31903:
+	case 0x31906:
+		return new PandaSndSkill();
+	case 0x31904:
+		return new PandaTriSkill();
+	case 0x31905:
+		return new PandaForSkill();
+	case 0x31CEC:
+		return new BloodSacrificeSkill();
+	case 0x33AA5:
+		return new SkillMagicActive();
+	case 0x33B13:
+		return new PhoenixSkill();
+	case 0x33CA3:
+		return new MadOrcaCritSkill();
+	case 0x33CA4:
+		return new MadOrcaSkill();
+	case 0x33CFD:
+	case 0x33D07:
+		return new TrollHunterSkill();
+	case 0x33D57:
+	case 0x33D61:
+		return new RobGoldSkill();
+	case 0x33DCF:
+		return new EngulfSkill();
+	case 0x33E97:
+		return new SoulLinkSkill();
+	case 0x33EF1:
+		return new SoulAttackSkill();
+	case 0x3414B:
+		return new SKillStoneSkin();
+	case 0x34335:
+	case 0x3433F:
+	case 0x36A43:
+	case 0x36A4D:
+	case 0x36A57:
+	case 0x36A61:
+	case 0x36A6B:
+	case 0x36A75:
+	case 0x36A7F:
+	case 0x36A89:
+		return new MirrorSkill();
+	case 0x3447D:
+		return new PullAirSkill();
+	case 0x34533:
+		return new DeadBackSkill();
+	case 0x3459F:
+		return new SpectreSkill();
+	case 0x345F9:
+		return new SkeletonSummonSkill();
+	case 0x3460D:
+	case 0x3460E:
+		return new StrengthSkeleton();
+	case 0x3465E:
+		return new AbsorbBuffSkill();
+	case 0x3471E:
+	case 0x34728:
+		return new BeheadedSkill();
+	case 0x34722:
+	case 0x3472C:
+		return new ReviveSkill();
+	case 0x348B5:
+	case 0x348BF:
+		return new GreenDragonSkill();
+	case 0x348C9:
+		return new ReefElementSkill();
+	case 0x34919:
+		return new NagaBaotuCrit();
+	case 0x34987:
+		return new HatchSkill();
+	case 0x34A9F:
+	case 0x34AA9:
+		return new FlySnakeSkill();
+	case 0x34B04:
+	case 0x34B0E:
+		return new PurifySkill();
+	case 0x34C4D:
+		return new GodPowerSkill();
+	case 0x34C9D:
+	case 0x34CA7:
+		return new AbsorbSpiritSkill();
+	case 0x34CB1:
+		return new CtrlSummonSkill();
+	case 0x34D0C:
+		return new HellFlamesSkill();
+	case 0x34E23:
+	case 0x34E2D:
+	case 0x4731B:
+	case 0x47325:
+		return new TwoBuffSkill();
+	case 0x34E37:
+		return new AnnihilateSkill();
+	case 0x34E9B:
+	case 0x375AB:
+		return new BlackDragonSkill();
+	case 0x34E9C:
+	case 0x375AC:
+	case 0x473E8:
+	case 0x473F2:
+		return new BlackBombSkill();
+	case 0x34EEC:
+	case 0x34EF6:
+	case 0x375FB:
+	case 0x37605:
+	case 0x3760F:
+	case 0x37619:
+	case 0x37623:
+	case 0x3762D:
+	case 0x37637:
+	case 0x37641:
+		return new SummonHellFireSkill();
+	case 0x350F3:
+		return new AddMaxHpSkill();
+	case 0x35143:
+		return new OverloadSkill();
+	case 0x351A7:
+		return new KillRewardSkill();
+	case 0x351B1:
+		return new AddAtcSpeedSkill();
+	case 0x351BB:
+		return new MixingDrugsSkill();
+	case 0x352D4:
+	case 0x352DE:
+	case 0x379E3:
+	case 0x379ED:
+		return new MissileSkill();
+	case 0x35482:
+		return new FightAwakenSkill();
+	case 0x354D1:
+		return new SnowSignSkill();
+	case 0x3558F:
+	case 0x35599:
+		return new OgreMultiHarmSkill();
+	case 0x3559B:
+		return new OgreMultiCDSkill();
+	case 0x356BB:
+	case 0x356C5:
+	case 0x37DCB:
+	case 0x37DD5:
+		return new FrendsSkill();
+	case 0x356BD:
+	case 0x356C7:
+	case 0x37DCD:
+	case 0x37DD7:
+		return new AddFriendHpSkill();
+	case 0x356BE:
+	case 0x356C8:
+	case 0x37DCE:
+	case 0x37DD8:
+		return new WildSputterSkill();
+	case 0x357E8:
+	case 0x357F2:
+	case 0x3584B:
+	case 0x35855:
+	case 0x37EF8:
+	case 0x37F02:
+	case 0x37F20:
+	case 0x37F2A:
+	case 0x37F5B:
+	case 0x37F5F:
+	case 0x37F65:
+	case 0x37F69:
+		return new SpacialCrit();
+	case 0x357E9:
+	case 0x357F3:
+	case 0x37EF9:
+	case 0x37F03:
+	case 0x37F21:
+	case 0x37F2B:
+		return new BladeMasterSkill();
+	case 0x358B0:
+	case 0x358BA:
+	case 0x37FC0:
+	case 0x37FCA:
+		return new MagicStoreSkill();
+	case 0x35978:
+	case 0x38088:
+	case 0x3A798:
+	case 0x3F810:
+		return new DarkArrowSkill();
+	case 0x359DB:
+	case 0x359E5:
+	case 0x380EB:
+	case 0x380F5:
+		return new QiGongSkill();
+	case 0x359DC:
+	case 0x359E6:
+		return new GoAlongSkill();
+	case 0x359DE:
+	case 0x359E8:
+	case 0x380EE:
+	case 0x380F8:
+		return new GoAlongCDSkill();
+	case 0x35A3F:
+	case 0x35A49:
+	case 0x3814F:
+	case 0x38159:
+	case 0x38177:
+	case 0x38181:
+		return new IceShockSkill();
+	case 0x35B07:
+	case 0x35B11:
+	case 0x38217:
+	case 0x38221:
+		return new DeadAimSkill();
+	case 0x3A7FB:
+	case 0x3A805:
+	case 0x41D2B:
+	case 0x41D35:
+		return new BeheadingSkill();
+	case 0x3A7FC:
+	case 0x3A806:
+	case 0x41D2C:
+	case 0x41D36:
+		return new AngrySkill();
+	case 0x3A7FD:
+	case 0x3A807:
+	case 0x41D2D:
+	case 0x41D37:
+		return new FullPowerSkill();
+	case 0x3A860:
+	case 0x3A86A:
+	case 0x3CF70:
+	case 0x3CF7A:
+		return new DeadlyLinkSkill();
+	case 0x3A863:
+	case 0x3A86D:
+	case 0x3CF73:
+	case 0x3CF7D:
+	{
+		var s = new RecoveryContractSkill();
+		s.SetIsEffectiveFlag(true);
+		return s;
+	}
+	case 0x3A8C4:
+	case 0x3A8CE:
+	case 0x3CFD4:
+	case 0x3CFDE:
+		return new ThunderChargeSkill();
+	case 0x3A8C6:
+	case 0x3A8D0:
+	case 0x3CFE0:
+		return new ThunderBackSkill();
+	case 0x3A8D1:
+		return new ThunderAddMaxHPSkill();
+	case 0x3A8D2:
+	case 0x3CFE2:
+		return new ThunderDieSkill();
+	case 0x3A927:
+	case 0x3A931:
+		return new NinjaMarkSkill();
+	case 0x3A928:
+	case 0x3A932:
+	case 0x3D038:
+	case 0x3D042:
+	case 0x3D04C:
+	case 0x3D056:
+	case 0x3D060:
+	case 0x3D06A:
+		return new NinjaAtcSkill();
+	case 0x3D0FF:
+	case 0x3D109:
+		return new StrikeHeroSkill();
+	case 0x3D100:
+	case 0x3D10A:
+		return new StiffSkill();
+	case 0x3D164:
+	case 0x3D16E:
+	case 0x3F874:
+	case 0x3F87E:
+		return new SwordRainSkill();
+	case 0x3D1C7:
+	case 0x3D1D1:
+	case 0x3F8D7:
+	case 0x3F8E1:
+		return new PullSkill();
+	case 0x3D1C8:
+	case 0x3D1D2:
+	case 0x3F8D8:
+	case 0x3F8E2:
+		return new PowerAtkSkill();
+	case 0x3D22E:
+	case 0x3D238:
+	case 0x3F93E:
+	case 0x3F948:
+		return new ZaiESkill();
+	case 0x3D28F:
+	case 0x3D299:
+	case 0x3F99F:
+	case 0x3F9A9:
+		return new JibanSkill();
+	case 0x3D290:
+	case 0x3D29A:
+	case 0x3F9A0:
+	case 0x3F9AA:
+		return new JibanBuffSkill();
+	case 0x3D291:
+	case 0x3D29B:
+	case 0x3F9A1:
+	case 0x3F9AB:
+		return new SummonCometSkill();
+	case 0x3D293:
+	case 0x3D29D:
+	case 0x3F9A3:
+	case 0x3F9AD:
+		return new JibanDeadSkill();
+	case 0x3D2F3:
+	case 0x3D2FD:
+		return new BloodWellSkill();
+	case 0x3D2F4:
+	case 0x3D2FE:
+		return new BloodBoomSkill();
+	case 0x3D2F5:
+	case 0x3D2FF:
+		return new ExtinctionSkill();
+	case 0x3D2F6:
+	case 0x3D300:
+		return new BloodBoomDeadSkill();
+	case 0x3D357:
+	case 0x3D361:
+	case 0x3FA67:
+	case 0x3FA71:
+		return new ThreeSelfSkill();
+	case 0x3D3BB:
+	case 0x3D3C5:
+	case 0x3FACB:
+	case 0x3FAD5:
+		return new DivisionSkill();
+	case 0x3D420:
+	case 0x3D42A:
+		return new AbyssgazeSkill();
+	case 0x3D421:
+	case 0x3D42B:
+		return new BaseAtkHarmSkill();
+	case 0x3D483:
+	case 0x3D48D:
+	case 0x3FB93:
+	case 0x3FB9D:
+		return new SisterSkill();
+	case 0x3D485:
+	case 0x3D48F:
+	case 0x3FB95:
+	case 0x3FB9F:
+		return new BrotherSkill();
+	case 0x3D4E9:
+	case 0x3D4F3:
+		return new DamnedBloodSkill();
+	case 0x3D54E:
+	case 0x3D558:
+		return new HunLingSkill();
+	case 0x471FA:
+		return new DissolutionSkill();
+	case 0x473E4:
+	case 0x473EE:
+		return new ImprisonmentSkill();
+	case 0x4757D:
+		return new JumpSkill();
+	case 0xABA35:
+		return new StartFallSkill();
+	default:
+		return null;
+}
+//@@ NEW BattleManager/RecoveryContractSkill.cs | RecoveryContractSkill
+// factory writes the private bool isEffective (field offset 0x94) right after construction
+internal void SetIsEffectiveFlag(bool value)
+{
+	isEffective = value;
+}
+//@@ 0x238B408
+// PORT-CHECK: the skeleton header passes base(default(GroupDef), default(GroupDef), default(int)); the original calls Player(mygroup, enemyGroup, AIGold) (after creating the lists below). The header must become `: base(mygroup, enemyGroup, AIGold)`.
+_placedBuilding = new Dictionary<int, int>();
+_placedBuildingIndex = new List<int>();
+_currentUpdateList = new List<int>();
+_aiBuildingID = new List<int>
+{
+	611110, 611210, 611310, 611410, 611510, 611610, 611710, 611810,
+	612110, 612210, 612310, 612410, 612510, 612610, 612710, 612810,
+	613110, 613210, 613310, 613410, 613510, 613610, 613710, 613810,
+	614110, 614210, 614310, 614410, 614510, 614610, 614710, 614810,
+	615110, 615210, 615310, 615410, 615510, 615610, 615710, 615810,
+	616110, 616210, 616310, 616410, 616510, 616610, 616710, 616810,
+	617110, 617210, 617310, 617410, 617510, 617610, 617710,
+};
+_aiIndex = AIIndex;
+//@@ 0x238BE04
+base.Init(target, battle, allies, battleLine);
+IsAI = true;
+_currentBuildingCards = _totalBuildingID;
+GetAIStrategy();
+if (!battle.TestSolider)
+{
+	if (_isUseAI)
+	{
+		Battle.TimerSystem.AddTimer(2f, 9999, new OnTime(ReadyBuild));
+	}
+}
+else
+{
+	_isUseAI = false;
+}
+if (Battle.Is2v2 && Battle.GameMode == eGameMode.Normal)
+{
+	Battle.TimerSystem.AddTimer(10f, 9999, new OnTime(UseAssist));
+}
+//@@ 0x238C028
+// PORT-CHECK: original reads BattleDataConfig.GetData(BattleField.Instance.BattleDataID) (BattleField is a client class, not ported); Battle.BattleFieldDataID (NEW below) exposes the stand-in field _battleFieldBattleDataID declared by the b01 snippet
+DataBattle battleData = DataBaseConfig<BattleDataConfig>.Instance.GetData(Battle.BattleFieldDataID);
+if (battleData.AIStrategy != 0)
+{
+	_isUseAI = true;
+}
+DataAIstrategy strategy = DataBaseConfig<AIstrategyConfig>.Instance.GetData(_aiIndex);
+_currentStrategy = strategy.UnitN;
+_strategyArea = strategy.Area;
+//@@ 0x238C154
+int count = _placedBuildingIndex.Count;
+if (0 < count)
+{
+	int pick = Battle.random.Range(0, count);
+	int index = _placedBuildingIndex[pick];
+	if (Buildings.ContainsKey(index))
+	{
+		int playerID = ID;
+		Vector3 pos = Buildings[index].Transform.Position;
+		SkillBase skill = null;
+		SkillComponent comp = GeneralSkillActor.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+		if (comp.UnitAllSkills.TryGetValue(0xaae71, out skill))
+		{
+			object[] args = new object[3];
+			args[0] = playerID;
+			args[1] = pos;
+			args[2] = index;
+			if (skill.CheckCondition(args))
+			{
+				MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+				ev.eventType = 0x25;
+				ev.id = playerID;
+				ev.iArg1 = 0xaae71;
+				ev.fArg2 = skill.CurCDTime;
+				ev.pos = new MsgDef.Vector3();
+				ev.pos.vX = pos.X;
+				ev.pos.vY = pos.Y;
+				ev.pos.vZ = pos.Z;
+				Battle.SyncSystem.PushBattleEvent(ev);
+				int round = Battle.GetCurrentRound();
+				if (!UseSkillList.ContainsKey(round))
+				{
+					UseSkillList.Add(round, new List<int>());
+				}
+				UseSkillList[round].Add(0xaae71);
+			}
+		}
+		else
+		{
+			DYLog.Warn("没有找到武将技能：" + (object)0xaae71);
+		}
+	}
+}
+//@@ 0x238C404
+return true;
+//@@ 0x238C40C
+return true;
+//@@ 0x238C424
+// the Ghidra text lost the loop-exit test of the first loop; `i < Count` is read from the same loop in ReadyBuild (0x238C414)
+int total = _totalBuildingID.Count;
+float placed = (float)_placedCount;
+float roll = Battle.random.Range(0f, 1f);
+if (1f - placed / (placed + 1f) <= roll)
+{
+	for (int i = 0; i < _placedBuildingIndex.Count; i++)
+	{
+		int index = _placedBuildingIndex[i];
+		Actor building;
+		if (Buildings.TryGetValue(index, out building))
+		{
+			int unitID = building.GetComponent<CreatorComponent>(ComponentType.CreatorComponent).BuildUnitID;
+			DataBuilding data = DataBaseConfig<BuildingDataConfig>.Instance.GetData(unitID);
+			if (data.Upgrade != null)
+			{
+				int upgradeIndex = Battle.random.Range(0, data.Upgrade.Length);
+				int upgradeID = data.Upgrade[upgradeIndex];
+				if (upgradeID != 0)
+				{
+					DataBuilding upgradeData = DataBaseConfig<BuildingDataConfig>.Instance.GetData(upgradeID);
+					if (upgradeData != null && upgradeData.GoldCost <= MyGold)
+					{
+						Battle.UpgradeStructure(index, upgradeIndex, ID);
+						return;
+					}
+				}
+			}
+		}
+	}
+	return;
+}
+int tries = -1;
+while (true)
+{
+	int placeIndex = Battle.random.Range(0, 0x1a);
+	if (!_placedBuilding.ContainsKey(placeIndex))
+	{
+		int buildID = _totalBuildingID[Battle.random.Range(0, total)];
+		if (placeBuilding(buildID, placeIndex))
+		{
+			return;
+		}
+	}
+	tries = tries + 1;
+	if (8 < tries)
+	{
+		return;
+	}
+}
+//@@ 0x238C840
+// the clean pseudo-C dropped the loop-exit tests (4 < depth || FrontBuliding == 0, Upgrade.Length <= u); taken from data/re/decomp
+List<int> area = null;
+if (_buildingWaitForUpdate == 0)
+{
+	if (_currentStrategy.Length <= _strategyIndex)
+	{
+		_isAllStrategyOver = true;
+		return;
+	}
+	area = new List<int>();
+	if (!PlaceIndexDef.TryGetValue(_strategyArea[_strategyIndex], out area))
+	{
+		return;
+	}
+	int areaPick = Battle.random.Range(0, area.Count);
+	int placeIndex = area[areaPick];
+	int buildID = _currentStrategy[_strategyIndex] * 10 + 600000;
+	_currentUpdateList.Clear();
+	_currentUpdateList.Add(buildID);
+	int depth = 0;
+	while (true)
+	{
+		DataBuilding cur = DataBaseConfig<BuildingDataConfig>.Instance.GetData(buildID);
+		if (4 < depth || cur.FrontBuliding == 0)
+		{
+			break;
+		}
+		cur = DataBaseConfig<BuildingDataConfig>.Instance.GetData(buildID);
+		buildID = cur.FrontBuliding;
+		_currentUpdateList.Add(buildID);
+		depth = depth + 1;
+	}
+	if (!placeBuilding(buildID, placeIndex))
+	{
+		return;
+	}
+	int wait;
+	if (_currentUpdateList.Count < 2)
+	{
+		wait = 0;
+	}
+	else
+	{
+		wait = _currentUpdateList[_currentUpdateList.Count - 1];
+	}
+	_buildingWaitForUpdate = wait;
+	_currentUpdateList.RemoveAt(_currentUpdateList.Count - 1);
+	_buildingIndex = placeIndex;
+	_strategyIndex = _strategyIndex + 1;
+	// shared tail of the decompiled code: RemoveAt(list, iVar4) with iVar4 = the random pick, list = the placement-area list
+	area.RemoveAt(areaPick);
+}
+else
+{
+	int placeIndex = _buildingIndex;
+	DataBuilding waitData = DataBaseConfig<BuildingDataConfig>.Instance.GetData(_buildingWaitForUpdate);
+	int lastID = _currentUpdateList[_currentUpdateList.Count - 1];
+	int u = 0;
+	int upgradeIndex = 0;
+	while (u < waitData.Upgrade.Length)
+	{
+		int found = u;
+		if (waitData.Upgrade[u] != lastID)
+		{
+			found = upgradeIndex;
+		}
+		u = u + 1;
+		upgradeIndex = found;
+	}
+	DataBuilding lastData = DataBaseConfig<BuildingDataConfig>.Instance.GetData(lastID);
+	if (lastData == null)
+	{
+		_buildingWaitForUpdate = 0;
+		return;
+	}
+	if (MyGold < lastData.GoldCost)
+	{
+		return;
+	}
+	Battle.UpgradeStructure(placeIndex, upgradeIndex, ID);
+	int remain = _currentUpdateList.Count;
+	_buildingWaitForUpdate = 1 < remain ? lastID : 0;
+	_currentUpdateList.RemoveAt(_currentUpdateList.Count - 1);
+}
+//@@ 0x238CE7C
+DataBuilding data = DataBaseConfig<BuildingDataConfig>.Instance.GetData(id);
+if (MyGold < data.GoldCost)
+{
+	return false;
+}
+Actor actor = Battle.AddStructureWithID(index, ID, id);
+if (actor == null)
+{
+	return false;
+}
+_placedBuilding[index] = id;
+_placedBuildingIndex.Add(index);
+_placedCount = _placedCount + 1;
+return true;
+//@@ 0x238CFD8
+_totalBuildingID = _aiBuildingID;
+//@@ NEW BattleManager/Battle.cs | Battle
+// read-only view of the stand-in for BattleField.Instance.BattleDataID (field declared by the b01 snippet)
+public int BattleFieldDataID
+{
+	get { return _battleFieldBattleDataID; }
+}

@@ -9,7 +9,7 @@ public class ClanAIConfig : DataBaseConfig<ClanAIConfig>
 	// RVA 0xD4725C
 	protected override void Init()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataClanAI>>(Config.PATH.CLANAI_CONFIG);
 	}
 
 	// RVA 0xD472E0
@@ -33,7 +33,19 @@ public class ClanAIConfig : DataBaseConfig<ClanAIConfig>
 	// RVA 0xD474B4
 	public DataClanAI GetConfigByRound(int type, int round)
 	{
-		throw null;
+		foreach (KeyValuePair<int, DataClanAI> kv in _data)
+		{
+			if (kv.Value.Group != type)
+			{
+				continue;
+			}
+			if (kv.Value.Round != round)
+			{
+				continue;
+			}
+			return kv.Value;
+		}
+		return null;
 	}
 
 	// RVA 0xD47664

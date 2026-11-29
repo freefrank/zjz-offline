@@ -15,7 +15,22 @@ public class TitleConfig : DataBaseConfig<TitleConfig>
 	// RVA 0xDA6F6C
 	protected override void Init()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataTitle>>(Config.PATH.Title_CONFIG);
+		foreach (KeyValuePair<int, DataTitle> kv in _data)
+		{
+			if (kv.Value.Type == 1)
+			{
+				_continueBreakout.Add(kv.Value.TypeNum);
+			}
+			else if (kv.Value.Type == 2)
+			{
+				_totalBreakout.Add(kv.Value.TypeNum);
+			}
+			else if (kv.Value.Type == 3)
+			{
+				_suspendNum = kv.Value.TypeNum;
+			}
+		}
 	}
 
 	// RVA 0xDA7248

@@ -154,13 +154,17 @@ public struct Quaternion : IEquatable<Quaternion>
 	// RVA 0xACAC54
 	public override bool Equals(object obj)
 	{
-		throw null;
+		if (obj is Quaternion q)
+		{
+			return X == q.X && Y == q.Y && Z == q.Z && W == q.W;
+		}
+		return false;
 	}
 
 	// RVA 0xACAC5C
 	public bool Equals(Quaternion other)
 	{
-		throw null;
+		return X == other.X && Y == other.Y && Z == other.Z && W == other.W;
 	}
 
 	// RVA 0xACAC98
@@ -334,7 +338,18 @@ public struct Quaternion : IEquatable<Quaternion>
 	// RVA 0xACACD8
 	public override string ToString()
 	{
-		throw null;
+		// PORT-CHECK: the pseudo-C for ToString is garbled (it runs on into the neighbouring ToMatrix code); debug output only, written as the XNA-style "{X:.. Y:.. Z:.. W:..}"
+		var sb = new System.Text.StringBuilder(32);
+		sb.Append("{X:");
+		sb.Append(Compat.F2S(X));
+		sb.Append(" Y:");
+		sb.Append(Compat.F2S(Y));
+		sb.Append(" Z:");
+		sb.Append(Compat.F2S(Z));
+		sb.Append(" W:");
+		sb.Append(Compat.F2S(W));
+		sb.Append("}");
+		return sb.ToString();
 	}
 
 	// RVA 0xACACE4
@@ -354,4 +369,12 @@ public struct Quaternion : IEquatable<Quaternion>
 	{
 		throw null;
 	}
+
+	// @@new Quaternion: // RVA 0x112399C (.cctor)
+	// RVA 0x112399C (.cctor)
+	static Quaternion()
+	{
+		identity = new Quaternion { X = 0f, Y = 0f, Z = 0f, W = 1f };
+	}
+	// @@end
 }

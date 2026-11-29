@@ -9,7 +9,7 @@ public class SkillConfig : DataBaseConfig<SkillConfig>
 	// RVA 0x1130C98
 	protected override void Init()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataSkill>>(Config.PATH.SKILL_CONFIG);
 	}
 
 	// RVA 0x1130D1C
@@ -27,7 +27,7 @@ public class SkillConfig : DataBaseConfig<SkillConfig>
 	// RVA 0x11296BC
 	public DataSkill GetData(int id)
 	{
-		throw null;
+		return _data[id];
 	}
 
 	// RVA 0x1130DF0

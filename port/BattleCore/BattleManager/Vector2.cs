@@ -175,13 +175,18 @@ public struct Vector2 : IEquatable<Vector2>
 	// RVA 0xAB78B8
 	public override bool Equals(object obj)
 	{
-		throw null;
+		// PORT-CHECK: struct-by-value `this` is garbled in the pseudo-C (it shows only NaN tests on obj's fields); read as: obj is Vector2 && Equals((Vector2)obj)
+		if (obj is Vector2 v)
+		{
+			return X == v.X && Y == v.Y;
+		}
+		return false;
 	}
 
 	// RVA 0xAB78C0
 	public bool Equals(Vector2 other)
 	{
-		throw null;
+		return X == other.X && Y == other.Y;
 	}
 
 	// RVA 0xDAA318
@@ -391,7 +396,8 @@ public struct Vector2 : IEquatable<Vector2>
 	// RVA 0xAB7944
 	public override string ToString()
 	{
-		throw null;
+		// string.Format(CultureInfo.CurrentCulture, "{{X:{0} Y:{1}}}", X.ToString(culture), Y.ToString(culture))
+		return string.Format("{{X:{0} Y:{1}}}", Compat.F2S(X), Compat.F2S(Y));
 	}
 
 	// RVA 0xDAB0B4
@@ -453,4 +459,15 @@ public struct Vector2 : IEquatable<Vector2>
 	{
 		throw null;
 	}
+
+	// @@new Vector2: // RVA 0xDAB150 (.cctor)
+	// RVA 0xDAB150 (.cctor)
+	static Vector2()
+	{
+		zeroVector = new Vector2 { X = 0f, Y = 0f };
+		unitVector = new Vector2 { X = 1f, Y = 1f };
+		unitXVector = new Vector2 { X = 1f, Y = 0f };
+		unitYVector = new Vector2 { X = 0f, Y = 1f };
+	}
+	// @@end
 }

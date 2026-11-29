@@ -36,7 +36,7 @@ public class SyncBattleState : IExtensible
 		// RVA 0xD96370
 		get
 		{
-			throw null;
+			return _syncActors;
 		}
 	}
 
@@ -45,7 +45,7 @@ public class SyncBattleState : IExtensible
 		// RVA 0xD96378
 		get
 		{
-			throw null;
+			return _syncBuildings;
 		}
 	}
 
@@ -73,7 +73,7 @@ public class SyncBattleState : IExtensible
 		// RVA 0xD96398
 		set
 		{
-			throw null;
+			_goldCount = value;
 		}
 	}
 
@@ -101,7 +101,7 @@ public class SyncBattleState : IExtensible
 		// RVA 0xD963B8
 		set
 		{
-			throw null;
+			_fight_id = value;
 		}
 	}
 
@@ -115,7 +115,7 @@ public class SyncBattleState : IExtensible
 		// RVA 0xD963C8
 		set
 		{
-			throw null;
+			_group = value;
 		}
 	}
 
@@ -129,7 +129,7 @@ public class SyncBattleState : IExtensible
 		// RVA 0xD963D8
 		set
 		{
-			throw null;
+			_productivityCount = value;
 		}
 	}
 
@@ -143,7 +143,7 @@ public class SyncBattleState : IExtensible
 		// RVA 0xD963E8
 		set
 		{
-			throw null;
+			_frameCount = value;
 		}
 	}
 
@@ -152,7 +152,7 @@ public class SyncBattleState : IExtensible
 		// RVA 0xD963F0
 		get
 		{
-			throw null;
+			return _card_list;
 		}
 	}
 
@@ -161,19 +161,33 @@ public class SyncBattleState : IExtensible
 		// RVA 0xD963F8
 		get
 		{
-			throw null;
+			return _skill_list;
 		}
 	}
 
 	// RVA 0xD96288
 	public SyncBattleState()
 	{
-		throw null;
+		_syncActors = new List<SyncActorState>();
+		_syncBuildings = new List<SyncBuilding>();
+		_card_list = new List<int>();
+		_skill_list = new List<SkillData>();
 	}
 
 	// RVA 0xD96400
 	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
 	{
-		throw null;
+		if (extensionObject == null && createIfMissing)
+		{
+			extensionObject = new BufferExtension();
+		}
+		return extensionObject;
 	}
+
+	// @@new SyncBattleState: // stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	private sealed class BufferExtension : IExtension
+	{
+	}
+	// @@end
 }

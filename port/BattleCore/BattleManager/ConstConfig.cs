@@ -9,7 +9,7 @@ public class ConstConfig : DataBaseConfig<ConstConfig>
 	// RVA 0x10ED0C0
 	protected override void Init()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<string, DataConst>>(Config.PATH.Const_Config);
 	}
 
 	// RVA 0x10ED144
@@ -27,7 +27,7 @@ public class ConstConfig : DataBaseConfig<ConstConfig>
 	// RVA 0x10ED218
 	public DataConst GetData(string sKey)
 	{
-		throw null;
+		return _data[sKey];
 	}
 
 	// RVA 0x10ED320

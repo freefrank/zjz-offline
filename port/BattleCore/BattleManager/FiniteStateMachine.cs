@@ -43,7 +43,7 @@ public class FiniteStateMachine
 		// RVA 0x10F1FE0
 		set
 		{
-			throw null;
+			_Owner_k__BackingField = value;
 		}
 	}
 
@@ -59,54 +59,127 @@ public class FiniteStateMachine
 	// RVA 0x10F1BE0
 	public virtual void Update()
 	{
-		throw null;
+		if (_initState != null)
+		{
+			SetActiveState(_initState);
+			_initState = null;
+		}
+		if (_globalState != null)
+		{
+			List<FSMTransition> globalTransitions = _globalState.Transitions;
+			if (0 < globalTransitions.Count && CheckValidTransition(_globalState))
+			{
+				return;
+			}
+		}
+		if (CheckValidTransition(_activeState))
+		{
+			return;
+		}
+		_activeState.OnUpdate();
 	}
 
 	// RVA 0x10F1E10
 	public virtual void Init(FSMState state)
 	{
-		throw null;
+		_initState = state;
 	}
 
 	// RVA 0x10F1E18
 	public void SetGlobalState(FSMState state)
 	{
-		throw null;
+		_globalState = state;
+		_stateDict[state.GetType()] = state;
+		state.SetFSM(this);
 	}
 
 	// RVA 0x10F1D00
 	protected bool CheckValidTransition(FSMState state)
 	{
-		throw null;
+		List<FSMTransition> transitions = state.Transitions;
+		if (transitions == null)
+		{
+			return false;
+		}
+		// PORT-CHECK: loop exit test is not visible in the decompile; reconstructed as index < Count, falling out to LAB_011f1dd4 (return false)
+		for (int index = 0; index < transitions.Count; index++)
+		{
+			FSMTransition transition = transitions[index];
+			if (transition.IsValid())
+			{
+				SetActiveState(transition.GetNextState());
+				return true;
+			}
+			transitions = state.Transitions;
+		}
+		return false;
 	}
 
 	// RVA 0x10EE07C
 	public void SetActiveState(Type type)
 	{
-		throw null;
+		FSMState found = null;
+		if (_stateDict.TryGetValue(type, out found))
+		{
+			SetActiveState(found);
+		}
 	}
 
 	// RVA 0x10F1CB0
 	public void SetActiveState(FSMState state)
 	{
-		throw null;
+		if (_activeState != null)
+		{
+			_activeState.OnExit();
+		}
+		_activeState = state;
+		state.OnEnter();
 	}
 
 	// RVA 0x10F1E24
 	public void AddState(FSMState state, List<FSMTransition> transitions = default)
 	{
-		throw null;
+		_stateDict[state.GetType()] = state;
+		state.SetFSM(this);
+		if (transitions != null)
+		{
+			if (0 < transitions.Count)
+			{
+				int index = 0;
+				do
+				{
+					FSMTransition item = transitions[index];
+					state.Transitions.Add(item);
+					item.SetFSM(this);
+					index = index + 1;
+				}
+				while (index < transitions.Count);
+			}
+		}
 	}
 
 	// RVA 0x10F1F74
 	public virtual void HandlerMessage(FSMMessage message)
 	{
-		throw null;
+		if (_activeState != null && _activeState.OnMessage(message))
+		{
+			return;
+		}
+		if (_globalState == null)
+		{
+			return;
+		}
+		_globalState.OnMessage(message);
 	}
 
 	// RVA 0x10F1FF0
 	public FiniteStateMachine()
 	{
-		throw null;
+		_stateDict = new Dictionary<Type, FSMState>();
 	}
+
+	// @@new FiniteStateMachine: // backing field of the auto-property Owner (the skeleton declares only the property)
+	// backing field of the auto-property Owner (the skeleton declares only the property)
+	private Actor _Owner_k__BackingField;
+	// @@end
 }

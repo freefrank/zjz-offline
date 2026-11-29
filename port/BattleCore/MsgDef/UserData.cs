@@ -68,7 +68,7 @@ public class UserData : IExtensible
 		// RVA 0xD967E0
 		get
 		{
-			throw null;
+			return _king_id;
 		}
 		// RVA 0xD967E8
 		set
@@ -82,7 +82,7 @@ public class UserData : IExtensible
 		// RVA 0xD967F0
 		get
 		{
-			throw null;
+			return _talent_list;
 		}
 	}
 
@@ -91,7 +91,7 @@ public class UserData : IExtensible
 		// RVA 0xD967F8
 		get
 		{
-			throw null;
+			return _skill_list;
 		}
 	}
 
@@ -100,7 +100,7 @@ public class UserData : IExtensible
 		// RVA 0xD96800
 		get
 		{
-			throw null;
+			return _building_list;
 		}
 	}
 
@@ -109,7 +109,7 @@ public class UserData : IExtensible
 		// RVA 0xD96808
 		get
 		{
-			throw null;
+			return _is_ai_mode;
 		}
 		// RVA 0xD96810
 		set
@@ -123,7 +123,7 @@ public class UserData : IExtensible
 		// RVA 0xD96818
 		get
 		{
-			throw null;
+			return _ai_strategy;
 		}
 		// RVA 0xD96820
 		set
@@ -137,7 +137,7 @@ public class UserData : IExtensible
 		// RVA 0xD96828
 		get
 		{
-			throw null;
+			return _ai_gold_level;
 		}
 		// RVA 0xD96830
 		set
@@ -151,7 +151,7 @@ public class UserData : IExtensible
 		// RVA 0xD96838
 		get
 		{
-			throw null;
+			return _diamond_num;
 		}
 		// RVA 0xD96840
 		set
@@ -165,7 +165,7 @@ public class UserData : IExtensible
 		// RVA 0xD96848
 		get
 		{
-			throw null;
+			return _war_coin_num;
 		}
 		// RVA 0xD96850
 		set
@@ -179,7 +179,7 @@ public class UserData : IExtensible
 		// RVA 0xD96858
 		get
 		{
-			throw null;
+			return _rune_list;
 		}
 		// RVA 0xD96860
 		set
@@ -193,7 +193,7 @@ public class UserData : IExtensible
 		// RVA 0xD96868
 		get
 		{
-			throw null;
+			return _free_card_data;
 		}
 		// RVA 0xD96870
 		set
@@ -211,6 +211,17 @@ public class UserData : IExtensible
 	// RVA 0xD96878
 	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
 	{
-		throw null;
+		if (extensionObject == null && createIfMissing)
+		{
+			extensionObject = new BufferExtension();
+		}
+		return extensionObject;
 	}
+
+	// @@new UserData: // stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	private sealed class BufferExtension : IExtension
+	{
+	}
+	// @@end
 }

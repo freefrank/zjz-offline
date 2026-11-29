@@ -1,0 +1,196 @@
+//@@ 0xD5E80C
+if (_candidateBuild.Count < 1)
+{
+	initBulidDic();
+}
+List<int> pool = new List<int>();
+pool.Add(1);
+pool.Add(2);
+pool.Add(3);
+pool.Add(4);
+pool.Add(5);
+pool.Add(6);
+pool.Add(7);
+List<int> picked = new List<int>();
+int pickNum = 2;
+if (0x1c < _totalBuildingID.Count)
+{
+	pickNum = 5;
+}
+int pi = 0;
+do
+{
+	int r = _battle.random.Range(1, pool.Count + 1);
+	int c = pool[r - 1];
+	picked.Add(c);
+	pool.RemoveAt(r - 1);
+	pi++;
+} while (pi < pickNum);
+List<int> result = new List<int>();
+foreach (KeyValuePair<int, List<int>> kv in _candidateBuild)
+{
+	int idx;
+	// PORT-CHECK: control flow rebuilt from the arm64 disassembly (Ghidra lost the branch conditions)
+	if (_currentBuildingCards.Count >= 1 && picked.Contains(kv.Key))
+	{
+		int card = kv.Value[_battle.random.Range(0, kv.Value.Count)];
+		while (true)
+		{
+			int oldCard = _currentBuildingCards[kv.Key - 1];
+			if (card != oldCard)
+			{
+				break;
+			}
+			if (kv.Value.Count < 2)
+			{
+				break;
+			}
+			card = kv.Value[_battle.random.Range(0, kv.Value.Count)];
+		}
+		result.Add(card);
+		continue;
+	}
+	if (kv.Value.Count > 0)
+	{
+		idx = _battle.random.Range(0, kv.Value.Count);
+		result.Add(kv.Value[idx]);
+	}
+	else
+	{
+		result.Add(0);
+		idx = 0;
+	}
+	if (kv.Key != 8)
+	{
+		continue;
+	}
+	if (kv.Value.Count <= 1)
+	{
+		result.Add(0);
+		result.Add(0);
+		continue;
+	}
+	bool againstCurrent = false;
+	if (kv.Value.Count >= 3)
+	{
+		againstCurrent = _currentBuildingCards.Contains(kv.Value[idx]);
+	}
+	if (againstCurrent)
+	{
+		int i2 = _battle.random.Range(0, kv.Value.Count);
+		for (int n = 0; n < 100; n++)
+		{
+			if (!_currentBuildingCards.Contains(kv.Value[i2]))
+			{
+				break;
+			}
+			i2 = _battle.random.Range(0, kv.Value.Count);
+		}
+		result.Add(kv.Value[i2]);
+	}
+	else
+	{
+		int i2 = _battle.random.Range(0, kv.Value.Count);
+		for (int n = 0; n < 100; n++)
+		{
+			if (!result.Contains(kv.Value[i2]))
+			{
+				break;
+			}
+			i2 = _battle.random.Range(0, kv.Value.Count);
+		}
+		result.Add(kv.Value[i2]);
+	}
+	if (_heroNum < 9)
+	{
+		result.Add(0);
+	}
+	else
+	{
+		int i3 = _battle.random.Range(0, kv.Value.Count);
+		for (int n = 0; n < 100; n++)
+		{
+			if (!result.Contains(kv.Value[i3]))
+			{
+				break;
+			}
+			i3 = _battle.random.Range(0, kv.Value.Count);
+		}
+		result.Add(kv.Value[i3]);
+	}
+}
+if (BuildHeroNum < _battle.HeroNum)
+{
+	if (0 < BuildHeroNum)
+	{
+		int hi = 8;
+		int hk;
+		do
+		{
+			result[hi] = 0;
+			hk = hi - 7;
+			hi++;
+		} while (hk < BuildHeroNum);
+	}
+}
+else
+{
+	result[7] = 0;
+	result[8] = 0;
+	result[9] = 0;
+}
+_currentBuildingCards = result;
+//@@ 0xD5F7C4
+if (!_AIReplace)
+{
+	_idleFlag = true;
+}
+//@@ 0xD5F824
+_goldblood += num;
+//@@ 0xD5F834
+_helpbuidling += num;
+_helpBuildingNum++;
+//@@ 0xD5FE94
+if (_candidateBuild.Count < 1)
+{
+	return;
+}
+List<int> heroList = _candidateBuild[8];
+heroList.Remove(buildingConfig.ID);
+//@@ 0xD5FF78
+if (_candidateBuild.ContainsKey(8))
+{
+	List<int> heroList = _candidateBuild[8];
+	int id = buildingConfig.ID;
+	// List.Contains(id) inlined with the default int comparer
+	for (int i = 0; i < heroList.Count; i++)
+	{
+		if (heroList[i] == id)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+return true;
+//@@ 0xD60060
+if (_candidateBuild.Count < 1)
+{
+	for (int k = 1; k != 9; k++)
+	{
+		_candidateBuild.Add(k, new List<int>());
+	}
+}
+// PORT-CHECK: loop exit condition recovered from disassembly (i < _totalBuildingID.Count)
+for (int i = 0; i < _totalBuildingID.Count; i++)
+{
+	DataBuilding cfg = BuildingDataConfig.Instance.GetData(_totalBuildingID[i]);
+	_candidateBuild[cfg.PoBulid].Add(cfg.ID);
+}
+_heroNum = _candidateBuild[8].Count;
+//@@ 0xD6027C
+return;
+//@@ 0xD6198C
+return _powerLessCanChangeRune || _powerOverCanChangeRune;
+//@@ 0xD619AC
+return;

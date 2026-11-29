@@ -18,7 +18,7 @@ public class WarBossConfig : DataBaseConfig<WarBossConfig>
 	// RVA 0xDAF7DC
 	protected override void Init()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataWarBoss>>(Config.PATH.WARBOSS_CONFIG);
 	}
 
 	// RVA 0xDAF860

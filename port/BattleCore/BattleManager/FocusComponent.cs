@@ -20,19 +20,34 @@ public class FocusComponent : ActorComponent
 	// RVA 0x10F2B28
 	public override void Init()
 	{
-		throw null;
+		Actor actor = _actor;
+		// PORT-CHECK: delegate target methods are elided in the pseudo-C; ActorBecomeFocus -> onActorBecomeFocusEvent and ActorAttriChg -> onActorAttriChgEvent assumed (onActorFocuserChangeEvent is never subscribed here)
+		actor.ActorBecomeFocusEvent += new ActorBecomeFocusHandler(onActorBecomeFocusEvent);
+		actor = _actor;
+		actor.ActorAttriChgEvent += new ActorAttriChgEventHandler(onActorAttriChgEvent);
+		_transform = _actor.GetComponent<TransformComponent>(ComponentType.TransformComponent);
 	}
 
 	// RVA 0x10F2C10
 	private void onActorBecomeFocusEvent(Actor source)
 	{
-		throw null;
+		if (_sourcesList.Contains(source))
+		{
+			return;
+		}
+		_sourcesList.Add(source);
 	}
 
 	// RVA 0x10F2CBC
 	private void onActorFocuserChangeEvent(Actor source)
 	{
-		throw null;
+		// the pseudo-C inlines List<Actor>.Remove (IndexOf + RemoveAt)
+		List<Actor> list = _sourcesList;
+		int idx = list.IndexOf(source);
+		if (idx > -1)
+		{
+			list.RemoveAt(idx);
+		}
 	}
 
 	// RVA 0x10F2D2C
@@ -44,12 +59,26 @@ public class FocusComponent : ActorComponent
 	// RVA 0x10F2E14
 	private void onActorAttriChgEvent(AttriType attriType, float resultValue)
 	{
-		throw null;
+		if ((uint)((int)attriType - 0x33) > 2u)
+		{
+			return;
+		}
+		int index = 0;
+		while (index < _sourcesList.Count)
+		{
+			Actor a = _sourcesList[index];
+			if (a != null && !a.Dead)
+			{
+				a.OnActorFocusStateChangeEvent();
+			}
+			index = index + 1;
+		}
+		_sourcesList.Clear();
 	}
 
 	// RVA 0x10F2E28
 	public FocusComponent()
 	{
-		throw null;
+		_sourcesList = new List<Actor>();
 	}
 }

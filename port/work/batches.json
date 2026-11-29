@@ -3885,5 +3885,2579 @@
     ]
    }
   ]
+ },
+ {
+  "id": "r00",
+  "kb": 109,
+  "files": [
+   {
+    "cs": "BattleManager/Matrix.cs",
+    "rvas": [
+     "0xACAA34",
+     "0xACAA70",
+     "0xACAA7C",
+     "0xACAA84",
+     "0xACAA9C",
+     "0xACAAA4",
+     "0xACAABC",
+     "0xACAAC4",
+     "0xACAADC",
+     "0xACAB18",
+     "0xACAB24",
+     "0xACAB60",
+     "0xACAB6C",
+     "0xACABA8",
+     "0xACA9F0",
+     "0x10FD10C",
+     "0x10FD4EC",
+     "0x10FD5EC",
+     "0x10FD6F0",
+     "0x10FD884",
+     "0x10FDB28",
+     "0x10FE0A8",
+     "0x10FE578",
+     "0x10FE6C8",
+     "0x10FE820",
+     "0x10FE8D4",
+     "0x10FE990",
+     "0x10FEA78",
+     "0x10FEB44",
+     "0x10FED74",
+     "0x10FEF58",
+     "0x10FEFA4",
+     "0x10FEFF0",
+     "0x10FF08C",
+     "0x10FF128",
+     "0x10FF264",
+     "0x10FF3A0",
+     "0x10FF544",
+     "0x10FF6EC",
+     "0x10FF854",
+     "0x10FF9C0"
+    ],
+    "clean": [
+     "BattleManager.Matrix.c"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r01",
+  "kb": 88,
+  "files": [
+   {
+    "cs": "BattleManager/Matrix.cs",
+    "rvas": [
+     "0x10FFAE0",
+     "0x10FFBC4",
+     "0x10FFCFC",
+     "0x10FFDE8",
+     "0x10FFEE8",
+     "0x10FFFCC",
+     "0x10FFFF8",
+     "0x1100024",
+     "0x1100050",
+     "0x110007C",
+     "0x11000A8",
+     "0x11000E0",
+     "0x110010C",
+     "0x1100144",
+     "0x1100170",
+     "0x110019C",
+     "0x1100254",
+     "0xACABB4",
+     "0x110047C",
+     "0x110057C",
+     "0x1100680",
+     "0x1100730",
+     "0xACAC0C",
+     "0x1100B44",
+     "0x1100BDC",
+     "0x1100FF8",
+     "0x1101178",
+     "0x11012FC",
+     "0x1101688",
+     "0x11019F4",
+     "0x1101A38",
+     "0x1101AFC",
+     "0x1101B44",
+     "0x1101C08",
+     "0x1101CA8",
+     "0x1101DA8",
+     "0x1101E58",
+     "0x1101F64",
+     "0x1102070",
+     "0x11023FC",
+     "0x11024A4",
+     "0x11025A4",
+     "0x11025EC",
+     "0x11026EC",
+     "0x110322C",
+     "0x11032D8"
+    ],
+    "clean": [
+     "BattleManager.Matrix.c"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r02",
+  "kb": 105,
+  "files": [
+   {
+    "cs": "BattleManager/Battle.cs",
+    "rvas": [
+     "0xBFAB00",
+     "0xBFAB08",
+     "0xBFAB10",
+     "0xBFAB20",
+     "0xBF585C",
+     "0xBFAB48",
+     "0xBFAB64",
+     "0xBFAB74",
+     "0xBFAB7C",
+     "0xBFAB84",
+     "0xBFAB94",
+     "0xBFABA0",
+     "0xBFABA8",
+     "0xBFABD0",
+     "0xBFC160",
+     "0xBFD188",
+     "0xBFD4A4",
+     "0xC0081C",
+     "0xC00D58",
+     "0xC03EF4",
+     "0xC05E7C",
+     "0xC07CA0",
+     "0xC07FD4",
+     "0xC0B53C",
+     "0xC0B6F0",
+     "0xC0B798",
+     "0xC0B994",
+     "0xC0C34C",
+     "0xC0C4A0",
+     "0xBFD55C",
+     "0xBFD678",
+     "0xBFF034",
+     "0xBFF73C",
+     "0xBFF9A0"
+    ],
+    "clean": [
+     "BattleManager.Battle.c"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r03",
+  "kb": 64,
+  "files": [
+   {
+    "cs": "BattleManager/Battle.cs",
+    "rvas": [
+     "0xBFFC24",
+     "0xBFDF18",
+     "0xBFE180",
+     "0xBFD8BC",
+     "0xBFDC4C",
+     "0xBFE59C",
+     "0xBFEC28",
+     "0xC0C5F4",
+     "0xC0CBC0",
+     "0xBFC938",
+     "0xBFD238",
+     "0xC0DAE4",
+     "0xC0DC14",
+     "0xC099F8",
+     "0xC09038"
+    ],
+    "clean": [
+     "BattleManager.Battle.c"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r04",
+  "kb": 56,
+  "files": [
+   {
+    "cs": "BattleManager/Actor.cs",
+    "rvas": [
+     "0x2392934",
+     "0x2392954",
+     "0x239297C",
+     "0x2392984",
+     "0x2392990",
+     "0x23929D8",
+     "0x2392A28",
+     "0x2392A3C",
+     "0x2392B28",
+     "0x2392B50",
+     "0x2392B64",
+     "0x2393440"
+    ],
+    "clean": [
+     "BattleManager.Actor.c"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r05",
+  "kb": 55,
+  "files": [
+   {
+    "cs": "BattleManager/Player.cs",
+    "rvas": [
+     "0xD5AEBC",
+     "0xD5AECC",
+     "0xD5AED4",
+     "0xD5AEF4",
+     "0xD5AF04",
+     "0xD5AF14",
+     "0xD5AE48",
+     "0xD5AF44",
+     "0xD5AF58",
+     "0xD5AF60",
+     "0xD5AF70",
+     "0xD5AFB4",
+     "0xD5AFBC",
+     "0xD5AFC4",
+     "0xD5AFFC",
+     "0xD5B004",
+     "0xD5B014",
+     "0xD5B01C",
+     "0xD5B034",
+     "0xD5B03C",
+     "0xD5B044",
+     "0xD5B04C",
+     "0xD5B054",
+     "0xD5B05C",
+     "0xD5B06C",
+     "0xD5B07C",
+     "0xD5B084",
+     "0xD5B08C",
+     "0xD5B094",
+     "0xD5B0A4",
+     "0xD5B0DC",
+     "0xD5B0E4",
+     "0xD5B0F4",
+     "0xD5B3B4",
+     "0xD5F7DC",
+     "0xD5F7EC",
+     "0xD5F808",
+     "0xD5F818",
+     "0xD5F850",
+     "0xD5F860",
+     "0xD5F868",
+     "0xD5F9D8",
+     "0xD5FB48",
+     "0xD5FB58",
+     "0xD60280",
+     "0xD606CC",
+     "0xD60860",
+     "0xD60F88",
+     "0xD61218",
+     "0xD6188C",
+     "0xD61894",
+     "0xD61968",
+     "0xD6197C",
+     "0xD61984"
+    ],
+    "clean": [
+     "BattleManager.Player.c"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r06",
+  "kb": 108,
+  "files": [
+   {
+    "cs": "BattleManager/Quaternion.cs",
+    "rvas": [
+     "0x1121A64",
+     "0xACACF4",
+     "0xACAD30",
+     "0xACAC1C",
+     "0xACAC28",
+     "0x1121AD0",
+     "0x1121AE4",
+     "0x1121B28",
+     "0x1121B9C",
+     "0xACAC34",
+     "0x1121C48",
+     "0x1121C58",
+     "0x1121C88",
+     "0x1121D3C",
+     "0x1121DFC",
+     "0x112204C",
+     "0x11222F8",
+     "0x112241C",
+     "0x112254C",
+     "0x11225F8",
+     "0x11226BC",
+     "0x11226DC",
+     "0xACAC98",
+     "0x112286C",
+     "0x11228A4",
+     "0xACACA0",
+     "0xACACA8",
+     "0x11229E0",
+     "0x1122B60",
+     "0x1122D08",
+     "0x1122EE8",
+     "0x11230B8",
+     "0x11230CC",
+     "0x1123110",
+     "0x1123184",
+     "0x1123198",
+     "0x11231CC",
+     "0x1123258",
+     "0x112326C",
+     "0xACACD0",
+     "0x1123368",
+     "0x1123434",
+     "0x1123518",
+     "0x112352C",
+     "0x11235D8",
+     "0x1123608",
+     "0x1123638",
+     "0x11236AC",
+     "0x11236C0",
+     "0x11236D4",
+     "0xACACE4",
+     "0xACACEC",
+     "0x11238A0"
+    ],
+    "clean": [
+     "BattleManager.Quaternion.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BreakOutBattle.cs",
+    "rvas": [
+     "0xD36614",
+     "0xD36A1C",
+     "0xD36A60",
+     "0xD36AB0",
+     "0xD36CF0"
+    ],
+    "clean": [
+     "BattleManager.BreakOutBattle.c"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r07",
+  "kb": 91,
+  "files": [
+   {
+    "cs": "BattleManager/Vector4.cs",
+    "rvas": [
+     "0xDAD484",
+     "0xDAD4F0",
+     "0xDAD55C",
+     "0xDAD5C8",
+     "0xDAD634",
+     "0xDAD6A0",
+     "0xAB79C8",
+     "0xAB79D4",
+     "0xAB79E0",
+     "0xAB79EC",
+     "0xDAD73C",
+     "0xDAD750",
+     "0xDAD794",
+     "0xDAD878",
+     "0xDAD95C",
+     "0xDADA3C",
+     "0xDADB20",
+     "0xDADBD4",
+     "0xDADC84",
+     "0xDADE5C",
+     "0xDADD94",
+     "0xDADF5C",
+     "0xDADFA0",
+     "0xDADFB4",
+     "0xDADFD0",
+     "0xDAE00C",
+     "0xDAE050",
+     "0xDAE070",
+     "0xAB7A3C",
+     "0xDAE210",
+     "0xDAE2D8",
+     "0xAB7A58",
+     "0xAB7A60",
+     "0xDAE534",
+     "0xDAE5E8",
+     "0xDAE69C",
+     "0xDAE73C",
+     "0xDAE7D8",
+     "0xDAE878",
+     "0xDAE914",
+     "0xDAE928",
+     "0xDAE93C",
+     "0xDAE970",
+     "0xDAE9B4",
+     "0xDAE9C8",
+     "0xAB7A68",
+     "0xDAEB78",
+     "0xDAEA54",
+     "0xDAEBF8",
+     "0xDAECAC",
+     "0xDAED60",
+     "0xDAED74",
+     "0xDAEDB8",
+     "0xDAEEA8",
+     "0xDAEFC8",
+     "0xDAEE40",
+     "0xDAEF34",
+     "0xDAF050",
+     "0xDAF2FC",
+     "0xDAE188",
+     "0xDAF310",
+     "0xDAF3D8",
+     "0xDAF3EC",
+     "0xDAF400",
+     "0xDAF414",
+     "0xDAF428",
+     "0xDAF444",
+     "0xDAF458"
+    ],
+    "clean": [
+     "BattleManager.Vector4.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/ChooseSkillType.cs",
+    "rvas": [
+     "0xD3D8C4",
+     "0xD3DA90",
+     "0xD3DF3C",
+     "0xD3E1E8",
+     "0xD3E410",
+     "0xD3EC40",
+     "0xD3EDD4",
+     "0xD3EF58",
+     "0xD3F344",
+     "0xD3F874",
+     "0xD3FBFC"
+    ],
+    "clean": [
+     "BattleManager.ChooseSkillType.c"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r08",
+  "kb": 95,
+  "files": [
+   {
+    "cs": "BattleManager/Vector3.cs",
+    "rvas": [
+     "0xDAB234",
+     "0xDAB2A0",
+     "0xDAB30C",
+     "0xDAB378",
+     "0xDAB3E4",
+     "0xDAB450",
+     "0xDAB4BC",
+     "0xDAB528",
+     "0xDAB594",
+     "0xAB794C",
+     "0xAB7958",
+     "0xAB7960",
+     "0xAB7968",
+     "0xAB7974",
+     "0xDAB790",
+     "0xDAB7A0",
+     "0xDAB7D4",
+     "0xDAB88C",
+     "0xDAB944",
+     "0xDAB9F8",
+     "0xDABAB8",
+     "0xDABB48",
+     "0xDABBD4",
+     "0xDABC88",
+     "0xDABEDC",
+     "0xDABDC0",
+     "0xDABF88",
+     "0xDABF98",
+     "0xDABFB0",
+     "0xDABFE0",
+     "0xAB7990",
+     "0xDAC200",
+     "0xDAC2CC",
+     "0xAB79A8",
+     "0xAB79B0",
+     "0xDAC378",
+     "0xDAC400",
+     "0xDAC498",
+     "0xDAC510",
+     "0xDAC58C",
+     "0xDAC604",
+     "0xDAC680",
+     "0xDAC7E4",
+     "0xDAC7F4",
+     "0xDAC804",
+     "0xDAC82C",
+     "0xDAC860",
+     "0xDAC870",
+     "0xDAC9D4",
+     "0xDACA14",
+     "0xDACA80",
+     "0xDACB08",
+     "0xDACBA0",
+     "0xDACBB0",
+     "0xDACD98",
+     "0xDACE20",
+     "0xDACE9C",
+     "0xDACFD4",
+     "0xDAD068",
+     "0xDAD198",
+     "0xDAD268",
+     "0xDAC110",
+     "0xDAD2D0"
+    ],
+    "clean": [
+     "BattleManager.Vector3.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/Vector2.cs",
+    "rvas": [
+     "0xDA9B7C",
+     "0xDA9BE4",
+     "0xDA9C4C",
+     "0xDA9CB4",
+     "0xAB78A8",
+     "0xAB78B0",
+     "0xDA9D2C",
+     "0xDA9D38",
+     "0xDA9D5C",
+     "0xDA9DD8",
+     "0xDA9E68",
+     "0xDA9EE4",
+     "0xDA9F74",
+     "0xDA9FD0",
+     "0xDAA03C",
+     "0xDAA0F0",
+     "0xDAA19C",
+     "0xDAA1B4",
+     "0xDAA1D8",
+     "0xDAA1E4",
+     "0xDAA208",
+     "0xDAA21C",
+     "0xDAA240",
+     "0xDAA250",
+     "0xDAA318",
+     "0xDAA33C",
+     "0xAB78E4",
+     "0xDAA3B0",
+     "0xDAA494",
+     "0xAB7920",
+     "0xAB7928",
+     "0xDAA5CC",
+     "0xDAA628",
+     "0xDAA698",
+     "0xDAA6AC",
+     "0xDAA6E0",
+     "0xDAA6F4",
+     "0xDAA728",
+     "0xDAA734",
+     "0xDAA740",
+     "0xDAA75C",
+     "0xDAA780",
+     "0xDAA78C",
+     "0xAB793C",
+     "0xDAA84C",
+     "0xDAA8E8",
+     "0xDAA9A0",
+     "0xDAA9FC",
+     "0xDAAA6C",
+     "0xDAAA78",
+     "0xDAAA9C",
+     "0xDAAB38",
+     "0xDAAB70",
+     "0xDAABF4",
+     "0xDAACD0",
+     "0xDAAD64",
+     "0xDAAE88",
+     "0xDAAF18",
+     "0xDAB0B4",
+     "0xDAB0C0",
+     "0xDAB0D8",
+     "0xDAB0F0",
+     "0xDAB0FC",
+     "0xDAB108",
+     "0xDAB114",
+     "0xDAB120",
+     "0xDAB130",
+     "0xDAB13C"
+    ],
+    "clean": [
+     "BattleManager.Vector2.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/ClanTaskBattle.cs",
+    "rvas": [
+     "0xD48028",
+     "0xD48F84",
+     "0xD497F0",
+     "0xD49A5C",
+     "0xD49AA0",
+     "0xD49AA4",
+     "0xD49AA8",
+     "0xD49AD8",
+     "0xD49ADC",
+     "0xD49C74"
+    ],
+    "clean": [
+     "BattleManager.ClanTaskBattle.c"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r09",
+  "kb": 104,
+  "files": [
+   {
+    "cs": "BattleManager/BinaryHeapM.cs",
+    "rvas": [
+     "0xAB69DC",
+     "0xD31978",
+     "0xD319F4",
+     "0xD319FC",
+     "0xD31A50",
+     "0xD31AB0",
+     "0xD31F68",
+     "0xD3272C",
+     "0xD32AD0"
+    ],
+    "clean": [
+     "BattleManager.BinaryHeapM.Tuple.c",
+     "BattleManager.BinaryHeapM.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/AIPlayer.cs",
+    "rvas": [
+     "0x238C414"
+    ],
+    "clean": [
+     "BattleManager.AIPlayer.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/ParabolaMovement.cs",
+    "rvas": [
+     "0xD56D88",
+     "0xD56F18",
+     "0xD57328",
+     "0xD57768"
+    ],
+    "clean": [
+     "BattleManager.ParabolaMovement.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/TitleConfig.cs",
+    "rvas": [
+     "0xDA7248",
+     "0xDA7524",
+     "0xDA7574",
+     "0xDA7674",
+     "0xDA767C",
+     "0xDA7684",
+     "0xDA768C",
+     "0xDA7850"
+    ],
+    "clean": [
+     "BattleManager.TitleConfig.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/Rectangle.cs",
+    "rvas": [
+     "0x1125784",
+     "0xACAD70",
+     "0xACAD78",
+     "0xACAD88",
+     "0xACAD90",
+     "0xACAE74",
+     "0xACAEA4",
+     "0xACAEB0",
+     "0xACAF24",
+     "0xACADA0",
+     "0xACADAC",
+     "0xACADF0",
+     "0xACADF8",
+     "0xACAE40",
+     "0x1125998",
+     "0xACAE48",
+     "0xACAE60",
+     "0xACAF00",
+     "0xACAF6C",
+     "0xACAF84",
+     "0xACAF8C",
+     "0x1125FB8",
+     "0x112603C"
+    ],
+    "clean": [
+     "BattleManager.Rectangle.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffBase.cs",
+    "rvas": [
+     "0xD38358",
+     "0xD38368",
+     "0xD38B5C",
+     "0xD38CCC",
+     "0xD38E3C",
+     "0xD38FAC",
+     "0xD39030",
+     "0xD3790C",
+     "0xD390B4",
+     "0xD3763C"
+    ],
+    "clean": [
+     "BattleManager.BuffBase.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/AttriComponent.cs",
+    "rvas": [
+     "0xBF4AA0",
+     "0xBF5194",
+     "0xBFA4B4"
+    ],
+    "clean": [
+     "BattleManager.AttriComponent.c"
+    ]
+   },
+   {
+    "cs": "MsgDef/FightStatData.cs",
+    "rvas": [
+     "0xD95E4C",
+     "0xD95E54",
+     "0xD95E5C",
+     "0xD95E64",
+     "0xD95E6C",
+     "0xD95E74",
+     "0xD95E80",
+     "0xD95E88",
+     "0xD95E90",
+     "0xD95E98",
+     "0xD95EA0",
+     "0xD95EA8",
+     "0xD95EB0",
+     "0xD95EB8",
+     "0xD95EC0",
+     "0xD95EC8",
+     "0xD95ED0",
+     "0xD95ED8",
+     "0xD95EE0",
+     "0xD95EE8",
+     "0xD95EF0",
+     "0xD95EF8",
+     "0xD95F00",
+     "0xD95F08",
+     "0xD95F10",
+     "0xD95F18",
+     "0xD95F20",
+     "0xD95F28",
+     "0xD95F30",
+     "0xD95F38",
+     "0xD95F40",
+     "0xD95F48",
+     "0xD95F50",
+     "0xD95F58",
+     "0xD95F60",
+     "0xD95F68",
+     "0xD95F70",
+     "0xD95F78",
+     "0xD95F80",
+     "0xD95F88",
+     "0xD95F90",
+     "0xD95DDC",
+     "0xD95F98"
+    ],
+    "clean": [
+     "MsgDef.FightStatData.c"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r10",
+  "kb": 105,
+  "files": [
+   {
+    "cs": "BattleManager/BounceArrow.cs",
+    "rvas": [
+     "0xD34D44"
+    ],
+    "clean": [
+     "BattleManager.BounceArrow.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/ZipHelper.cs",
+    "rvas": [
+     "0xDB034C",
+     "0xDB0588",
+     "0xDB11C8"
+    ],
+    "clean": [
+     "BattleManager.ZipHelper.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/MovementComponent.cs",
+    "rvas": [
+     "0xD4CFA0",
+     "0xD4CFAC",
+     "0xD4CFB4",
+     "0xD4CFBC",
+     "0xD4CFC4",
+     "0xD4CFD0",
+     "0xD4CFDC",
+     "0xD4CFE8",
+     "0xD4CFF0",
+     "0xD4D004",
+     "0xD4D020",
+     "0xD4D02C",
+     "0xD4CEEC",
+     "0xD4D034",
+     "0xD4CEF4",
+     "0xD4E104",
+     "0xD51388",
+     "0xD4ED64"
+    ],
+    "clean": [
+     "BattleManager.MovementComponent.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/AIstrategyConfig.cs",
+    "rvas": [
+     "0x238D068",
+     "0x238D0EC",
+     "0x238D13C",
+     "0x238D3D0"
+    ],
+    "clean": [
+     "BattleManager.AIstrategyConfig.c"
+    ]
+   },
+   {
+    "cs": "BattleManager.Matrix2D/C2DMatrix.cs",
+    "rvas": [
+     "0xAB69E8",
+     "0xAB69F0",
+     "0xAB69F8",
+     "0xAB6A00",
+     "0xAB6A08",
+     "0xAB6A10",
+     "0xAB6A18",
+     "0xAB6A20",
+     "0xAB6A28",
+     "0xAB6A30",
+     "0xAB6A4C",
+     "0xAB6A8C",
+     "0xAB6AD0",
+     "0xAB6B0C",
+     "0xAB6B40"
+    ],
+    "clean": [
+     "BattleManager.Matrix2D.C2DMatrix.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/NoTargetedProjectile.cs",
+    "rvas": [
+     "0xD53B78"
+    ],
+    "clean": [
+     "BattleManager.NoTargetedProjectile.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/ClanAIConfig.cs",
+    "rvas": [
+     "0xD472E0",
+     "0xD47364",
+     "0xD473B4",
+     "0xD47664"
+    ],
+    "clean": [
+     "BattleManager.ClanAIConfig.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/PathRequest.cs",
+    "rvas": [
+     "0xAB6C3C",
+     "0xAB6C48",
+     "0xAB6C54",
+     "0xAB6C60",
+     "0xAB6C6C",
+     "0xAB6C74",
+     "0xAB6C7C",
+     "0xAB6C84",
+     "0xAB6C8C",
+     "0xAB6C94",
+     "0xAB6C9C",
+     "0xAB6CA4",
+     "0xAB6CAC",
+     "0xAB6CB4",
+     "0xAB6CBC",
+     "0xAB6CC4",
+     "0xAB6CCC",
+     "0xAB6CD4"
+    ],
+    "clean": [
+     "BattleManager.PathRequest.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/AttackComponent.cs",
+    "rvas": [
+     "0xBF2A24",
+     "0xBF2A30",
+     "0xBF2A84",
+     "0xBF2B34",
+     "0xBE96F8"
+    ],
+    "clean": [
+     "BattleManager.AttackComponent.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/SkillConditionConfig.cs",
+    "rvas": [
+     "0x1130B4C",
+     "0x1130BD0",
+     "0x1130C20"
+    ],
+    "clean": [
+     "BattleManager.SkillConditionConfig.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataStringConfig.cs",
+    "rvas": [
+     "0x10EEE24",
+     "0x10EEEA8",
+     "0x10EEFE0"
+    ],
+    "clean": [
+     "BattleManager.DataStringConfig.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/UnitConfig.cs",
+    "rvas": [
+     "0xDA9890",
+     "0xDA991C",
+     "0xDA996C",
+     "0xDA9B04"
+    ],
+    "clean": [
+     "BattleManager.UnitConfig.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/ProjectileConfig.cs",
+    "rvas": [
+     "0xD6292C",
+     "0xD629B0",
+     "0xD62A00"
+    ],
+    "clean": [
+     "BattleManager.ProjectileConfig.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuildingDataConfig.cs",
+    "rvas": [
+     "0xD3B26C",
+     "0xD3B2F0",
+     "0xD3B4D4"
+    ],
+    "clean": [
+     "BattleManager.BuildingDataConfig.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/ConstConfig.cs",
+    "rvas": [
+     "0x10ED144",
+     "0x10ED1C8",
+     "0x10ED320"
+    ],
+    "clean": [
+     "BattleManager.ConstConfig.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BattleDataConfig.cs",
+    "rvas": [
+     "0xD2CD60",
+     "0xD2CDE4",
+     "0xD2CF34"
+    ],
+    "clean": [
+     "BattleManager.BattleDataConfig.c"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r11",
+  "kb": 108,
+  "files": [
+   {
+    "cs": "BattleManager/TargetConfig.cs",
+    "rvas": [
+     "0x1138BD0",
+     "0x1138C54",
+     "0x1138CA4"
+    ],
+    "clean": [
+     "BattleManager.TargetConfig.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/SkillConfig.cs",
+    "rvas": [
+     "0x1130D1C",
+     "0x1130DA0",
+     "0x1130DF0"
+    ],
+    "clean": [
+     "BattleManager.SkillConfig.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/RuneConfig.cs",
+    "rvas": [
+     "0x1127544",
+     "0x11275C8",
+     "0x1127718"
+    ],
+    "clean": [
+     "BattleManager.RuneConfig.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffConfig.cs",
+    "rvas": [
+     "0xD39D0C",
+     "0xD39D90",
+     "0xD39DE0"
+    ],
+    "clean": [
+     "BattleManager.BuffConfig.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/PVEConfig.cs",
+    "rvas": [
+     "0xD565C8",
+     "0xD56544",
+     "0xD5672C"
+    ],
+    "clean": [
+     "BattleManager.PVEConfig.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/LinearMovement.cs",
+    "rvas": [
+     "0x10FA0A0",
+     "0x10FA1D8",
+     "0x10FA1E4",
+     "0x10FA2B0"
+    ],
+    "clean": [
+     "BattleManager.LinearMovement.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/STConfig.cs",
+    "rvas": [
+     "0x1128140",
+     "0x11280BC",
+     "0x11282A4"
+    ],
+    "clean": [
+     "BattleManager.STConfig.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/MathHelper.cs",
+    "rvas": [
+     "0x10FC91C",
+     "0x10FC938",
+     "0x10FB99C",
+     "0x10FC9C4",
+     "0x10FCA38",
+     "0x10FCAC0",
+     "0x10FCCB0",
+     "0x10FCCD4",
+     "0x10FCCEC",
+     "0x10FCD04",
+     "0x10FCDC0",
+     "0x10FCDDC"
+    ],
+    "clean": [
+     "BattleManager.MathHelper.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/TransformComponent.cs",
+    "rvas": [
+     "0xDA8028",
+     "0xDA8048",
+     "0xDA8054",
+     "0xDA8068"
+    ],
+    "clean": [
+     "BattleManager.TransformComponent.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BounceCure.cs",
+    "rvas": [
+     "0xD35DB0"
+    ],
+    "clean": [
+     "BattleManager.BounceCure.c"
+    ]
+   },
+   {
+    "cs": "MsgDef/FightEvent.cs",
+    "rvas": [
+     "0xD95C4C",
+     "0xD92FAC",
+     "0xD95C54",
+     "0xD92FBC",
+     "0xD95C5C",
+     "0xD92FB4",
+     "0xD95C64",
+     "0xD92FC4",
+     "0xD95C6C",
+     "0xD95C74",
+     "0xD95C7C",
+     "0xD95C84",
+     "0xD95C8C",
+     "0xD95C94",
+     "0xD95C9C",
+     "0xD95CA4",
+     "0xD95CAC",
+     "0xD95CB4",
+     "0xD92FA4",
+     "0xD95CBC"
+    ],
+    "clean": [
+     "MsgDef.FightEvent.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/PathNode.cs",
+    "rvas": [
+     "0xD58DBC",
+     "0xD58AB8",
+     "0xD58E34",
+     "0xD585C0",
+     "0xD58E3C",
+     "0xD588E8",
+     "0xD580A0",
+     "0xD588F0",
+     "0xD580A8",
+     "0xD58C24",
+     "0xD58AAC",
+     "0xD58C1C",
+     "0xD5853C",
+     "0xD59C58",
+     "0xD584A4",
+     "0xD593C4",
+     "0xD580B0",
+     "0xD58098"
+    ],
+    "clean": [
+     "BattleManager.PathNode.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/MovementArg.cs",
+    "rvas": [
+     "0xAB6B84",
+     "0xAB6B90",
+     "0xAB6B9C",
+     "0xAB6BA4",
+     "0xAB6BAC",
+     "0xAB6BB4",
+     "0xAB6BBC",
+     "0xAB6BC4",
+     "0xAB6BCC",
+     "0xAB6BD8",
+     "0xAB6B64"
+    ],
+    "clean": [
+     "BattleManager.MovementArg.c"
+    ]
+   },
+   {
+    "cs": "BattleManager.Matrix2D/Transformation.cs",
+    "rvas": [
+     "0xD4B3B0",
+     "0xD4B440",
+     "0xD4B59C"
+    ],
+    "clean": [
+     "BattleManager.Matrix2D.Transformation.c"
+    ]
+   },
+   {
+    "cs": "MsgDef/UserData.cs",
+    "rvas": [
+     "0xD967C0",
+     "0xD967C8",
+     "0xD967D0",
+     "0xD967D8",
+     "0xD967E8",
+     "0xD96810",
+     "0xD96820",
+     "0xD96830",
+     "0xD96840",
+     "0xD96850",
+     "0xD96860",
+     "0xD96870",
+     "0xD96708"
+    ],
+    "clean": [
+     "MsgDef.UserData.c"
+    ]
+   },
+   {
+    "cs": "MsgDef/EndFight.cs",
+    "rvas": [
+     "0xD95BE4",
+     "0xD95BEC",
+     "0xD95BF4",
+     "0xD95BFC",
+     "0xD95C04",
+     "0xD95C0C",
+     "0xD95C14",
+     "0xD95C1C",
+     "0xD95C24",
+     "0xD95C2C",
+     "0xD95C34",
+     "0xD95B74",
+     "0xD95C3C"
+    ],
+    "clean": [
+     "MsgDef.EndFight.c"
+    ]
+   },
+   {
+    "cs": "MsgDef/SyncActorState.cs",
+    "rvas": [
+     "0xD96158",
+     "0xD96168",
+     "0xD96178",
+     "0xD96188",
+     "0xD96198",
+     "0xD961A8",
+     "0xD961B8",
+     "0xD961C8",
+     "0xD961D8",
+     "0xD961E8",
+     "0xD961F8",
+     "0xD96208",
+     "0xD96218",
+     "0xD96228",
+     "0xD96238",
+     "0xD96248",
+     "0xD96258",
+     "0xD96268"
+    ],
+    "clean": [
+     "MsgDef.SyncActorState.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/Map.cs",
+    "rvas": [
+     "0x10FB294",
+     "0x10FB29C",
+     "0x10FB938",
+     "0x10FBA98",
+     "0x10FBC18",
+     "0x10FBA68"
+    ],
+    "clean": [
+     "BattleManager.Map.c"
+    ]
+   },
+   {
+    "cs": "MsgDef/SyncBattleStateData.cs",
+    "rvas": [
+     "0xD96418",
+     "0xD96420",
+     "0xD96428",
+     "0xD96430",
+     "0xD95258",
+     "0xD96438",
+     "0xD96440",
+     "0xD96448",
+     "0xD96450",
+     "0xD96458",
+     "0xD96410",
+     "0xD96460"
+    ],
+    "clean": [
+     "MsgDef.SyncBattleStateData.c"
+    ]
+   },
+   {
+    "cs": "MsgDef/NewFight.cs",
+    "rvas": [
+     "0xD96040",
+     "0xD96048",
+     "0xD96050",
+     "0xD96058",
+     "0xD96060",
+     "0xD96068",
+     "0xD96070",
+     "0xD96078",
+     "0xD96080",
+     "0xD95FD0",
+     "0xD96088"
+    ],
+    "clean": [
+     "MsgDef.NewFight.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/SyncProjectileState.cs",
+    "rvas": [
+     "0x1138AF4",
+     "0x1138B00",
+     "0x1138B0C",
+     "0x1138B18",
+     "0x1138B24",
+     "0x1138B2C",
+     "0x1138B34",
+     "0x1138B3C",
+     "0x1138B44"
+    ],
+    "clean": [
+     "BattleManager.SyncProjectileState.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/GridNode.cs",
+    "rvas": [
+     "0x10F5E64",
+     "0x10F5E6C",
+     "0x10F5E74",
+     "0x10F5E7C",
+     "0x10F5E84",
+     "0x10F5E8C",
+     "0x10F5E94",
+     "0x10F5EA0",
+     "0x10F5F44",
+     "0x10F5F6C"
+    ],
+    "clean": [
+     "BattleManager.GridNode.c"
+    ]
+   },
+   {
+    "cs": "MsgDef/SyncFrameEventData.cs",
+    "rvas": [
+     "0xD96688",
+     "0xD96690",
+     "0xD94DC8",
+     "0xD96698",
+     "0xD966A0",
+     "0xD96618",
+     "0xD966A8"
+    ],
+    "clean": [
+     "MsgDef.SyncFrameEventData.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/Ray.cs",
+    "rvas": [
+     "0xACAD3C",
+     "0xACAD48",
+     "0xACAD54",
+     "0xACAD60",
+     "0xACAD68"
+    ],
+    "clean": [
+     "BattleManager.Ray.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/FSMState.cs",
+    "rvas": [
+     "0x10F18F4",
+     "0x10F1948",
+     "0x10F186C",
+     "0x10F1940",
+     "0x10F1950"
+    ],
+    "clean": [
+     "BattleManager.FSMState.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/WarBossConfig.cs",
+    "rvas": [
+     "0xDAF7D4",
+     "0xDAF860",
+     "0xDAF974"
+    ],
+    "clean": [
+     "BattleManager.WarBossConfig.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/GodAttriComponent.cs",
+    "rvas": [
+     "0x10F564C"
+    ],
+    "clean": [
+     "BattleManager.GodAttriComponent.c"
+    ]
+   },
+   {
+    "cs": "MsgDef/BattleStateReq.cs",
+    "rvas": [
+     "0xD95B0C",
+     "0xD95B14",
+     "0xD95B1C",
+     "0xD95B24",
+     "0xD95B2C",
+     "0xD95B34",
+     "0xD95B04",
+     "0xD95B3C"
+    ],
+    "clean": [
+     "MsgDef.BattleStateReq.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/MagicConfig.cs",
+    "rvas": [
+     "0x10FA954",
+     "0x10FAA4C"
+    ],
+    "clean": [
+     "BattleManager.MagicConfig.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/HeadConfig.cs",
+    "rvas": [
+     "0x10F696C",
+     "0x10F6A64"
+    ],
+    "clean": [
+     "BattleManager.HeadConfig.c"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "r12",
+  "kb": 77,
+  "files": [
+   {
+    "cs": "MsgDef/SyncBattleState.cs",
+    "rvas": [
+     "0xD96380",
+     "0xD96388",
+     "0xD96390",
+     "0xD963A0",
+     "0xD963A8",
+     "0xD963B0",
+     "0xD963C0",
+     "0xD963D0",
+     "0xD963E0"
+    ],
+    "clean": [
+     "MsgDef.SyncBattleState.c"
+    ]
+   },
+   {
+    "cs": "MsgDef/UploadLoadingProgress.cs",
+    "rvas": [
+     "0xD966E0",
+     "0xD92EA8",
+     "0xD966E8",
+     "0xD966F0",
+     "0xD92EA0",
+     "0xD966F8"
+    ],
+    "clean": [
+     "MsgDef.UploadLoadingProgress.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/AssistTeammateSkill.cs",
+    "rvas": [
+     "0xBF14DC",
+     "0xBF14E4",
+     "0xBF159C"
+    ],
+    "clean": [
+     "BattleManager.AssistTeammateSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/FocusComponent.cs",
+    "rvas": [
+     "0x10F2B20",
+     "0x10F2D2C"
+    ],
+    "clean": [
+     "BattleManager.FocusComponent.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/PathSystem.cs",
+    "rvas": [
+     "0xD59FF4",
+     "0xD502C0",
+     "0xD5A21C"
+    ],
+    "clean": [
+     "BattleManager.PathSystem.c"
+    ]
+   },
+   {
+    "cs": "MsgDef/FightOutputList.cs",
+    "rvas": [
+     "0xD95DC4",
+     "0xD95D54",
+     "0xD95DCC"
+    ],
+    "clean": [
+     "MsgDef.FightOutputList.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/ChooseCheck.cs",
+    "rvas": [
+     "0xD3CDC0"
+    ],
+    "clean": [
+     "BattleManager.ChooseCheck.c"
+    ]
+   },
+   {
+    "cs": "MsgDef/FightInputList.cs",
+    "rvas": [
+     "0xD95D3C",
+     "0xD95CCC",
+     "0xD95D44"
+    ],
+    "clean": [
+     "MsgDef.FightInputList.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/FSMTransition.cs",
+    "rvas": [
+     "0x10F1A0C",
+     "0x10F19C8",
+     "0x10F19D0",
+     "0x10F19D4",
+     "0x10F18FC"
+    ],
+    "clean": [
+     "BattleManager.FSMTransition.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/UnionPridictionSkill.cs",
+    "rvas": [
+     "0xDA9528",
+     "0xDA9530",
+     "0xDA9658"
+    ],
+    "clean": [
+     "BattleManager.UnionPridictionSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/SoundAtkMeleeConfig.cs",
+    "rvas": [
+     "0x1132340"
+    ],
+    "clean": [
+     "BattleManager.SoundAtkMeleeConfig.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/RectangleArea.cs",
+    "rvas": [
+     "0x1126208",
+     "0x1126278"
+    ],
+    "clean": [
+     "BattleManager.RectangleArea.c"
+    ]
+   },
+   {
+    "cs": "MsgDef/FightUnitLogin.cs",
+    "rvas": [
+     "0xD95FB0",
+     "0xD95FB8",
+     "0xD95FA8",
+     "0xD95FC0"
+    ],
+    "clean": [
+     "MsgDef.FightUnitLogin.c"
+    ]
+   },
+   {
+    "cs": "MsgDef/UpdatafsuConfigs.cs",
+    "rvas": [
+     "0xD966C0",
+     "0xD966C8",
+     "0xD966B8",
+     "0xD966D0"
+    ],
+    "clean": [
+     "MsgDef.UpdatafsuConfigs.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/EffectConfig.cs",
+    "rvas": [
+     "0x10F12AC"
+    ],
+    "clean": [
+     "BattleManager.EffectConfig.c"
+    ]
+   },
+   {
+    "cs": "MsgDef/CloseFightUnit.cs",
+    "rvas": [
+     "0xD95B54",
+     "0xD95B5C",
+     "0xD95B4C",
+     "0xD95B64"
+    ],
+    "clean": [
+     "MsgDef.CloseFightUnit.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/RecoveryContractSkill.cs",
+    "rvas": [
+     "0x11254A4"
+    ],
+    "clean": [
+     "BattleManager.RecoveryContractSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/PathResult.cs",
+    "rvas": [
+     "0xAB6D28",
+     "0xAB6D30",
+     "0xAB6D38",
+     "0xAB6D40"
+    ],
+    "clean": [
+     "BattleManager.PathResult.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/PathHandler.cs",
+    "rvas": [
+     "0xD57788",
+     "0xD580BC"
+    ],
+    "clean": [
+     "BattleManager.PathHandler.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/CreatorComponent.cs",
+    "rvas": [
+     "0x10ED3B8",
+     "0x10ED3C0",
+     "0x10ED3CC",
+     "0x10ED3E0",
+     "0x10ED3F4"
+    ],
+    "clean": [
+     "BattleManager.CreatorComponent.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/SkeletonSummonSkill.cs",
+    "rvas": [
+     "0x1129338"
+    ],
+    "clean": [
+     "BattleManager.SkeletonSummonSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/SummonHellFireSkill.cs",
+    "rvas": [
+     "0x1130E78"
+    ],
+    "clean": [
+     "BattleManager.SummonHellFireSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/ReefElementSkill.cs",
+    "rvas": [
+     "0x1126EF8"
+    ],
+    "clean": [
+     "BattleManager.ReefElementSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/SkillMagicActive.cs",
+    "rvas": [
+     "0x1130E70"
+    ],
+    "clean": [
+     "BattleManager.SkillMagicActive.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/StrengthSkeleton.cs",
+    "rvas": [
+     "0x1130E6C"
+    ],
+    "clean": [
+     "BattleManager.StrengthSkeleton.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/SummonCometSkill.cs",
+    "rvas": [
+     "0x1130E98"
+    ],
+    "clean": [
+     "BattleManager.SummonCometSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/SoulAttackSkill.cs",
+    "rvas": [
+     "0x1130E74"
+    ],
+    "clean": [
+     "BattleManager.SoulAttackSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/StrikeHeroSkill.cs",
+    "rvas": [
+     "0x1130E8C"
+    ],
+    "clean": [
+     "BattleManager.StrikeHeroSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/SKillStoneSkin.cs",
+    "rvas": [
+     "0x11280B4"
+    ],
+    "clean": [
+     "BattleManager.SKillStoneSkin.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/StartFallSkill.cs",
+    "rvas": [
+     "0x1130E7C"
+    ],
+    "clean": [
+     "BattleManager.StartFallSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/SwordRainSkill.cs",
+    "rvas": [
+     "0x1130E94"
+    ],
+    "clean": [
+     "BattleManager.SwordRainSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/StationTroopsSkill.cs",
+    "rvas": [
+     "0x1130E9C"
+    ],
+    "clean": [
+     "BattleManager.StationTroopsSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/GnomeManaShieldSkill.cs",
+    "rvas": [
+     "0x10F4C10"
+    ],
+    "clean": [
+     "BattleManager.GnomeManaShieldSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/SnowSignSkill.cs",
+    "rvas": [
+     "0x1130E88"
+    ],
+    "clean": [
+     "BattleManager.SnowSignSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/SoulLinkSkill.cs",
+    "rvas": [
+     "0x1130E84"
+    ],
+    "clean": [
+     "BattleManager.SoulLinkSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/RobGoldSkill.cs",
+    "rvas": [
+     "0x11274BC"
+    ],
+    "clean": [
+     "BattleManager.RobGoldSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/SpectreSkill.cs",
+    "rvas": [
+     "0x1130E68"
+    ],
+    "clean": [
+     "BattleManager.SpectreSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/ReviveSkill.cs",
+    "rvas": [
+     "0x112727C"
+    ],
+    "clean": [
+     "BattleManager.ReviveSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/SpacialCrit.cs",
+    "rvas": [
+     "0x1130E80"
+    ],
+    "clean": [
+     "BattleManager.SpacialCrit.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/StiffSkill.cs",
+    "rvas": [
+     "0x1130E90"
+    ],
+    "clean": [
+     "BattleManager.StiffSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/SkillBase.cs",
+    "rvas": [
+     "0x112933C",
+     "0x1129344",
+     "0x112934C",
+     "0x1129370",
+     "0x1129378"
+    ],
+    "clean": [
+     "BattleManager.SkillBase.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/ChargeSkill.cs",
+    "rvas": [
+     "0xD3CB4C"
+    ],
+    "clean": [
+     "BattleManager.ChargeSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BeheadingSkill.cs",
+    "rvas": [
+     "0xD31970"
+    ],
+    "clean": [
+     "BattleManager.BeheadingSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BlackBombSkill.cs",
+    "rvas": [
+     "0xD32F4C"
+    ],
+    "clean": [
+     "BattleManager.BlackBombSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/PowerAtkSkill.cs",
+    "rvas": [
+     "0xD61E24"
+    ],
+    "clean": [
+     "BattleManager.PowerAtkSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/FiniteStateMachine.cs",
+    "rvas": [
+     "0x10F1FD0",
+     "0x10F1FD8",
+     "0x10F1938",
+     "0x10F1FE8"
+    ],
+    "clean": [
+     "BattleManager.FiniteStateMachine.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/Point.cs",
+    "rvas": [
+     "0xD619B0",
+     "0xAB6D4C",
+     "0xD4D8DC",
+     "0xAB6D84"
+    ],
+    "clean": [
+     "BattleManager.Point.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DamageResult.cs",
+    "rvas": [
+     "0x10EE1E8",
+     "0x10EE1F0",
+     "0x10EE1F8",
+     "0x10EE200"
+    ],
+    "clean": [
+     "BattleManager.DamageResult.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/Timer.cs",
+    "rvas": [
+     "0xDA6BD4",
+     "0xDA6BDC"
+    ],
+    "clean": [
+     "BattleManager.Timer.c"
+    ]
+   },
+   {
+    "cs": "MsgDef/SyncEvent.cs",
+    "rvas": [
+     "0xD96520",
+     "0xD96530",
+     "0xD96540",
+     "0xD96550",
+     "0xD96570"
+    ],
+    "clean": [
+     "MsgDef.SyncEvent.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/CastSkillMessage.cs",
+    "rvas": [
+     "0xD3C74C",
+     "0xD3C73C",
+     "0xD3C744"
+    ],
+    "clean": [
+     "BattleManager.CastSkillMessage.c"
+    ]
+   },
+   {
+    "cs": "MsgDef/SyncBuilding.cs",
+    "rvas": [
+     "0xD96478",
+     "0xD96488",
+     "0xD96498",
+     "0xD964A8"
+    ],
+    "clean": [
+     "MsgDef.SyncBuilding.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/AttackMessage.cs",
+    "rvas": [
+     "0xBF34F8",
+     "0xBF34C0"
+    ],
+    "clean": [
+     "BattleManager.AttackMessage.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/MapBlock.cs",
+    "rvas": [
+     "0x10FC464"
+    ],
+    "clean": [
+     "BattleManager.MapBlock.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/SkillComponent.cs",
+    "rvas": [
+     "0x112B020",
+     "0x112B018"
+    ],
+    "clean": [
+     "BattleManager.SkillComponent.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffComponent.cs",
+    "rvas": [
+     "0xD39338",
+     "0xD39660"
+    ],
+    "clean": [
+     "BattleManager.BuffComponent.c"
+    ]
+   },
+   {
+    "cs": "Priority_Queue/StablePriorityQueueNode.cs",
+    "rvas": [
+     "0xC225F0",
+     "0xC22600"
+    ],
+    "clean": [
+     "Priority_Queue.StablePriorityQueueNode.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/WaitMessage.cs",
+    "rvas": [
+     "0xDAF554",
+     "0xDAF54C"
+    ],
+    "clean": [
+     "BattleManager.WaitMessage.c"
+    ]
+   },
+   {
+    "cs": "MsgDef/Vector3.cs",
+    "rvas": [
+     "0xD96890",
+     "0xD968A0",
+     "0xD968B0"
+    ],
+    "clean": [
+     "MsgDef.Vector3.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/Projectile.cs",
+    "rvas": [
+     "0xD622B0",
+     "0xD622B8"
+    ],
+    "clean": [
+     "BattleManager.Projectile.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffAureole.cs",
+    "rvas": [
+     "0xD37A34",
+     "0xD38028"
+    ],
+    "clean": [
+     "BattleManager.BuffAureole.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/ClanTaskPlayer.cs",
+    "rvas": [
+     "0xD49D30",
+     "0xD4A170"
+    ],
+    "clean": [
+     "BattleManager.ClanTaskPlayer.c"
+    ]
+   },
+   {
+    "cs": "MsgDef/SkillData.cs",
+    "rvas": [
+     "0xD960B0",
+     "0xD960C0"
+    ],
+    "clean": [
+     "MsgDef.SkillData.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/ActorFactory.cs",
+    "rvas": [
+     "0xBE97D0",
+     "0xBE97D4"
+    ],
+    "clean": [
+     "BattleManager.ActorFactory.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/ChangeSenseTargetMessage.cs",
+    "rvas": [
+     "0xD3C75C"
+    ],
+    "clean": [
+     "BattleManager.ChangeSenseTargetMessage.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/ChangeStateMessage.cs",
+    "rvas": [
+     "0xD3C768"
+    ],
+    "clean": [
+     "BattleManager.ChangeStateMessage.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/ActorComponent.cs",
+    "rvas": [
+     "0xBE6590"
+    ],
+    "clean": [
+     "BattleManager.ActorComponent.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/PridictionSkill.cs",
+    "rvas": [
+     "0xD61EFC"
+    ],
+    "clean": [
+     "BattleManager.PridictionSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/FSMMessage.cs",
+    "rvas": [
+     "0x10F1850"
+    ],
+    "clean": [
+     "BattleManager.FSMMessage.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffAureoleAddSkill.cs",
+    "rvas": [
+     "0xD3831C"
+    ],
+    "clean": [
+     "BattleManager.BuffAureoleAddSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataSkillCondition.cs",
+    "rvas": [
+     "0x10EED88"
+    ],
+    "clean": [
+     "BattleManager.DataSkillCondition.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataSoundAtkMelee.cs",
+    "rvas": [
+     "0x10EED90"
+    ],
+    "clean": [
+     "BattleManager.DataSoundAtkMelee.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffChangeAtkType.cs",
+    "rvas": [
+     "0xD39320"
+    ],
+    "clean": [
+     "BattleManager.BuffChangeAtkType.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffPercentDamage.cs",
+    "rvas": [
+     "0xD3A388"
+    ],
+    "clean": [
+     "BattleManager.BuffPercentDamage.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffBaseAureole.cs",
+    "rvas": [
+     "0xD392B4"
+    ],
+    "clean": [
+     "BattleManager.BuffBaseAureole.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataAIstrategy.cs",
+    "rvas": [
+     "0x10EEC6C"
+    ],
+    "clean": [
+     "BattleManager.DataAIstrategy.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataProjectile.cs",
+    "rvas": [
+     "0x10EED70"
+    ],
+    "clean": [
+     "BattleManager.DataProjectile.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/AliveComponent.cs",
+    "rvas": [
+     "0xBE9700"
+    ],
+    "clean": [
+     "BattleManager.AliveComponent.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffPetrified.cs",
+    "rvas": [
+     "0xD3A3A0"
+    ],
+    "clean": [
+     "BattleManager.BuffPetrified.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataBuilding.cs",
+    "rvas": [
+     "0x10EEC84"
+    ],
+    "clean": [
+     "BattleManager.DataBuilding.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/SkillFactory.cs",
+    "rvas": [
+     "0x1130EA4"
+    ],
+    "clean": [
+     "BattleManager.SkillFactory.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffAddSkill.cs",
+    "rvas": [
+     "0xD37634"
+    ],
+    "clean": [
+     "BattleManager.BuffAddSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffParasite.cs",
+    "rvas": [
+     "0xD3A398"
+    ],
+    "clean": [
+     "BattleManager.BuffParasite.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataWarBoss.cs",
+    "rvas": [
+     "0x10EF070"
+    ],
+    "clean": [
+     "BattleManager.DataWarBoss.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffAirLock.cs",
+    "rvas": [
+     "0xD37A2C"
+    ],
+    "clean": [
+     "BattleManager.BuffAirLock.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffFactory.cs",
+    "rvas": [
+     "0xD3A3B8"
+    ],
+    "clean": [
+     "BattleManager.BuffFactory.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataBattle.cs",
+    "rvas": [
+     "0x10EEC74"
+    ],
+    "clean": [
+     "BattleManager.DataBattle.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataClanAI.cs",
+    "rvas": [
+     "0x10EEC8C"
+    ],
+    "clean": [
+     "BattleManager.DataClanAI.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataEffect.cs",
+    "rvas": [
+     "0x10EED58"
+    ],
+    "clean": [
+     "BattleManager.DataEffect.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataString.cs",
+    "rvas": [
+     "0x10EED98"
+    ],
+    "clean": [
+     "BattleManager.DataString.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataTarget.cs",
+    "rvas": [
+     "0x10EF058"
+    ],
+    "clean": [
+     "BattleManager.DataTarget.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BaseSystem.cs",
+    "rvas": [
+     "0xBFAAD0"
+    ],
+    "clean": [
+     "BattleManager.BaseSystem.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffDamage.cs",
+    "rvas": [
+     "0xD3A370"
+    ],
+    "clean": [
+     "BattleManager.BuffDamage.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffNoraml.cs",
+    "rvas": [
+     "0xD39328"
+    ],
+    "clean": [
+     "BattleManager.BuffNoraml.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffShield.cs",
+    "rvas": [
+     "0xD3A3A8"
+    ],
+    "clean": [
+     "BattleManager.BuffShield.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataConst.cs",
+    "rvas": [
+     "0x10EED50"
+    ],
+    "clean": [
+     "BattleManager.DataConst.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataMagic.cs",
+    "rvas": [
+     "0x10EED68"
+    ],
+    "clean": [
+     "BattleManager.DataMagic.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataSkill.cs",
+    "rvas": [
+     "0x10EED80"
+    ],
+    "clean": [
+     "BattleManager.DataSkill.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataTitle.cs",
+    "rvas": [
+     "0x10EF060"
+    ],
+    "clean": [
+     "BattleManager.DataTitle.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffSaman.cs",
+    "rvas": [
+     "0xD3A390"
+    ],
+    "clean": [
+     "BattleManager.BuffSaman.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffSleep.cs",
+    "rvas": [
+     "0xD3A3B0"
+    ],
+    "clean": [
+     "BattleManager.BuffSleep.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataBuff.cs",
+    "rvas": [
+     "0x10EEC7C"
+    ],
+    "clean": [
+     "BattleManager.DataBuff.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataHead.cs",
+    "rvas": [
+     "0x10EED60"
+    ],
+    "clean": [
+     "BattleManager.DataHead.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataRune.cs",
+    "rvas": [
+     "0x10EED78"
+    ],
+    "clean": [
+     "BattleManager.DataRune.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DataUnit.cs",
+    "rvas": [
+     "0x10EF068"
+    ],
+    "clean": [
+     "BattleManager.DataUnit.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffHide.cs",
+    "rvas": [
+     "0xD3A380"
+    ],
+    "clean": [
+     "BattleManager.BuffHide.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/BuffStun.cs",
+    "rvas": [
+     "0xD3A378"
+    ],
+    "clean": [
+     "BattleManager.BuffStun.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/PVEData.cs",
+    "rvas": [
+     "0xD567A4"
+    ],
+    "clean": [
+     "BattleManager.PVEData.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/STData.cs",
+    "rvas": [
+     "0x112831C"
+    ],
+    "clean": [
+     "BattleManager.STData.c"
+    ]
+   },
+   {
+    "cs": "BattleManager/DYLog.cs",
+    "rvas": [
+     "0x10EE1E0"
+    ],
+    "clean": [
+     "BattleManager.DYLog.c"
+    ]
+   }
+  ]
  }
 ]

@@ -73,7 +73,11 @@ public class GridNode
 		// RVA 0x10F5EAC
 		get
 		{
-			throw null;
+			if ((((byte)_gridStates >> 1) & 1) == 0)
+			{
+				return HoldingCount < 1;
+			}
+			return false;
 		}
 	}
 
@@ -82,7 +86,7 @@ public class GridNode
 		// RVA 0x10F5ED8
 		get
 		{
-			throw null;
+			return (((byte)_gridStates >> 1) & 1) != 0;
 		}
 		// RVA 0x10F5F44
 		set
@@ -96,7 +100,7 @@ public class GridNode
 		// RVA 0x10F5EE4
 		get
 		{
-			throw null;
+			return _holdingActors.Count;
 		}
 	}
 
@@ -105,7 +109,7 @@ public class GridNode
 		// RVA 0x10F5F64
 		get
 		{
-			throw null;
+			return _holdingActors;
 		}
 		// RVA 0x10F5F6C
 		set
@@ -117,6 +121,6 @@ public class GridNode
 	// RVA 0x10F5F74
 	public GridNode()
 	{
-		throw null;
+		_holdingActors = new List<Actor>(1);
 	}
 }

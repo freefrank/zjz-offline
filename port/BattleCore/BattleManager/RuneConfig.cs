@@ -9,7 +9,7 @@ public class RuneConfig : DataBaseConfig<RuneConfig>
 	// RVA 0x11274C0
 	protected override void Init()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataRune>>(Config.PATH.RUNE_CONFIG);
 	}
 
 	// RVA 0x1127544
@@ -27,7 +27,7 @@ public class RuneConfig : DataBaseConfig<RuneConfig>
 	// RVA 0x1127618
 	public DataRune GetData(int id)
 	{
-		throw null;
+		return _data[id];
 	}
 
 	// RVA 0x1127718

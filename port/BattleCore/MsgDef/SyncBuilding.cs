@@ -26,7 +26,7 @@ public class SyncBuilding : IExtensible
 		// RVA 0xD96480
 		set
 		{
-			throw null;
+			_pos = value;
 		}
 	}
 
@@ -40,7 +40,7 @@ public class SyncBuilding : IExtensible
 		// RVA 0xD96490
 		set
 		{
-			throw null;
+			_buildingID = value;
 		}
 	}
 
@@ -54,7 +54,7 @@ public class SyncBuilding : IExtensible
 		// RVA 0xD964A0
 		set
 		{
-			throw null;
+			_group = value;
 		}
 	}
 
@@ -68,19 +68,20 @@ public class SyncBuilding : IExtensible
 		// RVA 0xD964B0
 		set
 		{
-			throw null;
+			_index = value;
 		}
 	}
 
 	// RVA 0xD96470
 	public SyncBuilding()
 	{
-		throw null;
+
 	}
 
 	// RVA 0xD964B8
 	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
 	{
-		throw null;
+		// network-only (ProtoBuf extension storage); see SyncEvent
+		return extensionObject;
 	}
 }

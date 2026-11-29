@@ -36,7 +36,9 @@ public class LinearMovement : IMovement
 	// RVA 0x10FA2A4
 	public void SetDestination(Vector3 des)
 	{
-		throw null;
+		_targetPos.X = des.X;
+		_targetPos.Y = des.Y;
+		_targetPos.Z = des.Z;
 	}
 
 	// RVA 0x10FA2B0
@@ -48,6 +50,6 @@ public class LinearMovement : IMovement
 	// RVA 0x10FA370
 	public LinearMovement()
 	{
-		throw null;
+
 	}
 }

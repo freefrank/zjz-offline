@@ -103,6 +103,6 @@ public class Config
 	// RVA 0x10ECC04
 	public Config()
 	{
-		throw null;
+
 	}
 }

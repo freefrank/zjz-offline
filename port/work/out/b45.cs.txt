@@ -1,0 +1,420 @@
+//@@ 0x10F1638
+_castCount = _castCount + 1;
+// the original inlines Extinction here (identical statements, reading _skillTargetList / _data)
+Extinction(_skillTargetList, _data);
+//@@ 0x10F1650
+// PORT-CHECK: loop condition was dropped by the decompiler; read as i < targets.Count (Count is fetched at the loop head)
+for (int i = 0; i < targets.Count; i++)
+{
+	BuffComponent targetBuff = targets[i].GetComponent<BuffComponent>(ComponentType.BuffComponent);
+	targetBuff.AddBuff(_owner, skillData.BuffId[0], 0f);
+}
+BuffComponent ownerBuff = _owner.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+// the original inlines BuffComponent.AddBuff(_owner, BuffId[1], 0f) on the owner here (identical statements)
+ownerBuff.AddBuff(_owner, skillData.BuffId[1], 0f);
+//@@ 0x10F181C
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0xD36D58
+_castCount = _castCount + 1;
+// the original inlines Brother here (identical statements, reading _owner / _data)
+Brother(_owner, _skillTargetList, _data);
+//@@ 0xD36D70
+DYLog.Log("召唤哥哥");
+Vector3 pos = owner.Transform.Position;
+Battle battle = owner.Battle;
+Player player = owner.Player;
+int summonID = skillData.SummonID[0];
+int battleLine = owner.MyBattleLine;
+Actor brother = battle.AddActor(ActorType.Creature, pos, player, summonID, battleLine, CreateActorType.Normal);
+owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Add((AttriType)0xa2, (float)brother.ActorID);
+// the original inlines AttriComponent.Add(0xa2, ...) on the brother here (read old, add, fire OnActorAttriChgEventHandler if changed)
+brother.GetComponent<AttriComponent>(ComponentType.AttriComponent).Add((AttriType)0xa2, (float)owner.ActorID);
+//@@ 0xD36FB8
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0xBEFE3C
+_castCount = _castCount + 1;
+// the original inlines AddMaxHp here (identical statements, reading _owner / _data)
+AddMaxHp(_owner, _skillTargetList, _data);
+//@@ 0xBEFE54
+DYLog.Log("堆肉肉");
+int structureCount = _owner.Player.StructureNum.GetValue(0x6c5, 0);
+if (4 < structureCount)
+{
+	structureCount = 5;
+}
+AttriComponent attri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float maxHp = attri.Get((AttriType)2);
+float addValue = ((maxHp * skillData.ChangeAttriNum[0]) / 100f) * (float)structureCount;
+attri.Add((AttriType)2, addValue);
+// the original inlines AttriComponent.Add(1, addValue) here (read old, add, fire OnActorAttriChgEventHandler if changed)
+attri.Add((AttriType)1, addValue);
+//@@ 0xBF034C
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0x10F8C3C
+_castCount = _castCount + 1;
+// the original inlines JibanBuff here (identical statements, reading _owner / _data)
+JibanBuff(_owner, _skillTargetList);
+//@@ 0x10F8C50
+AttriComponent attri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float linkedID = attri.Get((AttriType)0x5d);
+if ((int)linkedID != 0)
+{
+	Actor linked = owner.Battle.GetActor((int)linkedID);
+	if (linked != null && !linked.Dead)
+	{
+		BuffComponent linkedBuff = linked.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+		linkedBuff.AddBuff(owner, _data.BuffId[0], 0f);
+	}
+}
+BuffComponent ownerBuff = owner.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+// the original inlines BuffComponent.AddBuff(owner, BuffId[0], 0f) here (identical statements)
+ownerBuff.AddBuff(owner, _data.BuffId[0], 0f);
+//@@ 0x10F8E30
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0x10F7418
+_castCount = _castCount + 1;
+// the original inlines HunLing here (identical statements, reading _owner / _data / _skillTargetList)
+HunLing(_owner, _skillTargetList, _data);
+//@@ 0x10F7430
+if (targets.Count > 0)
+{
+	if (!targets[0].Dead)
+	{
+		int roll = owner.Battle.random.Range(0, 100);
+		if ((float)roll < skillData.SpecialValue)
+		{
+			Battle battle = owner.Battle;
+			Vector3 pos = owner.Transform.Position;
+			Player player = owner.Player;
+			int bulletID = skillData.BulletID;
+			int battleLine = owner.MyBattleLine;
+			Projectile bullet = battle.AddBullet(pos, player, bulletID, battleLine, null);
+			int bulletActorID = bullet.ActorID;
+			int configID = bullet.Config.id;
+			owner.OnActorCreateBulletEvent(bulletActorID, configID, (float)owner.ActorID, (float)targets[0].ActorID);
+			bullet.InitProjectile(owner, targets[0], (eDamageType)skillData.BulletType);
+			int castLumber = skillData.CastLumber;
+			Linghun linghun = targets[0].Player.LinghunData;
+			if (castLumber == 1)
+			{
+				linghun.count1 = linghun.count1 + 1;
+			}
+			else
+			{
+				linghun.count2 = linghun.count2 + 1;
+			}
+		}
+	}
+}
+//@@ 0x10F7818
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0xD33E78
+_castCount = _castCount + 1;
+// the original inlines BloodBoom here (identical statements, reading _skillTargetList / _data)
+BloodBoom(_skillTargetList, _data);
+//@@ 0xD33E90
+if (targets[0] != null)
+{
+	if (!targets[0].Dead)
+	{
+		BuffComponent firstBuff = targets[0].GetComponent<BuffComponent>(ComponentType.BuffComponent);
+		firstBuff.AddBuff(_owner, skillData.BuffId[0], 0f);
+		BuffComponent secondBuff = targets[0].GetComponent<BuffComponent>(ComponentType.BuffComponent);
+		secondBuff.AddBuff(_owner, skillData.BuffId[1], 0f);
+		int addSkillID = DataBaseConfig<BuffConfig>.Instance.GetData(skillData.BuffId[1]).AddSkillID;
+		SkillBase addedSkill = null;
+		SkillComponent skillComp = targets[0].GetComponent<SkillComponent>(ComponentType.SkillComponent);
+		if (skillComp.UnitAllSkills.TryGetValue(addSkillID, out addedSkill))
+		{
+			// the decompile writes a pointer field at +0x38 of the SkillBase, which is MarkActor
+			addedSkill.MarkActor = _owner;
+		}
+	}
+}
+//@@ 0xD343C0
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0x1130EAC
+List<Actor> targetList = _skillTargetList;
+Actor owner = _owner;
+for (int i = 0; i < targetList.Count; i++)
+{
+	Battle battle = owner.Battle;
+	Vector3 pos = owner.Transform.Position;
+	Player player = owner.Player;
+	int bulletID = _data.BulletID;
+	int battleLine = owner.MyBattleLine;
+	Projectile bullet = battle.AddBullet(pos, player, bulletID, battleLine, null);
+	int bulletActorID = bullet.ActorID;
+	int configID = bullet.Config.id;
+	owner.OnActorCreateBulletEvent(bulletActorID, configID, (float)owner.ActorID, (float)targetList[i].ActorID);
+	bullet.InitProjectile(owner, targetList[i], (eDamageType)_data.BulletType);
+}
+// the original inlines PowerUp here (identical statements)
+PowerUp();
+//@@ 0x1131174
+BuffComponent ownerBuff = _owner.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+// the original inlines BuffComponent.AddBuff(_owner, BuffId[0], 0f) here (identical statements)
+ownerBuff.AddBuff(_owner, _data.BuffId[0], 0f);
+//@@ 0x10ED398
+return _buildUnitID;
+//@@ 0x10ED3A0
+_buildUnitID = value;
+//@@ 0x10ED3A8
+return _price;
+//@@ 0x10ED3B0
+_price = value;
+//@@ 0x10ED3D4
+_generated = value;
+//@@ 0x10ED3E8
+_isAssisted = value;
+//@@ 0x10ED3FC
+_isRein = value;
+//@@ 0x10ED408
+Battle battle = _actor.Battle;
+battle.BattleRoundEvent += new BattleRoundEventHandler(createCreature);
+_actor.ActorChangeBattleLineEvent += new ActorChangeBattleLineEventHandler(changeBattleMap);
+changeBattleMap();
+_map = _actor.GetBattleMap();
+_transform = _actor.GetComponent<TransformComponent>(ComponentType.TransformComponent);
+//@@ 0x10ED538
+_map = _actor.GetBattleMap();
+//@@ 0x10ED574
+Battle battle = _actor.Battle;
+battle.BattleRoundEvent -= new BattleRoundEventHandler(createCreature);
+//@@ 0x10ED630
+if (_isRein)
+{
+	return _price / 5;
+}
+int refund = _price;
+if (_created)
+{
+	// (x + (x < 0 ? 1 : 0)) >> 1 is x / 2 truncating toward zero
+	refund = refund / 2;
+}
+return refund;
+//@@ 0x10ED674
+if (!_generated && _buildUnitID != 0)
+{
+	_actor.Battle.AddBuildingToDict(_actor.Player.ID, _buildUnitID);
+}
+int createType = _isAssisted ? 2 : (_isRein ? 1 : 0);
+Vector3 actorPos = _actor.Transform.Position;
+Point grid = _map.GetGridByPosition(actorPos);
+Vector3 gridPos = _map.GetGridPosition(grid.X, grid.Y);
+Actor created = _actor.Battle.AddActor(ActorType.Creature, gridPos, _actor.Player, _actor.DataID, _actor.MyBattleLine, (CreateActorType)createType);
+if (_isAssisted)
+{
+	// Vector3.Zero is fetched first by the original but its value is dead (the decompiler shows stale Y/Z of it after the interface call)
+	GroupDef myGroup = _actor.Player.MyGroup;
+	IArea teleportArea = _actor.Player.TeleportArea;
+	GroupDef edgeGroup = (myGroup == GroupDef.Left) ? GroupDef.Right : GroupDef.Left;
+	// PORT-CHECK: the decompile shows only X coming back from IArea.GetEdge (HFA return; Y/Z appear as stale parts of Vector3.Zero); read as the full Vector3 result, like Battle.AddMagicActor does
+	Vector3 edge = teleportArea.GetEdge(edgeGroup);
+	Point edgeGrid = _map.GetGridByPosition(edge);
+	int playerLine = _actor.Player.PlayerBattleLine;
+	int createdID = created.ActorID;
+	// (playerLine + 1) - (t & ~1) with t = playerLine + 1 (t + 1 when negative) is (playerLine + 1) % 2
+	int newLine = (playerLine + 1) % 2;
+	Vector3 createdPos = created.Transform.Position;
+	created.OnActorCreateEffectEvent(createdID, 0x645f1, createdPos, 0f);
+	created.Battle.ActorChangeBattleLine(created, newLine);
+	created.ChangeBattleLine(newLine, edgeGrid);
+	int createdID2 = created.ActorID;
+	Vector3 createdPos2 = created.Transform.Position;
+	created.OnActorCreateEffectEvent(createdID2, 0x645f1, createdPos2, 0f);
+	_isAssisted = false;
+}
+_generated = true;
+_created = true;
+//@@ 0x10EDDDC
+// empty constructor
+//@@ 0xD4BFD4
+return _actor.ActorID;
+//@@ 0xD4C004
+return _config;
+//@@ 0xD53670
+_weakDamage = 1f;
+//@@ 0xD5380C
+_caster = caster;
+Transform.Position = _caster.Transform.Position;
+// the original performs the Position copy twice
+Transform.Position = _caster.Transform.Position;
+Transform.Heading = _caster.Transform.Heading;
+float addtionAtkValue = _config.AHarmValue;
+AttriComponent casterAttri = _caster.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float modeValue = casterAttri.Get((AttriType)0x3f);
+if ((int)modeValue == 4)
+{
+	float runeA = _caster.Player.MyRuneDic.GetValue(0x15, 0f);
+	float runeB = _caster.Player.NewMyRune.GetValue(0x19, 0f);
+	addtionAtkValue = addtionAtkValue * (runeA / 100f + 1f) * (runeB / 100f + 1f);
+}
+int addtionAtkType = _config.AHarmType;
+_damageSource = new DamageSource(_caster, 1f, addtionAtkValue, addtionAtkType, (eDamageType)bullettype);
+if (_config.HasNormalAtk)
+{
+	return;
+}
+_damageSource.A1_baseAtkValue = 0f;
+//@@ 0xD54188
+_dead = true;
+//@@ 0xD545B8
+// empty
+//@@ 0xD622C0
+return _damageSource;
+//@@ 0xD622C8
+_damageSource.A3_addtionAtkValue = addHarm;
+_damageSource.A4_addtionAtkType = atcType;
+//@@ 0xD62338
+// empty
+//@@ 0xD6233C
+if (target == null)
+{
+	return;
+}
+if (target.Dead)
+{
+	return;
+}
+if (_config.buffID[0] != 0)
+{
+	bool skipBuff = false;
+	if (_config.type == 0xb)
+	{
+		if (target.Player.MyGroup == _caster.Player.MyGroup)
+		{
+			skipBuff = true;
+		}
+	}
+	if (!skipBuff)
+	{
+		BuffComponent targetBuff = target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+		// PORT-CHECK: loop condition was dropped by the decompiler; read as i < buffID.Length; the AddBuff caster is _caster (register reused by the compiler)
+		for (int i = 0; i < _config.buffID.Length; i++)
+		{
+			targetBuff.AddBuff(_caster, _config.buffID[i], 0f);
+		}
+	}
+}
+if (_config.ShowDamage)
+{
+	DataUnit casterUnit = DataBaseConfig<UnitConfig>.Instance.GetData(_caster.DataID);
+	Vector3 casterPos = _caster.Transform.Position;
+	Vector3 offset = new Vector3(0f, casterUnit.CosY, 0f);
+	Vector3 showPos = casterPos + offset;
+	_caster.OnActorShowCriNumEvent((int)_config.AHarmValue, showPos);
+}
+float healValue;
+if (_config.type == 8)
+{
+	if (0f < _config.AHarmValue)
+	{
+		healValue = _damageSource.A3_addtionAtkValue * _damageSource.NormalReduce;
+		target.GetComponent<AttriComponent>(ComponentType.AttriComponent).RecoverHp(healValue, false);
+		return;
+	}
+}
+if (_config.type == 0xb)
+{
+	if (target.Player.MyGroup == _caster.Player.MyGroup)
+	{
+		// the original repeats the same group comparison once more before healing (always true here)
+		if (target.Player.MyGroup == _caster.Player.MyGroup)
+		{
+			healValue = _damageSource.A3_addtionAtkValue * 0.5f;
+			target.GetComponent<AttriComponent>(ComponentType.AttriComponent).RecoverHp(healValue, false);
+			return;
+		}
+		target.OnActorUnderAttackEvent(_damageSource);
+		return;
+	}
+}
+if (_config.type == 0xd)
+{
+	_caster.GetComponent<SkillComponent>(ComponentType.SkillComponent).CastProjectileSkill();
+	return;
+}
+target.OnActorUnderAttackEvent(_damageSource);
+//@@ 0xDB00B4
+System.IO.MemoryStream outStream = new System.IO.MemoryStream();
+// PORT-CHECK: original uses SharpZipLib GZipOutputStream; System.IO.Compression.GZipStream gives an equivalent stream but not byte-identical output (client-only code)
+System.IO.Compression.GZipStream gzip = new System.IO.Compression.GZipStream(outStream, System.IO.Compression.CompressionMode.Compress, true);
+byte[] rawBytes = System.Text.Encoding.UTF8.GetBytes(rawString);
+gzip.Write(rawBytes, 0, rawBytes.Length);
+gzip.Close();
+return outStream.ToArray();
+//@@ 0xDB01E0
+System.IO.MemoryStream inStream = new System.IO.MemoryStream(zippedData);
+// PORT-CHECK: original uses SharpZipLib GZipInputStream (client-only code)
+System.IO.Compression.GZipStream gzip = new System.IO.Compression.GZipStream(inStream, System.IO.Compression.CompressionMode.Decompress);
+System.IO.MemoryStream result = new System.IO.MemoryStream();
+byte[] buffer = new byte[0x400];
+while (true)
+{
+	int read = gzip.Read(buffer, 0, buffer.Length);
+	if (read == 0)
+	{
+		break;
+	}
+	result.Write(buffer, 0, read);
+}
+return System.Text.Encoding.UTF8.GetString(result.ToArray());
+//@@ 0xDB044C
+System.IO.MemoryStream inStream = new System.IO.MemoryStream(zippedData);
+// PORT-CHECK: original uses SharpZipLib GZipInputStream (client-only code)
+System.IO.Compression.GZipStream gzip = new System.IO.Compression.GZipStream(inStream, System.IO.Compression.CompressionMode.Decompress);
+System.IO.MemoryStream result = new System.IO.MemoryStream();
+byte[] buffer = new byte[0x400];
+while (true)
+{
+	int read = gzip.Read(buffer, 0, buffer.Length);
+	if (read == 0)
+	{
+		break;
+	}
+	result.Write(buffer, 0, read);
+}
+return result.ToArray();
+//@@ 0xDB0D68
+Hashtable filesList = new Hashtable();
+DirectoryInfo dirInfo = new DirectoryInfo(dir);
+if (!dirInfo.Exists)
+{
+	throw new FileNotFoundException("目录:" + dirInfo.FullName + "没有找到!");
+}
+getAllDirFiles(dirInfo, filesList);
+DirectoryInfo[] subDirs = dirInfo.GetDirectories();
+getAllDirsFiles(subDirs, filesList);
+return filesList;
+//@@ 0xDB0EB8
+// PORT-CHECK: loop condition was dropped by the decompiler; read as a plain loop over GetFiles("*.*")
+FileInfo[] files = dir.GetFiles("*.*");
+for (int f = 0; f < files.Length; f++)
+{
+	filesList.Add(files[f].FullName, files[f].LastWriteTime);
+}
+//@@ 0xDB1004
+// PORT-CHECK: loop conditions were dropped by the decompiler; read as loops over dirs and over each dir's GetFiles("*.*"), then recursion into GetDirectories()
+for (int d = 0; d < dirs.Length; d++)
+{
+	DirectoryInfo subDir = dirs[d];
+	FileInfo[] files = subDir.GetFiles("*.*");
+	for (int f = 0; f < files.Length; f++)
+	{
+		filesList.Add(files[f].FullName, files[f].LastWriteTime);
+	}
+	getAllDirsFiles(subDir.GetDirectories(), filesList);
+}

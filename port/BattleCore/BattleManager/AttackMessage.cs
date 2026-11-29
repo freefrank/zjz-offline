@@ -13,7 +13,7 @@ public class AttackMessage : FSMMessage
 		// RVA 0xBF34F0
 		set
 		{
-			throw null;
+			_Target_k__BackingField = value;
 		}
 	}
 
@@ -22,4 +22,8 @@ public class AttackMessage : FSMMessage
 	{
 		throw null;
 	}
+
+	// @@new AttackMessage: private Actor _Target_k__BackingField;
+	private Actor _Target_k__BackingField;
+	// @@end
 }

@@ -9,7 +9,7 @@ public class BuffConfig : DataBaseConfig<BuffConfig>
 	// RVA 0xD39C88
 	protected override void Init()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataBuff>>(Config.PATH.BUFF_CONFIG);
 	}
 
 	// RVA 0xD39D0C
@@ -27,7 +27,7 @@ public class BuffConfig : DataBaseConfig<BuffConfig>
 	// RVA 0xD34190
 	public DataBuff GetData(int id)
 	{
-		throw null;
+		return _data[id];
 	}
 
 	// RVA 0xD39DE0

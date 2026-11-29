@@ -9,7 +9,7 @@ public class MagicConfig : DataBaseConfig<MagicConfig>
 	// RVA 0x10FA8D0
 	protected override void Init()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataMagic>>(Config.PATH.Magic_CONFIG);
 	}
 
 	// RVA 0x10FA954

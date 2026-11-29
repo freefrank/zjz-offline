@@ -9,7 +9,7 @@ public class BattleDataConfig : DataBaseConfig<BattleDataConfig>
 	// RVA 0xD2CCDC
 	protected override void Init()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataBattle>>(Config.PATH.BATTLE_CONFIG);
 	}
 
 	// RVA 0xD2CD60
@@ -27,7 +27,7 @@ public class BattleDataConfig : DataBaseConfig<BattleDataConfig>
 	// RVA 0xD2CE34
 	public DataBattle GetData(int id)
 	{
-		throw null;
+		return _data[id];
 	}
 
 	// RVA 0xD2CF34

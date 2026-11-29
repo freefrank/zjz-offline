@@ -9,7 +9,7 @@ public class PVEConfig : DataBaseConfig<PVEConfig>
 	// RVA 0xD56540
 	protected override void Init()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, PVEData>>(Config.PATH.PVE_Config);
 	}
 
 	// RVA 0xD565C8
@@ -27,7 +27,7 @@ public class PVEConfig : DataBaseConfig<PVEConfig>
 	// RVA 0xD56618
 	public PVEData GetData(int id)
 	{
-		throw null;
+		return _data[id];
 	}
 
 	// RVA 0xD5672C

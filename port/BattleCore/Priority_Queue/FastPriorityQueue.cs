@@ -16,7 +16,7 @@ public sealed class FastPriorityQueue<T> : IFixedSizePriorityQueue<T>, IPriority
 	{
 		get
 		{
-			throw null;
+			return _numNodes;
 		}
 	}
 
@@ -24,7 +24,7 @@ public sealed class FastPriorityQueue<T> : IFixedSizePriorityQueue<T>, IPriority
 	{
 		get
 		{
-			throw null;
+			return _nodes.Length - 1;
 		}
 	}
 
@@ -32,87 +32,196 @@ public sealed class FastPriorityQueue<T> : IFixedSizePriorityQueue<T>, IPriority
 	{
 		get
 		{
-			throw null;
+			return _nodes[1];
 		}
 	}
 
 	public FastPriorityQueue(int maxNodes)
 	{
-		throw null;
+		_numNodes = 0;
+		_nodes = new T[maxNodes + 1];
 	}
 
 	public void Clear()
 	{
-		throw null;
+		Array.Clear(_nodes, 1, _numNodes);
+		_numNodes = 0;
 	}
 
 	public bool Contains(T node)
 	{
-		throw null;
+		return _nodes[node.QueueIndex] == node;
 	}
 
 	public void Enqueue(T node, float priority)
 	{
-		throw null;
+		node.Priority = priority;
+		_numNodes = _numNodes + 1;
+		_nodes[_numNodes] = node;
+		node.QueueIndex = _numNodes;
+		CascadeUp(_nodes[_numNodes]);
 	}
 
 	private void Swap(T node1, T node2)
 	{
-		throw null;
+		_nodes[node1.QueueIndex] = node2;
+		_nodes[node2.QueueIndex] = node1;
+		int queueIndex = node1.QueueIndex;
+		node1.QueueIndex = node2.QueueIndex;
+		node2.QueueIndex = queueIndex;
 	}
 
 	private void CascadeUp(T node)
 	{
-		throw null;
+		while (true)
+		{
+			int idx = node.QueueIndex;
+			if (idx < 2)
+			{
+				return;
+			}
+			T parentNode = _nodes[idx / 2];
+			if (HasHigherPriority(parentNode, node))
+			{
+				return;
+			}
+			Swap(node, parentNode);
+		}
 	}
 
 	private void CascadeDown(T node)
 	{
-		throw null;
+		int finalQueueIndex = node.QueueIndex;
+		while (true)
+		{
+			T newParent = node;
+			int childLeftIndex = 2 * finalQueueIndex;
+			if (childLeftIndex > _numNodes)
+			{
+				node.QueueIndex = finalQueueIndex;
+				_nodes[finalQueueIndex] = node;
+				return;
+			}
+			T childLeft = _nodes[childLeftIndex];
+			if (HasHigherPriority(childLeft, newParent))
+			{
+				newParent = childLeft;
+			}
+			int childRightIndex = childLeftIndex + 1;
+			if (childRightIndex <= _numNodes)
+			{
+				T childRight = _nodes[childRightIndex];
+				if (HasHigherPriority(childRight, newParent))
+				{
+					newParent = childRight;
+				}
+			}
+			if (newParent != node)
+			{
+				_nodes[finalQueueIndex] = newParent;
+				int temp = newParent.QueueIndex;
+				newParent.QueueIndex = finalQueueIndex;
+				finalQueueIndex = temp;
+			}
+			else
+			{
+				node.QueueIndex = finalQueueIndex;
+				_nodes[finalQueueIndex] = node;
+				return;
+			}
+		}
 	}
 
 	private bool HasHigherPriority(T higher, T lower)
 	{
-		throw null;
+		return higher.Priority < lower.Priority;
 	}
 
 	public T Dequeue()
 	{
-		throw null;
+		T returnMe = _nodes[1];
+		Remove(returnMe);
+		return returnMe;
 	}
 
 	public void Resize(int maxNodes)
 	{
-		throw null;
+		T[] newArray = new T[maxNodes + 1];
+		int highestIndexToCopy = Math.Min(maxNodes, _numNodes);
+		for (int i = 1; i <= highestIndexToCopy; i++)
+		{
+			newArray[i] = _nodes[i];
+		}
+		_nodes = newArray;
 	}
 
 	public void UpdatePriority(T node, float priority)
 	{
-		throw null;
+		node.Priority = priority;
+		OnNodeUpdated(node);
 	}
 
 	private void OnNodeUpdated(T node)
 	{
-		throw null;
+		int queueIndex = node.QueueIndex;
+		if (queueIndex < 2 || !HasHigherPriority(node, _nodes[queueIndex / 2]))
+		{
+			CascadeDown(node);
+		}
+		else
+		{
+			CascadeUp(node);
+		}
 	}
 
 	public void Remove(T node)
 	{
-		throw null;
+		int queueIndex = node.QueueIndex;
+		if (queueIndex == _numNodes)
+		{
+			_nodes[queueIndex] = null;
+			_numNodes = _numNodes - 1;
+			return;
+		}
+		T formerLastNode = _nodes[_numNodes];
+		Swap(node, formerLastNode);
+		_nodes[_numNodes] = null;
+		_numNodes = _numNodes - 1;
+		OnNodeUpdated(formerLastNode);
 	}
 
 	public IEnumerator<T> GetEnumerator()
 	{
-		throw null;
+		// compiler-generated iterator <GetEnumerator>d__21 (RVA 0x2022438 creates it)
+		for (int i = 1; i <= _numNodes; i++)
+		{
+			yield return _nodes[i];
+		}
 	}
 
 	IEnumerator System.Collections.IEnumerable.GetEnumerator()
 	{
-		throw null;
+		return GetEnumerator();
 	}
 
 	public bool IsValidQueue()
 	{
-		throw null;
+		for (int i = 1; i < _nodes.Length; i++)
+		{
+			if (_nodes[i] != null)
+			{
+				int childLeftIndex = 2 * i;
+				if (childLeftIndex < _nodes.Length && _nodes[childLeftIndex] != null && HasHigherPriority(_nodes[childLeftIndex], _nodes[i]))
+				{
+					return false;
+				}
+				int childRightIndex = childLeftIndex + 1;
+				if (childRightIndex < _nodes.Length && _nodes[childRightIndex] != null && HasHigherPriority(_nodes[childRightIndex], _nodes[i]))
+				{
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 }

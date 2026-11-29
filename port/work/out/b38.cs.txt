@@ -1,0 +1,351 @@
+//@@ 0x1131248
+_castCount++;
+SnowSign(_owner, _skillTargetList);
+//@@ 0x113125C
+DYLog.Log("冰雪之印");
+if (targets[0] == null)
+{
+	return;
+}
+BuffComponent buff = targets[0].GetComponent<BuffComponent>(ComponentType.BuffComponent);
+buff.AddBuff(owner, _data.BuffId[0], 0f);
+AttriComponent attri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float maxHp = attri.Get((AttriType)2);
+float rate = _data.ChangeAttriNum[0];
+attri.RecoverHp(maxHp * rate * 0.01f, false);
+if (_data.EffectTarget == 0)
+{
+	return;
+}
+// OnActorCreateEffectEvent(actorID, effectID, pos, 0f) is inlined (tail call) in the original
+owner.OnActorCreateEffectEvent(owner.ActorID, _data.EffectTarget, owner.Transform.Position, 0f);
+//@@ 0x10F6DF0
+_castCount++;
+HolyLight(_owner, _skillTargetList, _data, args);
+//@@ 0x10F6E10
+_003C_003Ec__DisplayClass1_0 closure = new _003C_003Ec__DisplayClass1_0();
+closure.__4__this = this;
+closure.args = args;
+closure.skillData = skillData;
+if (targets.Count > 0)
+{
+	Actor target = CheckAttri(targets);
+	AttriComponent attri = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	float heal = CureAddByRune(closure.skillData.AHarmValue);
+	attri.RecoverHp(heal, false);
+	if (closure.skillData.EffectTarget != 0)
+	{
+		target.OnActorCreateEffectEvent(target.ActorID, closure.skillData.EffectTarget, target.Transform.Position, 0f);
+	}
+}
+// PORT-CHECK: the float read at DataSkill+0xE8 is taken to be SpecialValue (offset computed from the skeleton field order)
+float times = closure.skillData.SpecialValue;
+OnTime task = new OnTime(closure._003CHolyLight_003Eb__0);
+int totalCount = (int)times - 1;
+// TimerSystem.AddTimer inlined in the original (new Timer(0.4f, totalCount, _timeSinceStart, task, owner); _timerList.Add)
+owner.Battle.TimerSystem.AddTimer(0.4f, totalCount, task, owner);
+//@@ 0x10F7090
+// PORT-CHECK: the pseudo-C lost the loop exit (while(true) without a return); read as: loop while index < rtnList.Count, then return the best actor
+int index = 0;
+float best = 0f;
+Actor chosen = null;
+while (index < rtnList.Count)
+{
+	Actor cand = rtnList[index];
+	AttriComponent attri = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	float maxHp = attri.Get((AttriType)2);
+	float curHp = attri.Get((AttriType)1);
+	float diff = maxHp - curHp;
+	if (diff <= best)
+	{
+		cand = chosen;
+		diff = best;
+	}
+	best = diff;
+	index = index + 1;
+	chosen = cand;
+}
+return chosen;
+//@@ 0x10F71D8
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ NEW BattleManager/HolyLightSkill.cs | HolyLightSkill
+// compiler-generated closure of HolyLight (RVAs 0x10F7088 .ctor, 0x10F71E0 b__0); not in the skeleton
+private sealed class _003C_003Ec__DisplayClass1_0
+{
+	public HolyLightSkill __4__this;
+
+	public object[] args;
+
+	public DataSkill skillData;
+
+	// RVA 0x10F7088
+	public _003C_003Ec__DisplayClass1_0()
+	{
+	}
+
+	// RVA 0x10F71E0
+	public void _003CHolyLight_003Eb__0()
+	{
+		__4__this.GetTarget(args);
+		if (__4__this._skillTargetList.Count < 1)
+		{
+			return;
+		}
+		Actor target = __4__this.CheckAttri(__4__this._skillTargetList);
+		AttriComponent attri = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		float heal = __4__this.CureAddByRune(skillData.AHarmValue);
+		attri.RecoverHp(heal, false);
+		if (skillData.EffectTarget == 0)
+		{
+			return;
+		}
+		// OnActorCreateEffectEvent inlined (tail call) in the original
+		target.OnActorCreateEffectEvent(target.ActorID, skillData.EffectTarget, target.Transform.Position, 0f);
+	}
+}
+//@@ 0xD535AC
+_config = ProjectileConfig.Instance.GetData(bulletID);
+_hitFriendNum = 0;
+_duration = (float)_config.fireRange / _config.speed;
+//@@ 0xD53780
+base.InitProjectile(caster, target, bulletType);
+_harmedActorIDs = new List<int>();
+// The original tail-jumps into InitMovement (RVA 0xD53B78); its body is repeated here because that RVA is not part of any batch.
+_movement = new LinearMovement();
+Vector3 pos = _caster.Transform.Position;
+Vector3 heading = _caster.Transform.Heading;
+heading = heading * (float)_config.fireRange;
+Vector3 dest = pos + heading;
+int range = _config.fireRange;
+float speed = _config.speed;
+Vector3 initPos = _caster.Transform.Position;
+_movement.Set(new MovementArg(dest, (float)range, speed, 0f, initPos));
+MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+ev.eventType = 0x14;
+ev.id = _actor.ActorID;
+ev.pos = new MsgDef.Vector3();
+ev.pos.vX = _caster.Transform.Position.X;
+ev.pos.vY = _caster.Transform.Position.Y;
+ev.pos.vZ = _caster.Transform.Position.Z;
+_actor.Battle.SyncSystem.PushBattleEvent(ev);
+//@@ 0xD54074
+MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+ev.eventType = 0xc;
+ev.id = _actor.ActorID;
+_actor.Battle.SyncSystem.PushBattleEvent(ev);
+_dead = true;
+//@@ 0xD54194
+_duration = _duration - deltaTime;
+if (_duration <= 0f)
+{
+	Arrived();
+	_dead = true;
+}
+else
+{
+	TransformComponent tf = Transform;
+	Vector3 stepped = _movement.Step(deltaTime);
+	tf.Position = stepped;
+	List<Actor> list1 = CheckTarget();
+	List<Actor> list2 = CheckTarget();
+	if (list2.Count > 0)
+	{
+		int index = 0;
+		while (true)
+		{
+			if (list1.Count <= index)
+			{
+				return;
+			}
+			Actor a = list1[index];
+			if (!_harmedActorIDs.Contains(a.ActorID))
+			{
+				_harmedActorIDs.Add(a.ActorID);
+				bool skip = false;
+				bool friendDone = false;
+				if (_config.IsNeedDetail)
+				{
+					int[] attribute;
+					int[] checkCon;
+					float[] checkNum;
+					if (_config.type == 0xb)
+					{
+						GroupDef g1 = a.Player.MyGroup;
+						GroupDef g2 = _caster.Player.MyGroup;
+						if (g1 == g2)
+						{
+							// friendly target: own attribute filter, limited by NormalAtkCount
+							if (CheckAttri(a, _config.OwnAttriId, _config.OwnCheckCon, _config.OwnAttriValue) && _hitFriendNum < _config.NormalAtkCount)
+							{
+								_hitFriendNum = _hitFriendNum + 1;
+							}
+							else
+							{
+								skip = true;
+							}
+							attribute = null;
+							checkCon = null;
+							checkNum = null;
+							friendDone = true;
+						}
+						else
+						{
+							attribute = _config.AttriId;
+							checkCon = _config.CheckCon;
+							checkNum = _config.AttriValue;
+						}
+					}
+					else
+					{
+						attribute = _config.AttriId;
+						checkCon = _config.CheckCon;
+						checkNum = _config.AttriValue;
+					}
+					if (!friendDone && !CheckAttri(a, attribute, checkCon, checkNum))
+					{
+						skip = true;
+					}
+				}
+				if (!skip)
+				{
+					OnHitTarget(a);
+				}
+			}
+			index = index + 1;
+		}
+	}
+}
+//@@ 0xD545BC
+List<Actor> rtnList = new List<Actor>();
+eTargetType key = _config.type == 0xb ? (eTargetType)6 : (eTargetType)4;
+ChooseTarget.ChooseTargetHandler handler = ChooseTarget.ChooseDic[key];
+handler(ref rtnList, _actor, 5, _config.collisionRadius);
+return rtnList;
+//@@ 0xD54724
+AttriComponent attri = aCandidate.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+int i = 0;
+while (true)
+{
+	if (attribute.Length <= i)
+	{
+		return true;
+	}
+	switch (checkCon[i])
+	{
+		case 0:
+			if (attri.Get((AttriType)attribute[i]) != checkNum[i])
+			{
+				return false;
+			}
+			break;
+		case 1:
+			if (attri.Get((AttriType)attribute[i]) <= checkNum[i])
+			{
+				return false;
+			}
+			break;
+		case 2:
+			if (attri.Get((AttriType)attribute[i]) == checkNum[i])
+			{
+				return false;
+			}
+			break;
+		case -1:
+			if (checkNum[i] <= attri.Get((AttriType)attribute[i]))
+			{
+				return false;
+			}
+			break;
+		default:
+			return false;
+	}
+	i = i + 1;
+}
+//@@ 0xD56B8C
+_castCount++;
+PandaTri(_owner, _skillTargetList);
+//@@ 0xD56BA0
+DYLog.Log("生财有道");
+AttriComponent attri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+if (attri == null)
+{
+	return;
+}
+if (targets[0] == null)
+{
+	return;
+}
+float playerIdF = attri.Get((AttriType)0x4c);
+DataComponent dc = targets[0].GetComponent<DataComponent>(ComponentType.DataComponent);
+int killGold = dc.GetData().KillGold;
+// PORT-CHECK: the pseudo-C passes (int)Get(0x4c) as Battle.PandaTriSkill's playerID and as ActorRobGoldEvent's third argument
+owner.Battle.PandaTriSkill((int)playerIdF, killGold, owner, targets[0]);
+// OnActorRobGoldEvent(addGold, type, playerID) inlined in the original
+owner.OnActorRobGoldEvent(killGold, 2, (int)playerIdF);
+//@@ 0xD56D80
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0x10F62D0
+_castCount++;
+Hatch(_owner, _skillTargetList, _data);
+//@@ 0x10F62E8
+_003C_003Ec__DisplayClass1_0 closure = new _003C_003Ec__DisplayClass1_0();
+closure.owner = owner;
+closure.skillData = skillData;
+// uses the skill's own _skillTargetList field, not the targets parameter
+AttriComponent attri = _skillTargetList[0].GetComponent<AttriComponent>(ComponentType.AttriComponent);
+if (attri.Get((AttriType)0x3f) == 0f)
+{
+	float px = closure.owner.Transform.Position.X;
+	float py = closure.owner.Transform.Position.Y;
+	float pz = closure.owner.Transform.Position.Z;
+	closure.pos = new Vector3(px, py, pz);
+	closure.battleLine = closure.owner.MyBattleLine;
+	Vector3 back = Vector3.Normalize(closure.owner.Transform.Heading);
+	back = -back;
+	back = back * 0.9f;
+	closure.pos = closure.pos + back;
+	if (closure.skillData.EffectTarget != 0)
+	{
+		closure.owner.OnActorCreateEffectEvent(closure.owner.ActorID, closure.skillData.EffectTarget, closure.pos, 1f);
+	}
+	Actor skillActor = closure.owner.Player.GeneralSkillActor;
+	OnTime task = new OnTime(closure._003CHatch_003Eb__0);
+	skillActor.AddTimer(4.1f, 1, task);
+}
+//@@ 0x10F66D4
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ NEW BattleManager/HatchSkill.cs | HatchSkill
+// compiler-generated closure of Hatch (RVAs 0x10F66CC .ctor, 0x10F66DC b__0); not in the skeleton
+private sealed class _003C_003Ec__DisplayClass1_0
+{
+	public Actor owner;
+
+	public Vector3 pos;
+
+	public DataSkill skillData;
+
+	public int battleLine;
+
+	// RVA 0x10F66CC
+	public _003C_003Ec__DisplayClass1_0()
+	{
+	}
+
+	// RVA 0x10F66DC
+	public void _003CHatch_003Eb__0()
+	{
+		int roll = owner.Battle.random.Range(0, 100);
+		if (roll > 0x32)
+		{
+			owner.Battle.AddActor(ActorType.Creature, pos, owner.Player, skillData.SummonID[0], battleLine, (CreateActorType)0);
+		}
+		// the second call is a tail call into Battle.AddActor (its body shows up inlined in the pseudo-C)
+		owner.Battle.AddActor(ActorType.Creature, pos, owner.Player, skillData.SummonID[0], battleLine, (CreateActorType)0);
+	}
+}

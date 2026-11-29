@@ -1,0 +1,41 @@
+//@@ 0x1130420
+if (_skillArray[6] == null)
+{
+	return;
+}
+SkillTriggerHandler handler = _skillArray[6];
+object[] args = new object[1];
+args[0] = source;
+handler(args);
+//@@ 0x1130558
+if (_skillArray[1] == null)
+{
+	return;
+}
+SkillTriggerHandler handler = _skillArray[1];
+// the original passes a null args array
+handler((object[])null);
+//@@ 0x11305F8
+if (_skillArray[7] == null)
+{
+	return;
+}
+SkillTriggerHandler handler = _skillArray[7];
+object[] args = new object[1];
+args[0] = deader;
+handler(args);
+//@@ 0x1130730
+if (_skillArray[9] != null)
+{
+	SkillTriggerHandler handler = _skillArray[9];
+	object[] args = new object[3];
+	args[0] = _actor.Player.ID;
+	Vector3 pos = _actor.Transform.Position;
+	args[1] = pos;
+	args[2] = 0;
+	handler(args);
+}
+//@@ 0x11309B8
+UnitAllSkills = new Dictionary<int, SkillBase>();
+SkillTimer = new Dictionary<int, Timer>();
+_skillArray = new SkillTriggerHandler[11];

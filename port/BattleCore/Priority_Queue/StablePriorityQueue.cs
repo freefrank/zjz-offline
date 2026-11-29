@@ -55,7 +55,14 @@ public sealed class StablePriorityQueue<T> : IFixedSizePriorityQueue<T>, IPriori
 
 	public void Enqueue(T node, float priority)
 	{
-		throw null;
+		node.Priority = priority;
+		_numNodes = _numNodes + 1;
+		_nodes[_numNodes] = node;
+		node.QueueIndex = _numNodes;
+		long insertionIndex = _numNodesEverEnqueued;
+		_numNodesEverEnqueued = insertionIndex + 1;
+		node.InsertionIndex = insertionIndex;
+		CascadeUp(_nodes[_numNodes]);
 	}
 
 	private void Swap(T node1, T node2)
@@ -85,7 +92,13 @@ public sealed class StablePriorityQueue<T> : IFixedSizePriorityQueue<T>, IPriori
 
 	public void Resize(int maxNodes)
 	{
-		throw null;
+		T[] newNodes = new T[maxNodes + 1];
+		int count = Math.Min(maxNodes, _numNodes);
+		for (int i = 1; i <= count; i++)
+		{
+			newNodes[i] = _nodes[i];
+		}
+		_nodes = newNodes;
 	}
 
 	public void UpdatePriority(T node, float priority)

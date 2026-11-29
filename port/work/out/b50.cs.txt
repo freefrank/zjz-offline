@@ -1,0 +1,682 @@
+//@@ NEW MsgDef/SyncActorState.cs | SyncActorState
+// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+private sealed class BufferExtension : IExtension
+{
+}
+//@@ NEW MsgDef/SyncBattleState.cs | SyncBattleState
+// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+private sealed class BufferExtension : IExtension
+{
+}
+//@@ NEW MsgDef/UserData.cs | UserData
+// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+private sealed class BufferExtension : IExtension
+{
+}
+//@@ NEW BattleManager/Battle.cs | Battle
+// b50: TryGetValue on the protected _allPlayers dictionary, for PandaSndSkill (the pseudo-C reads Battle._allPlayers directly)
+internal bool PandaTryGetPlayerRaw(int playerID, out Player player)
+{
+	return _allPlayers.TryGetValue(playerID, out player);
+}
+//@@ 0xDA6D04
+return _timeSinceStart;
+//@@ 0xDA6D0C
+Timer timer = new Timer(interval, totalCount, _timeSinceStart, task, actor);
+_timerList.Add(timer);
+return timer;
+//@@ 0xDA6DD0
+base.Init(battle);
+_timeSinceStart = 0f;
+//@@ 0xDA6DF8
+_timeSinceStart = _timeSinceStart + deltaTime;
+// PORT-CHECK: the decompile inlines List<Timer>.RemoveAll(new Predicate<Timer>(<Update>b__6_0)); same visiting order as .NET's RemoveAll (predicate may add timers while it runs)
+_timerList.RemoveAll(new System.Predicate<Timer>(_003CUpdate_003Eb__6_0));
+//@@ 0xDA6EB0
+_timerList = new List<Timer>();
+//@@ 0xDA6F20
+// Deposed check, then Timer.CheckTimer(_timeSinceStart) (inlined in the pseudo-C: nextTime <= t, invoke task, ++count, reschedule or finish)
+if (timer.Deposed)
+{
+	return true;
+}
+return timer.CheckTimer(_timeSinceStart);
+//@@ 0xD960E0
+_buffList = new List<int>();
+//@@ 0xD96150
+return _buffList;
+//@@ 0xD96160
+_position = value;
+//@@ 0xD96170
+_heading = value;
+//@@ 0xD96180
+_waypoint = value;
+//@@ 0xD96190
+_hp = value;
+//@@ 0xD961A0
+_maxHP = value;
+//@@ 0xD961B0
+_speed = value;
+//@@ 0xD961C0
+_actorState = value;
+//@@ 0xD961D0
+_moveState = value;
+//@@ 0xD961E0
+_actorID = value;
+//@@ 0xD961F0
+_typeID = value;
+//@@ 0xD96200
+_group = value;
+//@@ 0xD96210
+_battleLine = value;
+//@@ 0xD96220
+_atkSpeedRate = value;
+//@@ 0xD96230
+_hide = value;
+//@@ 0xD96240
+_defNum = value;
+//@@ 0xD96250
+_atkRate = value;
+//@@ 0xD96260
+_maxAtk = value;
+//@@ 0xD96270
+_defNumRate = value;
+//@@ 0xD96278
+if (extensionObject == null && createIfMissing)
+{
+	extensionObject = new BufferExtension();
+}
+return extensionObject;
+//@@ SIG BattleManager/DataBaseConfig.cs | protected T GetConfig<T>(string path)
+// RVA 0xE3AC38 (shared by every DataBaseConfig<X>.GetConfig<Dictionary<..>>): Read(path) then Newtonsoft DeserializeObject<T>
+// (the pseudo-C also constructs an unused StringBuilder)
+string json = Read(path);
+return Newtonsoft.Json.JsonConvert.DeserializeObject<T>(json);
+//@@ SIG BattleManager/DataBaseConfig.cs | protected virtual void Init()
+// RVA 0x2092750
+//@@ SIG BattleManager/DataBaseConfig.cs | private static string Read(string path)
+// RVA 0x2092754: the original took the last '/' segment and looked it up in GameConfig._configContentCache / the asset bundle
+// (returned null when path had no segments); the port reads it from ConfigSource, which also strips the directory part
+return ConfigSource.Read(path);
+//@@ SIG Misc/DicExtMethod.cs | public static TValue GetValue<TKey, TValue>(this Dictionary<TKey, TValue> dict, TKey key, TValue defaultValue)
+// RVAs 0xDC56B4 (int,int), 0xDC573C (int,object), 0xDC57C4 (int,float), 0xDC5858 (string,bool), 0xDC58E0 (object,object): one generic method
+if (!dict.ContainsKey(key))
+{
+	return defaultValue;
+}
+return dict[key];
+//@@ SIG Misc/DicExtMethod.cs | public static Dictionary<TKey, TValue> AddOrReplace<TKey, TValue>(this Dictionary<TKey, TValue> dict, TKey key, TValue value)
+// RVAs 0xDFF1D4 (int,int), 0xDFF22C (object,object): one generic method
+dict[key] = value;
+return dict;
+//@@ 0x10FA710
+_castCount = _castCount + 1;
+if (_skillTargetList.Count != 0)
+{
+	Actor target = _skillTargetList[0];
+	AttriComponent attri = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	float cur = attri.Get((AttriType)0x65);
+	int rate = (int)((100f - cur) / 10f);
+	if (_lastrate != rate)
+	{
+		int attriId = _data.ChangeAttriId[0];
+		int last = _lastrate;
+		float num = _data.ChangeAttriNum[0];
+		attri.Add((AttriType)attriId, num * (float)(rate - last));
+		_lastrate = rate;
+	}
+}
+//@@ 0x10FA728
+if (targets.Count != 0)
+{
+	Actor target = targets[0];
+	AttriComponent attri = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	float cur = attri.Get((AttriType)0x65);
+	int rate = (int)((100f - cur) / 10f);
+	if (_lastrate != rate)
+	{
+		int attriId = skillData.ChangeAttriId[0];
+		int last = _lastrate;
+		float num = skillData.ChangeAttriNum[0];
+		attri.Add((AttriType)attriId, num * (float)(rate - last));
+		_lastrate = rate;
+	}
+}
+//@@ 0x10FA8C8
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0x10F076C
+_castCount = _castCount + 1;
+// PORT-CHECK: loop exit test was optimised away in the decompile (while(true) with Count result unused); assumed index < _skillTargetList.Count
+for (int index = 0; index < _skillTargetList.Count; index++)
+{
+	Actor target = _skillTargetList[index];
+	int roll = _owner.Battle.random.Range(0, 100);
+	if ((float)roll <= _data.SpecialValue)
+	{
+		BuffComponent buff = target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+		buff.AddBuff(_owner, _data.BuffId[0], 0f);
+	}
+}
+//@@ 0x10F0784
+// PORT-CHECK: loop exit test was optimised away in the decompile (while(true) with Count result unused); assumed index < targets.Count
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor target = targets[index];
+	int roll = _owner.Battle.random.Range(0, 100);
+	if ((float)roll <= skillData.SpecialValue)
+	{
+		BuffComponent buff = target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+		buff.AddBuff(_owner, skillData.BuffId[0], 0f);
+	}
+}
+//@@ 0x10F0930
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0xDA9514
+// PORT-CHECK: Ghidra's field names in SkillBase subclasses are shifted by one slot (its "_useCount" is the dump's _remindCount at 0x98, its unnamed field_0x84 is _useCount at 0x94, its "_remindCount" is _pridictionID, its "_pridictionID" is _passAddRound); real names used here
+return _remindCount;
+//@@ 0xDA951C
+return _remindCount + _useCount;
+//@@ 0xDA9538
+if (_remindCount < _triggerCondition.MaxCastCount)
+{
+	return (float)_passAddRound / _triggerCondition.CD;
+}
+return 1f;
+//@@ 0xDA95A4
+if (_remindCount < 1)
+{
+	if ((int)args[2] == 0)
+	{
+		return false;
+	}
+}
+Excute(args);
+return false;
+//@@ 0xDA96D8
+_owner.Player.MyRuneDic.GetValue(0x1d, 0f);
+if ((int)args[2] == 0)
+{
+	int remind = _remindCount;
+	_useCount = _useCount + 1;
+	_remindCount = remind - 1;
+}
+int predictionID = _pridictionID;
+Battle battle = _owner.Battle;
+if (predictionID == -1)
+{
+	battle.Prediction(_owner.Player.ID);
+}
+else
+{
+	battle.Prediction(_pridictionID);
+	_pridictionID = -1;
+}
+// the original also did Console.WriteLine("释放预言技能") here (debug output, dropped)
+//@@ 0xDA9880
+_pridictionID = -1;
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0xAB79F8
+if (obj is Vector4 v)
+{
+	return X == v.X && W == v.W && Y == v.Y && Z == v.Z;
+}
+return false;
+//@@ 0xAB7A00
+return W == other.W && X == other.X && Y == other.Y && Z == other.Z;
+//@@ 0xAB7A70
+var sb = new System.Text.StringBuilder(32);
+sb.Append("{X:");
+sb.Append(Compat.F2S(X));
+sb.Append(" Y:");
+sb.Append(Compat.F2S(Y));
+sb.Append(" Z:");
+sb.Append(Compat.F2S(Z));
+sb.Append(" W:");
+sb.Append(Compat.F2S(W));
+sb.Append("}");
+return sb.ToString();
+//@@ NEW BattleManager/Vector4.cs | Vector4
+// RVA 0xDAF474 (.cctor)
+static Vector4()
+{
+	zeroVector = new Vector4 { X = 0f, Y = 0f, Z = 0f, W = 0f };
+	unitVector = new Vector4 { X = 1f, Y = 1f, Z = 1f, W = 1f };
+	unitXVector = new Vector4 { X = 1f, Y = 0f, Z = 0f, W = 0f };
+	unitYVector = new Vector4 { X = 0f, Y = 1f, Z = 0f, W = 0f };
+	unitZVector = new Vector4 { X = 0f, Y = 0f, Z = 1f, W = 0f };
+	unitWVector = new Vector4 { X = 0f, Y = 0f, Z = 0f, W = 1f };
+}
+//@@ 0xD5A250
+Actor owner = _owner;
+AttriComponent attri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+if (attri.Get((AttriType)0xe) <= 0f)
+{
+	// the pseudo-C inlines AttriComponent.AddTmpAttris(ChangeAttriId, ChangeAttriNum) (DYLog "attTmpAttris", Add, _tmpAtriList.Add(IntFloat))
+	attri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	attri.AddTmpAttris(_data.ChangeAttriId, _data.ChangeAttriNum);
+}
+//@@ 0xD5A35C
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0xD56A70
+Actor owner = _owner;
+_castCount = _castCount + 1;
+DYLog.Log("日食万钱");
+AttriComponent attri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+if (attri == null)
+{
+	return;
+}
+float playerKey = attri.Get((AttriType)0x4c);
+Battle battle = owner.Battle;
+int add = (int)_data.SpecialValue;
+Player ply;
+// PORT-CHECK: the pseudo-C lost the TryGetValue out variable (shows Player.get_DoubleBreaken on a null pointer); reading it as the looked-up player
+if (battle.PandaTryGetPlayerRaw((int)playerKey, out ply))
+{
+	ply.DoubleBreaken = ply.DoubleBreaken + add;
+}
+//@@ 0xD56A84
+DYLog.Log("日食万钱");
+AttriComponent attri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+if (attri == null)
+{
+	return;
+}
+float playerKey = attri.Get((AttriType)0x4c);
+Battle battle = owner.Battle;
+int add = (int)_data.SpecialValue;
+Player ply;
+// PORT-CHECK: the pseudo-C lost the TryGetValue out variable (shows Player.get_DoubleBreaken on a null pointer); reading it as the looked-up player
+if (battle.PandaTryGetPlayerRaw((int)playerKey, out ply))
+{
+	ply.DoubleBreaken = ply.DoubleBreaken + add;
+}
+//@@ 0xD56B84
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0xD96288
+_syncActors = new List<SyncActorState>();
+_syncBuildings = new List<SyncBuilding>();
+_card_list = new List<int>();
+_skill_list = new List<SkillData>();
+//@@ 0xD96370
+return _syncActors;
+//@@ 0xD96378
+return _syncBuildings;
+//@@ 0xD96398
+_goldCount = value;
+//@@ 0xD963B8
+_fight_id = value;
+//@@ 0xD963C8
+_group = value;
+//@@ 0xD963D8
+_productivityCount = value;
+//@@ 0xD963E8
+_frameCount = value;
+//@@ 0xD963F0
+return _card_list;
+//@@ 0xD963F8
+return _skill_list;
+//@@ 0xD96400
+if (extensionObject == null && createIfMissing)
+{
+	extensionObject = new BufferExtension();
+}
+return extensionObject;
+//@@ 0xD967E0
+return _king_id;
+//@@ 0xD967F0
+return _talent_list;
+//@@ 0xD967F8
+return _skill_list;
+//@@ 0xD96800
+return _building_list;
+//@@ 0xD96808
+return _is_ai_mode;
+//@@ 0xD96818
+return _ai_strategy;
+//@@ 0xD96828
+return _ai_gold_level;
+//@@ 0xD96838
+return _diamond_num;
+//@@ 0xD96848
+return _war_coin_num;
+//@@ 0xD96858
+return _rune_list;
+//@@ 0xD96868
+return _free_card_data;
+//@@ 0xD96878
+if (extensionObject == null && createIfMissing)
+{
+	extensionObject = new BufferExtension();
+}
+return extensionObject;
+//@@ 0xD345B0
+_castCount = _castCount + 1;
+Actor owner = _owner;
+AttriComponent attri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float cur = attri.Get((AttriType)0x9f);
+int rate = System.Math.Min(100, (int)(cur / _data.SpecialValue));
+if (rate != _lastrate)
+{
+	int attriId = _data.ChangeAttriId[0];
+	int last = _lastrate;
+	float num = _data.ChangeAttriNum[0];
+	attri.Add((AttriType)attriId, num * (float)(rate - last));
+	_lastrate = rate;
+}
+//@@ 0xD345C4
+Actor owner = _owner;
+AttriComponent attri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float cur = attri.Get((AttriType)0x9f);
+// the divisor is this._data.SpecialValue (not skillData's), as in the pseudo-C
+int rate = System.Math.Min(100, (int)(cur / _data.SpecialValue));
+if (rate != _lastrate)
+{
+	int attriId = skillData.ChangeAttriId[0];
+	int last = _lastrate;
+	float num = skillData.ChangeAttriNum[0];
+	attri.Add((AttriType)attriId, num * (float)(rate - last));
+	_lastrate = rate;
+}
+//@@ 0xD34758
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0xDA6F6C
+_data = GetConfig<Dictionary<int, DataTitle>>(Config.PATH.Title_CONFIG);
+foreach (KeyValuePair<int, DataTitle> kv in _data)
+{
+	if (kv.Value.Type == 1)
+	{
+		_continueBreakout.Add(kv.Value.TypeNum);
+	}
+	else if (kv.Value.Type == 2)
+	{
+		_totalBreakout.Add(kv.Value.TypeNum);
+	}
+	else if (kv.Value.Type == 3)
+	{
+		_suspendNum = kv.Value.TypeNum;
+	}
+}
+//@@ 0xD4725C
+_data = GetConfig<Dictionary<int, DataClanAI>>(Config.PATH.CLANAI_CONFIG);
+//@@ 0xD474B4
+foreach (KeyValuePair<int, DataClanAI> kv in _data)
+{
+	if (kv.Value.Group != type)
+	{
+		continue;
+	}
+	if (kv.Value.Round != round)
+	{
+		continue;
+	}
+	return kv.Value;
+}
+return null;
+//@@ 0x1131A58
+// PORT-CHECK: the skeleton initializer is `: base(default(int))`, which calls TargetedProjectile(0); the original passes bulletID (TargetedProjectile(bulletID)). The skeleton line must be `: base(bulletID)`.
+_config = DataBaseConfig<ProjectileConfig>.Instance.GetData(bulletID);
+float spd = _config.speed;
+_candicates = targets;
+_speed = spd;
+//@@ 0x1131AFC
+base.OnHitTarget(target);
+if (_candicates.Count < 1)
+{
+	Arrived();
+	return;
+}
+Actor caster = _caster;
+int bulletGuid = _actor.ActorID;
+int defID = _candicates[0].ActorID;
+caster.OnActorBulletChgTargetEvent(bulletGuid, defID);
+FireToTarget(_candicates[0], _caster);
+_candicates.RemoveAt(0);
+//@@ 0x1127280
+Actor owner = _owner;
+DataSkill data = _data;
+_castCount = _castCount + 1;
+DYLog.Log(string.Concat((object)owner.Player.MyGold, (object)"抢钱啦，抢钱啦，110在哪里~~~~~~", (object)owner.Player.ID));
+owner.Player.ChangeMyGold((int)data.SpecialValue, (eGoldChange)3);
+_skillTargetList[0].Player.ChangeMyGold(-(int)data.SpecialValue, (eGoldChange)0xe);
+owner.OnActorRobGoldEvent((int)data.SpecialValue, 1, owner.Player.ID);
+//@@ 0x1127298
+DYLog.Log(string.Concat((object)owner.Player.MyGold, (object)"抢钱啦，抢钱啦，110在哪里~~~~~~", (object)owner.Player.ID));
+owner.Player.ChangeMyGold((int)skillData.SpecialValue, (eGoldChange)3);
+targets[0].Player.ChangeMyGold(-(int)skillData.SpecialValue, (eGoldChange)0xe);
+owner.OnActorRobGoldEvent((int)skillData.SpecialValue, 1, owner.Player.ID);
+//@@ 0xACAF54
+return X == other.X && Y == other.Y && Width == other.Width && Height == other.Height;
+//@@ 0xACAF5C
+// PORT-CHECK: the struct-by-value `this` is garbled in the pseudo-C; read as: obj is Rectangle && Equals((Rectangle)obj)
+if (obj is Rectangle r)
+{
+	return X == r.X && Y == r.Y && Width == r.Width && Height == r.Height;
+}
+return false;
+//@@ 0xACAF64
+return string.Format("{{X:{0} Y:{1} Width:{2} Height:{3}}}", X, Y, Width, Height);
+//@@ 0x1125828
+return a.X == b.X && a.Y == b.Y && a.Width == b.Width && a.Height == b.Height;
+//@@ NEW BattleManager/Rectangle.cs | Rectangle
+// RVA 0x1126164 (.cctor): empty in the original (emptyRectangle stays zero)
+static Rectangle()
+{
+}
+//@@ 0xD3AED0
+if (!_isDead)
+{
+	float duration = _changedDuration;
+	float total = _totalTimer + deltaTime;
+	_totalTimer = total;
+	if (duration != -1f && duration < total)
+	{
+		_totalTimer = 0f;
+		OnBuffVanish();
+	}
+	float v = 0f;
+	// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < _config.AddAttri.Length
+	for (int i = 0; i < _config.AddAttri.Length; i++)
+	{
+		int eType = _config.AddAttri[i];
+		if (eType != 0)
+		{
+			v = _ownerAttriComponent.Get((AttriType)eType);
+		}
+	}
+	if (v <= 1f)
+	{
+		OnBuffVanish();
+	}
+}
+//@@ 0xD3B014
+// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < _config.AddAttri.Length
+for (int i = 0; i < _config.AddAttri.Length; i++)
+{
+	int eType = _config.AddAttri[i];
+	if (eType != 0)
+	{
+		_ownerAttriComponent.Set((AttriType)eType, 0f);
+	}
+}
+if (_isDead)
+{
+	return;
+}
+_isDead = true;
+if (_config.UseEffect[0] != 0 || _config.ChangeRGB)
+{
+	_owner.OnActorBuffChgEventHandler(_owner.ActorID, _id, -1f);
+}
+DYLog.Log(_config.Name + _owner.ActorID.ToString() + "消失");
+//@@ 0xD3B0E4
+DYLog.Log("被施加睡眠buff");
+_owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).SetTarget(null);
+_owner.GetComponent<AIComponent>(ComponentType.AIComponent).FSM.SetActiveState(typeof(IdleState));
+// inlined AttriComponent.Set((AttriType)0x4b, 1f)
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set((AttriType)0x4b, 1f);
+//@@ 0xD3B13C
+base.OnBuffVanish();
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set((AttriType)0x4b, 0f);
+//@@ 0xD3ADDC
+DYLog.Log("被施加石化buff");
+_owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).SetTarget(null);
+_owner.GetComponent<AIComponent>(ComponentType.AIComponent).FSM.SetActiveState(typeof(IdleState));
+// inlined AttriComponent.Set((AttriType)0x46, 1f)
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set((AttriType)0x46, 1f);
+//@@ 0xD3AE34
+base.OnBuffVanish();
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set((AttriType)0x46, 0f);
+//@@ 0xD3A3C0
+_owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).SetTarget(null);
+_owner.GetComponent<AIComponent>(ComponentType.AIComponent).FSM.SetActiveState(typeof(IdleState));
+// inlined AttriComponent.Set((AttriType)0x35, 1f)
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set((AttriType)0x35, 1f);
+//@@ 0xD3A3C4
+base.OnBuffVanish();
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set((AttriType)0x35, 0f);
+//@@ NEW BattleManager/Player.cs | Player
+// b50: _userecycle is private; InverseStrategySkill increments it (inlined field access in the pseudo-C)
+internal void InverseStrategyIncUseRecycle()
+{
+	_userecycle = _userecycle + 1;
+}
+//@@ 0x10F8A88
+_castCount = _castCount + 1;
+int playerID = (int)args[0];
+int placementIndex = (int)args[2];
+Battle battle = _owner.Player.Battle;
+battle.SellBuilding(placementIndex, playerID, true);
+_owner.Player.InverseStrategyIncUseRecycle();
+//@@ 0x10F8B58
+Battle battle = _owner.Player.Battle;
+battle.SellBuilding(flag, playerID, true);
+_owner.Player.InverseStrategyIncUseRecycle();
+//@@ 0x10F8C34
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0xACAC54
+if (obj is Quaternion q)
+{
+	return X == q.X && Y == q.Y && Z == q.Z && W == q.W;
+}
+return false;
+//@@ 0xACAC5C
+return X == other.X && Y == other.Y && Z == other.Z && W == other.W;
+//@@ 0xACACD8
+// PORT-CHECK: the pseudo-C for ToString is garbled (it runs on into the neighbouring ToMatrix code); debug output only, written as the XNA-style "{X:.. Y:.. Z:.. W:..}"
+var sb = new System.Text.StringBuilder(32);
+sb.Append("{X:");
+sb.Append(Compat.F2S(X));
+sb.Append(" Y:");
+sb.Append(Compat.F2S(Y));
+sb.Append(" Z:");
+sb.Append(Compat.F2S(Z));
+sb.Append(" W:");
+sb.Append(Compat.F2S(W));
+sb.Append("}");
+return sb.ToString();
+//@@ NEW BattleManager/Quaternion.cs | Quaternion
+// RVA 0x112399C (.cctor)
+static Quaternion()
+{
+	identity = new Quaternion { X = 0f, Y = 0f, Z = 0f, W = 1f };
+}
+//@@ 0xD3966C
+if (owner == null || caster == null)
+{
+	DYLog.Error(buffConfig.ID.ToString() + "目标为空");
+	return null;
+}
+BuffBase buff;
+switch (buffConfig.BuffType)
+{
+	case 1:
+		buff = new BuffNoraml();
+		break;
+	case 2:
+		buff = new BuffStun();
+		break;
+	case 3:
+		buff = new BuffAureole();
+		break;
+	case 4:
+		buff = new BuffDamage();
+		break;
+	case 5:
+		buff = new BuffAirLock();
+		break;
+	case 6:
+		buff = new BuffHide();
+		break;
+	case 7:
+		buff = new BuffPercentDamage();
+		break;
+	case 8:
+		buff = new BuffSaman();
+		break;
+	case 9:
+		buff = new BuffParasite();
+		break;
+	case 10:
+		buff = new BuffAddSkill();
+		break;
+	case 0xb:
+		buff = new BuffBaseAureole();
+		break;
+	case 0xd:
+		buff = new BuffPetrified();
+		break;
+	case 0xe:
+		buff = new BuffShield();
+		break;
+	case 0xf:
+		buff = new BuffSleep();
+		break;
+	case 0x10:
+		buff = new BuffAureoleAddSkill();
+		break;
+	case 0x11:
+		buff = new BuffChangeAtkType();
+		break;
+	default:
+		// no buff class for this BuffType: the original then calls the virtual OnInit on null (NullReferenceException)
+		buff = null;
+		break;
+}
+buff.OnInit(owner, caster, buffConfig, durationTime);
+return buff;
+//@@ 0xAB78B8
+// PORT-CHECK: struct-by-value `this` is garbled in the pseudo-C (it shows only NaN tests on obj's fields); read as: obj is Vector2 && Equals((Vector2)obj)
+if (obj is Vector2 v)
+{
+	return X == v.X && Y == v.Y;
+}
+return false;
+//@@ 0xAB78C0
+return X == other.X && Y == other.Y;
+//@@ 0xAB7944
+// string.Format(CultureInfo.CurrentCulture, "{{X:{0} Y:{1}}}", X.ToString(culture), Y.ToString(culture))
+return string.Format("{{X:{0} Y:{1}}}", Compat.F2S(X), Compat.F2S(Y));
+//@@ NEW BattleManager/Vector2.cs | Vector2
+// RVA 0xDAB150 (.cctor)
+static Vector2()
+{
+	zeroVector = new Vector2 { X = 0f, Y = 0f };
+	unitVector = new Vector2 { X = 1f, Y = 1f };
+	unitXVector = new Vector2 { X = 1f, Y = 0f };
+	unitYVector = new Vector2 { X = 0f, Y = 1f };
+}

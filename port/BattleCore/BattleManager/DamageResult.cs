@@ -50,12 +50,15 @@ public class DamageResult
 	// RVA 0x10EE208
 	public void Set(eDamageResult atkResult, float atkDamge, Actor def, int hitEffect = 0)
 	{
-		throw null;
+		_atkResult = atkResult;
+		_atkDmg = atkDamge;
+		_defer = def;
+		_hitEffect = hitEffect;
 	}
 
 	// RVA 0x10EE21C
 	public DamageResult()
 	{
-		throw null;
+
 	}
 }

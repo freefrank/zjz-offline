@@ -16,19 +16,20 @@ public class SyncFrameEvent : IExtensible
 		// RVA 0xD96600
 		get
 		{
-			throw null;
+			return _events;
 		}
 	}
 
 	// RVA 0xD96590
 	public SyncFrameEvent()
 	{
-		throw null;
+		_events = new List<SyncEvent>();
 	}
 
 	// RVA 0xD96608
 	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
 	{
-		throw null;
+		// network-only (ProtoBuf extension storage); see SyncEvent
+		return extensionObject;
 	}
 }

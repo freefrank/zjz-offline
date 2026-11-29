@@ -8,7 +8,7 @@ public class FSMMessage
 		// RVA 0x10F1858
 		get
 		{
-			throw null;
+			return _MessageType_k__BackingField;
 		}
 		// RVA 0x10F1850
 		set
@@ -20,6 +20,10 @@ public class FSMMessage
 	// RVA 0x10F1824
 	public FSMMessage(FSMMessageType msgType)
 	{
-		throw null;
+		_MessageType_k__BackingField = msgType;
 	}
+
+	// @@new FSMMessage: private FSMMessageType _MessageType_k__BackingField;
+	private FSMMessageType _MessageType_k__BackingField;
+	// @@end
 }

@@ -100,7 +100,7 @@ public struct Rectangle : IEquatable<Rectangle>
 	// RVA 0x1125828
 	public static bool operator ==(Rectangle a, Rectangle b)
 	{
-		throw null;
+		return a.X == b.X && a.Y == b.Y && a.Width == b.Width && a.Height == b.Height;
 	}
 
 	// RVA 0xACADAC
@@ -154,19 +154,24 @@ public struct Rectangle : IEquatable<Rectangle>
 	// RVA 0xACAF54
 	public bool Equals(Rectangle other)
 	{
-		throw null;
+		return X == other.X && Y == other.Y && Width == other.Width && Height == other.Height;
 	}
 
 	// RVA 0xACAF5C
 	public override bool Equals(object obj)
 	{
-		throw null;
+		// PORT-CHECK: the struct-by-value `this` is garbled in the pseudo-C; read as: obj is Rectangle && Equals((Rectangle)obj)
+		if (obj is Rectangle r)
+		{
+			return X == r.X && Y == r.Y && Width == r.Width && Height == r.Height;
+		}
+		return false;
 	}
 
 	// RVA 0xACAF64
 	public override string ToString()
 	{
-		throw null;
+		return string.Format("{{X:{0} Y:{1} Width:{2} Height:{3}}}", X, Y, Width, Height);
 	}
 
 	// RVA 0xACAF6C
@@ -198,4 +203,11 @@ public struct Rectangle : IEquatable<Rectangle>
 	{
 		throw null;
 	}
+
+	// @@new Rectangle: // RVA 0x1126164 (.cctor): empty in the original (emptyRectangle stays zero)
+	// RVA 0x1126164 (.cctor): empty in the original (emptyRectangle stays zero)
+	static Rectangle()
+	{
+	}
+	// @@end
 }

@@ -1,0 +1,439 @@
+//@@ 0xD38030
+// PORT-CHECK: the pseudo-C is AddSkills(int[]) inlined by the compiler with a one-element array {AddSkillID}
+// (loop exit lost by the decompiler); expressed as a call, the result is identical.
+AddAttri();
+SkillComponent skillComponent = _owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+skillComponent.AddSkills(new int[] { _config.AddSkillID });
+//@@ 0xD38124
+SkillBase skill = null;
+if (!CheckActive())
+{
+	OnBuffVanish();
+}
+skill = null;
+SkillComponent skillComponent = _owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+if (skillComponent.UnitAllSkills.TryGetValue(_config.AddSkillID, out skill))
+{
+	if (_config.BuffAtkCount != 0)
+	{
+		int castCount = skill.GetCastCount();
+		if (_config.BuffAtkCount <= castCount)
+		{
+			OnBuffVanish();
+		}
+	}
+}
+//@@ 0xD3826C
+// BuffAureole.OnBuffVanish (BuffBase.OnBuffVanish + RemoveAttri) was inlined by the compiler
+base.OnBuffVanish();
+SkillComponent skillComponent = _owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+int key = _config.AddSkillID;
+SkillBase skill = null;
+if (skillComponent.UnitAllSkills.TryGetValue(key, out skill))
+{
+	// PORT-CHECK: delegate removal from _skillArray[TriggerType] (private) + Dictionary.Remove == RemoveASkill(key)
+	skillComponent.RemoveASkill(key);
+}
+//@@ 0xD36FC0
+// PORT-CHECK: the pseudo-C is AddSkills(int[]) inlined by the compiler with a one-element array {AddSkillID}
+// (loop exit lost by the decompiler); expressed as a call, the result is identical.
+AddAttri();
+SkillComponent skillComponent = _owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+skillComponent.AddSkills(new int[] { _config.AddSkillID });
+//@@ 0xD370C0
+base.Update(deltaTime);
+SkillBase skill = null;
+SkillComponent skillComponent = _owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+if (skillComponent.UnitAllSkills.TryGetValue(_config.AddSkillID, out skill))
+{
+	if (_config.BuffAtkCount != 0)
+	{
+		int castCount = skill.GetCastCount();
+		if (_config.BuffAtkCount <= castCount)
+		{
+			OnBuffVanish();
+		}
+	}
+}
+//@@ 0xD37410
+base.OnBuffVanish();
+SkillComponent skillComponent = _owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+int key = _config.AddSkillID;
+SkillBase skill = null;
+if (skillComponent.UnitAllSkills.TryGetValue(key, out skill))
+{
+	// PORT-CHECK: delegate removal from _skillArray[TriggerType] (private) + Dictionary.Remove == RemoveASkill(key)
+	skillComponent.RemoveASkill(key);
+}
+//@@ 0xD62ED0
+_castCount = _castCount + 1;
+PullProjectile(_owner, _skillTargetList);
+//@@ 0xD62EE4
+// PullProjectile: not in the batch list, but its body was merged into Excute's chunk by the decompiler
+_003C_003Ec__DisplayClass2_0 closure = new _003C_003Ec__DisplayClass2_0();
+closure.__4__this = this;
+closure.owner = owner;
+closure.targets = targets;
+if (!closure.targets[0].Dead)
+{
+	DataBaseConfig<ProjectileConfig>.Instance.GetData(_data.BulletID);
+	Battle battle = closure.owner.Battle;
+	Vector3 pos = closure.owner.Transform.Position;
+	Player player = closure.owner.Player;
+	Projectile projectile = battle.AddBullet(pos, player, _data.BulletID, closure.owner.MyBattleLine, null);
+	int projectileActorID = projectile.ActorID;
+	int configID = projectile.Config.id;
+	int ownerActorID = closure.owner.ActorID;
+	int targetActorID = closure.targets[0].ActorID;
+	closure.owner.OnActorCreateBulletEvent(projectileActorID, configID, (float)ownerActorID, (float)targetActorID);
+	projectile.InitProjectile(closure.owner, closure.targets[0], (eDamageType)_data.BulletType);
+	_skillComponent.ProjectileSkill = null;
+	SkillComponent skillComponent = _skillComponent;
+	skillComponent.ProjectileSkill = (System.Action)System.Delegate.Combine(skillComponent.ProjectileSkill, new System.Action(closure._003CPullProjectile_003Eb__0));
+}
+//@@ 0xD633EC
+_003C_003Ec__DisplayClass3_0 closure = new _003C_003Ec__DisplayClass3_0();
+closure.__4__this = this;
+DYLog.Log("拉拉拉");
+Point point = default(Point);
+closure.target = targets[0];
+if (closure.target.MyBattleLine == owner.MyBattleLine)
+{
+	Map map = owner.GetBattleMap();
+	Vector3 ownerPos = owner.Transform.Position;
+	Vector3 heading = owner.Transform.Heading;
+	Vector3 scaled = heading * 0.5f;
+	Vector3 want = ownerPos + scaled;
+	if (map.GetUnitValidPosition(want, ref point))
+	{
+		Vector3 gridPos = map.GetGridPosition(point.X, point.Y);
+		closure.target.Transform.Position = gridPos;
+		closure.target.OnActorChgPositionEvent(gridPos);
+	}
+	closure.target.GetComponent<FocusComponent>(ComponentType.ForcusComponent).onFocusStateChangeEvent();
+	// PORT-CHECK: loop exit was lost by the decompiler; assumed i < _data.BuffId.Length
+	for (int i = 0; i < _data.BuffId.Length; i++)
+	{
+		BuffComponent buffComponent = closure.target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+		buffComponent.AddBuff(_owner, _data.BuffId[i], 0f);
+	}
+	if (_data.EffectTarget != 0)
+	{
+		int targetID = closure.target.ActorID;
+		Actor effectTarget = closure.target;
+		int effectID = _data.EffectTarget;
+		Vector3 effectPos = effectTarget.Transform.Position;
+		closure.target.OnActorCreateEffectEvent(targetID, effectID, effectPos, 0f);
+	}
+	DataBuff buff = DataBaseConfig<BuffConfig>.Instance.GetData(_data.BuffId[1]);
+	float duration = buff.BuffDuration;
+	OnTime task = new OnTime(closure._003CPull_003Eb__0);
+	timer = owner.AddTimer(0.1f, (int)duration * 10, task);
+}
+//@@ 0xD6399C
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ NEW BattleManager/PullSkill.cs | PullSkill
+// compiler-generated closure of PullProjectile (RVAs 0xD633E4 .ctor, 0xD639A4 b__0)
+// PORT-CHECK: skeleton has no closure class; if another batch's NEW already declares _003C_003Ec__DisplayClass2_0, keep only one
+private sealed class _003C_003Ec__DisplayClass2_0
+{
+	public PullSkill __4__this;
+
+	public Actor owner;
+
+	public List<Actor> targets;
+
+	// RVA 0xD633E4 (.ctor)
+	public _003C_003Ec__DisplayClass2_0()
+	{
+	}
+
+	// RVA 0xD639A4
+	public void _003CPullProjectile_003Eb__0()
+	{
+		// PORT-CHECK: the pseudo-C shows Pull(owner, targets) inlined into this lambda; calling Pull is equivalent
+		__4__this.Pull(owner, targets);
+	}
+}
+//@@ NEW BattleManager/PullSkill.cs | PullSkill
+// compiler-generated closure of Pull (RVAs 0xD63994 .ctor, 0xD639E4 b__0)
+// PORT-CHECK: skeleton has no closure class; if another batch's NEW already declares _003C_003Ec__DisplayClass3_0, keep only one
+private sealed class _003C_003Ec__DisplayClass3_0
+{
+	public Actor target;
+
+	public PullSkill __4__this;
+
+	// RVA 0xD63994 (.ctor)
+	public _003C_003Ec__DisplayClass3_0()
+	{
+	}
+
+	// RVA 0xD639E4
+	public void _003CPull_003Eb__0()
+	{
+		SkillBase skill = null;
+		if (target == null || target.Dead)
+		{
+			skill = null;
+			__4__this._skillComponent.UnitAllSkills.TryGetValue((int)__4__this._data.SpecialValue, out skill);
+			if (skill != null)
+			{
+				// PORT-CHECK: vtable slot 4 of SkillBase called with Array.Empty<object>(); mapped to CheckCondition(params object[])
+				skill.CheckCondition(System.Array.Empty<object>());
+			}
+			__4__this.timer.DeposeTimer();
+		}
+	}
+}
+//@@ 0xBE84BC
+Actor actor;
+switch (type)
+{
+case ActorType.Creature:
+	actor = buildCreature(pos, dataID, battleData);
+	break;
+case ActorType.Structure:
+	actor = buildStructure(pos, dataID);
+	break;
+case ActorType.Projectile:
+	actor = buildProjectile(dataID, pos, targets);
+	break;
+case ActorType.GeneralSkillActor:
+	actor = buildGeneralSkillActor(pos, dataID);
+	break;
+case ActorType.totem:
+	battleData = null;
+	actor = buildCreature(pos, dataID, battleData);
+	break;
+case ActorType.GodOfWar:
+	actor = buildGodOfWar(pos, dataID, battleData);
+	break;
+case ActorType.OpenFOW:
+	actor = buildOpenFOW(pos, dataID);
+	break;
+default:
+	actor = null;
+	break;
+}
+// a null actor throws NullReferenceException here, as on the phone
+actor.ActorID = actorID;
+actor.BuildDone();
+return actor;
+//@@ 0xBE85A8
+Actor actor = new Actor(pos);
+actor.AddComponent(ComponentType.SyncEventComponent, new SyncEventComponent());
+actor.AddComponent(ComponentType.MovementComponent, new MovementComponent());
+AttriComponent attri = new AttriComponent();
+actor.AddComponent(ComponentType.AttriComponent, attri);
+attri.InitData(dataID, battleData);
+actor.AddComponent(ComponentType.AIComponent, new AIComponent());
+actor.AddComponent(ComponentType.AttackComponent, new AttackComponent());
+actor.AddComponent(ComponentType.NeighbourComponent, new NeighbourComponent());
+actor.AddComponent(ComponentType.SkillComponent, new SkillComponent());
+actor.AddComponent(ComponentType.BuffComponent, new BuffComponent());
+actor.AddComponent(ComponentType.ForcusComponent, new FocusComponent());
+actor.AddComponent(ComponentType.AliveComponent, new AliveComponent());
+actor.DataID = dataID;
+DataComponent dataComponent = new DataComponent();
+actor.AddComponent(ComponentType.DataComponent, dataComponent);
+dataComponent.SetData(actor.DataID);
+actor.ActorType = ActorType.Creature;
+actor.TypeID = 1;
+return actor;
+//@@ 0xBE89B4
+Actor actor = new Actor(pos);
+actor.ActorType = ActorType.GodOfWar;
+actor.AddComponent(ComponentType.SyncEventComponent, new SyncEventComponent());
+actor.AddComponent(ComponentType.MovementComponent, new MovementComponent());
+AttriComponent attri = new AttriComponent();
+actor.AddComponent(ComponentType.AttriComponent, attri);
+attri.InitData(dataID, battleData);
+actor.AddComponent(ComponentType.AIComponent, new AIComponent());
+actor.AddComponent(ComponentType.AttackComponent, new AttackComponent());
+actor.AddComponent(ComponentType.NeighbourComponent, new NeighbourComponent());
+actor.AddComponent(ComponentType.SkillComponent, new SkillComponent());
+actor.AddComponent(ComponentType.BuffComponent, new BuffComponent());
+actor.AddComponent(ComponentType.ForcusComponent, new FocusComponent());
+actor.AddComponent(ComponentType.AliveComponent, new AliveComponent());
+actor.DataID = dataID;
+DataComponent dataComponent = new DataComponent();
+actor.AddComponent(ComponentType.DataComponent, dataComponent);
+dataComponent.SetData(actor.DataID);
+actor.TypeID = 1;
+return actor;
+//@@ 0xBE8DB0
+Actor actor = new Actor(pos);
+actor.AddComponent(ComponentType.CreatorComponent, new CreatorComponent());
+actor.ActorType = ActorType.Structure;
+actor.DataID = dataID;
+return actor;
+//@@ 0xBE8ED4
+Actor actor = new Actor(position);
+DataProjectile projectileData = DataBaseConfig<ProjectileConfig>.Instance.GetData(id);
+Projectile projectile;
+switch (projectileData.type)
+{
+case 4:
+	projectile = new BounceArrow(id);
+	break;
+case 5:
+case 0xb:
+	projectile = new NoTargetedProjectile(id);
+	break;
+case 7:
+	projectile = new AddtionArrow(id);
+	break;
+case 8:
+	projectile = new BounceCure(id);
+	break;
+case 9:
+	projectile = new RangeHarm(id);
+	break;
+case 10:
+	projectile = new SoulLink(id, targets);
+	break;
+case 0xc:
+	projectile = new TouchHurtArrow(id);
+	break;
+default:
+	projectile = new TargetedProjectile(id);
+	break;
+}
+actor.AddComponent(ComponentType.ProjectComponet, projectile);
+// pseudo-C stores projectile._actor = actor directly (== ActorComponent.SetOwner)
+projectile.SetOwner(actor);
+actor.AddComponent(ComponentType.NeighbourComponent, new NeighbourComponent());
+actor.ActorType = ActorType.Projectile;
+return actor;
+//@@ 0xBE9198
+Actor actor = new Actor(pos);
+actor.AddComponent(ComponentType.SyncEventComponent, new SyncEventComponent());
+actor.AddComponent(ComponentType.SkillComponent, new SkillComponent());
+actor.AddComponent(ComponentType.NeighbourComponent, new NeighbourComponent());
+AttriComponent attri = new AttriComponent();
+actor.AddComponent(ComponentType.AttriComponent, attri);
+attri.InitData(dataID, null);
+actor.DataID = dataID;
+DataComponent dataComponent = new DataComponent();
+actor.AddComponent(ComponentType.DataComponent, dataComponent);
+dataComponent.SetData(actor.DataID);
+actor.ActorType = ActorType.GeneralSkillActor;
+return actor;
+//@@ 0xBE93F8
+Actor actor = new Actor(pos);
+actor.ActorType = ActorType.OpenFOW;
+actor.DataID = dataID;
+actor.AddComponent(ComponentType.SyncEventComponent, new SyncEventComponent());
+AttriComponent attri = new AttriComponent();
+actor.AddComponent(ComponentType.AttriComponent, attri);
+attri.InitData(dataID, null);
+DataComponent dataComponent = new DataComponent();
+actor.AddComponent(ComponentType.DataComponent, dataComponent);
+dataComponent.SetData(actor.DataID);
+return actor;
+//@@ 0x1123BD4
+_config = DataBaseConfig<ProjectileConfig>.Instance.GetData(bulletID);
+_speed = _config.speed;
+//@@ 0x1131C8C
+base.OnHitTarget(target);
+if (_config.TargCount < 1)
+{
+	_dead = true;
+}
+//@@ 0x1138D1C
+return _currentTarget;
+//@@ 0x1138D24
+_currentTarget = target;
+_needMove = true;
+DataUnit targetUnit = DataBaseConfig<UnitConfig>.Instance.GetData(_currentTarget.DataID);
+_impactY = targetUnit.ImpactY;
+//@@ 0x1138DE0
+base.InitProjectile(caster, target, bulletType);
+FireToTarget(target, caster);
+// the tail of this function (tail call / inlined) is InitMovement
+InitMovement();
+//@@ 0x1138E30
+// InitMovement: not in the batch list, but its body is the tail of InitProjectile's chunk
+if (_config.moveType == 1)
+{
+	_movement = new LinearMovement();
+}
+else
+{
+	_movement = new ParabolaMovement();
+}
+if (_currentTarget != null)
+{
+	DataUnit casterUnit = DataBaseConfig<UnitConfig>.Instance.GetData(_caster.DataID);
+	var localToWorld = _caster.Transform.LocalToWorld;
+	Vector2 launch = new Vector2(casterUnit.LaunchX, casterUnit.LaunchZ);
+	Vector2 launchWorld = localToWorld.TransformVector2Ds(launch);
+	float launchY = 0f;
+	if (_config.id != 0xabec9)
+	{
+		if (_config.id != 0xabeca)
+		{
+			if (_config.id != 0xabecb)
+			{
+				launchY = casterUnit.LaunchY;
+			}
+		}
+	}
+	// PORT-CHECK: Vector3 z component (second lane of the Vector2 result) is not visible in the pseudo-C; assumed launchWorld.Y
+	Vector3 startPos = new Vector3(launchWorld.X, launchY, launchWorld.Y);
+	DataUnit targetUnit = DataBaseConfig<UnitConfig>.Instance.GetData(_currentTarget.DataID);
+	_impactY = targetUnit.ImpactY;
+	float missiLearc = casterUnit.MissiLearc;
+	Vector3 targetPos1 = _currentTarget.Transform.Position;
+	float impactY = _impactY;
+	Vector3 targetPos2 = _currentTarget.Transform.Position;
+	Vector3 endPos = new Vector3(targetPos1.X, impactY, targetPos2.Z);
+	Transform.Position = startPos;
+	// PORT-CHECK: MovementArg ctor (RVA 0xD4CF20) args: Dest = endPos, dis = 0, speed = config.speed, height = MissiLearc; initPos lane registers lost, assumed startPos
+	MovementArg arg = new MovementArg(endPos, 0f, _config.speed, missiLearc, startPos);
+	_movement.Set(arg);
+	MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+	ev.eventType = 0x14;
+	ev.id = _actor.ActorID;
+	ev.pos = new MsgDef.Vector3();
+	ev.pos.vX = Transform.Position.X;
+	ev.pos.vY = Transform.Position.Y;
+	ev.pos.vZ = Transform.Position.Z;
+	_actor.Battle.SyncSystem.PushBattleEvent(ev);
+}
+//@@ 0x11394EC
+if (_needMove)
+{
+	if (_currentTarget != null)
+	{
+		if (_currentTarget.MyBattleLine == _caster.MyBattleLine)
+		{
+			Vector3 targetPos = _currentTarget.Transform.Position;
+			float impactY = _impactY;
+			Vector3 up = Vector3.Up;
+			Vector3 lift = impactY * up;
+			Vector3 next = targetPos + lift;
+			_nextPosition.X = next.X;
+			_nextPosition.Y = next.Y;
+			_nextPosition.Z = next.Z;
+		}
+	}
+	_movement.SetDestination(_nextPosition);
+	Transform.Position = _movement.Step(deltaTime);
+	Vector3 diff = Transform.Position - _nextPosition;
+	// PORT-CHECK: literal 0.001 compared with a float; assumed float literal 0.001f
+	if (diff.Length() <= 0.001f)
+	{
+		_needMove = false;
+		OnHitTarget(_currentTarget);
+	}
+}
+//@@ 0x1139850
+MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+ev.eventType = 0xc;
+ev.id = _actor.ActorID;
+_actor.Battle.SyncSystem.PushBattleEvent(ev);
+_dead = true;

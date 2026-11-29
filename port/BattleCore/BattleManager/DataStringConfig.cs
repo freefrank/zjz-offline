@@ -9,7 +9,7 @@ public class DataStringConfig : DataBaseConfig<DataStringConfig>
 	// RVA 0x10EEDA0
 	protected override void Init()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<string, DataString>>(Config.PATH.String_Config);
 	}
 
 	// RVA 0x10EEE24
@@ -27,7 +27,7 @@ public class DataStringConfig : DataBaseConfig<DataStringConfig>
 	// RVA 0x10EEEF8
 	public DataString GetData(string key)
 	{
-		throw null;
+		return _data[key];
 	}
 
 	// RVA 0x10EEFE0

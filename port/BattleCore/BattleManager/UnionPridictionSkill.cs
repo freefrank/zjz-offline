@@ -16,7 +16,8 @@ public class UnionPridictionSkill : GeneralSkill
 		// RVA 0xDA9514
 		get
 		{
-			throw null;
+			// PORT-CHECK: Ghidra's field names in SkillBase subclasses are shifted by one slot (its "_useCount" is the dump's _remindCount at 0x98, its unnamed field_0x84 is _useCount at 0x94, its "_remindCount" is _pridictionID, its "_pridictionID" is _passAddRound); real names used here
+			return _remindCount;
 		}
 	}
 
@@ -25,7 +26,7 @@ public class UnionPridictionSkill : GeneralSkill
 		// RVA 0xDA951C
 		get
 		{
-			throw null;
+			return _remindCount + _useCount;
 		}
 	}
 
@@ -48,14 +49,26 @@ public class UnionPridictionSkill : GeneralSkill
 		// RVA 0xDA9538
 		get
 		{
-			throw null;
+			if (_remindCount < _triggerCondition.MaxCastCount)
+			{
+				return (float)_passAddRound / _triggerCondition.CD;
+			}
+			return 1f;
 		}
 	}
 
 	// RVA 0xDA95A4
 	public override bool CheckCondition(params object[] args)
 	{
-		throw null;
+		if (_remindCount < 1)
+		{
+			if ((int)args[2] == 0)
+			{
+				return false;
+			}
+		}
+		Excute(args);
+		return false;
 	}
 
 	// RVA 0xDA9658
@@ -67,12 +80,33 @@ public class UnionPridictionSkill : GeneralSkill
 	// RVA 0xDA96D8
 	public override void Excute(params object[] args)
 	{
-		throw null;
+		_owner.Player.MyRuneDic.GetValue(0x1d, 0f);
+		if ((int)args[2] == 0)
+		{
+			int remind = _remindCount;
+			_useCount = _useCount + 1;
+			_remindCount = remind - 1;
+		}
+		int predictionID = _pridictionID;
+		Battle battle = _owner.Battle;
+		if (predictionID == -1)
+		{
+			battle.Prediction(_owner.Player.ID);
+		}
+		else
+		{
+			battle.Prediction(_pridictionID);
+			_pridictionID = -1;
+		}
+		// the original also did Console.WriteLine("释放预言技能") here (debug output, dropped)
 	}
 
 	// RVA 0xDA9880
 	public UnionPridictionSkill()
 	{
-		throw null;
+		_pridictionID = -1;
+		FriendList = new List<Actor>();
+		_skillTargetList = new List<Actor>(0x20);
+		_spacialValue = -1;
 	}
 }

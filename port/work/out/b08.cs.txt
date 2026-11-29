@@ -1,0 +1,524 @@
+//@@ 0xBE95F0
+_attriData = new float[0xA3];
+_rawData = new float[0xA3];
+_tmpAtriList = new List<IntFloat>();
+_dmgResult = new DamageResult();
+linkActors = new Dictionary<int, List<Actor>>();
+SisterActors = new List<Actor>();
+//@@ 0xBF4FDC
+// extra (not in batch b08's list, no other batch owns it): nested IntFloat ctor needed by AddTmpAttris
+this.k = k;
+this.v = v;
+//@@ 0xBEF6A4
+float fVar4;
+if ((int)eType == 0x11)
+{
+	fVar4 = Get((AttriType)0x75);
+	bool bVar1 = false;
+	if ((-200.0f < fVar4) && !float.IsNaN(fVar4))
+	{
+		bVar1 = fVar4 < -90.0f;
+	}
+	float fVar5 = -90.0f;
+	if (!bVar1)
+	{
+		fVar5 = fVar4;
+	}
+	fVar4 = 0.0f;
+	if (-100.0f < fVar5)
+	{
+		fVar4 = GetRawData((AttriType)0x11);
+		fVar4 = (fVar5 * 0.01f + 1.0f) * fVar4;
+	}
+}
+else
+{
+	fVar4 = _attriData[(int)eType];
+}
+return fVar4;
+//@@ 0xBEFA7C
+if (hp == 0.0f)
+{
+	return;
+}
+if (_actor.Dead)
+{
+	return;
+}
+float fVar25 = Get((AttriType)0x7f);
+if (fVar25 == 0.0f)
+{
+	fVar25 = Get((AttriType)2);
+	float fVar26 = Get((AttriType)1);
+	float fVar27 = Get((AttriType)0xa1);
+	fVar27 = MonoMath.Max((1.0f - fVar27 / 100.0f) * hp, 0.0f);
+	fVar27 = MathHelper.Min(fVar26 + fVar27, fVar25);
+	Set((AttriType)1, fVar27);
+	Set((AttriType)0x65, (fVar27 / fVar25) * 100.0f);
+	ShareHp(fVar27, _actor);
+	float fVar28 = Get((AttriType)0x5d);
+	if (((int)fVar28 != 0) && !isJiban)
+	{
+		Actor linked = _actor.Battle.GetActor((int)fVar28);
+		if (linked != null && !linked.Dead)
+		{
+			fVar26 = MonoMath.Max(fVar27 - fVar26, 0.0f);
+			linked.GetComponent<AttriComponent>(ComponentType.AttriComponent).RecoverHp(fVar26, true);
+		}
+	}
+	if (_actor.ActorType != (ActorType)5)
+	{
+		return;
+	}
+	MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+	ev.eventType = 0x31;
+	ev.id = _actor.Player.ID % 2 + 1;
+	fVar26 = Get((AttriType)1);
+	ev.iArg1 = (int)fVar26;
+	ev.fArg2 = fVar25;
+	_actor.Battle.SyncSystem.GetBattleEvents().events.Add(ev);
+	return;
+}
+fVar25 = Get((AttriType)1);
+if (hp < fVar25)
+{
+	Set((AttriType)1, fVar25 - hp);
+	float maxHp = Get((AttriType)2);
+	float oldPct = _attriData[0x65];
+	_attriData[0x65] = ((fVar25 - hp) / maxHp) * 100.0f;
+	float newPct = _attriData[0x65];
+	if (oldPct != newPct)
+	{
+		_actor.OnActorAttriChgEventHandler((AttriType)0x65, newPct);
+	}
+	return;
+}
+Set((AttriType)1, 0.0f);
+Set((AttriType)0x65, 0.0f);
+_actor.OnActorDeadEvent(_actor, true);
+Set((AttriType)0x7f, 0.0f);
+Actor killer = _actor.Player.Target.GeneralSkillActor;
+Actor deadActor = _actor;
+Player rewardPlayer;
+int gold;
+bool crowded;
+if (_actor.Battle.GameMode == eGameMode.Crowded)
+{
+	gold = _myData.KillGold;
+	fVar25 = Get((AttriType)0x51);
+	gold = gold + (int)fVar25;
+	if (gold < 0)
+	{
+		gold = gold + 1;
+	}
+	gold = gold >> 1;
+	killer.Player.KillReward(gold, killer, deadActor, false, false);
+	int pid = killer.Player.ID;
+	rewardPlayer = killer.Battle.GetPlayer((pid + 2) % 4);
+	crowded = true;
+}
+else
+{
+	rewardPlayer = killer.Player;
+	gold = _myData.KillGold;
+	fVar25 = Get((AttriType)0x51);
+	gold = gold + (int)fVar25;
+	crowded = false;
+}
+int killGoldRate = rewardPlayer.Battle.BattleData.KillGoldRate;
+int rnd = killer.Battle.random.Range(0, 99);
+float runeChance = rewardPlayer.MyRuneDic.GetValue(0xd, 0.0f);
+gold = (killGoldRate * gold) << (((float)rnd < runeChance) ? 1 : 0);
+rewardPlayer.ChangeMyGold(gold, eGoldChange.KillUnit);
+MsgDef.SyncEvent kev = new MsgDef.SyncEvent();
+kev.eventType = 0x21;
+kev.id = deadActor.ActorID;
+int arg1;
+if (crowded)
+{
+	if (killer == null)
+	{
+		arg1 = -1;
+	}
+	else
+	{
+		arg1 = Battle.getReinforcementPlayerID(killer.Player.ID);
+	}
+}
+else if (killer == null)
+{
+	arg1 = -1;
+}
+else
+{
+	arg1 = killer.Player.ID;
+}
+kev.iArg1 = arg1;
+kev.fArg2 = (float)gold;
+kev.pos = new MsgDef.Vector3();
+Vector3 deadPos = deadActor.Transform.Position;
+kev.pos.vX = deadPos.X;
+deadPos = deadActor.Transform.Position;
+kev.pos.vZ = deadPos.Z;
+rewardPlayer.Battle.SyncSystem.PushBattleEvent(kev);
+// PORT-CHECK: original does _totalkill = _totalkill + 1 on the private Player field; helper added to Player via NEW
+rewardPlayer.IncTotalKillFromAttri();
+//@@ NEW BattleManager/Player.cs | Player
+internal void IncTotalKillFromAttri()
+{
+	_totalkill = _totalkill + 1;
+}
+//@@ 0xBEFFEC
+if (((int)eType == 0x34) && (value == 1.0f))
+{
+	// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < BuffList.Count; slot 7 of BuffBase = OnBuffVanish
+	List<BuffBase> buffList = _actor.GetComponent<BuffComponent>(ComponentType.BuffComponent).BuffList;
+	for (int index = 0; index < buffList.Count; index++)
+	{
+		BuffBase buff = buffList[index];
+		DataBuff buffData = BuffConfig.Instance.GetData(buff.ID);
+		if (buffData.CanDispel)
+		{
+			buffList[index].OnBuffVanish();
+		}
+	}
+}
+float fVar10 = _attriData[(int)eType];
+if ((int)eType == 0xf)
+{
+	if (value <= 0.0f)
+	{
+		if (0.0f <= value)
+		{
+			_attriData[0xf] = 1.0f;
+		}
+		else
+		{
+			// FP-ORDER: items[0xf] / (value * -0.01f)
+			_attriData[0xf] = _attriData[0xf] / (value * -0.01f);
+		}
+	}
+	else
+	{
+		_attriData[0xf] = value * 0.01f * _attriData[0xf];
+	}
+}
+else
+{
+	_attriData[(int)eType] = _attriData[(int)eType] + value;
+}
+float fVar9 = _attriData[(int)eType];
+if (fVar9 != fVar10)
+{
+	_actor.OnActorAttriChgEventHandler(eType, fVar9);
+}
+return fVar9;
+//@@ 0xBF08F4
+float fVar24 = Get((AttriType)0xa2);
+if ((int)fVar24 < 1)
+{
+	return;
+}
+Actor target = _actor.Battle.GetActor((int)fVar24);
+if (target == null)
+{
+	return;
+}
+if (target.Dead)
+{
+	return;
+}
+AttriComponent targetAttri = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+targetAttri.Set((AttriType)1, targetHp);
+fVar24 = targetAttri.Get((AttriType)2);
+targetAttri.Set((AttriType)0x65, (targetHp / fVar24) * 100.0f);
+if (0.0f < targetHp)
+{
+	return;
+}
+caster.OnActorKill(target);
+if (target.Dead)
+{
+	return;
+}
+// PORT-CHECK: the decompile inlines Actor.OnActorDeadEvent(caster) here (ActorDeadEvent/ActorAfterDeadEvent invoke, _dead = true, _currentState = Dead, virtual Destroy; or the Bury branch when Get(0x52) != 0); those events/fields are private in Actor so the call is used
+target.OnActorDeadEvent(caster);
+//@@ 0xBF1060
+float fVar4 = _attriData[(int)eType];
+_attriData[(int)eType] = value;
+float resultValue = _attriData[(int)eType];
+if (fVar4 != resultValue)
+{
+	_actor.OnActorAttriChgEventHandler(eType, resultValue);
+}
+return resultValue;
+//@@ 0xBF1DCC
+return _rawData[(int)eType];
+//@@ 0xBF37C4
+if (_tmpAtriList.Count > 0)
+{
+	// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < _tmpAtriList.Count
+	for (int index = 0; index < _tmpAtriList.Count; index++)
+	{
+		IntFloat item = _tmpAtriList[index];
+		int eType = item.k;
+		if ((eType < 0x1f) || ((uint)(eType - 0x65) < 0x1eu))
+		{
+			Add((AttriType)eType, -item.v);
+			_tmpAtriList.Remove(item);
+			index = index - 1;
+		}
+	}
+}
+//@@ 0xBF4498
+ActorUnderAttackEventHandler h1 = new ActorUnderAttackEventHandler(OnActorUnderAttackEvent);
+_actor.ActorUnderAttackEvent += h1;
+ActorBreakoutEventHandler h2 = new ActorBreakoutEventHandler(OnActorBreakoutEvent);
+_actor.ActorBreakoutEvent += h2;
+ActorBuildDoneEventHandler h3 = new ActorBuildDoneEventHandler(OnActorBuildDoneEvent);
+_actor.ActorBuildDoneEvent += h3;
+// PORT-CHECK: the OnTime delegate construction is not shown in the decompile (ctor args dropped); assumed PerSecond (1s interval, 0xe10 = 3600 ticks)
+OnTime task = new OnTime(PerSecond);
+_actor.AddTimer(1.0f, 0xe10, task);
+_myData = _actor.GetComponent<DataComponent>(ComponentType.DataComponent).GetData();
+//@@ 0xBF4E84
+DYLog.Log("attTmpAttris");
+for (int i = 0; i < eType.Length; i++)
+{
+	int t = eType[i];
+	float value = values[i];
+	Add((AttriType)t, value);
+	_tmpAtriList.Add(new IntFloat(t, value));
+}
+//@@ 0xBF5018
+if (_tmpAtriList.Count > 0)
+{
+	// PORT-CHECK: loop exit test was optimised away in the decompile; assumed index < _tmpAtriList.Count
+	for (int index = 0; index < _tmpAtriList.Count; index++)
+	{
+		IntFloat item = _tmpAtriList[index];
+		int eType = item.k;
+		if ((0x1e < eType) && (0x1eu < (uint)(eType - 100)))
+		{
+			Add((AttriType)eType, -item.v);
+			_tmpAtriList.Remove(item);
+			index = index - 1;
+		}
+	}
+}
+//@@ 0xBF5154
+float fVar4 = Get((AttriType)3);
+RecoverHp(fVar4, false);
+fVar4 = Get((AttriType)6);
+if (fVar4 == 0.0f)
+{
+	return;
+}
+float value2 = Get((AttriType)5);
+float fVar5 = Get((AttriType)4);
+fVar4 = MathHelper.Min(fVar5 + fVar4, value2);
+Set((AttriType)4, fVar4);
+fVar5 = _attriData[0x68];
+_attriData[0x68] = (fVar4 / value2) * 100.0f;
+fVar4 = _attriData[0x68];
+if (fVar5 != fVar4)
+{
+	_actor.OnActorAttriChgEventHandler((AttriType)0x68, fVar4);
+}
+//@@ 0xBF5228
+float fVar20 = Get((AttriType)0x3f);
+if ((int)fVar20 == 4)
+{
+	return;
+}
+if (_actor.Battle.HasFirstBlood)
+{
+	Battle fbBattle = _actor.Battle;
+	fbBattle.FirstBlood(_actor.Player);
+}
+DataBattle battleData = _actor.Battle.BattleData;
+int iVar3 = _myData.KillGold;
+int iVar14 = battleData.BreakGoldRate;
+int iVar6 = _actor.Battle.random.Range(0, 99);
+fVar20 = _actor.Player.MyRuneDic.GetValue(0xc, 0.0f);
+int iVar7 = _actor.Player.DoubleBreaken;
+float fVar21 = _actor.Player.NewMyRune.GetValue(0x14, 0.0f);
+eGameMode gameMode = _actor.Battle.GameMode;
+iVar3 = (iVar3 * iVar14 * 2) << (((float)iVar6 < fVar20 + (float)iVar7 + fVar21) ? 1 : 0);
+Player pBVar9 = _actor.Player;
+if (gameMode == eGameMode.Crowded)
+{
+	int half = iVar3;
+	if (iVar3 < 0)
+	{
+		half = iVar3 + 1;
+	}
+	half = half >> 1;
+	_actor.Player.ChangeMyGold(half, eGoldChange.Breakout);
+	int pid = _actor.Player.ID;
+	pBVar9 = _actor.Battle.GetPlayer((pid + 2) % 4);
+	iVar14 = half;
+}
+else
+{
+	iVar14 = iVar3;
+}
+pBVar9.ChangeMyGold(iVar14, eGoldChange.Breakout);
+MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+ev.eventType = 0x1b;
+ev.id = _actor.ActorID;
+ev.iArg1 = iVar3;
+ev.fArg2 = (float)_actor.Player.ID;
+ev.pos = new MsgDef.Vector3();
+ev.pos.vX = (float)(int)_actor.Player.MyGroup;
+_actor.Battle.SyncSystem.GetBattleEvents().events.Add(ev);
+//@@ 0xBF586C
+float fVar8 = Get((AttriType)0x1c);
+if (_actor.ActorType != (ActorType)0)
+{
+	return;
+}
+int id = (int)fVar8;
+AddRuneAttri(id);
+NewAddRuneAttri(id);
+// PORT-CHECK: the tail of the decompile is Hero-linghun code inlined from NewHeroAttriChange (same guard and body); calling it
+NewHeroAttriChange(id);
+//@@ 0xBF58F0
+Player player = _actor.Player;
+Dictionary<int, float> dict = player.MyRuneDic;
+DataUnit unit = UnitConfig.Instance.GetData(id);
+float fVar8 = GetRawData((AttriType)1);
+float fVar9 = dict.GetValue(0xf, 0.0f);
+fVar8 = fVar8 * fVar9 * 0.01f;
+Add((AttriType)2, fVar8);
+Add((AttriType)1, fVar8);
+fVar8 = dict.GetValue(0x10, 0.0f);
+Add((AttriType)3, fVar8);
+int iVar5 = 1;
+if (unit.WeaponType != 1)
+{
+	iVar5 = 2;
+}
+fVar8 = dict.GetValue(iVar5, 0.0f);
+fVar9 = GetRawData((AttriType)7);
+float fVar10 = GetRawData((AttriType)8);
+Add((AttriType)7, fVar8 * 0.01f * fVar9);
+Add((AttriType)8, fVar8 * 0.01f * fVar10);
+iVar5 = 3;
+if (unit.WeaponType != 1)
+{
+	iVar5 = 4;
+}
+fVar8 = dict.GetValue(iVar5, 0.0f);
+Add((AttriType)0x6d, fVar8);
+int iVar1 = unit.AtkType;
+fVar8 = 0.0f;
+if ((uint)(iVar1 - 1) < 4u)
+{
+	fVar8 = dict.GetValue(iVar1 + 7, 0.0f);
+}
+fVar9 = GetRawData((AttriType)7);
+fVar10 = GetRawData((AttriType)8);
+Add((AttriType)7, fVar8 * fVar9 * 0.01f);
+Add((AttriType)8, fVar8 * fVar10 * 0.01f);
+fVar8 = dict.GetValue(0x11, 0.0f);
+Add((AttriType)0x76, fVar8);
+fVar8 = dict.GetValue(0x16, 0.0f);
+Add((AttriType)0x43, fVar8 * 0.01f);
+fVar8 = dict.GetValue(0x17, 0.0f);
+Add((AttriType)0x42, fVar8 * 0.01f);
+fVar8 = dict.GetValue(0x18, 0.0f);
+Add((AttriType)0x41, fVar8 * 0.01f);
+fVar8 = dict.GetValue(0x19, 0.0f);
+Add((AttriType)0x44, fVar8 * 0.01f);
+fVar8 = dict.GetValue(0x12, 0.0f);
+fVar9 = _attriData[0x89];
+_attriData[0x89] = _attriData[0x89] + fVar8;
+fVar8 = _attriData[0x89];
+if (fVar8 != fVar9)
+{
+	_actor.OnActorAttriChgEventHandler((AttriType)0x89, fVar8);
+}
+//@@ 0xBF5C5C
+Player player = _actor.Player;
+Dictionary<int, float> dict = player.NewMyRune;
+DataUnit unit = UnitConfig.Instance.GetData(id);
+if (unit.IfHero == 1)
+{
+	float fVar7 = dict.GetValue(1, 0.0f);
+	Add((AttriType)0x40, fVar7);
+	fVar7 = dict.GetValue(2, 0.0f);
+	float fVar8 = GetRawData((AttriType)7);
+	Add((AttriType)7, fVar7 * 0.01f * fVar8);
+	fVar8 = GetRawData((AttriType)8);
+	Add((AttriType)8, fVar7 * 0.01f * fVar8);
+	fVar7 = dict.GetValue(3, 0.0f);
+	Add((AttriType)0x8b, fVar7);
+	fVar7 = dict.GetValue(4, 0.0f);
+	Add((AttriType)0x6d, fVar7);
+	fVar7 = dict.GetValue(5, 0.0f);
+	Add((AttriType)0x77, fVar7);
+}
+else
+{
+	// PORT-CHECK: closure class _003C_003Ec__DisplayClass39_0 (fields _003C_003E4__this, hp, recoverHp; method _003CNewAddRuneAttri_003Eb__0) is declared by batch b10 (RVAs 0xBFA4AC/0xBFA4F4); names assumed
+	_003C_003Ec__DisplayClass39_0 closure = new _003C_003Ec__DisplayClass39_0();
+	closure.__4__this = this;
+	int key = 7;
+	if (unit.WeaponType != 1)
+	{
+		key = 8;
+	}
+	float fVar9 = 0.0f;
+	float fVar7 = dict.GetValue(key, 0.0f);
+	float fVar8 = GetRawData((AttriType)7);
+	Add((AttriType)7, fVar7 * 0.01f * fVar8);
+	fVar8 = GetRawData((AttriType)8);
+	Add((AttriType)8, fVar7 * 0.01f * fVar8);
+	int iVar1 = unit.AtkType;
+	if ((uint)(iVar1 - 1) < 4u)
+	{
+		fVar9 = dict.GetValue(iVar1 + 8, 0.0f);
+	}
+	fVar7 = GetRawData((AttriType)7);
+	Add((AttriType)7, fVar9 * fVar7 * 0.01f);
+	fVar7 = GetRawData((AttriType)8);
+	Add((AttriType)8, fVar9 * fVar7 * 0.01f);
+	fVar7 = dict.GetValue(0xd, 0.0f);
+	fVar8 = GetRawData((AttriType)2);
+	fVar7 = fVar7 * fVar8 * 0.01f;
+	closure.hp = fVar7;
+	Add((AttriType)2, fVar7);
+	Add((AttriType)1, closure.hp);
+	fVar7 = dict.GetValue(0xe, 0.0f);
+	closure.recoverHp = fVar7;
+	Add((AttriType)3, fVar7);
+	OnTime task = new OnTime(closure._003CNewAddRuneAttri_003Eb__0);
+	_actor.AddTimer(45.0f, 1, task);
+}
+float fVar70 = dict.GetValue(0x21, 0.0f);
+float fVar80 = _attriData[0x40];
+_attriData[0x40] = _attriData[0x40] + fVar70;
+fVar70 = _attriData[0x40];
+if (fVar70 != fVar80)
+{
+	_actor.OnActorAttriChgEventHandler((AttriType)0x40, fVar70);
+}
+//@@ 0xBF6014
+if ((uint)(id - 0x1401) > 1u)
+{
+	return;
+}
+Linghun linghun = _actor.Player.LinghunData;
+int iVar7 = linghun.count2;
+int iVar4 = linghun.add1;
+int iVar5 = linghun.count1;
+float fVar8 = (float)(iVar4 * (iVar5 / 10) + linghun.add2 * (iVar7 / 10));
+Add((AttriType)7, fVar8);
+float fVar9 = _attriData[8];
+_attriData[8] = _attriData[8] + fVar8;
+fVar8 = _attriData[8];
+if (fVar8 != fVar9)
+{
+	_actor.OnActorAttriChgEventHandler((AttriType)8, fVar8);
+}

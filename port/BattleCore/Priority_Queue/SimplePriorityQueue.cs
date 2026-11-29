@@ -75,7 +75,15 @@ public sealed class SimplePriorityQueue<T> : IPriorityQueue<T>, IEnumerable<T>, 
 
 	public void Enqueue(T item, float priority)
 	{
-		throw null;
+		lock (_queue)
+		{
+			SimpleNode node = new SimpleNode(item);
+			if (_queue.Count == _queue.MaxSize)
+			{
+				_queue.Resize((_queue.MaxSize << 1) | 1);
+			}
+			_queue.Enqueue(node, priority);
+		}
 	}
 
 	public void Remove(T item)

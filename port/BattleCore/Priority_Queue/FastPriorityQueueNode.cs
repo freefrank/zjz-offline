@@ -8,12 +8,12 @@ public class FastPriorityQueueNode
 		// RVA 0xC225C8
 		get
 		{
-			throw null;
+			return _Priority_k__BackingField;
 		}
 		// RVA 0xC225D0
 		protected internal set
 		{
-			throw null;
+			_Priority_k__BackingField = value;
 		}
 	}
 
@@ -22,18 +22,26 @@ public class FastPriorityQueueNode
 		// RVA 0xC225D8
 		get
 		{
-			throw null;
+			return _QueueIndex_k__BackingField;
 		}
 		// RVA 0xC225E0
 		internal set
 		{
-			throw null;
+			_QueueIndex_k__BackingField = value;
 		}
 	}
 
 	// RVA 0xC225E8
 	public FastPriorityQueueNode()
 	{
-		throw null;
+
 	}
+
+	// @@new FastPriorityQueueNode: private float _Priority_k__BackingField;
+	private float _Priority_k__BackingField;
+	// @@end
+
+	// @@new FastPriorityQueueNode: private int _QueueIndex_k__BackingField;
+	private int _QueueIndex_k__BackingField;
+	// @@end
 }

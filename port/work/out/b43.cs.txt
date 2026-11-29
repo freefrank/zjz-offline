@@ -1,0 +1,519 @@
+//@@ 0xD37A3C
+// PORT-CHECK: body is BuffBase.OnInit (RVA 0xD37A40, see b30) inlined into the override; BuffAureole adds nothing of its own
+_id = config.ID;
+_maxCount = config.MaxCount;
+_owner = owner;
+_caster = caster;
+_config = config;
+_effectTime = 0f;
+_isApply = false;
+_hasStun = false;
+if (durationTime == 0f)
+{
+	durationTime = config.BuffDuration;
+}
+_changedDuration = durationTime;
+_ownerAttriComponent = _owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float idAttri = _ownerAttriComponent.Get(AttriType.id);
+if (idAttri == 1000f || (idAttri == 1006f && 1U < (uint)(_id - 0xaae61)))
+{
+	float runeValue = _owner.Player.NewMyRune.GetValue(0x18, 0f);
+	_changedDuration = _changedDuration * (runeValue / 100f + 1f);
+}
+if (_config.BuffEffectTime == 0f)
+{
+	OnApply();
+}
+if (_config.UseEffect[0] == 0)
+{
+	if (!_config.ChangeRGB)
+	{
+		return;
+	}
+}
+// raises Actor.ActorBuffChgEvent(actorID, id, 1f) (inlined OnActorBuffChgEventHandler)
+_owner.OnActorBuffChgEventHandler(_owner.ActorID, _id, 1f);
+//@@ 0xD37CE8
+if (CheckActive())
+{
+	return;
+}
+OnBuffVanish();
+//@@ 0xD37D24
+bool active = false;
+if (_caster != null)
+{
+	if (_caster.Dead)
+	{
+		active = false;
+	}
+	else
+	{
+		AttriComponent casterAttri = _caster.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		float mode = casterAttri.Get((AttriType)0x3f);
+		float dist;
+		if (mode == 4f)
+		{
+			SkillComponent casterSkill = _caster.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+			Vector3 realPos = casterSkill.RealPos;
+			Vector3 diff = _owner.Transform.Position - realPos;
+			// PORT-CHECK: rt_da8b08(&diff) read as Vector3.Length() (sqrt) and rt_da6824(&diff) below as Vector3.LengthSquared() (compared against the squared range _range)
+			float len = diff.Length();
+			float radius = _owner.Transform.Radius;
+			dist = (len - radius) * (len - radius);
+		}
+		else
+		{
+			Vector3 ownerPos = _owner.Transform.Position;
+			Vector3 casterPos = _caster.Transform.Position;
+			Vector3 diff2 = ownerPos - casterPos;
+			dist = diff2.LengthSquared();
+		}
+		active = dist <= _range;
+	}
+}
+return active;
+//@@ 0xD37FFC
+base.OnBuffVanish();
+RemoveAttri();
+//@@ 0xACABBC
+return M11 == other.M11 && M12 == other.M12 && M13 == other.M13 && M14 == other.M14
+	&& M21 == other.M21 && M22 == other.M22 && M23 == other.M23 && M24 == other.M24
+	&& M31 == other.M31 && M32 == other.M32 && M33 == other.M33 && M34 == other.M34
+	&& M41 == other.M41 && M42 == other.M42 && M43 == other.M43 && M44 == other.M44;
+//@@ 0xACAC04
+if (obj is Matrix)
+{
+	return Equals((Matrix)obj);
+}
+return false;
+//@@ 0xACAC14
+// PORT-CHECK: String.Format of boxed floats written with Compat.F2S (float.ToString of the original runtime)
+return "{" + string.Format("M11:{0} M12:{1} M13:{2} M14:{3}", Compat.F2S(M11), Compat.F2S(M12), Compat.F2S(M13), Compat.F2S(M14))
+	+ "} {" + string.Format("M21:{0} M22:{1} M23:{2} M24:{3}", Compat.F2S(M21), Compat.F2S(M22), Compat.F2S(M23), Compat.F2S(M24))
+	+ "} {" + string.Format("M31:{0} M32:{1} M33:{2} M34:{3}", Compat.F2S(M31), Compat.F2S(M32), Compat.F2S(M33), Compat.F2S(M34))
+	+ "} {" + string.Format("M41:{0} M42:{1} M43:{2} M44:{3}", Compat.F2S(M41), Compat.F2S(M42), Compat.F2S(M43), Compat.F2S(M44))
+	+ "}";
+//@@ 0x10FD084
+return identity;
+//@@ 0x110335C
+// FP-ORDER: major = ((m7 * m1) + (((m9 * m2) + ((m8 * m13) + ((m3 * m21) - (m4 * m5)))) - (m6 * m10)))
+float a21 = matrix.M21;
+float a22 = matrix.M22;
+float a11 = matrix.M11;
+float a12 = matrix.M12;
+float a23 = matrix.M23;
+float a24 = matrix.M24;
+float a13 = matrix.M13;
+float a14 = matrix.M14;
+float a41 = matrix.M41;
+float a42 = matrix.M42;
+float a31 = matrix.M31;
+float a32 = matrix.M32;
+float a43 = matrix.M43;
+float a44 = matrix.M44;
+float a33 = matrix.M33;
+float a34 = matrix.M34;
+float f3 = a11 * a22 - a12 * a21;
+float f4 = a11 * a23 - a21 * a13;
+float f6 = a12 * a24 - a22 * a14;
+float f7 = a13 * a24 - a23 * a14;
+float f1 = a31 * a42 - a32 * a41;
+float f2 = a31 * a44 - a41 * a34;
+float f5 = a32 * a44 - a42 * a34;
+float f21 = a33 * a44 - a43 * a34;
+float f8 = a11 * a24 - a21 * a14;
+float f13 = a32 * a43 - a42 * a33;
+float f9 = a12 * a23 - a22 * a13;
+float f10 = a31 * a43 - a41 * a33;
+major = (f7 * f1) + (((f9 * f2) + ((f8 * f13) + ((f3 * f21) - (f4 * f5)))) - (f6 * f10));
+minor1 = f3;
+minor2 = f4;
+minor3 = f8;
+minor4 = f9;
+minor5 = f6;
+minor6 = f7;
+minor7 = f1;
+minor8 = f10;
+minor9 = f2;
+minor10 = f13;
+minor11 = f5;
+minor12 = f21;
+//@@ NEW BattleManager/Matrix.cs | Matrix
+// .cctor (RVA 0x11034F8)
+static Matrix()
+{
+	identity.M11 = 1f;
+	identity.M14 = 0f;
+	identity.M21 = 0f;
+	identity.M12 = 0f;
+	identity.M13 = 0f;
+	identity.M22 = 1f;
+	identity.M23 = 0f;
+	identity.M24 = 0f;
+	identity.M31 = 0f;
+	identity.M32 = 0f;
+	identity.M33 = 1f;
+	identity.M34 = 0f;
+	identity.M41 = 0f;
+	identity.M42 = 0f;
+	identity.M43 = 0f;
+	identity.M44 = 1f;
+}
+//@@ 0x1128A24
+_castCount++;
+SkeletonSummon(_owner, _skillTargetList, _data);
+//@@ 0x1128A3C
+DYLog.Log("施放大死灵法师召唤技能 " + skillData.Name);
+Vector3 pos = owner.Transform.Position;
+int rx = owner.Battle.random.Range(-1, 1);
+int rz = owner.Battle.random.Range(-1, 1);
+pos = pos + new Vector3((float)rx, 0f, (float)rz);
+owner.Battle.AddActor((ActorType)0, pos, owner.Player, skillData.SummonID[0], owner.MyBattleLine, (CreateActorType)0);
+pos = pos + new Vector3(0f, 0f, 1f);
+owner.Battle.AddActor((ActorType)0, pos, owner.Player, skillData.SummonID[0], owner.MyBattleLine, (CreateActorType)0);
+List<Actor> allies = owner.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent).Allies;
+// PORT-CHECK: loop condition was dropped by the decompiler; read as i < allies.Count (Count is fetched at the loop head)
+for (int i = 0; i < allies.Count; i++)
+{
+	Actor ally = allies[i];
+	if (0f < _triggerCondition.CheckRange && CheckInRange(ally))
+	{
+		AttriComponent allyAttri = ally.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		float unitId = allyAttri.Get(AttriType.id);
+		if ((int)unitId == 0x5ad)
+		{
+			float times = allyAttri.Get((AttriType)0x39);
+			if (0 < (int)times)
+			{
+				allyAttri.Set((AttriType)0x39, (float)((int)times + -1));
+				Vector3 allyPos = ally.Transform.Position;
+				int ox = owner.Battle.random.Range(-2, 2);
+				int oz = owner.Battle.random.Range(-2, 2);
+				allyPos = allyPos + new Vector3((float)ox, 0f, (float)oz);
+				owner.Battle.AddActor((ActorType)0, allyPos, owner.Player, skillData.SummonID[0], owner.MyBattleLine, (CreateActorType)0);
+			}
+		}
+	}
+}
+//@@ 0xD3C77C
+_castCount++;
+Charge(_owner, _skillTargetList, _data, args);
+//@@ 0xD3C79C
+SkillBase coolSkill = null;
+_003C_003Ec__DisplayClass1_0 closure = new _003C_003Ec__DisplayClass1_0();
+closure.__4__this = this;
+closure.args = args;
+closure.skillData = skillData;
+closure.owner = owner;
+DYLog.Log("冲锋!!!!");
+DataBuff buffData = BuffConfig.Instance.GetData(closure.skillData.BuffId[0]);
+closure.timeSinceStart = 0f;
+float myRune = closure.owner.Player.MyRuneDic.GetValue(0x1c, 0f);
+float newRune = closure.owner.Player.NewMyRune.GetValue(0x17, 0f);
+closure.newDuration = 0f;
+float duration = newRune + (myRune / 100f + 1f) * buffData.BuffDuration;
+closure.newDuration = duration;
+closure.owner.AddTimer(0.1f, (int)duration * 10 + -1, new OnTime(closure._003CCharge_003Eb__0));
+coolSkill = null;
+// PORT-CHECK: dictionary read at object offset 0x40 of SkillComponent; assumed UnitAllSkills (the only Dictionary<int, SkillBase>)
+SkillComponent generalSkills = closure.owner.Player.GeneralSkillActor.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+if (generalSkills.UnitAllSkills.TryGetValue(0xaae61, out coolSkill))
+{
+	coolSkill.IsCoolDown = true;
+	coolSkill.CurCDTime = _triggerCondition.CD;
+}
+//@@ NEW BattleManager/ChargeSkill.cs | ChargeSkill
+// compiler-generated closure of Charge (RVAs 0xD3CB44 ctor, 0xD3CB54 b__0)
+// PORT-CHECK: skeleton has no closure class; if another batch's NEW already declares _003C_003Ec__DisplayClass1_0 in ChargeSkill, keep only one
+private sealed class _003C_003Ec__DisplayClass1_0
+{
+	public DataSkill skillData;
+
+	public ChargeSkill __4__this;
+
+	public object[] args;
+
+	public Actor owner;
+
+	public float newDuration;
+
+	public float timeSinceStart;
+
+	public _003C_003Ec__DisplayClass1_0()
+	{
+	}
+
+	public void _003CCharge_003Eb__0()
+	{
+		__4__this.GetTarget(args);
+		// PORT-CHECK: loop condition was dropped by the decompiler; read as index < _skillTargetList.Count (Count is fetched at the loop head)
+		for (int index = 0; index < __4__this._skillTargetList.Count; index++)
+		{
+			BuffComponent buffComp = __4__this._skillTargetList[index].GetComponent<BuffComponent>(ComponentType.BuffComponent);
+			int count = buffComp.BuffCount.GetValue(skillData.BuffId[0], -1);
+			if (count < 1)
+			{
+				BuffComponent targetBuff = __4__this._skillTargetList[index].GetComponent<BuffComponent>(ComponentType.BuffComponent);
+				targetBuff.AddBuff(owner, skillData.BuffId[0], (newDuration - timeSinceStart) + 0.1f);
+			}
+		}
+		timeSinceStart = timeSinceStart + 0.1f;
+	}
+}
+//@@ 0x1133140
+_castCount++;
+StationTroops(_owner, _data, args);
+//@@ 0x1133160
+SkillBase coolSkill = null;
+_003C_003Ec__DisplayClass1_0 closure = new _003C_003Ec__DisplayClass1_0();
+closure.__4__this = this;
+closure.args = args;
+closure.skillData = skillData;
+closure.owner = owner;
+DYLog.Log("屯兵!!!!");
+DataBuff buffData = BuffConfig.Instance.GetData(closure.skillData.BuffId[0]);
+closure.timeSinceStart = 0f;
+float myRune = closure.owner.Player.MyRuneDic.GetValue(0x20, 0f);
+float newRune = closure.owner.Player.NewMyRune.GetValue(0x17, 0f);
+closure.newDuration = 0f;
+float duration = newRune + (myRune / 100f + 1f) * buffData.BuffDuration;
+closure.newDuration = duration;
+closure.owner.AddTimer(0.1f, (int)duration * 10 + -1, new OnTime(closure._003CStationTroops_003Eb__0));
+coolSkill = null;
+// PORT-CHECK: dictionary read at object offset 0x40 of SkillComponent; assumed UnitAllSkills (the only Dictionary<int, SkillBase>)
+SkillComponent generalSkills = closure.owner.Player.GeneralSkillActor.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+if (generalSkills.UnitAllSkills.TryGetValue(0xaae62, out coolSkill))
+{
+	coolSkill.IsCoolDown = true;
+	coolSkill.CurCDTime = _triggerCondition.CD;
+}
+//@@ NEW BattleManager/StationTroopsSkill.cs | StationTroopsSkill
+// compiler-generated closure of StationTroops (RVAs 0x11334FC ctor, 0x1133504 b__0)
+// PORT-CHECK: skeleton has no closure class; if another batch's NEW already declares _003C_003Ec__DisplayClass1_0 in StationTroopsSkill, keep only one
+private sealed class _003C_003Ec__DisplayClass1_0
+{
+	public DataSkill skillData;
+
+	public StationTroopsSkill __4__this;
+
+	public object[] args;
+
+	public Actor owner;
+
+	public float newDuration;
+
+	public float timeSinceStart;
+
+	public _003C_003Ec__DisplayClass1_0()
+	{
+	}
+
+	public void _003CStationTroops_003Eb__0()
+	{
+		__4__this.GetTarget(args);
+		// PORT-CHECK: loop condition was dropped by the decompiler; read as index < _skillTargetList.Count (Count is fetched at the loop head)
+		for (int index = 0; index < __4__this._skillTargetList.Count; index++)
+		{
+			BuffComponent buffComp = __4__this._skillTargetList[index].GetComponent<BuffComponent>(ComponentType.BuffComponent);
+			int count = buffComp.BuffCount.GetValue(skillData.BuffId[0], -1);
+			if (count < 1)
+			{
+				BuffComponent targetBuff = __4__this._skillTargetList[index].GetComponent<BuffComponent>(ComponentType.BuffComponent);
+				targetBuff.AddBuff(owner, skillData.BuffId[0], (newDuration - timeSinceStart) + 0.1f);
+				AIComponent ai = __4__this._skillTargetList[index].GetComponent<AIComponent>(ComponentType.AIComponent);
+				ai.FSM.SetActiveState(typeof(IdleState));
+			}
+		}
+		timeSinceStart = timeSinceStart + 0.1f;
+	}
+}
+//@@ 0x1131CE0
+_castCount++;
+SoulLink(_owner, _skillTargetList);
+//@@ 0x1131CF4
+DYLog.Log("灵魂连接");
+for (int index = 0; index < targets.Count; index++)
+{
+	// PORT-CHECK: inner loop condition was dropped by the decompiler; read as j < _data.BuffId.Length
+	for (int j = 0; j < _data.BuffId.Length; j++)
+	{
+		targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, _data.BuffId[j], 0f);
+	}
+}
+if (!targets[0].Dead)
+{
+	if (targets.Count > 1)
+	{
+		Actor first = targets[0];
+		targets.RemoveAt(0);
+		Actor second = targets[0];
+		targets.RemoveAt(0);
+		Projectile bullet = first.Battle.AddBullet(first.Transform.Position, first.Player, _data.BulletID, first.MyBattleLine, targets);
+		first.OnActorCreateBulletEvent(bullet.ActorID, bullet.Config.id, (float)first.ActorID, (float)second.ActorID);
+		bullet.InitProjectile(first, second, (eDamageType)_data.BulletType);
+	}
+}
+//@@ 0xD310F0
+_castCount++;
+Beheading(_skillTargetList, _data);
+//@@ 0xD31108
+DYLog.Log("大将军斩杀");
+Actor target = _owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).Target;
+if (target != null)
+{
+	AttriComponent targetAttri = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	targetAttri.Set(AttriType.curHp, 0f);
+	targetAttri.Set((AttriType)0x65, 0f);
+	DataUnit targetData = target.GetComponent<DataComponent>(ComponentType.DataComponent).GetData();
+	int gold = targetData.KillGold;
+	Player rewardPlayer;
+	bool is2v2Mid;
+	if (_owner.Battle.GameMode == (eGameMode)2)
+	{
+		float bonus = targetAttri.Get((AttriType)0x51);
+		gold = gold + (int)bonus;
+		if (gold < 0)
+		{
+			gold = gold + 1;
+		}
+		gold = gold >> 1;
+		_owner.Player.KillReward(gold, _owner, target, false, false);
+		int reinforcementID = Battle.getReinforcementPlayerID(_owner.Player.ID);
+		rewardPlayer = _owner.Battle.GetPlayer(reinforcementID);
+		is2v2Mid = true;
+	}
+	else
+	{
+		rewardPlayer = _owner.Player;
+		float bonus2 = targetAttri.Get((AttriType)0x51);
+		gold = gold + (int)bonus2;
+		is2v2Mid = false;
+	}
+	rewardPlayer.KillReward(gold, _owner, target, false, is2v2Mid);
+	_owner.OnActorKill(target);
+	target.OnActorDeadEvent(_owner, true);
+	targetAttri.ShareHp(0f, _owner);
+}
+for (int index = 0; index < targets.Count; index++)
+{
+	// PORT-CHECK: inner loop condition was dropped by the decompiler; read as j < skillData.BuffId.Length
+	for (int j = 0; j < skillData.BuffId.Length; j++)
+	{
+		targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(_owner, skillData.BuffId[j], 0f);
+	}
+}
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Add((AttriType)0x57, 1f);
+float rage = _owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)0x57);
+DYLog.Log("怒气：" + Compat.F2S(rage));
+//@@ 0x10EE224
+return _A1_baseAtkValue_k__BackingField;
+//@@ 0x10EE22C
+_A1_baseAtkValue_k__BackingField = value;
+//@@ 0x10EE234
+return _A2_baseAtkType_k__BackingField;
+//@@ 0x10EE23C
+_A2_baseAtkType_k__BackingField = value;
+//@@ 0x10EE244
+return _A3_addtionAtkValue_k__BackingField;
+//@@ 0x10EE24C
+_A3_addtionAtkValue_k__BackingField = value;
+//@@ 0x10EE254
+return _A4_addtionAtkType_k__BackingField;
+//@@ 0x10EE25C
+_A4_addtionAtkType_k__BackingField = value;
+//@@ 0x10EE264
+return _Atker_k__BackingField;
+//@@ 0x10EE26C
+_Atker_k__BackingField = value;
+//@@ 0x10EE274
+return _CritRate_k__BackingField;
+//@@ 0x10EE27C
+_CritRate_k__BackingField = value;
+//@@ 0x10EE284
+return _CritValue_k__BackingField;
+//@@ 0x10EE28C
+_CritValue_k__BackingField = value;
+//@@ 0x10EE294
+return _HitRate_k__BackingField;
+//@@ 0x10EE29C
+_HitRate_k__BackingField = value;
+//@@ 0x10EE2A4
+return _NormalReduce_k__BackingField;
+//@@ 0x10EE2AC
+_NormalReduce_k__BackingField = value;
+//@@ 0x10EE2B4
+return _EffectID_k__BackingField;
+//@@ 0x10EE2BC
+_EffectID_k__BackingField = value;
+//@@ 0x10EE2C4
+return _Damagetype_k__BackingField;
+//@@ 0x10EE2CC
+_Damagetype_k__BackingField = value;
+//@@ 0x10EE2D4
+return _ShiledReduce_k__BackingField;
+//@@ 0x10EE2DC
+_ShiledReduce_k__BackingField = value;
+//@@ 0x10EE2E4
+return _ShiledReduceAddtion_k__BackingField;
+//@@ 0x10EE2EC
+_ShiledReduceAddtion_k__BackingField = value;
+//@@ 0x10EE2F4
+AttriComponent attri = atker.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float minAtk = attri.Get((AttriType)7);
+float maxAtk = attri.Get((AttriType)8);
+float rawMin = attri.GetRawData((AttriType)7);
+float rawMax = attri.GetRawData((AttriType)8);
+float rawAvg = (rawMin + rawMax) * 0.5f;
+float rolled = atker.Battle.random.Range(minAtk, maxAtk);
+float pct = attri.Get((AttriType)0x6b);
+_A1_baseAtkValue_k__BackingField = rolled + rawAvg * pct * 0.01f;
+float baseType = attri.Get((AttriType)0x3e);
+_A3_addtionAtkValue_k__BackingField = A3_addtionAtkValue;
+_A2_baseAtkType_k__BackingField = (eAttackType)(int)baseType;
+_A4_addtionAtkType_k__BackingField = (eAttackType)A4_addtionAtkType;
+_CritRate_k__BackingField = attri.Get((AttriType)0xe);
+_HitRate_k__BackingField = attri.Get((AttriType)0x1d);
+_NormalReduce_k__BackingField = nomalReduce;
+_Atker_k__BackingField = atker;
+_EffectID_k__BackingField = 0;
+_CritValue_k__BackingField = attri.Get((AttriType)0xf);
+_Damagetype_k__BackingField = damagetype;
+//@@ 0x10EE5B4
+AttriComponent attri = atker.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float addAtk = attri.Get((AttriType)0x10);
+float addType = attri.Get((AttriType)0xb);
+float rawMin = attri.GetRawData((AttriType)7);
+float rawMax = attri.GetRawData((AttriType)8);
+float rawSum = rawMin + rawMax;
+float minAtk = attri.Get((AttriType)7);
+float maxAtk = attri.Get((AttriType)8);
+float rolled = atker.Battle.random.Range(minAtk, maxAtk);
+float pct = attri.Get((AttriType)0x6b);
+_A1_baseAtkValue_k__BackingField = rolled + rawSum * 0.5f * pct * 0.01f;
+float baseType = attri.Get((AttriType)0x3e);
+_A3_addtionAtkValue_k__BackingField = addAtk;
+_A2_baseAtkType_k__BackingField = (eAttackType)(int)baseType;
+_A4_addtionAtkType_k__BackingField = (eAttackType)(int)addType;
+_CritRate_k__BackingField = attri.Get((AttriType)0xe);
+_HitRate_k__BackingField = attri.Get((AttriType)0x1d);
+_NormalReduce_k__BackingField = nomalReduce;
+_Atker_k__BackingField = atker;
+_EffectID_k__BackingField = 0;
+_CritValue_k__BackingField = attri.Get((AttriType)0xf);
+_Damagetype_k__BackingField = damagetype;
+//@@ NEW BattleManager/DamageSource.cs | DamageSource
+// backing fields of the auto-properties (the skeleton declares only the properties)
+private float _A1_baseAtkValue_k__BackingField;
+private eAttackType _A2_baseAtkType_k__BackingField;
+private float _A3_addtionAtkValue_k__BackingField;
+private eAttackType _A4_addtionAtkType_k__BackingField;
+private Actor _Atker_k__BackingField;
+private float _CritRate_k__BackingField;
+private float _CritValue_k__BackingField;
+private float _HitRate_k__BackingField;
+private float _NormalReduce_k__BackingField;
+private int _EffectID_k__BackingField;
+private eDamageType _Damagetype_k__BackingField;
+private float _ShiledReduce_k__BackingField;
+private float _ShiledReduceAddtion_k__BackingField;

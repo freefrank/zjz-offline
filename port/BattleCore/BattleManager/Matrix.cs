@@ -85,7 +85,7 @@ public struct Matrix : IEquatable<Matrix>
 		// RVA 0x10FD084
 		get
 		{
-			throw null;
+			return identity;
 		}
 	}
 
@@ -442,13 +442,20 @@ public struct Matrix : IEquatable<Matrix>
 	// RVA 0xACABBC
 	public bool Equals(Matrix other)
 	{
-		throw null;
+		return M11 == other.M11 && M12 == other.M12 && M13 == other.M13 && M14 == other.M14
+			&& M21 == other.M21 && M22 == other.M22 && M23 == other.M23 && M24 == other.M24
+			&& M31 == other.M31 && M32 == other.M32 && M33 == other.M33 && M34 == other.M34
+			&& M41 == other.M41 && M42 == other.M42 && M43 == other.M43 && M44 == other.M44;
 	}
 
 	// RVA 0xACAC04
 	public override bool Equals(object obj)
 	{
-		throw null;
+		if (obj is Matrix)
+		{
+			return Equals((Matrix)obj);
+		}
+		return false;
 	}
 
 	// RVA 0xACAC0C
@@ -586,7 +593,12 @@ public struct Matrix : IEquatable<Matrix>
 	// RVA 0xACAC14
 	public override string ToString()
 	{
-		throw null;
+		// PORT-CHECK: String.Format of boxed floats written with Compat.F2S (float.ToString of the original runtime)
+		return "{" + string.Format("M11:{0} M12:{1} M13:{2} M14:{3}", Compat.F2S(M11), Compat.F2S(M12), Compat.F2S(M13), Compat.F2S(M14))
+			+ "} {" + string.Format("M21:{0} M22:{1} M23:{2} M24:{3}", Compat.F2S(M21), Compat.F2S(M22), Compat.F2S(M23), Compat.F2S(M24))
+			+ "} {" + string.Format("M31:{0} M32:{1} M33:{2} M34:{3}", Compat.F2S(M31), Compat.F2S(M32), Compat.F2S(M33), Compat.F2S(M34))
+			+ "} {" + string.Format("M41:{0} M42:{1} M43:{2} M44:{3}", Compat.F2S(M41), Compat.F2S(M42), Compat.F2S(M43), Compat.F2S(M44))
+			+ "}";
 	}
 
 	// RVA 0x110322C
@@ -604,6 +616,70 @@ public struct Matrix : IEquatable<Matrix>
 	// RVA 0x110335C
 	private static void findDeterminants(ref Matrix matrix, out float major, out float minor1, out float minor2, out float minor3, out float minor4, out float minor5, out float minor6, out float minor7, out float minor8, out float minor9, out float minor10, out float minor11, out float minor12)
 	{
-		throw null;
+		// FP-ORDER: major = ((m7 * m1) + (((m9 * m2) + ((m8 * m13) + ((m3 * m21) - (m4 * m5)))) - (m6 * m10)))
+		float a21 = matrix.M21;
+		float a22 = matrix.M22;
+		float a11 = matrix.M11;
+		float a12 = matrix.M12;
+		float a23 = matrix.M23;
+		float a24 = matrix.M24;
+		float a13 = matrix.M13;
+		float a14 = matrix.M14;
+		float a41 = matrix.M41;
+		float a42 = matrix.M42;
+		float a31 = matrix.M31;
+		float a32 = matrix.M32;
+		float a43 = matrix.M43;
+		float a44 = matrix.M44;
+		float a33 = matrix.M33;
+		float a34 = matrix.M34;
+		float f3 = a11 * a22 - a12 * a21;
+		float f4 = a11 * a23 - a21 * a13;
+		float f6 = a12 * a24 - a22 * a14;
+		float f7 = a13 * a24 - a23 * a14;
+		float f1 = a31 * a42 - a32 * a41;
+		float f2 = a31 * a44 - a41 * a34;
+		float f5 = a32 * a44 - a42 * a34;
+		float f21 = a33 * a44 - a43 * a34;
+		float f8 = a11 * a24 - a21 * a14;
+		float f13 = a32 * a43 - a42 * a33;
+		float f9 = a12 * a23 - a22 * a13;
+		float f10 = a31 * a43 - a41 * a33;
+		major = (f7 * f1) + (((f9 * f2) + ((f8 * f13) + ((f3 * f21) - (f4 * f5)))) - (f6 * f10));
+		minor1 = f3;
+		minor2 = f4;
+		minor3 = f8;
+		minor4 = f9;
+		minor5 = f6;
+		minor6 = f7;
+		minor7 = f1;
+		minor8 = f10;
+		minor9 = f2;
+		minor10 = f13;
+		minor11 = f5;
+		minor12 = f21;
 	}
+
+	// @@new Matrix: // .cctor (RVA 0x11034F8)
+	// .cctor (RVA 0x11034F8)
+	static Matrix()
+	{
+		identity.M11 = 1f;
+		identity.M14 = 0f;
+		identity.M21 = 0f;
+		identity.M12 = 0f;
+		identity.M13 = 0f;
+		identity.M22 = 1f;
+		identity.M23 = 0f;
+		identity.M24 = 0f;
+		identity.M31 = 0f;
+		identity.M32 = 0f;
+		identity.M33 = 1f;
+		identity.M34 = 0f;
+		identity.M41 = 0f;
+		identity.M42 = 0f;
+		identity.M43 = 0f;
+		identity.M44 = 1f;
+	}
+	// @@end
 }

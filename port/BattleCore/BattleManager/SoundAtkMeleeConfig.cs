@@ -9,13 +9,13 @@ public class SoundAtkMeleeConfig : DataBaseConfig<SoundAtkMeleeConfig>
 	// RVA 0x11321BC
 	protected override void Init()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataSoundAtkMelee>>(Config.PATH.SOUNDATKMELEE_CONFIG);
 	}
 
 	// RVA 0x1132240
 	public DataSoundAtkMelee GetData(int id)
 	{
-		throw null;
+		return _data[id];
 	}
 
 	// RVA 0x1132340

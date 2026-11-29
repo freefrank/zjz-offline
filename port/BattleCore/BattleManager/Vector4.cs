@@ -213,13 +213,17 @@ public struct Vector4 : IEquatable<Vector4>
 	// RVA 0xAB79F8
 	public override bool Equals(object obj)
 	{
-		throw null;
+		if (obj is Vector4 v)
+		{
+			return X == v.X && W == v.W && Y == v.Y && Z == v.Z;
+		}
+		return false;
 	}
 
 	// RVA 0xAB7A00
 	public bool Equals(Vector4 other)
 	{
-		throw null;
+		return W == other.W && X == other.X && Y == other.Y && Z == other.Z;
 	}
 
 	// RVA 0xAB7A3C
@@ -405,7 +409,17 @@ public struct Vector4 : IEquatable<Vector4>
 	// RVA 0xAB7A70
 	public override string ToString()
 	{
-		throw null;
+		var sb = new System.Text.StringBuilder(32);
+		sb.Append("{X:");
+		sb.Append(Compat.F2S(X));
+		sb.Append(" Y:");
+		sb.Append(Compat.F2S(Y));
+		sb.Append(" Z:");
+		sb.Append(Compat.F2S(Z));
+		sb.Append(" W:");
+		sb.Append(Compat.F2S(W));
+		sb.Append("}");
+		return sb.ToString();
 	}
 
 	// RVA 0xDAF2FC
@@ -467,4 +481,17 @@ public struct Vector4 : IEquatable<Vector4>
 	{
 		throw null;
 	}
+
+	// @@new Vector4: // RVA 0xDAF474 (.cctor)
+	// RVA 0xDAF474 (.cctor)
+	static Vector4()
+	{
+		zeroVector = new Vector4 { X = 0f, Y = 0f, Z = 0f, W = 0f };
+		unitVector = new Vector4 { X = 1f, Y = 1f, Z = 1f, W = 1f };
+		unitXVector = new Vector4 { X = 1f, Y = 0f, Z = 0f, W = 0f };
+		unitYVector = new Vector4 { X = 0f, Y = 1f, Z = 0f, W = 0f };
+		unitZVector = new Vector4 { X = 0f, Y = 0f, Z = 1f, W = 0f };
+		unitWVector = new Vector4 { X = 0f, Y = 0f, Z = 0f, W = 1f };
+	}
+	// @@end
 }

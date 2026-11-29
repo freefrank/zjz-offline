@@ -30,7 +30,18 @@ public class Timer
 	// RVA 0xDA6AFC
 	public Timer(float interval, int totalCount, float timeSinceStart, OnTime task, Actor actor = default)
 	{
-		throw null;
+		_interval = interval;
+		_totalCount = totalCount;
+		_task = task;
+		_count = 0;
+		_nextTime = interval + timeSinceStart;
+		_deposed = false;
+		if (actor != null)
+		{
+			// PORT-CHECK: delegate construction args dropped by the decompile; read as new ActorDeadEventHandler(this.actorDead)
+			actor.ActorDeadEvent += new ActorDeadEventHandler(actorDead);
+			_owner = actor;
+		}
 	}
 
 	// RVA 0xDA6BDC
@@ -42,12 +53,25 @@ public class Timer
 	// RVA 0xDA6C64
 	public void DeposeTimer()
 	{
-		throw null;
+		_deposed = true;
 	}
 
 	// RVA 0xDA6C70
 	private void actorDead(Actor source)
 	{
-		throw null;
+		if (_owner != null)
+		{
+			// PORT-CHECK: delegate construction args dropped by the decompile; read as new ActorDeadEventHandler(this.actorDead)
+			_owner.ActorDeadEvent -= new ActorDeadEventHandler(actorDead);
+		}
+		_deposed = true;
 	}
+
+	// @@new Timer: // helper for WaitingState.OnMessage, which writes the private _deposed field of the timer directly (the skeleton has only a getter)
+	// helper for WaitingState.OnMessage, which writes the private _deposed field of the timer directly (the skeleton has only a getter)
+	internal void SetDeposedFlag()
+	{
+		_deposed = true;
+	}
+	// @@end
 }

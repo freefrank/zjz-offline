@@ -9,7 +9,7 @@ public class BuildingDataConfig : DataBaseConfig<BuildingDataConfig>
 	// RVA 0xD3B1E8
 	protected override void Init()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataBuilding>>(Config.PATH.BUILDING_CONFIG);
 	}
 
 	// RVA 0xD3B26C
@@ -27,13 +27,14 @@ public class BuildingDataConfig : DataBaseConfig<BuildingDataConfig>
 	// RVA 0xD3B340
 	public DataBuilding GetData(int id)
 	{
-		throw null;
+		return _data[id];
 	}
 
 	// RVA 0xD3B454
 	public bool CheckData(int id)
 	{
-		throw null;
+		DataBuilding unused = null;
+		return _data.TryGetValue(id, out unused);
 	}
 
 	// RVA 0xD3B4D4

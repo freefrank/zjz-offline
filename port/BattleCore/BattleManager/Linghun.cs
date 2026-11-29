@@ -14,6 +14,9 @@ public class Linghun
 	// RVA 0x10FA378
 	public Linghun()
 	{
-		throw null;
+		add1 = 2;
+		add2 = 3;
+		count1 = 0;
+		count2 = 0;
 	}
 }

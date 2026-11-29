@@ -9,7 +9,7 @@ public class HeadConfig : DataBaseConfig<HeadConfig>
 	// RVA 0x10F68E8
 	protected override void Init()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, HeadConfig>>(Config.PATH.Head_CONFIG);
 	}
 
 	// RVA 0x10F696C

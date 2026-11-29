@@ -14,13 +14,16 @@ public class RectangleArea : IArea
 	// RVA 0x1126168
 	public RectangleArea(float x, float y, float width, float height)
 	{
-		throw null;
+		_x = x;
+		_width = width;
+		_y = y;
+		_height = height;
 	}
 
 	// RVA 0x11261B4
 	public Vector3 GetCenter()
 	{
-		throw null;
+		return new Vector3(_x + _width * 0.5f, 0f, _y + _height * 0.5f);
 	}
 
 	// RVA 0x1126208

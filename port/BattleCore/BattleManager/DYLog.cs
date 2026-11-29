@@ -6,19 +6,19 @@ public class DYLog
 	// RVA 0x10ED31C
 	public static void Log(string str)
 	{
-		throw null;
+		// logging only: no effect on the simulation
 	}
 
 	// RVA 0x10EE110
 	public static void Warn(string str)
 	{
-		throw null;
+		// logging only: original writes to Console.Out
 	}
 
 	// RVA 0x10EE178
 	public static void Error(string str)
 	{
-		throw null;
+		// logging only: original writes to Console.Out
 	}
 
 	// RVA 0x10EE1E0

@@ -48,12 +48,13 @@ public class ParabolaMovement : IMovement
 	// RVA 0xD57774
 	public void SetDestination(Vector3 des)
 	{
-		throw null;
+		// the original copies X, Y, Z into the backing field of MovementArg.Dest one by one
+		_arg.Dest = des;
 	}
 
 	// RVA 0xD57780
 	public ParabolaMovement()
 	{
-		throw null;
+
 	}
 }

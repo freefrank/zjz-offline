@@ -30,7 +30,7 @@ public class SyncEvent : IExtensible
 		// RVA 0xD96528
 		set
 		{
-			throw null;
+			_eventType = value;
 		}
 	}
 
@@ -44,7 +44,7 @@ public class SyncEvent : IExtensible
 		// RVA 0xD96538
 		set
 		{
-			throw null;
+			_id = value;
 		}
 	}
 
@@ -58,7 +58,7 @@ public class SyncEvent : IExtensible
 		// RVA 0xD96548
 		set
 		{
-			throw null;
+			_iArg1 = value;
 		}
 	}
 
@@ -72,7 +72,7 @@ public class SyncEvent : IExtensible
 		// RVA 0xD96558
 		set
 		{
-			throw null;
+			_fArg2 = value;
 		}
 	}
 
@@ -81,12 +81,12 @@ public class SyncEvent : IExtensible
 		// RVA 0xD96560
 		get
 		{
-			throw null;
+			return _pos;
 		}
 		// RVA 0xD96568
 		set
 		{
-			throw null;
+			_pos = value;
 		}
 	}
 
@@ -100,19 +100,21 @@ public class SyncEvent : IExtensible
 		// RVA 0xD96578
 		set
 		{
-			throw null;
+			_sArg3 = value;
 		}
 	}
 
 	// RVA 0xD964C8
 	public SyncEvent()
 	{
-		throw null;
+		_sArg3 = "";
 	}
 
 	// RVA 0xD96580
 	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
 	{
-		throw null;
+		// network-only (ProtoBuf extension storage); the shim IExtension has no BufferExtension implementation
+		// PORT-CHECK: original creates a BufferExtension when createIfMissing and the field is null; not representable with the shim, never used by the simulation
+		return extensionObject;
 	}
 }

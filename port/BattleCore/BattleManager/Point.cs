@@ -34,19 +34,23 @@ public struct Point : IEquatable<Point>
 	// RVA 0xD61A40
 	public static bool operator !=(Point a, Point b)
 	{
-		throw null;
+		return a.X != b.X || a.Y != b.Y;
 	}
 
 	// RVA 0xAB6D54
 	public bool Equals(Point other)
 	{
-		throw null;
+		return X == other.X && Y == other.Y;
 	}
 
 	// RVA 0xAB6D7C
 	public override bool Equals(object obj)
 	{
-		throw null;
+		if (obj is Point p)
+		{
+			return X == p.X && Y == p.Y;
+		}
+		return false;
 	}
 
 	// RVA 0xAB6D84
@@ -58,6 +62,6 @@ public struct Point : IEquatable<Point>
 	// RVA 0xAB6D90
 	public override string ToString()
 	{
-		throw null;
+		return string.Format("{{X:{0} Y:{1}}}", (object)X, (object)Y);
 	}
 }

@@ -11,7 +11,7 @@ public class ChangeStateMessage : FSMMessage
 		// RVA 0xD3C774
 		get
 		{
-			throw null;
+			return _stateType;
 		}
 	}
 

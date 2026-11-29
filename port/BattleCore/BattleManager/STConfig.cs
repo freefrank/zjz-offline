@@ -9,7 +9,7 @@ public class STConfig : DataBaseConfig<STConfig>
 	// RVA 0x11280B8
 	protected override void Init()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, STData>>(Config.PATH.ST_Config);
 	}
 
 	// RVA 0x1128140
@@ -27,7 +27,7 @@ public class STConfig : DataBaseConfig<STConfig>
 	// RVA 0x1128190
 	public STData GetData(int level)
 	{
-		throw null;
+		return _data[level];
 	}
 
 	// RVA 0x11282A4

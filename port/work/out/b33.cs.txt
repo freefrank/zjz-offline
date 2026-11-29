@@ -1,0 +1,337 @@
+//@@ 0xD48384
+_placedBuilding = new Dictionary<int, int>();
+_placedBuildingIndex = new List<int>();
+_aiBuildingID = new List<int>();
+_aiBuildingID.Add(611110);
+_aiBuildingID.Add(611210);
+_aiBuildingID.Add(611310);
+_aiBuildingID.Add(611410);
+_aiBuildingID.Add(611510);
+_aiBuildingID.Add(611610);
+_aiBuildingID.Add(611710);
+_aiBuildingID.Add(611810);
+_aiBuildingID.Add(612110);
+_aiBuildingID.Add(612210);
+_aiBuildingID.Add(612310);
+_aiBuildingID.Add(612410);
+_aiBuildingID.Add(612510);
+_aiBuildingID.Add(612610);
+_aiBuildingID.Add(612710);
+_aiBuildingID.Add(612810);
+_aiBuildingID.Add(613110);
+_aiBuildingID.Add(613210);
+_aiBuildingID.Add(613310);
+_aiBuildingID.Add(613410);
+_aiBuildingID.Add(613510);
+_aiBuildingID.Add(613610);
+_aiBuildingID.Add(613710);
+_aiBuildingID.Add(613810);
+_aiBuildingID.Add(614110);
+_aiBuildingID.Add(614210);
+_aiBuildingID.Add(614310);
+_aiBuildingID.Add(614410);
+_aiBuildingID.Add(614510);
+_aiBuildingID.Add(614610);
+_aiBuildingID.Add(614710);
+_aiBuildingID.Add(614810);
+_aiBuildingID.Add(615110);
+_aiBuildingID.Add(615210);
+_aiBuildingID.Add(615310);
+_aiBuildingID.Add(615410);
+_aiBuildingID.Add(615510);
+_aiBuildingID.Add(615610);
+_aiBuildingID.Add(615710);
+_aiBuildingID.Add(615810);
+_aiBuildingID.Add(616110);
+_aiBuildingID.Add(616210);
+_aiBuildingID.Add(616310);
+_aiBuildingID.Add(616410);
+_aiBuildingID.Add(616510);
+_aiBuildingID.Add(616610);
+_aiBuildingID.Add(616710);
+_aiBuildingID.Add(616810);
+_aiBuildingID.Add(617110);
+_aiBuildingID.Add(617210);
+_aiBuildingID.Add(617310);
+_aiBuildingID.Add(617410);
+_aiBuildingID.Add(617510);
+_aiBuildingID.Add(617610);
+_aiBuildingID.Add(617710);
+_aiBuildingID.Add(617810);
+// PORT-CHECK: the skeleton constructor calls base(default, default, default); the original calls Player(mygroup, enemyGroup, 3), which stores _myGroup, _enemyGroup (private, no setter) and _goldLevel. The skeleton must become `: base(mygroup, enemyGroup, 3)`; _goldLevel is patched here as a stop-gap.
+_goldLevel = 3;
+_aiIndex = AIIndex;
+//@@ 0xD49CF4
+base.Init(target, battle, allies, battleLine);
+IsAI = true;
+_currentBuildingCards = _totalBuildingID;
+//@@ 0xD49D34
+_totalBuildingID = _aiBuildingID;
+//@@ 0xD49D40
+// PORT-CHECK: GetConfigByRound may return null; the original then faults on the field reads (null dereference), same as here
+DataClanAI cfg = ClanAIConfig.Instance.GetConfigByRound(1, round);
+_AIunit = cfg.Unit;
+_AIunit_Position = cfg.Unit_Position;
+_heroUnit = cfg.Hero;
+_heroUnit_Position = cfg.Hero_Position;
+//@@ 0xD49E24
+return true;
+//@@ 0xD49E2C
+return true;
+//@@ 0xD49E34
+// the result of GetData was dropped (call kept: it can throw for an unknown id)
+BuildingDataConfig.Instance.GetData(id);
+Battle.AddStructureWithID(index, ID, id);
+_placedBuilding[index] = id;
+_placedBuildingIndex.Add(index);
+//@@ 0xD49F48
+Battle.SellAllBuilding(ID);
+GetClanAIStrategy(round);
+// PORT-CHECK: loop exit test was lost in the decompile (while(true)); assumed index < _AIunit.Length
+for (int i = 0; i < _AIunit.Length; i++)
+{
+	placeBuilding(_AIunit[i] * 10 + 600000, _AIunit_Position[i]);
+}
+if (_heroUnit.Length == 0)
+{
+	return;
+}
+int pick = Battle.random.Range(0, _heroUnit.Length);
+// PORT-CHECK: the decompile reads the hero position from _AIunit_Position (not _heroUnit_Position); kept literally. placeBuilding is inlined in the pseudo-C with the same statements; written as the call.
+placeBuilding(_heroUnit[pick] * 10 + 600000, _AIunit_Position[pick]);
+//@@ 0x10EF078
+_castCount++;
+DeadAim(_owner, _skillTargetList, _data);
+//@@ 0x10EF090
+if (targets[0] == null)
+{
+	return;
+}
+Actor target = targets[0];
+AttriComponent targetAttri = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+int bulletID = skillData.SummonID[0];
+int effectArg = skillData.SummonCount[0];
+if (targetAttri.Get((AttriType)0x65) < 50.0f)
+{
+	bulletID = skillData.SummonID[1];
+	effectArg = skillData.SummonCount[1];
+}
+else
+{
+	int roll = owner.Battle.random.Range(1, 100);
+	if ((float)roll < skillData.SpecialValue)
+	{
+		bulletID = skillData.SummonID[1];
+		effectArg = skillData.SummonCount[1];
+	}
+}
+Battle battle = owner.Battle;
+Vector3 pos = owner.Transform.Position;
+Projectile bullet = battle.AddBullet(pos, owner.Player, bulletID, owner.MyBattleLine, null);
+owner.OnActorCreateBulletEvent(bullet.ActorID, bullet.Config.id, (float)owner.ActorID, (float)target.ActorID);
+bullet.InitProjectile(owner, target, (eDamageType)skillData.BulletType);
+// PORT-CHECK: the inlined ActorCreateEffectEvent call passes SummonCount[i] as the effect id (second int argument); kept literally
+owner.OnActorCreateEffectEvent(owner.ActorID, effectArg, owner.Transform.Position, 0f);
+//@@ 0x10EF538
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0x10F7820
+_castCount++;
+IceShock(_owner, _skillTargetList, _data);
+//@@ 0x10F7838
+// PORT-CHECK: loop exit test was lost in the decompile (while(true)); assumed index < skillData.BuffId.Length
+for (int i = 0; i < skillData.BuffId.Length; i++)
+{
+	targets[0].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, skillData.BuffId[i], 0.0f);
+}
+int chance = owner.Battle.random.Range(1, 99);
+if (skillData.SpecialValue < (float)chance)
+{
+	return;
+}
+float summonOffset = skillData.SummonPosition[0];
+Vector3 spawnPos = owner.Transform.Position;
+Battle spawnBattle;
+Player spawnPlayer;
+int spawnDataID;
+int spawnLine;
+int spawnType;
+if (summonOffset == 0.0f)
+{
+	spawnBattle = owner.Battle;
+	spawnPlayer = owner.Player;
+	spawnDataID = skillData.SummonID[0];
+	spawnLine = owner.MyBattleLine;
+	spawnType = 0;
+}
+else
+{
+	Vector3 heading = owner.Transform.Heading;
+	heading = heading * skillData.SummonPosition[0];
+	spawnPos = spawnPos + heading;
+	spawnBattle = owner.Battle;
+	spawnType = skillData.SummonType;
+	spawnPlayer = owner.Player;
+	spawnDataID = skillData.SummonID[0];
+	spawnLine = owner.MyBattleLine;
+}
+// PORT-CHECK: the first argument of AddActor is the ActorType; the decompile passes 0 (summon offset == 0) or skillData.SummonType
+spawnBattle.AddActor((ActorType)spawnType, spawnPos, spawnPlayer, spawnDataID, spawnLine, CreateActorType.Normal);
+if (skillData.EffectMe == 0)
+{
+	return;
+}
+owner.OnActorCreateEffectEvent(owner.ActorID, skillData.EffectMe, owner.Transform.Position, 0f);
+//@@ 0x10F7D6C
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0xD34760
+_castCount++;
+BoneSurgery(_owner, _skillTargetList, _data);
+//@@ 0xD34778
+DYLog.Log("这才是真的献祭啊，我不服。。。。");
+// PORT-CHECK: loop exit test was lost in the decompile (while(true)); assumed index < targets.Count (Count is re-read every iteration)
+for (int i = 0; i < targets.Count; i++)
+{
+	Actor t = targets[i];
+	t.OnActorBuryEvent(owner);
+	if (skillData.EffectTarget != 0)
+	{
+		t.OnActorCreateEffectEvent(t.ActorID, skillData.EffectTarget, t.Transform.Position, 0f);
+	}
+}
+Actor gow;
+if ((int)owner.Player.MyGroup == 1)
+{
+	gow = owner.Battle.LeftGOW;
+}
+else
+{
+	gow = owner.Battle.RightGOW;
+}
+AttriComponent gowAttri = gow.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float harm = skillData.AHarmValue;
+harm = harm * (float)targets.Count;
+if (harm == 0.0f)
+{
+	return;
+}
+// the pseudo-C reads gowAttri._actor (protected in ActorComponent); that is gow
+if (gow.Dead)
+{
+	return;
+}
+float shield = gowAttri.Get((AttriType)0x7f);
+if (shield == 0.0f)
+{
+	float maxHp = gowAttri.Get((AttriType)2);
+	float curHp = gowAttri.Get((AttriType)1);
+	float healRate = gowAttri.Get((AttriType)0xa1);
+	harm = MonoMath.Max((1.0f - (healRate / 100.0f)) * harm, 0.0f);
+	harm = MathHelper.Min(curHp + harm, maxHp);
+	gowAttri.Set((AttriType)1, harm);
+	gowAttri.Set((AttriType)0x65, (harm / maxHp) * 100.0f);
+	gowAttri.ShareHp(harm, gow);
+	float linkId = gowAttri.Get((AttriType)0x5d);
+	if ((int)linkId != 0)
+	{
+		Actor linked = gow.Battle.GetActor((int)linkId);
+		if (linked != null && !linked.Dead)
+		{
+			harm = MonoMath.Max(harm - curHp, 0.0f);
+			linked.GetComponent<AttriComponent>(ComponentType.AttriComponent).RecoverHp(harm, true);
+		}
+	}
+	if (gow.ActorType != (ActorType)5)
+	{
+		return;
+	}
+	MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+	ev.eventType = 0x31;
+	ev.id = gow.Player.ID % 2 + 1;
+	harm = gowAttri.Get((AttriType)1);
+	ev.iArg1 = (int)harm;
+	ev.fArg2 = maxHp;
+	gow.Battle.SyncSystem.GetBattleEvents().events.Add(ev);
+	return;
+}
+float hpNow = gowAttri.Get((AttriType)1);
+if (harm < hpNow)
+{
+	gowAttri.Set((AttriType)1, hpNow - harm);
+	float maxHp2 = gowAttri.Get((AttriType)2);
+	// the pseudo-C inlines Set(0x65, ...) (raw write plus change event when the value moved), identical to AttriComponent.Set
+	gowAttri.Set((AttriType)0x65, ((hpNow - harm) / maxHp2) * 100.0f);
+	return;
+}
+gowAttri.Set((AttriType)1, 0.0f);
+gowAttri.Set((AttriType)0x65, 0.0f);
+gow.OnActorDeadEvent(gow, true);
+gowAttri.Set((AttriType)0x7f, 0.0f);
+Actor killer = gow.Player.Target.GeneralSkillActor;
+Actor deadActor = gow;
+Player rewardPlayer;
+int gold;
+bool crowded;
+if (gow.Battle.GameMode == eGameMode.Crowded)
+{
+	// PORT-CHECK: AttriComponent._myData (private) is read through DataComponent.GetData(), as in the Beheaded port
+	gold = gow.GetComponent<DataComponent>(ComponentType.DataComponent).GetData().KillGold;
+	float bonus = gowAttri.Get((AttriType)0x51);
+	gold = gold + (int)bonus;
+	if (gold < 0)
+	{
+		gold = gold + 1;
+	}
+	gold = gold >> 1;
+	killer.Player.KillReward(gold, killer, deadActor, false, false);
+	int pid = killer.Player.ID;
+	rewardPlayer = killer.Battle.GetPlayer((pid + 2) % 4);
+	crowded = true;
+}
+else
+{
+	rewardPlayer = killer.Player;
+	gold = gow.GetComponent<DataComponent>(ComponentType.DataComponent).GetData().KillGold;
+	float bonus2 = gowAttri.Get((AttriType)0x51);
+	gold = gold + (int)bonus2;
+	crowded = false;
+}
+int killGoldRate = rewardPlayer.Battle.BattleData.KillGoldRate;
+int rnd = killer.Battle.random.Range(0, 99);
+float runeChance = rewardPlayer.MyRuneDic.GetValue(0xd, 0.0f);
+gold = (killGoldRate * gold) << (((float)rnd < runeChance) ? 1 : 0);
+rewardPlayer.ChangeMyGold(gold, eGoldChange.KillUnit);
+MsgDef.SyncEvent kev = new MsgDef.SyncEvent();
+kev.eventType = 0x21;
+kev.id = deadActor.ActorID;
+int arg1;
+if (crowded)
+{
+	if (killer == null)
+	{
+		arg1 = -1;
+	}
+	else
+	{
+		arg1 = Battle.getReinforcementPlayerID(killer.Player.ID);
+	}
+}
+else if (killer == null)
+{
+	arg1 = -1;
+}
+else
+{
+	arg1 = killer.Player.ID;
+}
+kev.iArg1 = arg1;
+kev.fArg2 = (float)gold;
+kev.pos = new MsgDef.Vector3();
+Vector3 deadPos = deadActor.Transform.Position;
+kev.pos.vX = deadPos.X;
+deadPos = deadActor.Transform.Position;
+kev.pos.vZ = deadPos.Z;
+rewardPlayer.Battle.SyncSystem.PushBattleEvent(kev);
+// PORT-CHECK: _totalkill is private in Player; uses Player.IncTotalKillFromAttri declared by the b08 snippet (NEW Player)
+rewardPlayer.IncTotalKillFromAttri();
+//@@ 0xD34A18
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)

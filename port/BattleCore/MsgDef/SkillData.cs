@@ -19,12 +19,12 @@ public class SkillData : IExtensible
 		// RVA 0xD960A0
 		get
 		{
-			throw null;
+			return _id;
 		}
 		// RVA 0xD960A8
 		set
 		{
-			throw null;
+			_id = value;
 		}
 	}
 
@@ -38,7 +38,7 @@ public class SkillData : IExtensible
 		// RVA 0xD960B8
 		set
 		{
-			throw null;
+			_cool_time = value;
 		}
 	}
 
@@ -52,19 +52,20 @@ public class SkillData : IExtensible
 		// RVA 0xD960C8
 		set
 		{
-			throw null;
+			_args = value;
 		}
 	}
 
 	// RVA 0xD96098
 	public SkillData()
 	{
-		throw null;
+
 	}
 
 	// RVA 0xD960D0
 	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
 	{
-		throw null;
+		// network-only (ProtoBuf extension storage); see SyncEvent
+		return extensionObject;
 	}
 }

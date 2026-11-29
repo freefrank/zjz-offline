@@ -52,7 +52,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96150
 		get
 		{
-			throw null;
+			return _buffList;
 		}
 	}
 
@@ -66,7 +66,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96160
 		set
 		{
-			throw null;
+			_position = value;
 		}
 	}
 
@@ -80,7 +80,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96170
 		set
 		{
-			throw null;
+			_heading = value;
 		}
 	}
 
@@ -94,7 +94,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96180
 		set
 		{
-			throw null;
+			_waypoint = value;
 		}
 	}
 
@@ -108,7 +108,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96190
 		set
 		{
-			throw null;
+			_hp = value;
 		}
 	}
 
@@ -122,7 +122,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD961A0
 		set
 		{
-			throw null;
+			_maxHP = value;
 		}
 	}
 
@@ -136,7 +136,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD961B0
 		set
 		{
-			throw null;
+			_speed = value;
 		}
 	}
 
@@ -150,7 +150,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD961C0
 		set
 		{
-			throw null;
+			_actorState = value;
 		}
 	}
 
@@ -164,7 +164,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD961D0
 		set
 		{
-			throw null;
+			_moveState = value;
 		}
 	}
 
@@ -178,7 +178,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD961E0
 		set
 		{
-			throw null;
+			_actorID = value;
 		}
 	}
 
@@ -192,7 +192,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD961F0
 		set
 		{
-			throw null;
+			_typeID = value;
 		}
 	}
 
@@ -206,7 +206,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96200
 		set
 		{
-			throw null;
+			_group = value;
 		}
 	}
 
@@ -220,7 +220,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96210
 		set
 		{
-			throw null;
+			_battleLine = value;
 		}
 	}
 
@@ -234,7 +234,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96220
 		set
 		{
-			throw null;
+			_atkSpeedRate = value;
 		}
 	}
 
@@ -248,7 +248,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96230
 		set
 		{
-			throw null;
+			_hide = value;
 		}
 	}
 
@@ -262,7 +262,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96240
 		set
 		{
-			throw null;
+			_defNum = value;
 		}
 	}
 
@@ -276,7 +276,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96250
 		set
 		{
-			throw null;
+			_atkRate = value;
 		}
 	}
 
@@ -290,7 +290,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96260
 		set
 		{
-			throw null;
+			_maxAtk = value;
 		}
 	}
 
@@ -304,19 +304,30 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96270
 		set
 		{
-			throw null;
+			_defNumRate = value;
 		}
 	}
 
 	// RVA 0xD960E0
 	public SyncActorState()
 	{
-		throw null;
+		_buffList = new List<int>();
 	}
 
 	// RVA 0xD96278
 	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
 	{
-		throw null;
+		if (extensionObject == null && createIfMissing)
+		{
+			extensionObject = new BufferExtension();
+		}
+		return extensionObject;
 	}
+
+	// @@new SyncActorState: // stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	private sealed class BufferExtension : IExtension
+	{
+	}
+	// @@end
 }

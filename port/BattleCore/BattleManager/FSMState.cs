@@ -13,7 +13,7 @@ public abstract class FSMState
 		// RVA 0x10F190C
 		get
 		{
-			throw null;
+			return _fsm.Owner;
 		}
 	}
 
@@ -34,19 +34,19 @@ public abstract class FSMState
 	// RVA 0x10F1860
 	public virtual void OnEnter()
 	{
-		throw null;
+
 	}
 
 	// RVA 0x10F1864
 	public virtual void OnUpdate()
 	{
-		throw null;
+
 	}
 
 	// RVA 0x10F1868
 	public virtual void OnExit()
 	{
-		throw null;
+
 	}
 
 	// RVA 0x10F186C
@@ -58,7 +58,7 @@ public abstract class FSMState
 	// RVA 0x10F1904
 	public virtual bool OnMessage(FSMMessage message)
 	{
-		throw null;
+		return false;
 	}
 
 	// RVA 0x10F1940

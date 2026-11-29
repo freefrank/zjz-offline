@@ -21,7 +21,7 @@ public abstract class FSMTransition
 	// RVA 0x10F19C0
 	public virtual bool IsValid()
 	{
-		throw null;
+		return true;
 	}
 
 	// RVA 0x10F19C8

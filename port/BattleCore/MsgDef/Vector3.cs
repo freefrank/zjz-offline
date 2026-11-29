@@ -24,7 +24,7 @@ public class Vector3 : IExtensible
 		// RVA 0xD96898
 		set
 		{
-			throw null;
+			_vX = value;
 		}
 	}
 
@@ -38,7 +38,7 @@ public class Vector3 : IExtensible
 		// RVA 0xD968A8
 		set
 		{
-			throw null;
+			_vY = value;
 		}
 	}
 
@@ -52,19 +52,20 @@ public class Vector3 : IExtensible
 		// RVA 0xD968B8
 		set
 		{
-			throw null;
+			_vZ = value;
 		}
 	}
 
 	// RVA 0xD96888
 	public Vector3()
 	{
-		throw null;
+
 	}
 
 	// RVA 0xD968C0
 	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
 	{
-		throw null;
+		// network-only (ProtoBuf extension storage); see SyncEvent
+		return extensionObject;
 	}
 }

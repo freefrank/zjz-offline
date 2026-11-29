@@ -9,7 +9,7 @@ public class SkillConditionConfig : DataBaseConfig<SkillConditionConfig>
 	// RVA 0x1130AC8
 	protected override void Init()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataSkillCondition>>(Config.PATH.SKILL_CONDITION_CONFIG);
 	}
 
 	// RVA 0x1130B4C
@@ -27,7 +27,7 @@ public class SkillConditionConfig : DataBaseConfig<SkillConditionConfig>
 	// RVA 0x11297BC
 	public DataSkillCondition GetData(int id)
 	{
-		throw null;
+		return _data[id];
 	}
 
 	// RVA 0x1130C20

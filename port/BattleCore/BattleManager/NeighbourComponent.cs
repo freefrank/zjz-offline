@@ -17,7 +17,9 @@ public class NeighbourComponent : ActorComponent
 		// RVA 0xD4E758
 		get
 		{
-			throw null;
+			_myNeighbours.Clear();
+			getNeighbour(_myNeighbours, _allies, 100.0f);
+			return _myNeighbours;
 		}
 	}
 
@@ -26,7 +28,9 @@ public class NeighbourComponent : ActorComponent
 		// RVA 0xD4FD64
 		get
 		{
-			throw null;
+			_enemyNeighbours.Clear();
+			getNeighbour(_enemyNeighbours, _targets, 100.0f);
+			return _enemyNeighbours;
 		}
 	}
 
@@ -35,7 +39,7 @@ public class NeighbourComponent : ActorComponent
 		// RVA 0xD52634
 		get
 		{
-			throw null;
+			return _targets;
 		}
 	}
 
@@ -44,31 +48,62 @@ public class NeighbourComponent : ActorComponent
 		// RVA 0xD5263C
 		get
 		{
-			throw null;
+			return _allies;
 		}
 	}
 
 	// RVA 0xD52644
 	public override void Init()
 	{
-		throw null;
+		base.Init();
+		_targets = _actor.GetBattleLineActors(_actor.Player.EnemyGroup);
+		_allies = _actor.GetBattleLineActors(_actor.Player.MyGroup);
+		_actor.ActorChangeBattleLineEvent += new ActorChangeBattleLineEventHandler(actorChangeBattleLine);
+		// PORT-CHECK: handler method of the second delegate is not visible in the pseudo-C; actorChangeBattleLine is the only candidate
+		_actor.ActorChangeOwnerEvent += new ActorChangeOwnerEventHandler(actorChangeBattleLine);
 	}
 
 	// RVA 0xD527C4
 	private void actorChangeBattleLine()
 	{
-		throw null;
+		_targets = _actor.GetBattleLineActors(_actor.Player.EnemyGroup);
+		_allies = _actor.GetBattleLineActors(_actor.Player.MyGroup);
 	}
 
 	// RVA 0xD523F8
 	private void getNeighbour(List<Actor> neighbours, List<Actor> candidates, float rangeSqr)
 	{
-		throw null;
+		// PORT-CHECK: loop exit was dropped by the decompiler; read as for (index = 0; index < candidates.Count; index++)
+		for (int index = 0; index < candidates.Count; index++)
+		{
+			Actor candidate = candidates[index];
+			if (_actor != candidate)
+			{
+				if (!candidate.Dead)
+				{
+					if (candidate.ActorType != ActorType.OpenFOW)
+					{
+						Vector3 pos = candidate.Transform.Position;
+						Vector3 myPos = _actor.Transform.Position;
+						Vector3 diff = pos - myPos;
+						// PORT-CHECK: rt_da6824(&diff, 0) read as Vector3.Length() (compared against rangeSqr, as in the pseudo-C)
+						float dist = diff.Length();
+						if (dist <= rangeSqr)
+						{
+							neighbours.Add(candidate);
+						}
+					}
+				}
+			}
+		}
 	}
 
 	// RVA 0xD52880
 	public NeighbourComponent()
 	{
-		throw null;
+		_myNeighbours = new List<Actor>();
+		_enemyNeighbours = new List<Actor>();
+		_targets = new List<Actor>();
+		_allies = new List<Actor>();
 	}
 }

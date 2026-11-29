@@ -23,7 +23,14 @@ public class PathSystem : BaseSystem
 	// RVA 0xD5A020
 	public override void Init(Battle _battle)
 	{
-		throw null;
+		base.Init(_battle);
+		_pathRequest = new Queue<PathRequest>();
+		PathHandler handler = new PathHandler();
+		_pathHandler = handler;
+		// PORT-CHECK: the original inlines PathHandler.Init(width, height) (already translated at 0xD57790); calling it
+		int width = _battle.MapWidth;
+		int height = _battle.MapHeight;
+		handler.Init(width, height);
 	}
 
 	// RVA 0xD502C0
@@ -35,7 +42,7 @@ public class PathSystem : BaseSystem
 	// RVA 0xD5A218
 	public override void Update(float deltaTime)
 	{
-		throw null;
+
 	}
 
 	// RVA 0xD5A21C
@@ -47,12 +54,16 @@ public class PathSystem : BaseSystem
 	// RVA 0xD5A120
 	private void find(PathRequest request)
 	{
-		throw null;
+		List<Vector3> waypoints = new List<Vector3>();
+		List<Vector3> waypointsRef = waypoints;
+		_pathHandler.Reset();
+		bool result = _pathHandler.FindPath(request, ref waypointsRef);
+		request.PathComplete(result, waypoints);
 	}
 
 	// RVA 0xD5A248
 	public PathSystem()
 	{
-		throw null;
+
 	}
 }

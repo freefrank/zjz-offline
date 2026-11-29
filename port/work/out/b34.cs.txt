@@ -1,0 +1,431 @@
+//@@ 0xBF1B04
+float v = _attriComponent.Get((AttriType)0x6d);
+// original is Math.Max(v, -90f): arm64 fmax (the pseudo-C shows it as a compare)
+v = MonoMath.Max(v, -90.0f);
+return _frontSwing / (v * 0.01f + 1.0f);
+//@@ 0xBF1B64
+float v = _attriComponent.Get((AttriType)0x6d);
+v = MonoMath.Max(v, -90.0f);
+return _totalSwing / (v * 0.01f + 1.0f);
+//@@ 0xBF1BC4
+return _target;
+//@@ 0xBF1BCC
+return _attackRange;
+//@@ 0xBF1BD4
+_sceneRange = 13.0f;
+_attackRange = _attriComponent.GetRawData((AttriType)0xd);
+DataUnit data = _actor.GetComponent<DataComponent>(ComponentType.DataComponent).GetData();
+_frontSwing = data.DmgPt;
+data = _actor.GetComponent<DataComponent>(ComponentType.DataComponent).GetData();
+_totalSwing = data.BackSw + _frontSwing;
+_aiComponent = _actor.GetComponent<AIComponent>(ComponentType.AIComponent);
+_sceneRangeSqr = _sceneRange * _sceneRange;
+_attackRangeSqr = _attackRange * _attackRange;
+_actor.ActorFocusStateChangeEvent += new ActorFocusStateChangeHandler(OnActorFocusStateChangeEvent);
+_actor.ActorChangeOwnerEvent += new ActorChangeOwnerEventHandler(ResetTarget);
+_transform = _actor.GetComponent<TransformComponent>(ComponentType.TransformComponent);
+//@@ 0xBF1E20
+_target = null;
+//@@ 0xBF1E28
+if (target != null && !target.Dead)
+{
+	target.OnActorBecomeFocusEvent(_actor);
+}
+_target = target;
+//@@ 0xBF1E70
+_neighbour = _actor.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent);
+_attriComponent = _actor.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+//@@ 0xBF1F08
+//@@ 0xBF1F0C
+// NOTE: the pseudo-C of this method lost several tests (null / self / dead / battle-line skips and the loop
+// exit); this body was rebuilt from the arm64 disassembly (0xBF1F0C..0xBF2570).
+// distance helpers below are the inlined Vector3 (v - zero) squared-length at RVA 0xDA6824: (x*x + y*y) + z*z
+// PORT-CHECK: rt_da6824 (RVA 0xDA6824) assumed to be (v - Vector3.zero) squared length; verified from its disassembly, zero static assumed (0,0,0)
+Actor best = null;            // [sp+0x20]
+Actor fallback = null;        // x26: last Actor of ActorType 5 seen
+float bestDist = float.PositiveInfinity;   // s10
+float bestHp = float.PositiveInfinity;     // [sp+8]
+float prio = 0.0f;            // s15
+List<Actor> enemies = _neighbour.EnemyNeighbours;
+bool noMiss;
+if (_attriComponent.Get((AttriType)0x55) <= 0.0f)
+{
+	noMiss = true;
+}
+else
+{
+	int roll = _actor.Battle.random.Range(0, 100);
+	noMiss = _attriComponent.Get((AttriType)0x55) <= (float)roll;
+}
+if ((int)_attriComponent.Get((AttriType)0x45) != 0)
+{
+	return null;
+}
+for (int index = 0; index < enemies.Count; index++)
+{
+	Actor item = enemies[index];
+	if (item == null)
+	{
+		continue;
+	}
+	if (_actor == item)
+	{
+		continue;
+	}
+	if (item.Dead)
+	{
+		continue;
+	}
+	if (item.MyBattleLine != _actor.MyBattleLine)
+	{
+		continue;
+	}
+	if (excludedActors != null && excludedActors.Contains(item.ActorID))
+	{
+		continue;
+	}
+	ActorType itemType = item.ActorType;
+	Actor oldFallback = fallback;
+	if (itemType == (ActorType)5)
+	{
+		fallback = item;
+	}
+	if (_actor.ActorType == (ActorType)5)
+	{
+		if (!noMiss)
+		{
+			AttriComponent itemAttri = item.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+			UnitConfig unitConfig = DataBaseConfig<UnitConfig>.Instance;
+			float unitId = itemAttri.Get((AttriType)0x1c);
+			DataUnit unit = unitConfig.GetData((int)unitId);
+			if (unit.IfHero == 1)
+			{
+				best = item;
+				break;
+			}
+		}
+		float mode = _attriComponent.Get((AttriType)0x47);
+		float itemPrio = item.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)0xa);
+		fallback = oldFallback;
+		if (best == null)
+		{
+			prio = itemPrio;
+		}
+		Vector3 diff = _transform.Position - item.Transform.Position;
+		float dist = (diff.X * diff.X + diff.Y * diff.Y) + diff.Z * diff.Z;
+		if (itemType == (ActorType)5)
+		{
+			fallback = item;
+			continue;
+		}
+		if (!isInSenceRange(item))
+		{
+			continue;
+		}
+		if (!isValidTarget(item))
+		{
+			continue;
+		}
+		if (!IsInAttackRange(item))
+		{
+			continue;
+		}
+		int modeInt = (int)mode;
+		if (modeInt == 2)
+		{
+			float hp = item.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)1);
+			if (hp < bestHp)
+			{
+				best = item;
+				bestHp = hp;
+			}
+		}
+		else if (modeInt == 1)
+		{
+			if (prio == itemPrio)
+			{
+				if (dist < bestDist)
+				{
+					best = item;
+					bestDist = dist;
+				}
+			}
+			else if (prio < itemPrio)
+			{
+				best = item;
+				prio = itemPrio;
+				bestDist = dist;
+			}
+		}
+		else if (modeInt == 0)
+		{
+			if (prio == itemPrio)
+			{
+				if (dist < bestDist)
+				{
+					best = item;
+					bestDist = dist;
+				}
+			}
+			else if (prio > itemPrio)
+			{
+				best = item;
+				prio = itemPrio;
+				bestDist = dist;
+			}
+		}
+	}
+	else
+	{
+		if (itemType == (ActorType)5)
+		{
+			fallback = item;
+			continue;
+		}
+		if (!isInSenceRange(item))
+		{
+			continue;
+		}
+		if (!isValidTarget(item))
+		{
+			continue;
+		}
+		Vector3 diff = _transform.Position - item.Transform.Position;
+		float dist = (diff.X * diff.X + diff.Y * diff.Y) + diff.Z * diff.Z;
+		if (dist < bestDist)
+		{
+			best = item;
+			bestDist = dist;
+		}
+	}
+}
+return best == null ? fallback : best;
+//@@ 0xBF2574
+Vector3 diff = other.Transform.Position - _actor.Transform.Position;
+float sqr = (diff.X * diff.X + diff.Y * diff.Y) + diff.Z * diff.Z;
+return sqr <= _sceneRangeSqr;
+//@@ 0xBF26C4
+AttriComponent attri = other.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float invincible = attri.Get((AttriType)0x33);
+float hide = attri.Get((AttriType)0x35);
+float spellImmunity = attri.Get((AttriType)0x34);
+float atkType = _attriComponent.Get((AttriType)0x3e);
+return (hide < 1.0f && invincible < 1.0f) && (spellImmunity < 1.0f || (int)atkType != 3);
+//@@ 0xBF2804
+if (other.MyBattleLine != _actor.MyBattleLine)
+{
+	return false;
+}
+float otherRadius = other.Transform.Radius;
+float selfRadius = _actor.Transform.Radius;
+Vector3 diff = other.Transform.Position - _actor.Transform.Position;
+// Vector3 (v - zero) length at RVA 0xDA8B08: sqrt((x*x + y*y) + z*z)
+// PORT-CHECK: 0.04f constant read as float from the pseudo-C (not verified in the literal pool)
+float len = System.MathF.Sqrt((diff.X * diff.X + diff.Y * diff.Y) + diff.Z * diff.Z);
+return len <= otherRadius + selfRadius + _attackRange + 0.04f;
+//@@ 0xBF2A38
+if (!_isInCD)
+{
+	return !other.Dead;
+}
+return false;
+//@@ 0xBF2E78
+if (other.Dead)
+{
+	return;
+}
+DataProjectile bulletCfg = DataBaseConfig<ProjectileConfig>.Instance.GetData(bulletID);
+int effectID = bulletCfg.UnitEffect;
+if (effectID != 0)
+{
+	_actor.OnActorCreateEffectEvent(_actor.ActorID, effectID, _actor.Transform.Position, 0.0f);
+}
+Projectile projectile = _actor.Battle.AddBullet(_actor.Transform.Position, _actor.Player, bulletID, _actor.MyBattleLine, null);
+int projectileActorID = projectile.ActorID;
+DataProjectile cfg = projectile.Config;
+_actor.OnActorCreateBulletEvent(projectileActorID, cfg.id, (float)_actor.ActorID, (float)other.ActorID);
+projectile.InitProjectile(_actor, other, (eDamageType)1);
+//@@ 0xBF31A8
+float v = _attriComponent.Get((AttriType)0x6d);
+v = MonoMath.Max(v, -90.0f);
+float raw = _attriComponent.GetRawData((AttriType)9);
+float front = _frontSwing;
+float interval = raw / (v * 0.01f + 1.0f);
+_attackInterval = interval;
+if (!(interval > front))
+{
+	interval = front + 0.05f;
+	_attackInterval = interval;
+}
+return interval;
+//@@ 0xBF33C0
+if (_target == null || isValidTarget(_target))
+{
+	return;
+}
+_target = null;
+FiniteStateMachine fsm = _actor.GetComponent<AIComponent>(ComponentType.AIComponent).FSM;
+FSMState idle = null;
+if (fsm.StateDict.TryGetValue(typeof(IdleState), out idle))
+{
+	fsm.SetActiveState(idle);
+}
+//@@ 0xD32F54
+_castCount = _castCount + 1;
+BlackDragon(_owner, _skillTargetList, _data);
+//@@ 0xD32F6C
+_003C_003Ec__DisplayClass1_0 closure = new _003C_003Ec__DisplayClass1_0();
+closure.owner = owner;
+closure.skillData = skillData;
+closure.__4__this = this;
+closure.targetSkillTimer = targets[0].GetComponent<SkillComponent>(ComponentType.SkillComponent).SkillTimer;
+if (!closure.targetSkillTimer.ContainsKey(_data.Id))
+{
+	DYLog.Log("黑龙灼烧");
+	targets[0].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(closure.owner, closure.skillData.BuffId[0], 0.0f);
+	targets[0].GetComponent<SkillComponent>(ComponentType.SkillComponent).AddSkills(new int[] { (int)_data.SpecialValue });
+	SkillBase skill = null;
+	if (targets[0].GetComponent<SkillComponent>(ComponentType.SkillComponent).UnitAllSkills.TryGetValue((int)_data.SpecialValue, out skill))
+	{
+		skill.TrueOwner = closure.owner;
+		closure.atarget = targets[0];
+		Timer timer = closure.atarget.AddTimer(5.0f, 1, new OnTime(closure._003CBlackDragon_003Eb__0));
+		closure.targetSkillTimer.Add(_data.Id, timer);
+	}
+}
+//@@ 0xD333C0
+// SkillBase::.ctor is tail-called (FriendList, _skillTargetList(0x20), _spacialValue = -1); nothing else
+//@@ NEW BattleManager/BlackDragonSkill.cs | BlackDragonSkill
+private sealed class _003C_003Ec__DisplayClass1_0
+{
+	public Actor owner;
+
+	public Actor atarget;
+
+	public DataSkill skillData;
+
+	public BlackDragonSkill __4__this;
+
+	public Dictionary<int, Timer> targetSkillTimer;
+
+	// RVA 0xD333B8 (.ctor)
+	public _003C_003Ec__DisplayClass1_0()
+	{
+	}
+
+	// RVA 0xD333C8
+	public void _003CBlackDragon_003Eb__0()
+	{
+		if (owner.Dead)
+		{
+			return;
+		}
+		AttriComponent attri = atarget.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		float hp = attri.Get((AttriType)1);
+		if (hp < skillData.AHarmValue)
+		{
+			attri.Set((AttriType)1, 0.0f);
+			attri.Set((AttriType)0x65, 0.0f);
+			DataUnit unit = atarget.GetComponent<DataComponent>(ComponentType.DataComponent).GetData();
+			if (unit.KillGold >= 1)
+			{
+				Player player = owner.Player;
+				int baseReward = unit.KillGold + (int)attri.Get((AttriType)0x51);
+				player.KillReward(baseReward, owner, atarget, false, false);
+			}
+			atarget.OnActorDeadEvent(owner, true);
+			attri.ShareHp(0.0f, owner);
+		}
+		else
+		{
+			DamageSource source = new DamageSource(owner, 1.0f, skillData.AHarmValue, skillData.AHarmType, (eDamageType)2);
+			source.A1_baseAtkValue = 0.0f;
+			source.EffectID = DataBaseConfig<SkillConfig>.Instance.GetData((int)__4__this._data.SpecialValue).EffectMe;
+			attri.TakenDamage(source);
+		}
+		targetSkillTimer.Remove(__4__this._data.Id);
+		// tail call SkillComponent.RemoveASkill((int)SpecialValue)
+		atarget.GetComponent<SkillComponent>(ComponentType.SkillComponent).RemoveASkill((int)__4__this._data.SpecialValue);
+	}
+}
+//@@ 0xD33C84
+_castCount = _castCount + 1;
+BloodBoomDead(_skillTargetList, _data);
+//@@ 0xD33C9C
+if (targets[0] == null)
+{
+	return;
+}
+if (targets[0].Dead)
+{
+	return;
+}
+AttriComponent ownerAttri = _owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float maxHp = ownerAttri.Get((AttriType)2);
+float specialValue = skillData.SpecialValue;
+Actor target = targets[0];
+float amount = (maxHp * specialValue) / 100.0f;
+AttriComponent targetAttri = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+targetAttri.Add((AttriType)0x9f, amount);
+// tail call AttriComponent.RecoverHp(amount, false) (the pseudo-C shows its body inlined)
+targetAttri.RecoverHp(amount, false);
+//@@ 0xD33E70
+// SkillBase::.ctor is tail-called; nothing else
+//@@ 0x10F31F0
+_castCount = _castCount + 1;
+FrostNova(_owner, _skillTargetList, _data, args);
+//@@ 0x10F3208
+_003C_003Ec__DisplayClass1_0 closure = new _003C_003Ec__DisplayClass1_0();
+closure.targets = targets;
+closure.owner = owner;
+closure.__4__this = this;
+closure.skillData = skillData;
+if (targets.Count < 1)
+{
+	return;
+}
+Actor first = closure.targets[0];
+DamageSource source = new DamageSource(closure.owner, 1.0f, (eDamageType)2);
+source.A3_addtionAtkValue = HarmAddByRune(closure.skillData.AHarmValue);
+source.A1_baseAtkValue = 0.0f;
+source.A4_addtionAtkType = (eAttackType)closure.skillData.AHarmType;
+source.EffectID = closure.skillData.EffectTarget;
+first.OnActorUnderAttackEvent(source);
+Actor timerOwner = closure.owner;
+float range = closure.skillData.AHarmRange;
+// tail call Actor.AddTimer(0.4f, (int)AHarmRange - 1, task); args is unused
+// PORT-CHECK: 0.4f interval taken from the pseudo-C Timer ctor argument
+timerOwner.AddTimer(0.4f, (int)range - 1, new OnTime(closure._003CFrostNova_003Eb__0));
+//@@ 0x10F35EC
+// SkillBase::.ctor is tail-called; nothing else
+//@@ NEW BattleManager/FrostNovaSkill.cs | FrostNovaSkill
+private sealed class _003C_003Ec__DisplayClass1_0
+{
+	public List<Actor> targets;
+
+	public Actor owner;
+
+	public FrostNovaSkill __4__this;
+
+	public DataSkill skillData;
+
+	// RVA 0x10F34E0 (.ctor)
+	public _003C_003Ec__DisplayClass1_0()
+	{
+	}
+
+	// RVA 0x10F35F4
+	public void _003CFrostNova_003Eb__0()
+	{
+		if (targets[0].Dead)
+		{
+			return;
+		}
+		DamageSource source = new DamageSource(owner, 1.0f, (eDamageType)2);
+		source.A3_addtionAtkValue = __4__this.HarmAddByRune(skillData.AHarmValue);
+		source.A1_baseAtkValue = 0.0f;
+		source.A4_addtionAtkType = (eAttackType)skillData.AHarmType;
+		source.EffectID = skillData.EffectTarget;
+		targets[0].OnActorUnderAttackEvent(source);
+	}
+}

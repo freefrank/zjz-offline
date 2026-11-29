@@ -1,0 +1,394 @@
+//@@ 0xD54A38
+_castCount = _castCount + 1;
+// PORT-CHECK: Ghidra shows Obsession's body inlined (fall-through); written as the call
+Obsession(_owner, _skillTargetList, _data);
+//@@ 0xD54A50
+// PORT-CHECK: loop exit tests were lost by the decompiler; assumed index < targets.Count and i < skillData.BuffId.Length; the BuffComponent source is an uninitialised variable in the pseudo-C, read as target.GetComponent<BuffComponent>(6) inside the inner loop (same shape as other skills)
+DYLog.Log("冲冲冲。。。。");
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor target = targets[index];
+	for (int i = 0; i < skillData.BuffId.Length; i++)
+	{
+		target.GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, skillData.BuffId[i], 0f);
+	}
+	if (skillData.EffectTarget != 0)
+	{
+		int actorID = target.ActorID;
+		int effectID = skillData.EffectTarget;
+		Vector3 pos = target.Transform.Position;
+		target.OnActorCreateEffectEvent(actorID, effectID, pos, 0f);
+	}
+	target.GetComponent<AttackComponent>(ComponentType.AttackComponent).SetTarget(null);
+	target.GetComponent<AIComponent>(ComponentType.AIComponent).FSM.SetActiveState(typeof(IdleState));
+}
+//@@ 0xD54D74
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0x10F5FE8
+_castCount = _castCount + 1;
+// PORT-CHECK: Ghidra shows GroundFissure's body inlined (fall-through); written as the call
+GroundFissure(_owner, _skillTargetList, _data, args);
+//@@ 0x10F6008
+// PORT-CHECK: loop exit test was lost by the decompiler; assumed index < targets.Count
+// PORT-CHECK: rt_da6824(&diff) is Vector3.LengthSquared (verified in the binary: LengthSquared 0xAB79B0 tail-branches to 0xDA6824; Length 0xAB79A8 goes to 0xDA8B08), so the Fareal/Harea/Qarea thresholds are compared against squared distance
+// PORT-CHECK: rt_ab3730 is the unbox of args[1] to Vector3
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor target = targets[index];
+	Vector3 diff = (Vector3)args[1] - target.Transform.Position;
+	float distSq = diff.LengthSquared();
+	DamageSource ds = new DamageSource(owner, 0f, skillData.AHarmValue, skillData.AHarmType, (eDamageType)2);
+	float fareal = skillData.Fareal;
+	if (fareal < distSq)
+	{
+		if (distSq <= fareal || skillData.Harea < distSq)
+		{
+			if (!(skillData.Qarea < distSq))
+			{
+				ds.A3_addtionAtkValue = skillData.Qfact * ds.A3_addtionAtkValue;
+			}
+		}
+		else
+		{
+			ds.A3_addtionAtkValue = skillData.Hfact * ds.A3_addtionAtkValue;
+		}
+	}
+	target.OnActorUnderAttackEvent(ds);
+}
+//@@ 0x10F62C8
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0x10F4B2C
+_castCount = _castCount + 1;
+// PORT-CHECK: Ghidra shows GnomeManaShield's body inlined (fall-through); written as the call
+GnomeManaShield(_owner, _skillTargetList, _data);
+//@@ 0x10F4B44
+// PORT-CHECK: the pseudo-C is AttriComponent.Add(0x3b, value) inlined (read _attriData[0x3b], add, store, fire OnActorAttriChgEventHandler(0x3b, new) if changed); written as the call (eType is neither 0x34 nor 0xf)
+Actor shieldTarget = targets[0];
+shieldTarget.GetComponent<AttriComponent>(ComponentType.AttriComponent).Add((AttriType)0x3b, skillData.SpecialValue);
+//@@ 0x10F8E38
+_castCount = _castCount + 1;
+// PORT-CHECK: Ghidra shows JibanDead's body inlined (fall-through); written as the call
+JibanDead(_owner, _skillTargetList);
+//@@ 0x10F8E4C
+SkillBase skill = null;
+if (!targets[0].Dead)
+{
+	skill = null;
+	// PORT-CHECK: SkillComponent field at +0x40 is UnitAllSkills (per dump offsets)
+	if (targets[0].GetComponent<SkillComponent>(ComponentType.SkillComponent).UnitAllSkills.TryGetValue(JibanSkillID, out skill))
+	{
+		skill.CurCDTime = _data.SpecialValue;
+		SyncEvent ev = new SyncEvent();
+		ev.eventType = 0x39;
+		ev.id = targets[0].ActorID;
+		ev.iArg1 = skill._data.Id;
+		ev.fArg2 = _data.SpecialValue;
+		_owner.Battle.SyncSystem.PushBattleEvent(ev);
+	}
+}
+//@@ 0x10F90F8
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0x113444C
+_castCount = _castCount + 1;
+// PORT-CHECK: Ghidra shows StrikeHero's body inlined (fall-through); written as the call
+StrikeHero(_skillTargetList, _data);
+//@@ 0x1134464
+// PORT-CHECK: loop exit test was lost by the decompiler; assumed index < targets.Count
+DYLog.Log("直击英雄");
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor target = targets[index];
+	if (target != null && !target.Dead)
+	{
+		float attri10 = target.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)10);
+		BuffComponent buffComp = target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+		int buffId;
+		if (attri10 == 1.0f)
+		{
+			buffId = skillData.BuffId[0];
+		}
+		else
+		{
+			buffId = skillData.BuffId[1];
+		}
+		buffComp.AddBuff(_owner, buffId, 0f);
+		if ((int)skillData.AHarmValue != 0)
+		{
+			DamageSource ds = new DamageSource(_owner, 1.0f, (eDamageType)2);
+			ds.A3_addtionAtkValue = skillData.AHarmValue;
+			ds.A4_addtionAtkType = (eAttackType)skillData.AHarmType;
+			ds.A1_baseAtkValue = 0f;
+			target.OnActorUnderAttackEvent(ds);
+		}
+		if (skillData.EffectTarget != 0)
+		{
+			int actorID = target.ActorID;
+			int effectID = skillData.EffectTarget;
+			Vector3 pos = target.Transform.Position;
+			target.OnActorCreateEffectEvent(actorID, effectID, pos, 0f);
+		}
+	}
+}
+//@@ 0x10F5654
+_castCount = _castCount + 1;
+// PORT-CHECK: Ghidra shows GodPower's body inlined (fall-through); written as the call
+GodPower(_owner, _skillTargetList);
+//@@ 0x10F56A8
+_attriComponent.Add((AttriType)_data.ChangeAttriId[0], _data.ChangeAttriNum[0]);
+owner.GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, _data.BuffId[0], 0f);
+float duration = _data.SpecialValue;
+OnTime task = new OnTime(_003CGodPower_003Eb__1_0);
+// PORT-CHECK: original inlines TimerSystem.AddTimer (new Timer(duration, 1, timeSinceStart, task, owner) then _timerList.Add); private fields, so go through AddTimer. The OnTime ctor args are dropped by the decompiler; the delegate is <GodPower>b__1_0 on this
+owner.Battle.TimerSystem.AddTimer(duration, 1, task, owner);
+//@@ 0x10F5888
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0x10F5890
+_attriComponent.Add((AttriType)_data.ChangeAttriId[0], -_data.ChangeAttriNum[0]);
+float cur = _attriComponent.Get((AttriType)_data.ChangeAttriId[1]);
+float dmg = (cur * _data.ChangeAttriNum[1]) / 100.0f;
+float hp = _attriComponent.Get((AttriType)1);
+if (hp <= dmg)
+{
+	dmg = hp + -1.0f;
+}
+float newHp = _attriComponent.Add((AttriType)1, -dmg);
+float maxHp = _attriComponent.Get((AttriType)2);
+// PORT-CHECK: the tail is AttriComponent.Set(0x65, value) inlined (read _attriData[0x65], store, fire OnActorAttriChgEventHandler(0x65, new) if changed); written as the call
+_attriComponent.Set((AttriType)0x65, (newHp / maxHp) * 100.0f);
+//@@ 0xBFA5E8
+_castCount = _castCount + 1;
+// PORT-CHECK: Ghidra shows BaseAtkHarm's body inlined (fall-through); written as the call
+BaseAtkHarm(_owner, _skillTargetList, _data);
+//@@ 0xBFA600
+// PORT-CHECK: loop exit tests were lost by the decompiler; assumed index < targets.Count and i < skillData.BuffId.Length; the BuffComponent source is an uninitialised variable in the pseudo-C, read as target.GetComponent<BuffComponent>(6) inside the inner loop
+DYLog.Log("邪能风暴");
+AttriComponent ownerAttri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor target = targets[index];
+	if (target != null && !target.Dead)
+	{
+		DamageSource ds = new DamageSource(owner, 1.0f, (eDamageType)2);
+		float special = skillData.SpecialValue;
+		float baseAtk = ds.A1_baseAtkValue;
+		ds.A3_addtionAtkValue = (special * baseAtk) / 100.0f;
+		float atkType = ownerAttri.Get((AttriType)0x3e);
+		ds.A4_addtionAtkType = (eAttackType)(int)atkType;
+		ds.A1_baseAtkValue = 0f;
+		if (skillData.BuffId[0] != 0)
+		{
+			for (int i = 0; i < skillData.BuffId.Length; i++)
+			{
+				target.GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, skillData.BuffId[i], 0f);
+			}
+		}
+		ds.EffectID = skillData.EffectTarget;
+		target.OnActorUnderAttackEvent(ds);
+	}
+}
+//@@ 0xBFA938
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0xD5205C
+Actor atkTarget = _owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).Target;
+if (atkTarget == null)
+{
+	return;
+}
+_castCount = _castCount + 1;
+DamageSource ds = new DamageSource(_owner, 1.0f, (eDamageType)1);
+ds.CritRate = 100.0f;
+ds.CritValue = 1.5f;
+int roll = atkTarget.Battle.random.Range(1, 99);
+float dodge = atkTarget.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)0x15);
+if ((float)roll <= dodge)
+{
+	DataUnit unitData = UnitConfig.Instance.GetData(_owner.DataID);
+	Vector3 ownerPos = _owner.Transform.Position;
+	// PORT-CHECK: rt_da5bb8(0, CosY, 0, &v) read as new Vector3(0f, CosY, 0f); the dodge font is shown on the owner (as in the pseudo-C), not on the target
+	Vector3 offset = new Vector3(0f, unitData.CosY, 0f);
+	Vector3 fontPos = ownerPos + offset;
+	_owner.OnActorShowDodgeFontEvent(fontPos);
+	return;
+}
+atkTarget.OnActorUnderAttackEvent(ds);
+BuffComponent targetBuff = atkTarget.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+// PORT-CHECK: the remainder of the pseudo-C is BuffComponent.AddBuff(caster=_owner, buffId, 0f) inlined statement for statement (GetData, _buffCount GetValue, ActorType==5 / ActiveToGod, MaxCount, CreateBuff, NoRefresh refresh loop); written as the call
+targetBuff.AddBuff(_owner, _data.BuffId[0], 0f);
+//@@ 0xD523F0
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0x10F1324
+_castCount = _castCount + 1;
+// PORT-CHECK: Ghidra shows Engulf's body inlined (fall-through); written as the call
+Engulf(_owner, _skillTargetList);
+//@@ 0x10F1378
+float engulfHp = targets[0].GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)1);
+_triggerCondition.CD = engulfHp * 0.03125f;
+owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).RecoverHp(engulfHp, false);
+// PORT-CHECK: the int read at DataUnit+0xDC (Il2CppClass _2.field_0x14 on DataComponent._unitData) is DataUnit.KillGold; DataComponent.GetData() returns _unitData
+int killGold = targets[0].GetComponent<DataComponent>(ComponentType.DataComponent).GetData().KillGold;
+Player engulfPlayer = owner.Player;
+float extra = targets[0].GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)0x51);
+engulfPlayer.KillReward(killGold + (int)extra, owner, targets[0], false, false);
+targets[0].OnActorBuryEvent(owner);
+// PORT-CHECK: Player._engulfkill is private; _engulfkill = _engulfkill + 1 is exactly AddEngulfKill(1)
+owner.Player.AddEngulfKill(1);
+//@@ 0x10F1630
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0xD37644
+// PORT-CHECK: the code after il2cpp_throw_null_reference in the pseudo-C (SetTarget(null), FSM Idle, Set(0x3c,1), Add(0xa0,+1)) is the body of BuffBase.stun() mis-merged into this function; only the DamageSource path is OnApply
+DamageSource ds = new DamageSource(_caster, 0f, _config.HarmValue, _config.HarmType, (eDamageType)2);
+_ownerAttriComponent.TakenDamage(ds);
+stun();
+_hasStun = true;
+//@@ 0xD378E8
+base.OnBuffVanish();
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Add((AttriType)0xa0, -1.0f);
+if (0.0f < _owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)0xa0))
+{
+	return;
+}
+// PORT-CHECK: the tail is AttriComponent.Set(0x3c, 0f) inlined (_attriData[0x3c] at Il2CppClass _2.method_count/property_count; event 0x3c when changed); written as the call
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set((AttriType)0x3c, 0.0f);
+//@@ 0x10F9BAC
+_castCount = _castCount + 1;
+// PORT-CHECK: Ghidra shows KillReward's body inlined (fall-through); written as the call
+KillReward(_owner, _skillTargetList, _data);
+//@@ 0x10F9BC0
+// PORT-CHECK: KillGold is DataUnit+0xDC (Il2CppClass _2.field_0x14 on DataComponent._unitData)
+int killGold = targets[0].GetComponent<DataComponent>(ComponentType.DataComponent).GetData().KillGold;
+// PORT-CHECK: the string.Concat result is not consumed in the pseudo-C (Log call dropped by the decompiler, or removed); DYLog is a no-op in the port
+DYLog.Log(string.Concat("杀一个顶两个，钱多多。", (object)killGold));
+owner.Player.ChangeMyGold(killGold, (eGoldChange)0x13);
+SyncEvent ev = new SyncEvent();
+ev.eventType = 0x21;
+ev.id = owner.ActorID;
+ev.iArg1 = owner.Player.ID;
+ev.fArg2 = (float)killGold;
+ev.pos = new MsgDef.Vector3();
+ev.pos.vX = owner.Transform.Position.X;
+ev.pos.vZ = owner.Transform.Position.Z;
+owner.Battle.SyncSystem.PushBattleEvent(ev);
+//@@ 0x10F9F4C
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0xDA5BAC
+return _position;
+//@@ 0xDA7E40
+_position.X = value.X;
+_position.Y = value.Y;
+_position.Z = value.Z;
+_isDirty = true;
+//@@ 0xDA8008
+return _heading;
+//@@ 0xDA8014
+_heading.X = value.X;
+_heading.Y = value.Y;
+_heading.Z = value.Z;
+_isDirty = true;
+//@@ 0xDA8034
+_siding.X = value.X;
+_siding.Y = value.Y;
+_siding.Z = value.Z;
+_isDirty = true;
+//@@ 0xDA8060
+return _radius;
+//@@ 0xDA8228
+if (_isDirty)
+{
+	// C2DMatrix setters _11.._33 (RVAs 0xAB69E8..) store at matrix offsets 0x00..0x20 in order
+	_localToWorld._11 = _heading.X;
+	_localToWorld._12 = -_heading.Z;
+	_localToWorld._13 = _position.X;
+	_localToWorld._21 = _heading.Z;
+	_localToWorld._22 = _heading.X;
+	_localToWorld._23 = _position.Z;
+	_localToWorld._31 = 0f;
+	_localToWorld._32 = 0f;
+	_localToWorld._33 = 1.0f;
+}
+return _localToWorld;
+//@@ 0xDA8308
+_transform = _actor.GetComponent<TransformComponent>(ComponentType.TransformComponent);
+//@@ 0xDA8310
+float hx = _heading.X;
+float hy = _heading.Y;
+float hz = _heading.Z;
+float dx = other._position.X - _position.X;
+float dy = other._position.Y - _position.Y;
+float dz = other._position.Z - _position.Z;
+Vector3 diff = new Vector3(dx, dy, dz);
+// PORT-CHECK: rt_da6824 is Vector3.LengthSquared (verified in the binary, see GroundFissure)
+float lenSq = diff.LengthSquared();
+if (0.001f < lenSq)
+{
+	Vector3 n = Vector3.Normalize(diff);
+	_heading.X = n.X;
+	_heading.Y = n.Y;
+	_heading.Z = n.Z;
+	_isDirty = true;
+	// FP-ORDER: (hz * n.Z) + ((hx * n.X) + (hy * n.Y))
+	if (hz * n.Z + (hx * n.X + hy * n.Y) < 0.99f)
+	{
+		int otherId = other._actor.ActorID;
+		_actor.OnActorLookAtTargetEvent(otherId);
+	}
+}
+//@@ 0xDA8520
+_radius = radius;
+//@@ 0xDA8528
+//@@ 0x10F2840
+_castCount = _castCount + 1;
+// PORT-CHECK: Ghidra shows FlySnake's body inlined (fall-through); written as the call
+FlySnake(_owner, _skillTargetList, _data);
+//@@ 0x10F2858
+Actor snakeTarget = targets[0];
+AttriComponent targetAttri = snakeTarget.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+if (targetAttri.Get((AttriType)0x3f) != 3.0f)
+{
+	DamageSource ds = new DamageSource(owner, 1.0f, (eDamageType)2);
+	float maxHp = targetAttri.Get((AttriType)2);
+	ds.A3_addtionAtkValue = maxHp * skillData.AHarmValue * 0.01f;
+	if (0.0f < skillData.SpecialValue)
+	{
+		float attri14 = targetAttri.Get((AttriType)0x14);
+		if ((int)attri14 == 2)
+		{
+			float a3 = ds.A3_addtionAtkValue;
+			float maxHp2 = targetAttri.Get((AttriType)2);
+			ds.A3_addtionAtkValue = a3 + maxHp2 * skillData.SpecialValue * 0.01f;
+		}
+	}
+	ds.A1_baseAtkValue = 0f;
+	ds.A4_addtionAtkType = (eAttackType)skillData.AHarmType;
+	ds.EffectID = skillData.EffectTarget;
+	snakeTarget.OnActorUnderAttackEvent(ds);
+	Vector3 ownerPos = owner.Transform.Position;
+	// PORT-CHECK: rt_da5bb8(0, 0x3f000000, 0, &v) read as new Vector3(0f, 0.5f, 0f)
+	Vector3 offset = new Vector3(0f, 0.5f, 0f);
+	Vector3 showPos = ownerPos + offset;
+	owner.OnActorShowDragonEvent(ds.A3_addtionAtkValue, showPos, 1.0f);
+}
+//@@ 0x10F2B18
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0x10F1A38
+_castCount = _castCount + 1;
+// PORT-CHECK: Ghidra shows FightAwaken's body inlined (fall-through); written as the call
+FightAwaken(_owner, _skillTargetList);
+//@@ 0x10F1A4C
+// PORT-CHECK: the block after il2cpp_throw_null_reference in the pseudo-C (list allocations, +0x80 = -1) is the next function's (SkillBase ctor) code mis-merged; ignored
+SkillBase awakenSkill = null;
+if (owner.GetComponent<SkillComponent>(ComponentType.SkillComponent).UnitAllSkills.TryGetValue(0x35481, out awakenSkill))
+{
+	int curProble = awakenSkill.CheckProble;
+	int value;
+	if ((float)(_data.CastLumber + curProble) <= _data.SpecialValue)
+	{
+		value = _data.CastLumber + awakenSkill.CheckProble;
+	}
+	else
+	{
+		value = (int)_data.SpecialValue;
+	}
+	awakenSkill.CheckProble = value;
+}
+//@@ 0x10F1BD8
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)

@@ -9,7 +9,7 @@ public class TargetConfig : DataBaseConfig<TargetConfig>
 	// RVA 0x1138B4C
 	protected override void Init()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataTarget>>(Config.PATH.TARGET_CONFIG);
 	}
 
 	// RVA 0x1138BD0
@@ -27,7 +27,7 @@ public class TargetConfig : DataBaseConfig<TargetConfig>
 	// RVA 0x11298BC
 	public DataTarget GetData(int id)
 	{
-		throw null;
+		return _data[id];
 	}
 
 	// RVA 0x1138CA4

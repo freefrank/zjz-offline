@@ -1,0 +1,440 @@
+//@@ 0xD3B1E8
+_data = GetConfig<Dictionary<int, DataBuilding>>(Config.PATH.BUILDING_CONFIG);
+//@@ 0x1130AC8
+_data = GetConfig<Dictionary<int, DataSkillCondition>>(Config.PATH.SKILL_CONDITION_CONFIG);
+//@@ 0x11321BC
+_data = GetConfig<Dictionary<int, DataSoundAtkMelee>>(Config.PATH.SOUNDATKMELEE_CONFIG);
+//@@ 0x238CFE4
+_data = GetConfig<Dictionary<int, DataAIstrategy>>(Config.PATH.AIstrategy_CONFIG);
+//@@ 0xD628A8
+_data = GetConfig<Dictionary<int, DataProjectile>>(Config.PATH.PROJECTILE_CONFIG);
+//@@ 0x10EEDA0
+_data = GetConfig<Dictionary<string, DataString>>(Config.PATH.String_Config);
+//@@ 0xD2CCDC
+_data = GetConfig<Dictionary<int, DataBattle>>(Config.PATH.BATTLE_CONFIG);
+//@@ 0x10ED0C0
+_data = GetConfig<Dictionary<string, DataConst>>(Config.PATH.Const_Config);
+//@@ 0x10F1118
+_data = GetConfig<Dictionary<int, DataEffect>>(Config.PATH.EFFECT_CONFIG);
+//@@ 0x1138B4C
+_data = GetConfig<Dictionary<int, DataTarget>>(Config.PATH.TARGET_CONFIG);
+//@@ 0x1130C98
+_data = GetConfig<Dictionary<int, DataSkill>>(Config.PATH.SKILL_CONFIG);
+//@@ 0x11274C0
+_data = GetConfig<Dictionary<int, DataRune>>(Config.PATH.RUNE_CONFIG);
+//@@ 0xD39C88
+_data = GetConfig<Dictionary<int, DataBuff>>(Config.PATH.BUFF_CONFIG);
+//@@ 0xDA9898
+_data = GetConfig<Dictionary<int, DataUnit>>(Config.PATH.UNIT_CONFIG);
+//@@ 0xD56540
+_data = GetConfig<Dictionary<int, PVEData>>(Config.PATH.PVE_Config);
+//@@ 0x11280B8
+_data = GetConfig<Dictionary<int, STData>>(Config.PATH.ST_Config);
+//@@ 0xDAF7DC
+_data = GetConfig<Dictionary<int, DataWarBoss>>(Config.PATH.WARBOSS_CONFIG);
+//@@ 0x10FA8D0
+_data = GetConfig<Dictionary<int, DataMagic>>(Config.PATH.Magic_CONFIG);
+//@@ 0x10F68E8
+_data = GetConfig<Dictionary<int, HeadConfig>>(Config.PATH.Head_CONFIG);
+//@@ 0xD3B340
+return _data[id];
+//@@ 0x11297BC
+return _data[id];
+//@@ 0x1132240
+return _data[id];
+//@@ 0x238C304
+return _data[id];
+//@@ 0xD53680
+return _data[id];
+//@@ 0x10EEEF8
+return _data[key];
+//@@ 0xD2CE34
+return _data[id];
+//@@ 0x10ED218
+return _data[sKey];
+//@@ 0x10F119C
+return _data[id];
+//@@ 0x11298BC
+return _data[id];
+//@@ 0x11296BC
+return _data[id];
+//@@ 0x1127618
+return _data[id];
+//@@ 0xD34190
+return _data[id];
+//@@ 0xDA99F0
+return _data[id];
+//@@ 0xD56618
+return _data[id];
+//@@ 0x1128190
+return _data[level];
+//@@ 0xD3B454
+DataBuilding unused = null;
+return _data.TryGetValue(id, out unused);
+//@@ SIG Priority_Queue/StablePriorityQueue.cs | public void Enqueue(T node, float priority)
+node.Priority = priority;
+_numNodes = _numNodes + 1;
+_nodes[_numNodes] = node;
+node.QueueIndex = _numNodes;
+long insertionIndex = _numNodesEverEnqueued;
+_numNodesEverEnqueued = insertionIndex + 1;
+node.InsertionIndex = insertionIndex;
+CascadeUp(_nodes[_numNodes]);
+//@@ SIG Priority_Queue/StablePriorityQueue.cs | public void Resize(int maxNodes)
+T[] newNodes = new T[maxNodes + 1];
+int count = Math.Min(maxNodes, _numNodes);
+for (int i = 1; i <= count; i++)
+{
+	newNodes[i] = _nodes[i];
+}
+_nodes = newNodes;
+//@@ SIG Priority_Queue/SimplePriorityQueue.cs | public void Enqueue(T item, float priority)
+lock (_queue)
+{
+	SimpleNode node = new SimpleNode(item);
+	if (_queue.Count == _queue.MaxSize)
+	{
+		_queue.Resize((_queue.MaxSize << 1) | 1);
+	}
+	_queue.Enqueue(node, priority);
+}
+//@@ 0xD964C8
+_sArg3 = "";
+//@@ 0xD96528
+_eventType = value;
+//@@ 0xD96538
+_id = value;
+//@@ 0xD96548
+_iArg1 = value;
+//@@ 0xD96558
+_fArg2 = value;
+//@@ 0xD96560
+return _pos;
+//@@ 0xD96568
+_pos = value;
+//@@ 0xD96578
+_sArg3 = value;
+//@@ 0xD96580
+// network-only (ProtoBuf extension storage); the shim IExtension has no BufferExtension implementation
+// PORT-CHECK: original creates a BufferExtension when createIfMissing and the field is null; not representable with the shim, never used by the simulation
+return extensionObject;
+//@@ 0x10F49C0
+int messageType = (int)message.MessageType;
+if (messageType == 3)
+{
+	if (message is ChangeStateMessage changeMsg)
+	{
+		_fsm.SetActiveState(changeMsg.StateType);
+	}
+}
+else
+{
+	if (messageType != 2)
+	{
+		return false;
+	}
+	_fsm.SetActiveState(typeof(WaitingState));
+	FSMState active = _fsm.ActiveState;
+	active.OnMessage(message);
+}
+return true;
+//@@ 0x10F4B28
+_transitions = new System.Collections.Generic.List<FSMTransition>();
+//@@ 0xD39138
+IArea baseArea = _owner.Player.BaseArea;
+Vector3 position = _owner.Transform.Position;
+if (!baseArea.IsInArea(position))
+{
+	OnBuffVanish();
+}
+//@@ 0xD3B160
+DYLog.Log("被施加晕眩buff");
+stun();
+_hasStun = true;
+//@@ 0xD3B1C4
+base.OnBuffVanish();
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Add((AttriType)0xa0, -1.0f);
+float stunNum = _owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)0xa0);
+if (0.0f < stunNum)
+{
+	return;
+}
+// the original inlines AttriComponent.Set((AttriType)0x3c, 0f): read old value, store 0, re-read, fire OnActorAttriChgEventHandler(0x3c, new) if changed
+// PORT-CHECK: attribute index 0x3c (AttriType.stun) inferred from the OnActorAttriChgEventHandler argument of the inlined Set
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set((AttriType)0x3c, 0f);
+//@@ 0xDA6AFC
+_interval = interval;
+_totalCount = totalCount;
+_task = task;
+_count = 0;
+_nextTime = interval + timeSinceStart;
+_deposed = false;
+if (actor != null)
+{
+	// PORT-CHECK: delegate construction args dropped by the decompile; read as new ActorDeadEventHandler(this.actorDead)
+	actor.ActorDeadEvent += new ActorDeadEventHandler(actorDead);
+	_owner = actor;
+}
+//@@ 0xDA6C64
+_deposed = true;
+//@@ 0xDA6C70
+if (_owner != null)
+{
+	// PORT-CHECK: delegate construction args dropped by the decompile; read as new ActorDeadEventHandler(this.actorDead)
+	_owner.ActorDeadEvent -= new ActorDeadEventHandler(actorDead);
+}
+_deposed = true;
+//@@ 0x10F5EAC
+if ((((byte)_gridStates >> 1) & 1) == 0)
+{
+	return HoldingCount < 1;
+}
+return false;
+//@@ 0x10F5ED8
+return (((byte)_gridStates >> 1) & 1) != 0;
+//@@ 0x10F5EE4
+return _holdingActors.Count;
+//@@ 0x10F5F64
+return _holdingActors;
+//@@ 0x10F5F74
+_holdingActors = new List<Actor>(1);
+//@@ 0x10EEC94
+_transform = _actor.GetComponent<TransformComponent>(ComponentType.TransformComponent);
+//@@ 0x10EEC9C
+return _unitData;
+//@@ 0x10EECA4
+int actorType = (int)_actor.ActorType;
+if (actorType == 5 || actorType == 0)
+{
+	_unitData = UnitConfig.Instance.GetData(id);
+}
+//@@ 0x10EED48
+//@@ 0xAB6D54
+return X == other.X && Y == other.Y;
+//@@ 0xAB6D7C
+if (obj is Point p)
+{
+	return X == p.X && Y == p.Y;
+}
+return false;
+//@@ 0xAB6D90
+return string.Format("{{X:{0} Y:{1}}}", (object)X, (object)Y);
+//@@ 0xD61A40
+return a.X != b.X || a.Y != b.Y;
+//@@ 0xBE6510
+return _transform;
+//@@ 0xBE6518
+//@@ 0xBE651C
+//@@ 0xBE6520
+_transform = _actor.GetComponent<TransformComponent>(ComponentType.TransformComponent);
+//@@ 0xBE658C
+//@@ 0xBE6598
+//@@ 0xBE659C
+//@@ 0x10F6D64
+_castCount = _castCount + 1;
+//@@ 0x10F6DAC
+//@@ 0x10F6DE8
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0x238A76C
+return _bounds;
+//@@ 0x238ACD8
+// PORT-CHECK: the decompile lost which Vector3 return (s2) feeds the Z terms; read as the standard slab test with InverDir * (bound - Origin) for both X and Z
+Vector3 inverDir = ray.InverDir;
+Vector3 origin = ray.Origin;
+int[] sign = ray.Sign;
+float tminX = inverDir.X * (_bounds[sign[0]].X - origin.X);
+float tmaxX = inverDir.X * (_bounds[1 - sign[0]].X - origin.X);
+float tminZ = inverDir.Z * (_bounds[sign[2]].Z - origin.Z);
+float tmaxZ = inverDir.Z * (_bounds[1 - sign[2]].Z - origin.Z);
+if (tminZ <= tmaxX)
+{
+	if (tminX <= tmaxZ)
+	{
+		if (tminZ <= tminX)
+		{
+			tminZ = tminX;
+		}
+		if (tmaxX <= tmaxZ)
+		{
+			tmaxZ = tmaxX;
+		}
+		return 0.0f < tminZ && tmaxZ < t;
+	}
+}
+return false;
+//@@ 0x238AF08
+_bounds = new Vector3[2];
+//@@ 0xD96470
+//@@ 0xD96480
+_pos = value;
+//@@ 0xD96490
+_buildingID = value;
+//@@ 0xD964A0
+_group = value;
+//@@ 0xD964B0
+_index = value;
+//@@ 0xD964B8
+// network-only (ProtoBuf extension storage); see SyncEvent
+return extensionObject;
+//@@ 0x10FCAD0
+return MonoMath.Max(value1, value2);
+//@@ 0x10FCB48
+return value2 <= value1 ? value1 : value2;
+//@@ 0x10FCBC0
+return MonoMath.Min(value1, value2);
+//@@ 0x10FCC38
+return value1 <= value2 ? value1 : value2;
+//@@ 0x10FCE64
+return MathF.Abs(f);
+//@@ 0x10FCED0
+return i < 0 ? -i : i;
+//@@ 0xD96590
+_events = new List<SyncEvent>();
+//@@ 0xD96600
+return _events;
+//@@ 0xD96608
+// network-only (ProtoBuf extension storage); see SyncEvent
+return extensionObject;
+//@@ 0x11239F4
+random = new System.Random(seed);
+//@@ 0x1123A64
+return (end - start) * (float)random.NextDouble() + start;
+//@@ 0x1123ABC
+return random.Next(start, end);
+//@@ 0x1123B08
+//@@ 0xD96098
+//@@ 0xD960A0
+return _id;
+//@@ 0xD960A8
+_id = value;
+//@@ 0xD960B8
+_cool_time = value;
+//@@ 0xD960C8
+_args = value;
+//@@ 0xD960D0
+// network-only (ProtoBuf extension storage); see SyncEvent
+return extensionObject;
+//@@ 0xBFA940
+_battle = battle;
+// PORT-CHECK: delegate construction args dropped by the decompile; read as new BattleTickEventHandler(this.Update) added to battle.BattleTickEvent (same as b26)
+battle.BattleTickEvent += new BattleTickEventHandler(Update);
+//@@ 0xBFAACC
+//@@ NEW Priority_Queue/FastPriorityQueueNode.cs | FastPriorityQueueNode
+private float _Priority_k__BackingField;
+//@@ NEW Priority_Queue/FastPriorityQueueNode.cs | FastPriorityQueueNode
+private int _QueueIndex_k__BackingField;
+//@@ 0xC225C8
+return _Priority_k__BackingField;
+//@@ 0xC225D0
+_Priority_k__BackingField = value;
+//@@ 0xC225D8
+return _QueueIndex_k__BackingField;
+//@@ 0xC225E0
+_QueueIndex_k__BackingField = value;
+//@@ 0xC225E8
+//@@ NEW Priority_Queue/StablePriorityQueueNode.cs | StablePriorityQueueNode
+private long _InsertionIndex_k__BackingField;
+//@@ 0xC225F8
+_InsertionIndex_k__BackingField = value;
+//@@ 0xD96888
+//@@ 0xD96898
+_vX = value;
+//@@ 0xD968A8
+_vY = value;
+//@@ 0xD968B8
+_vZ = value;
+//@@ 0xD968C0
+// network-only (ProtoBuf extension storage); see SyncEvent
+return extensionObject;
+//@@ 0x10ED31C
+// logging only: no effect on the simulation
+//@@ 0x10EE110
+// logging only: original writes to Console.Out
+//@@ 0x10EE178
+// logging only: original writes to Console.Out
+//@@ 0x10F1860
+//@@ 0x10F1864
+//@@ 0x10F1868
+//@@ 0x10F1904
+return false;
+//@@ 0x10F190C
+return _fsm.Owner;
+//@@ 0x1126168
+_x = x;
+_width = width;
+_y = y;
+_height = height;
+//@@ 0x11261B4
+return new Vector3(_x + _width * 0.5f, 0f, _y + _height * 0.5f);
+//@@ 0xD3AE58
+if (!CheckActive())
+{
+	OnBuffVanish();
+}
+float hpRate = _ownerAttriComponent.Get((AttriType)0x65);
+if ((int)hpRate == 100)
+{
+	OnBuffVanish();
+}
+//@@ 0xD392BC
+if (_isDead == false)
+{
+	if (_ownerAttriComponent.Get((AttriType)0x5c) == 0.0f)
+	{
+		OnBuffVanish();
+	}
+}
+//@@ 0xD57774
+// the original copies X, Y, Z into the backing field of MovementArg.Dest one by one
+_arg.Dest = des;
+//@@ 0xD57780
+//@@ NEW BattleManager/CastSkillMessage.cs | CastSkillMessage
+private Actor _Src_k__BackingField;
+//@@ NEW BattleManager/CastSkillMessage.cs | CastSkillMessage
+private int _SkillID_k__BackingField;
+//@@ 0xD3C6FC
+// the skeleton's base(default(FSMMessageType)) cannot carry the original base(1) (CastSkill); set it through the property
+MessageType = FSMMessageType.CastSkill;
+_Src_k__BackingField = src;
+_SkillID_k__BackingField = skillID;
+//@@ 0xD3C754
+return _SkillID_k__BackingField;
+//@@ 0x10EE208
+_atkResult = atkResult;
+_atkDmg = atkDamge;
+_defer = def;
+_hitEffect = hitEffect;
+//@@ 0x10EE21C
+//@@ 0x10FA2A4
+_targetPos.X = des.X;
+_targetPos.Y = des.Y;
+_targetPos.Z = des.Z;
+//@@ 0x10FA370
+//@@ NEW BattleManager/FSMMessage.cs | FSMMessage
+private FSMMessageType _MessageType_k__BackingField;
+//@@ 0x10F1824
+_MessageType_k__BackingField = msgType;
+//@@ 0x10F1858
+return _MessageType_k__BackingField;
+//@@ 0x10FA378
+add1 = 2;
+add2 = 3;
+count1 = 0;
+count2 = 0;
+//@@ NEW BattleManager/WaitMessage.cs | WaitMessage
+private float _WaitTime_k__BackingField;
+//@@ 0xDAF514
+// the skeleton's base(default(FSMMessageType)) cannot carry the original base(2) (Wait); set it through the property
+MessageType = FSMMessageType.Wait;
+_WaitTime_k__BackingField = time;
+//@@ NEW BattleManager/AttackMessage.cs | AttackMessage
+private Actor _Target_k__BackingField;
+//@@ 0xBF34F0
+_Target_k__BackingField = value;
+//@@ 0xD3C774
+return _stateType;
+//@@ 0x10F19C0
+return true;
+//@@ 0x10ECC04
