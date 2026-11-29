@@ -17,6 +17,6 @@ public class BuffPercentDamage : BuffDamage
 	// RVA 0xD3A388
 	public BuffPercentDamage()
 	{
-		throw null;
+
 	}
 }

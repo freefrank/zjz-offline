@@ -77,6 +77,6 @@ public class BuffDamage : BuffAureole
 	// RVA 0xD3A370
 	public BuffDamage()
 	{
-		throw null;
+
 	}
 }

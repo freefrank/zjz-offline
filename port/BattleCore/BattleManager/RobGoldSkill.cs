@@ -28,6 +28,6 @@ public class RobGoldSkill : SkillBase
 	// RVA 0x11274BC
 	public RobGoldSkill()
 	{
-		throw null;
+		// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
 	}
 }

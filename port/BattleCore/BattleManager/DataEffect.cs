@@ -32,6 +32,6 @@ public class DataEffect
 	// RVA 0x10EED58
 	public DataEffect()
 	{
-		throw null;
+
 	}
 }

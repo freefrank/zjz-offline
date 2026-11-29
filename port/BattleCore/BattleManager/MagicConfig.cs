@@ -15,12 +15,13 @@ public class MagicConfig : DataBaseConfig<MagicConfig>
 	// RVA 0x10FA954
 	public DataMagic GetData(int id)
 	{
-		throw null;
+		return _data[id];
 	}
 
 	// RVA 0x10FAA4C
 	public MagicConfig()
 	{
-		throw null;
+		_data = new Dictionary<int, DataMagic>();
+		Init();
 	}
 }

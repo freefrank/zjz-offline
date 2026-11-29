@@ -15,24 +15,35 @@ public class CloseFightUnit : IExtensible
 		// RVA 0xD95B54
 		get
 		{
-			throw null;
+			return _flag;
 		}
 		// RVA 0xD95B5C
 		set
 		{
-			throw null;
+			_flag = value;
 		}
 	}
 
 	// RVA 0xD95B4C
 	public CloseFightUnit()
 	{
-		throw null;
+
 	}
 
 	// RVA 0xD95B64
 	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
 	{
-		throw null;
+		if (extensionObject == null && createIfMissing)
+		{
+			extensionObject = new BufferExtension();
+		}
+		return extensionObject;
 	}
+
+	// @@new CloseFightUnit: // stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	private sealed class BufferExtension : IExtension
+	{
+	}
+	// @@end
 }

@@ -95,7 +95,7 @@ public class MovementComponent : ActorComponent
 		// RVA 0xD4CFA0
 		get
 		{
-			throw null;
+			return _vel;
 		}
 	}
 
@@ -104,7 +104,7 @@ public class MovementComponent : ActorComponent
 		// RVA 0xD4CFAC
 		get
 		{
-			throw null;
+			return _maxSpeed;
 		}
 	}
 
@@ -113,7 +113,7 @@ public class MovementComponent : ActorComponent
 		// RVA 0xD4CFB4
 		get
 		{
-			throw null;
+			return _speed;
 		}
 	}
 
@@ -122,7 +122,7 @@ public class MovementComponent : ActorComponent
 		// RVA 0xD4CFBC
 		get
 		{
-			throw null;
+			return _maxSteeringForce;
 		}
 	}
 
@@ -131,7 +131,7 @@ public class MovementComponent : ActorComponent
 		// RVA 0xD4CFC4
 		get
 		{
-			throw null;
+			return _avoidanceForce;
 		}
 	}
 
@@ -140,7 +140,7 @@ public class MovementComponent : ActorComponent
 		// RVA 0xD4CFD0
 		get
 		{
-			throw null;
+			return _arrivalForce;
 		}
 	}
 
@@ -149,7 +149,7 @@ public class MovementComponent : ActorComponent
 		// RVA 0xD4CFDC
 		get
 		{
-			throw null;
+			return _steeringForce;
 		}
 	}
 
@@ -158,7 +158,7 @@ public class MovementComponent : ActorComponent
 		// RVA 0xD4CFE8
 		get
 		{
-			throw null;
+			return _currentCP;
 		}
 	}
 
@@ -167,7 +167,7 @@ public class MovementComponent : ActorComponent
 		// RVA 0xD4CFF0
 		get
 		{
-			throw null;
+			return _myGridPos;
 		}
 	}
 
@@ -185,7 +185,7 @@ public class MovementComponent : ActorComponent
 		// RVA 0xD4D004
 		get
 		{
-			throw null;
+			return _predictPosition;
 		}
 	}
 
@@ -212,7 +212,7 @@ public class MovementComponent : ActorComponent
 		// RVA 0xD4D020
 		get
 		{
-			throw null;
+			return _seperateForce;
 		}
 	}
 
@@ -221,7 +221,7 @@ public class MovementComponent : ActorComponent
 		// RVA 0xD4D02C
 		get
 		{
-			throw null;
+			return _needMove;
 		}
 	}
 
@@ -230,7 +230,7 @@ public class MovementComponent : ActorComponent
 		// RVA 0xD4CEEC
 		get
 		{
-			throw null;
+			return _excludedActors;
 		}
 	}
 
@@ -239,12 +239,12 @@ public class MovementComponent : ActorComponent
 		// RVA 0xD4D034
 		get
 		{
-			throw null;
+			return _SenseTarget_k__BackingField;
 		}
 		// RVA 0xD4CEF4
 		set
 		{
-			throw null;
+			_SenseTarget_k__BackingField = value;
 		}
 	}
 
@@ -396,7 +396,26 @@ public class MovementComponent : ActorComponent
 	// RVA 0xD4E104
 	public void FreshOccupyGrid()
 	{
-		throw null;
+		setGridOccupiedStatus(_occupyStart, _occupyEnd, false);
+		Vector3 pos = _transform.Position;
+		Vector3 minPos = pos - _boundingOffset;
+		Vector3 maxPos = pos + _boundingOffset;
+		Point startGrid = _map.GetGridByPosition(minPos);
+		_occupyStart = startGrid;
+		Point endGrid = _map.GetGridByPosition(maxPos);
+		_occupyEnd = endGrid;
+		if (0.0f < _transform.Radius)
+		{
+			int y = startGrid.Y;
+			while (y <= endGrid.Y)
+			{
+				for (int x = startGrid.X; x <= endGrid.X; x++)
+				{
+					_map.SetGridHoldStatus(x, y, _actor, true);
+				}
+				y = y + 1;
+			}
+		}
 	}
 
 	// RVA 0xD4E130
@@ -1206,13 +1225,31 @@ public class MovementComponent : ActorComponent
 	// RVA 0xD51388
 	protected Vector3 seek(Vector3 targetPos)
 	{
-		throw null;
+		Vector3 toTarget = targetPos - _transform.Position;
+		Vector3 desired = Vector3.Normalize(toTarget);
+		desired = desired * _maxSpeed;
+		Vector3 steer;
+		steer.X = desired.X - _vel.X;
+		steer.Y = desired.Y - _vel.Y;
+		steer.Z = desired.Z - _vel.Z;
+		return steer;
 	}
 
 	// RVA 0xD4ED64
 	protected Vector3 arrival(Vector3 targetPos)
 	{
-		throw null;
+		Vector3 toTarget = targetPos - _transform.Position;
+		Vector3 dir = Vector3.Normalize(toTarget);
+		// rt_da8b08 = Vector3.Length (sqrt((x*x + y*y) + z*z)) of the un-normalised vector
+		float dist = toTarget.Length();
+		float slowing = _slowingDistance;
+		float speed = _maxSpeed;
+		if (dist <= slowing)
+		{
+			speed = (dist * speed) / slowing;
+		}
+		Vector3 desiredVel = dir * speed;
+		return desiredVel - _vel;
 	}
 
 	// RVA 0xD51474
@@ -1409,4 +1446,9 @@ public class MovementComponent : ActorComponent
 		_maxSteeringForce = 50.0f;
 		_excludedActors = new List<int>();
 	}
+
+	// @@new MovementComponent: // backing field of the auto-property SenseTarget (the skeleton declares only the property)
+	// backing field of the auto-property SenseTarget (the skeleton declares only the property)
+	private Actor _SenseTarget_k__BackingField;
+	// @@end
 }

@@ -19,12 +19,12 @@ public class BattleStateReq : IExtensible
 		// RVA 0xD95B0C
 		get
 		{
-			throw null;
+			return _fight_id;
 		}
 		// RVA 0xD95B14
 		set
 		{
-			throw null;
+			_fight_id = value;
 		}
 	}
 
@@ -33,12 +33,12 @@ public class BattleStateReq : IExtensible
 		// RVA 0xD95B1C
 		get
 		{
-			throw null;
+			return _group;
 		}
 		// RVA 0xD95B24
 		set
 		{
-			throw null;
+			_group = value;
 		}
 	}
 
@@ -47,24 +47,35 @@ public class BattleStateReq : IExtensible
 		// RVA 0xD95B2C
 		get
 		{
-			throw null;
+			return _uid;
 		}
 		// RVA 0xD95B34
 		set
 		{
-			throw null;
+			_uid = value;
 		}
 	}
 
 	// RVA 0xD95B04
 	public BattleStateReq()
 	{
-		throw null;
+		// empty constructor
 	}
 
 	// RVA 0xD95B3C
 	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
 	{
-		throw null;
+		if (extensionObject == null && createIfMissing)
+		{
+			extensionObject = new BufferExtension();
+		}
+		return extensionObject;
 	}
+
+	// @@new BattleStateReq: // stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	private sealed class BufferExtension : IExtension
+	{
+	}
+	// @@end
 }

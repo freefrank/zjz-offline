@@ -23,7 +23,7 @@ public class Timer
 		// RVA 0xDA6BD4
 		get
 		{
-			throw null;
+			return _deposed;
 		}
 	}
 
@@ -47,7 +47,27 @@ public class Timer
 	// RVA 0xDA6BDC
 	public bool CheckTimer(float eclipseTime)
 	{
-		throw null;
+		bool result;
+		if (_nextTime <= eclipseTime)
+		{
+			_task();
+			int count = _count + 1;
+			_count = count;
+			if (count < _totalCount)
+			{
+				result = false;
+				_nextTime = _interval + eclipseTime;
+			}
+			else
+			{
+				result = true;
+			}
+		}
+		else
+		{
+			result = false;
+		}
+		return result;
 	}
 
 	// RVA 0xDA6C64

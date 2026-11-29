@@ -151,7 +151,8 @@ public class RecoveryContractSkill : SkillBase
 	// RVA 0x11254A4
 	public RecoveryContractSkill()
 	{
-		throw null;
+		// SkillBase() (FriendList, _skillTargetList, _spacialValue) is inlined in the pseudo-C and already done by the base constructor
+		isEffective = true;
 	}
 
 	// @@new RecoveryContractSkill: // compiler-generated closures of RecoveryContract / Excute (RVAs 0x1125494 and 0x112549C .ctor, 0x1125554 b__0)

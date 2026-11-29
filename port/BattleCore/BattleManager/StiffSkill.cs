@@ -94,6 +94,6 @@ public class StiffSkill : SkillBase
 	// RVA 0x1130E90
 	public StiffSkill()
 	{
-		throw null;
+		// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
 	}
 }

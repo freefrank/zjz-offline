@@ -60,12 +60,12 @@ public class SkillComponent : ActorComponent
 		// RVA 0x112B020
 		get
 		{
-			throw null;
+			return _NextSkill_k__BackingField;
 		}
 		// RVA 0x112B018
 		set
 		{
-			throw null;
+			_NextSkill_k__BackingField = value;
 		}
 	}
 

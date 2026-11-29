@@ -1,0 +1,427 @@
+//@@ 0xBFFC24
+foreach (KeyValuePair<int, Player> kv in _allPlayers)
+{
+	Player p = kv.Value;
+	Dictionary<int, SkillBase> skills = p.GeneralSkillActor.GetComponent<SkillComponent>(ComponentType.SkillComponent).UnitAllSkills;
+	foreach (KeyValuePair<int, SkillBase> skv in skills)
+	{
+		if (skv.Key == 0xaae71)
+		{
+			// PORT-CHECK: the cast target is read from the type check against AssistTeammateSkill; the field at +0x94 is AssistTeammateSkill._remindCount (RemindCount getter, RVA 0xBF14DC, must be translated)
+			AssistTeammateSkill assist = (AssistTeammateSkill)skv.Value;
+			SyncEvent ev = new SyncEvent();
+			ev.eventType = 0x56;
+			ev.id = p.ID;
+			ev.iArg1 = assist.RemindCount;
+			_battleSyncSystem.PushBattleEvent(ev);
+		}
+	}
+}
+//@@ 0xBFDF18
+Player p;
+if (_allPlayers.TryGetValue(playerID, out p))
+{
+	if (p.SurrendPlayerID != -1)
+	{
+		SyncEvent ev = new SyncEvent();
+		ev.eventType = 0x41;
+		ev.id = p.ID;
+		ev.iArg1 = p.SurrendPlayerID;
+		_battleSyncSystem.PushBattleEvent(ev);
+	}
+	if (0 < p.SurrendCD)
+	{
+		SyncEvent ev = new SyncEvent();
+		ev.eventType = 0x40;
+		ev.id = p.ID;
+		ev.iArg1 = p.SurrendCD;
+		_battleSyncSystem.PushBattleEvent(ev);
+	}
+}
+//@@ 0xBFE180
+Player p;
+// ((playerID + 2) % 4) with truncating remainder, as the compiler emitted it
+if (_allPlayers.TryGetValue((playerID + 2) % 4, out p))
+{
+	Dictionary<int, SkillBase> skills = p.GeneralSkillActor.GetComponent<SkillComponent>(ComponentType.SkillComponent).UnitAllSkills;
+	int[] abilList = p.GeneralSkillActor.GetComponent<DataComponent>(ComponentType.DataComponent).GetData().AbilList;
+	SyncEvent ev = new SyncEvent();
+	ev.eventType = 0x46;
+	ev.id = playerID;
+	ev.sArg3 = "";
+	foreach (KeyValuePair<int, SkillBase> kv in skills)
+	{
+		int key = kv.Key;
+		// PORT-CHECK: loop exit condition was lost in the decompile; read as for (i = 0; i < abilList.Length; i++) { if (key == abilList[i]) break; if (i == abilList.Length - 1) append; }
+		for (int i = 0; i < abilList.Length; i++)
+		{
+			if (key == abilList[i])
+			{
+				break;
+			}
+			if (i == abilList.Length - 1)
+			{
+				ev.sArg3 = string.Concat((object)ev.sArg3, (object)key, (object)",");
+			}
+		}
+	}
+	_battleSyncSystem.PushBattleEvent(ev);
+}
+//@@ 0xBFD8BC
+foreach (KeyValuePair<int, Player> kv in _allPlayers)
+{
+	Player p = kv.Value;
+	if (p.GodIsDead)
+	{
+		SyncEvent ev = new SyncEvent();
+		ev.eventType = 0x28;
+		ev.id = p.ID;
+		ev.iArg1 = p.GodID;
+		ev.fArg2 = 1.0f;
+		_battleSyncSystem.PushBattleEvent(ev);
+	}
+	else
+	{
+		SyncEvent ev = new SyncEvent();
+		ev.eventType = 0x28;
+		ev.id = p.ID;
+		ev.iArg1 = p.GodID;
+		ev.fArg2 = 0.0f;
+		_battleSyncSystem.PushBattleEvent(ev);
+	}
+}
+//@@ 0xBFDC4C
+foreach (KeyValuePair<int, Player> kv in _allPlayers)
+{
+	Player p = kv.Value;
+	SkillBase skill = null;
+	Dictionary<int, SkillBase> skills = p.GeneralSkillActor.GetComponent<SkillComponent>(ComponentType.SkillComponent).UnitAllSkills;
+	// PORT-CHECK: the pseudo-C ignores the TryGetValue result and calls GetCastCount on the out value unconditionally (NullReferenceException when the skill 0xAAE63 is missing)
+	skills.TryGetValue(0xaae63, out skill);
+	if (skill.GetCastCount() == 1)
+	{
+		SyncEvent ev = new SyncEvent();
+		ev.eventType = 0x42;
+		ev.id = p.ID;
+		_battleSyncSystem.PushBattleEvent(ev);
+	}
+}
+//@@ 0xBFE59C
+foreach (KeyValuePair<int, Player> kv in _allPlayers)
+{
+	Player p = kv.Value;
+	if (!p.IsDummy)
+	{
+		List<SkillData> list = new List<SkillData>();
+		Dictionary<int, SkillBase> skills = p.GeneralSkillActor.GetComponent<SkillComponent>(ComponentType.SkillComponent).UnitAllSkills;
+		foreach (KeyValuePair<int, SkillBase> skv in skills)
+		{
+			SkillData sd = new SkillData();
+			sd.id = skv.Key;
+			sd.cool_time = skv.Value.GetCurCD();
+			int magicIndex = skv.Value.MagicBottonIndex;
+			int level = skv.Value.SkillLevel;
+			sd.args = level + magicIndex * 10;
+			list.Add(sd);
+		}
+		if (0 < list.Count)
+		{
+			string json = SerializeSkillDataList(list);
+			SyncEvent ev = new SyncEvent();
+			ev.eventType = 0x4b;
+			ev.id = p.ID;
+			ev.sArg3 = json;
+			_battleSyncSystem.PushBattleEvent(ev);
+		}
+	}
+}
+//@@ 0xBFEC28
+foreach (KeyValuePair<int, Player> kv in _allPlayers)
+{
+	Player p = kv.Value;
+	if (!p.IsDummy)
+	{
+		List<int> cards = p.CurrentBuildingCards;
+		string value = "";
+		if (0 < cards.Count)
+		{
+			value = string.Concat((object)cards[0]);
+			// PORT-CHECK: loop exit condition was lost in the decompile; read as for (index = 1; index < cards.Count; index++)
+			for (int index = 1; index < cards.Count; index++)
+			{
+				value = string.Concat((object)value, (object)",", (object)cards[index]);
+			}
+		}
+		SyncEvent ev = new SyncEvent();
+		ev.eventType = 0x49;
+		ev.id = p.ID;
+		ev.iArg1 = 0;
+		ev.fArg2 = 0.0f;
+		ev.sArg3 = value;
+		_battleSyncSystem.PushBattleEvent(ev);
+	}
+}
+//@@ 0xC0C5F4
+_leftTime = _waveInterval;
+if (m_BattleRoundEvent != null)
+{
+	m_BattleRoundEvent(_currentRound);
+}
+DataBattle battleData = _battleData;
+int gold = battleData.FirstPay + _currentRound * battleData.PayUp;
+_currentRound = _currentRound + 1;
+foreach (KeyValuePair<int, Player> kv in _allPlayers)
+{
+	Player p = kv.Value;
+	// PORT-CHECK: the key snapshot/reset loops are partly lost in the decompile (try/finally landing pads); read as: copy the keys of PassiveSkillID, then set every entry to 0
+	int[] keys = new int[p.PassiveSkillID.Count];
+	int idx = 0;
+	foreach (KeyValuePair<int, int> pkv in p.PassiveSkillID)
+	{
+		keys[idx] = pkv.Key;
+		idx++;
+	}
+	for (int i = 0; i < p.PassiveSkillID.Count; i++)
+	{
+		p.PassiveSkillID[keys[i]] = 0;
+	}
+}
+SyncEvent ev = new SyncEvent();
+ev.eventType = 0x1a;
+ev.id = 0;
+ev.iArg1 = _currentRound;
+ev.fArg2 = (float)gold;
+_battleSyncSystem.PushBattleEvent(ev);
+AIReplaceBuilding();
+RereshPlayerIdle();
+addPlayerGold(gold);
+OnAssistRoundEnd();
+FixunitGodBuff();
+//@@ 0xC0CBC0
+onBattleRound();
+// PORT-CHECK: the OnTime delegate target is not visible in the decompile (ctor args dropped); onBattleRound assumed (repeats every _waveInterval, _totalBattleRound times); AddTimer is inlined here
+_timerSystem.AddTimer(_waveInterval, _totalBattleRound, new OnTime(onBattleRound), null);
+//@@ 0xBFC938
+_finishChooseRune = true;
+foreach (KeyValuePair<int, Player> kv in _allPlayers)
+{
+	Player p = kv.Value;
+	if (!p.FinishRuneChoose)
+	{
+		int runePage = p.DefaltRunePage;
+		p.FinishRuneChoose = true;
+		string key = runePage.ToString();
+		if (p.PlayerRunePages.ContainsKey(key))
+		{
+			Dictionary<string, float> runeList = p.PlayerRunePages[key];
+			p.SetNewRunePage(runeList);
+			p.CurChooseRunePage = runePage;
+			SyncEvent ev = new SyncEvent();
+			ev.eventType = 0x54;
+			ev.id = p.ID;
+			ev.iArg1 = runePage;
+			_battleSyncSystem.PushBattleEvent(ev);
+		}
+	}
+}
+//@@ 0xBFD238
+SyncEvent ev = new SyncEvent();
+ev.eventType = 0x50;
+ev.id = playerID;
+Player p;
+if (_allPlayers.TryGetValue(playerID, out p))
+{
+	ev.iArg1 = p.NotifyAIReplaceFlag();
+}
+_battleSyncSystem.PushBattleEvent(ev);
+if (flag)
+{
+	// ((playerID + 2) % 4) with truncating remainder, as the compiler emitted it
+	int key = (playerID + 2) % 4;
+	Player other;
+	if (_allPlayers.TryGetValue(key, out other))
+	{
+		if (!other.IsAI)
+		{
+			SyncEvent ev2 = new SyncEvent();
+			ev2.eventType = 0x19;
+			ev2.id = key;
+			ev2.iArg1 = 0x18;
+			_battleSyncSystem.PushBattleEvent(ev2);
+		}
+	}
+}
+//@@ 0xC0DAE4
+int winner = _winner;
+Dictionary<int, float> godHpRate = _godHpRate;
+int side = playerID % 2;
+int key = side + 1;
+int result;
+if (side == winner - 1)
+{
+	float rate = godHpRate[key];
+	if (0.99f < rate)
+	{
+		result = 0;
+	}
+	else
+	{
+		rate = _godHpRate[key];
+		result = 2;
+		if (0.1f <= rate)
+		{
+			result = 1;
+		}
+	}
+}
+else
+{
+	// key - (uVar1 & ~1) + 1 with key >= 0 is key % 2 + 1
+	float rate = godHpRate[key % 2 + 1];
+	result = 3;
+	if (rate < 0.1f)
+	{
+		result = 4;
+	}
+}
+return result;
+//@@ 0xC0DC14
+// PORT-CHECK: the leading round test was lost in the decompile (only the _battleData/_currentRound loads remain); reconstructed from BreakOutBattle/ClanTaskBattle.CheckFinalRound: if (_battleData.FinalRound <= _currentRound) { ... }
+if (_battleData.FinalRound <= _currentRound)
+{
+	// PORT-CHECK: the actor of the first AttriComponent lookup is not shown (register reuse); taken as _leftGOW, mirroring the second lookup
+	float leftHp = _leftGOW.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get(AttriType.curHp);
+	float leftRate = _leftGOW.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get(AttriType.curHPRate);
+	if (_allPlayers.ContainsKey(_leftGOWIndex + 2))
+	{
+		Player leftGod = _allPlayers[_leftGOWIndex + 2];
+		if (!leftGod.IsDummy)
+		{
+			leftHp = leftHp + UnitConfig.Instance.GetData(leftGod.GodID).HP;
+		}
+	}
+	float rightHp = _rightGOW.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get(AttriType.curHp);
+	float rightRate = _rightGOW.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get(AttriType.curHPRate);
+	if (_allPlayers.ContainsKey(_rightGOWIndex + 2))
+	{
+		Player rightGod = _allPlayers[_rightGOWIndex + 2];
+		if (!rightGod.IsDummy)
+		{
+			rightHp = rightHp + UnitConfig.Instance.GetData(rightGod.GodID).HP;
+		}
+	}
+	int winner;
+	bool tie = false;
+	if ((uint)((int)_GameMode_k__BackingField - 3) < 2u)
+	{
+		if (leftRate < rightRate)
+		{
+			winner = 2;
+		}
+		else if (leftRate <= rightRate)
+		{
+			winner = 0;
+			tie = true;
+		}
+		else
+		{
+			winner = 1;
+		}
+	}
+	else
+	{
+		if (rightHp < leftHp)
+		{
+			winner = 1;
+		}
+		else if (rightHp <= leftHp)
+		{
+			winner = 0;
+			tie = true;
+		}
+		else
+		{
+			winner = 2;
+		}
+	}
+	if (tie)
+	{
+		int total = _allPlayers.Count;
+		int sumA = _allPlayers[0].MyProductivity;
+		int sumB;
+		if (total < 5)
+		{
+			sumB = _allPlayers[1].MyProductivity;
+		}
+		else
+		{
+			int p2 = _allPlayers[2].MyProductivity;
+			int p1 = _allPlayers[1].MyProductivity;
+			sumA = p2 + sumA;
+			int p3 = _allPlayers[3].MyProductivity;
+			sumB = p3 + p1;
+		}
+		if (sumB < sumA)
+		{
+			winner = 1;
+		}
+		else if (sumA < sumB)
+		{
+			winner = 2;
+		}
+		else
+		{
+			winner = (int)_firstBloodGroup;
+		}
+	}
+	_winner = winner;
+	_battleEnd = true;
+	AddLastGoldHPState(winner);
+	SyncEvent ev = new SyncEvent();
+	ev.eventType = 0x3c;
+	ev.iArg1 = 1;
+	Actor gow = (_winner == 1) ? _rightGOW : _leftGOW;
+	ev.id = gow.ActorID;
+	_battleSyncSystem.PushBattleEvent(ev);
+	CalGodFinalHpRate();
+	ev = new SyncEvent();
+	ev.eventType = 0x1c;
+	ev.id = _winner % 2 + 1;
+	_battleSyncSystem.PushBattleEvent(ev);
+}
+return _battleEnd;
+//@@ 0xC099F8
+int id = _idCount;
+_idCount = id + 1;
+return id;
+//@@ 0xC09038
+return groupDef == GroupDef.Left ? _leftReinforcePlacementArea : _rightReinforcePlacementArea;
+//@@ NEW BattleManager/Battle.cs | Battle
+// PORT-CHECK: stands in for Newtonsoft JsonConvert.SerializeObject(List<SkillData>): [{"id":..,"cool_time":..,"args":..},...] (property order, float written as "R" with a forced decimal place); relies on the SkillData cool_time/args getters being translated
+private static string SerializeSkillDataList(List<SkillData> list)
+{
+	System.Text.StringBuilder sb = new System.Text.StringBuilder();
+	sb.Append('[');
+	for (int i = 0; i < list.Count; i++)
+	{
+		if (i > 0)
+		{
+			sb.Append(',');
+		}
+		SkillData sd = list[i];
+		string f = sd.cool_time.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+		if (f.IndexOf('.') < 0 && f.IndexOf('E') < 0 && f.IndexOf('e') < 0 && f.IndexOf('N') < 0 && f.IndexOf('I') < 0)
+		{
+			f = f + ".0";
+		}
+		sb.Append("{\"id\":");
+		sb.Append(sd.id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+		sb.Append(",\"cool_time\":");
+		sb.Append(f);
+		sb.Append(",\"args\":");
+		sb.Append(sd.args.ToString(System.Globalization.CultureInfo.InvariantCulture));
+		sb.Append('}');
+	}
+	sb.Append(']');
+	return sb.ToString();
+}

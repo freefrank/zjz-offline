@@ -16,7 +16,7 @@ public struct Ray
 		// RVA 0xACAD3C
 		get
 		{
-			throw null;
+			return _origin;
 		}
 	}
 
@@ -25,7 +25,7 @@ public struct Ray
 		// RVA 0xACAD48
 		get
 		{
-			throw null;
+			return _dir;
 		}
 	}
 
@@ -34,7 +34,7 @@ public struct Ray
 		// RVA 0xACAD54
 		get
 		{
-			throw null;
+			return _inverDir;
 		}
 	}
 
@@ -43,13 +43,19 @@ public struct Ray
 		// RVA 0xACAD60
 		get
 		{
-			throw null;
+			return _sign;
 		}
 	}
 
 	// RVA 0xACAD68
 	public Ray(Vector3 origin, Vector3 dir)
 	{
-		throw null;
+		_origin = origin;
+		_dir = dir;
+		_inverDir = new Vector3(1.0f / dir.X, 1.0f / dir.Y, 1.0f / dir.Z);
+		_sign = new int[3];
+		_sign[0] = (_inverDir.X < 0.0f) ? 1 : 0;
+		_sign[1] = (_inverDir.Y < 0.0f) ? 1 : 0;
+		_sign[2] = (_inverDir.Z < 0.0f) ? 1 : 0;
 	}
 }

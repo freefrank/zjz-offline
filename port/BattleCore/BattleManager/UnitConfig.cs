@@ -11,7 +11,7 @@ public class UnitConfig : DataBaseConfig<UnitConfig>
 		// RVA 0xDA9890
 		get
 		{
-			throw null;
+			return _data;
 		}
 	}
 
@@ -24,13 +24,14 @@ public class UnitConfig : DataBaseConfig<UnitConfig>
 	// RVA 0xDA991C
 	public Dictionary<int, DataUnit> GetAllData()
 	{
-		throw null;
+		// original round-trips _data through BinaryFormatter (Utils.DeepCopy)
+		return Utils.DeepCopy(_data);
 	}
 
 	// RVA 0xDA996C
 	public void ReloadData()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataUnit>>(Config.PATH.UNIT_CONFIG);
 	}
 
 	// RVA 0xDA99F0
@@ -42,6 +43,7 @@ public class UnitConfig : DataBaseConfig<UnitConfig>
 	// RVA 0xDA9B04
 	public UnitConfig()
 	{
-		throw null;
+		_data = new Dictionary<int, DataUnit>();
+		Init();
 	}
 }

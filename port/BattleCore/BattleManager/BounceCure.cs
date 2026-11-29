@@ -74,7 +74,34 @@ public class BounceCure : TargetedProjectile
 	// RVA 0xD35DB0
 	protected void FindNeastTarget()
 	{
-		throw null;
+		_candicates.Clear();
+		DYLog.Log(string.Concat("当前治疗弹射数为 ", (object)_hitCount));
+		ChooseTarget.ChooseDic[eTargetType.RangeAlly](ref _candicates, _actor, 0, _config.TargRange);
+		System.Comparison<Actor> comparison = _003C_003Ec._003C_003E9__5_0;
+		if (comparison == null)
+		{
+			comparison = new System.Comparison<Actor>(_003C_003Ec._003C_003E9._003CFindNeastTarget_003Eb__5_0);
+			_003C_003Ec._003C_003E9__5_0 = comparison;
+		}
+		Compat.Sort(_candicates, comparison);
+		for (int i = 0; ; i++)
+		{
+			if (_candicates.Count <= i)
+			{
+				Arrived();
+				return;
+			}
+			Actor cand = _candicates[i];
+			if (_actor != cand)
+			{
+				if (!_hitedActors.Contains(cand))
+				{
+					_caster.OnActorBulletChgTargetEvent(_actor.ActorID, cand.ActorID);
+					FireToTarget(cand, _caster);
+					return;
+				}
+			}
+		}
 	}
 
 	// @@new BounceCure: // compiler-generated lambda holder <>c (cctor 0xD360EC, ctor 0xD36150, <FindNeastTarget>b__5_0 0xD36158)

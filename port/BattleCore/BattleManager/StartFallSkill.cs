@@ -30,7 +30,7 @@ public class StartFallSkill : SkillBase
 	// RVA 0x1130E7C
 	public StartFallSkill()
 	{
-		throw null;
+		// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
 	}
 
 	// @@new StartFallSkill: private sealed class _003C_003Ec__DisplayClass1_0

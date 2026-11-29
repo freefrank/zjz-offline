@@ -48,7 +48,8 @@ public class PridictionSkill : GeneralSkill
 		// RVA 0xD61EFC
 		get
 		{
-			throw null;
+			// Ghidra: *(int*)((long)&_castCD + 4), i.e. the int after _remindCount (names shifted by one slot, see PredictionCD)
+			return _pridictionID;
 		}
 		// RVA 0xD61F04
 		set

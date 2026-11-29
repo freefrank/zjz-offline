@@ -66,7 +66,30 @@ def convert(text):
         ind = m.group(3)
         return f"{m.group(1)}{m.group(2)}{ind}{{\n{ind}\tthrow null;\n{ind}}}"
     text = BODY.sub(body, text)
+    text = fill_events(text)
     return text.replace("return (T)null;", "throw null;").replace("return (TValue)null;", "throw null;")
+
+
+EVENT = re.compile(r"^\s*(?:public|private|protected|internal)[\w ]* event (\S+) (\w+)\s*$")
+
+
+def fill_events(text):
+    """Field-like events: add/remove combine into the compiler's backing field m_<Name>."""
+    lines = text.split("\n")
+    cur = None
+    for i, line in enumerate(lines):
+        m = EVENT.match(line)
+        if m:
+            cur = (m.group(1), m.group(2))
+            continue
+        s = line.strip()
+        if cur and s in ("add", "remove") and i + 2 < len(lines) and lines[i + 1].strip() == "{" and lines[i + 2].strip() == "}":
+            ind = lines[i + 1][: len(lines[i + 1]) - len(lines[i + 1].lstrip())]
+            op = "Combine" if s == "add" else "Remove"
+            lines[i + 1] = ind + "{\n" + ind + f"\tm_{cur[1]} = ({cur[0]})System.Delegate.{op}(m_{cur[1]}, value);"
+        if s == "}" and line.startswith("\t}"):
+            pass
+    return "\n".join(lines)
 
 
 CLASS = re.compile(r"^(?:public |internal |private |protected )*(?:abstract |sealed |static )*class (\w+)(?:<[^>]*>)?(?: : ([\w.]+))?", re.M)

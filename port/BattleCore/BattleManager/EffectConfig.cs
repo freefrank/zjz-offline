@@ -21,6 +21,7 @@ public class EffectConfig : DataBaseConfig<EffectConfig>
 	// RVA 0x10F12AC
 	public EffectConfig()
 	{
-		throw null;
+		_data = new Dictionary<int, DataEffect>();
+		Init();
 	}
 }

@@ -10,6 +10,7 @@ public class MapBlock
 	// RVA 0x10FC464
 	public MapBlock(AABB aabb, Rectangle area)
 	{
-		throw null;
+		this.aabb = aabb;
+		this.area = area;
 	}
 }

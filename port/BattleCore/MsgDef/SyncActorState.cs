@@ -61,7 +61,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96158
 		get
 		{
-			throw null;
+			return _position;
 		}
 		// RVA 0xD96160
 		set
@@ -75,7 +75,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96168
 		get
 		{
-			throw null;
+			return _heading;
 		}
 		// RVA 0xD96170
 		set
@@ -89,7 +89,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96178
 		get
 		{
-			throw null;
+			return _waypoint;
 		}
 		// RVA 0xD96180
 		set
@@ -103,7 +103,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96188
 		get
 		{
-			throw null;
+			return _hp;
 		}
 		// RVA 0xD96190
 		set
@@ -117,7 +117,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96198
 		get
 		{
-			throw null;
+			return _maxHP;
 		}
 		// RVA 0xD961A0
 		set
@@ -131,7 +131,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD961A8
 		get
 		{
-			throw null;
+			return _speed;
 		}
 		// RVA 0xD961B0
 		set
@@ -145,7 +145,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD961B8
 		get
 		{
-			throw null;
+			return _actorState;
 		}
 		// RVA 0xD961C0
 		set
@@ -159,7 +159,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD961C8
 		get
 		{
-			throw null;
+			return _moveState;
 		}
 		// RVA 0xD961D0
 		set
@@ -173,7 +173,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD961D8
 		get
 		{
-			throw null;
+			return _actorID;
 		}
 		// RVA 0xD961E0
 		set
@@ -187,7 +187,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD961E8
 		get
 		{
-			throw null;
+			return _typeID;
 		}
 		// RVA 0xD961F0
 		set
@@ -201,7 +201,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD961F8
 		get
 		{
-			throw null;
+			return _group;
 		}
 		// RVA 0xD96200
 		set
@@ -215,7 +215,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96208
 		get
 		{
-			throw null;
+			return _battleLine;
 		}
 		// RVA 0xD96210
 		set
@@ -229,7 +229,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96218
 		get
 		{
-			throw null;
+			return _atkSpeedRate;
 		}
 		// RVA 0xD96220
 		set
@@ -243,7 +243,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96228
 		get
 		{
-			throw null;
+			return _hide;
 		}
 		// RVA 0xD96230
 		set
@@ -257,7 +257,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96238
 		get
 		{
-			throw null;
+			return _defNum;
 		}
 		// RVA 0xD96240
 		set
@@ -271,7 +271,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96248
 		get
 		{
-			throw null;
+			return _atkRate;
 		}
 		// RVA 0xD96250
 		set
@@ -285,7 +285,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96258
 		get
 		{
-			throw null;
+			return _maxAtk;
 		}
 		// RVA 0xD96260
 		set
@@ -299,7 +299,7 @@ public class SyncActorState : IExtensible
 		// RVA 0xD96268
 		get
 		{
-			throw null;
+			return _defNumRate;
 		}
 		// RVA 0xD96270
 		set

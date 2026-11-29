@@ -54,6 +54,6 @@ public class BuffAureoleAddSkill : BuffAureole
 	// RVA 0xD3831C
 	public BuffAureoleAddSkill()
 	{
-		throw null;
+
 	}
 }

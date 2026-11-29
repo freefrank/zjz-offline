@@ -17,6 +17,6 @@ public class BuffBaseAureole : BuffAureole
 	// RVA 0xD392B4
 	public BuffBaseAureole()
 	{
-		throw null;
+
 	}
 }

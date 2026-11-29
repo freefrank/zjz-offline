@@ -19,7 +19,7 @@ public class Vector3 : IExtensible
 		// RVA 0xD96890
 		get
 		{
-			throw null;
+			return _vX;
 		}
 		// RVA 0xD96898
 		set
@@ -33,7 +33,7 @@ public class Vector3 : IExtensible
 		// RVA 0xD968A0
 		get
 		{
-			throw null;
+			return _vY;
 		}
 		// RVA 0xD968A8
 		set
@@ -47,7 +47,7 @@ public class Vector3 : IExtensible
 		// RVA 0xD968B0
 		get
 		{
-			throw null;
+			return _vZ;
 		}
 		// RVA 0xD968B8
 		set

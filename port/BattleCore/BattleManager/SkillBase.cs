@@ -51,12 +51,12 @@ public class SkillBase
 		// RVA 0x112933C
 		get
 		{
-			throw null;
+			return _owner;
 		}
 		// RVA 0x1129344
 		set
 		{
-			throw null;
+			_owner = value;
 		}
 	}
 
@@ -65,7 +65,7 @@ public class SkillBase
 		// RVA 0x112934C
 		get
 		{
-			throw null;
+			return _isCoolDown;
 		}
 		// RVA 0x1129354
 		set
@@ -93,12 +93,12 @@ public class SkillBase
 		// RVA 0x1129370
 		get
 		{
-			throw null;
+			return _spacialValue;
 		}
 		// RVA 0x1129378
 		set
 		{
-			throw null;
+			_spacialValue = value;
 		}
 	}
 

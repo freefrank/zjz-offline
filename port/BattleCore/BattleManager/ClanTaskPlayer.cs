@@ -156,12 +156,12 @@ public class ClanTaskPlayer : Player
 	// RVA 0xD49D30
 	protected void InitBuffData()
 	{
-		throw null;
+
 	}
 
 	// RVA 0xD4A170
 	protected void ChangeBuff()
 	{
-		throw null;
+
 	}
 }

@@ -14,6 +14,6 @@ public class DataString
 	// RVA 0x10EED98
 	public DataString()
 	{
-		throw null;
+
 	}
 }

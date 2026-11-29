@@ -1,0 +1,517 @@
+//@@ NEW BattleManager/PathResult.cs | PathResult
+private List<Point> _Waypoints_k__BackingField;
+private bool _Result_k__BackingField;
+//@@ NEW MsgDef/UploadLoadingProgress.cs | UploadLoadingProgress
+// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+private sealed class BufferExtension : IExtension
+{
+}
+//@@ NEW MsgDef/FightOutputList.cs | FightOutputList
+// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+private sealed class BufferExtension : IExtension
+{
+}
+//@@ NEW MsgDef/FightInputList.cs | FightInputList
+// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+private sealed class BufferExtension : IExtension
+{
+}
+//@@ NEW MsgDef/FightUnitLogin.cs | FightUnitLogin
+// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+private sealed class BufferExtension : IExtension
+{
+}
+//@@ NEW MsgDef/UpdatafsuConfigs.cs | UpdatafsuConfigs
+// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+private sealed class BufferExtension : IExtension
+{
+}
+//@@ NEW MsgDef/CloseFightUnit.cs | CloseFightUnit
+// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+private sealed class BufferExtension : IExtension
+{
+}
+//@@ 0xD96380
+return _currentRound;
+//@@ 0xD96388
+_currentRound = value;
+//@@ 0xD96390
+return _goldCount;
+//@@ 0xD963A0
+return _foodCount;
+//@@ 0xD963A8
+_foodCount = value;
+//@@ 0xD963B0
+return _fight_id;
+//@@ 0xD963C0
+return _group;
+//@@ 0xD963D0
+return _productivityCount;
+//@@ 0xD963E0
+return _frameCount;
+//@@ 0xD966E0
+return _loading_progress;
+//@@ 0xD92EA8
+_loading_progress = value;
+//@@ 0xD966E8
+return _client_id;
+//@@ 0xD966F0
+_client_id = value;
+//@@ 0xD92EA0
+//@@ 0xD966F8
+if (extensionObject == null && createIfMissing)
+{
+	extensionObject = new BufferExtension();
+}
+return extensionObject;
+//@@ 0xBF14DC
+return _remindCount;
+//@@ 0xBF14E4
+int max = 100;
+int.TryParse(ConstConfig.Instance.GetData("assist_teammate_max").value, out max);
+if (_remindCount < max)
+{
+	_remindCount = _remindCount + 1;
+}
+//@@ 0xBF159C
+// Ghidra's "_remindCount" at this slot is selectedPos (shifted names); inlined List<int>.Clear()
+selectedPos.Clear();
+//@@ 0x10F2B20
+return _sourcesList;
+//@@ 0x10F2D2C
+for (int index = 0; index < _sourcesList.Count; index++)
+{
+	Actor actor = _sourcesList[index];
+	if (actor != null && !actor.Dead)
+	{
+		actor.OnActorFocusStateChangeEvent();
+	}
+}
+_sourcesList.Clear();
+//@@ 0xD59FF4
+return _pathHandler.PathNodes;
+//@@ 0xD502C0
+find(request);
+//@@ 0xD5A21C
+// PORT-CHECK: the pseudo-C inlines PathHandler.FindPathDebug (sets _pathHandler._needReset = true, creates the private closure <>c__DisplayClass26_0 {<>4__this = _pathHandler, currentSearch = 0} and returns an Action on its b__0); the closure class is private to PathHandler, so call the method that does exactly that
+return _pathHandler.FindPathDebug(request);
+//@@ 0xD95DC4
+return _eventList;
+//@@ 0xD95D54
+_eventList = new List<SyncFrameEventData>();
+//@@ 0xD95DCC
+if (extensionObject == null && createIfMissing)
+{
+	extensionObject = new BufferExtension();
+}
+return extensionObject;
+//@@ 0xD3CDC0
+if (con.IsNeedDetail == false)
+{
+	return true;
+}
+AttriComponent attri = checker.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+for (int i = 0; ; i++)
+{
+	if (con.CheckAttribute.Length <= i)
+	{
+		return true;
+	}
+	int eType = con.CheckAttribute[i];
+	int checkCon = con.CheckCon[i];
+	float number = con.CheckNumber[i];
+	if (checkCon == 1)
+	{
+		float cur = attri.Get((AttriType)eType);
+		if (cur <= number)
+		{
+			return false;
+		}
+	}
+	else if (checkCon == 0)
+	{
+		float cur = attri.Get((AttriType)eType);
+		if (cur != number)
+		{
+			return false;
+		}
+	}
+	else
+	{
+		if (checkCon != -1)
+		{
+			return false;
+		}
+		float cur = attri.Get((AttriType)eType);
+		if (number <= cur)
+		{
+			return false;
+		}
+	}
+}
+//@@ 0xD95D3C
+return _eventList;
+//@@ 0xD95CCC
+_eventList = new List<FightEvent>();
+//@@ 0xD95D44
+if (extensionObject == null && createIfMissing)
+{
+	extensionObject = new BufferExtension();
+}
+return extensionObject;
+//@@ 0x10F1A0C
+return _fsm.Owner;
+//@@ 0x10F19C8
+return _nextState;
+//@@ 0x10F19D0
+//@@ 0x10F19D4
+_nextState = nextState;
+_fromState = fromState;
+//@@ 0x10F18FC
+_fsm = fsm;
+//@@ 0xDA9528
+return _pridictionID;
+//@@ 0xDA9530
+_pridictionID = value;
+//@@ 0xDA9658
+// Ghidra's field names in SkillBase subclasses are shifted: its "_pridictionID" is _passAddRound, its "_useCount" is _remindCount
+DataSkillCondition cond = _triggerCondition;
+int round = _passAddRound + 1;
+_passAddRound = round;
+int cd = (int)cond.CD;
+int quotient = 0;
+if (cd != 0)
+{
+	quotient = round / cd;
+}
+if (round == quotient * cd)
+{
+	cond = _triggerCondition;
+	int used = _remindCount;
+	if (used < cond.MaxCastCount)
+	{
+		_remindCount = _remindCount + 1;
+	}
+}
+//@@ 0x1132340
+_data = new Dictionary<int, DataSoundAtkMelee>();
+Init();
+//@@ 0x1126208
+float x = _x;
+float z;
+if (group == GroupDef.Left)
+{
+	z = _y + _height * 0.5f;
+}
+else
+{
+	x = x + _width;
+	z = _y + _height * 0.5f;
+}
+return new Vector3(x, 0f, z);
+//@@ 0x1126278
+float x = _x;
+if (x < point.X && point.X < x + _width)
+{
+	float y = _y;
+	if (y < point.Z && point.Z < y + _height)
+	{
+		return true;
+	}
+}
+return false;
+//@@ 0xD95FB0
+return _server_id;
+//@@ 0xD95FB8
+_server_id = value;
+//@@ 0xD95FA8
+//@@ 0xD95FC0
+if (extensionObject == null && createIfMissing)
+{
+	extensionObject = new BufferExtension();
+}
+return extensionObject;
+//@@ 0xD966C0
+return _flag;
+//@@ 0xD966C8
+_flag = value;
+//@@ 0xD966B8
+//@@ 0xD966D0
+if (extensionObject == null && createIfMissing)
+{
+	extensionObject = new BufferExtension();
+}
+return extensionObject;
+//@@ 0x10F12AC
+_data = new Dictionary<int, DataEffect>();
+Init();
+//@@ 0xD95B54
+return _flag;
+//@@ 0xD95B5C
+_flag = value;
+//@@ 0xD95B4C
+//@@ 0xD95B64
+if (extensionObject == null && createIfMissing)
+{
+	extensionObject = new BufferExtension();
+}
+return extensionObject;
+//@@ 0x11254A4
+// SkillBase() (FriendList, _skillTargetList, _spacialValue) is inlined in the pseudo-C and already done by the base constructor
+isEffective = true;
+//@@ 0xAB6D28
+return _Waypoints_k__BackingField;
+//@@ 0xAB6D30
+_Waypoints_k__BackingField = value;
+//@@ 0xAB6D38
+return _Result_k__BackingField;
+//@@ 0xAB6D40
+_Result_k__BackingField = value;
+//@@ 0xD57788
+return _pathNodes;
+//@@ 0xD580BC
+// PORT-CHECK: only `_needReset = true`, closure creation (<>4__this = this, currentSearch = 0) and the Action are visible in the pseudo-C; the request argument is not used here
+_needReset = true;
+_003C_003Ec__DisplayClass26_0 closure = new _003C_003Ec__DisplayClass26_0();
+closure.__4__this = this;
+closure.currentSearch = 0;
+return new Action(closure._003CFindPathDebug_003Eb__0);
+//@@ 0x10ED3B8
+return _created;
+//@@ 0x10ED3C0
+_created = value;
+//@@ 0x10ED3CC
+return _generated;
+//@@ 0x10ED3E0
+return _isAssisted;
+//@@ 0x10ED3F4
+return _isRein;
+//@@ 0x1129338
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x1130E78
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x1126EF8
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x1130E70
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x1130E6C
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x1130E98
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x1130E74
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x1130E8C
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x11280B4
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x1130E7C
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x1130E94
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x1130E9C
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x10F4C10
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x1130E88
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x1130E84
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x11274BC
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x1130E68
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x112727C
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x1130E80
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x1130E90
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x112933C
+return _owner;
+//@@ 0x1129344
+_owner = value;
+//@@ 0x112934C
+return _isCoolDown;
+//@@ 0x1129370
+return _spacialValue;
+//@@ 0x1129378
+_spacialValue = value;
+//@@ 0xD3CB4C
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0xD31970
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0xD32F4C
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0xD61E24
+// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
+//@@ 0x10F1FD0
+return _activeState;
+//@@ 0x10F1FD8
+return _initState;
+//@@ 0x10F1938
+return _Owner_k__BackingField;
+//@@ 0x10F1FE8
+return _stateDict;
+//@@ 0xD619B0
+return zeroPoint;
+//@@ 0xAB6D4C
+X = x;
+Y = y;
+//@@ 0xD4D8DC
+return a.X == b.X && a.Y == b.Y;
+//@@ 0xAB6D84
+return X ^ Y;
+//@@ 0x10EE1E8
+return _atkResult;
+//@@ 0x10EE1F0
+return _atkDmg;
+//@@ 0x10EE1F8
+return _defer;
+//@@ 0x10EE200
+return _hitEffect;
+//@@ 0xDA6BD4
+return _deposed;
+//@@ 0xDA6BDC
+bool result;
+if (_nextTime <= eclipseTime)
+{
+	_task();
+	int count = _count + 1;
+	_count = count;
+	if (count < _totalCount)
+	{
+		result = false;
+		_nextTime = _interval + eclipseTime;
+	}
+	else
+	{
+		result = true;
+	}
+}
+else
+{
+	result = false;
+}
+return result;
+//@@ 0xD96520
+return _eventType;
+//@@ 0xD96530
+return _id;
+//@@ 0xD96540
+return _iArg1;
+//@@ 0xD96550
+return _fArg2;
+//@@ 0xD96570
+return _sArg3;
+//@@ 0xD3C74C
+return _Src_k__BackingField;
+//@@ 0xD3C73C
+_Src_k__BackingField = value;
+//@@ 0xD3C744
+_SkillID_k__BackingField = value;
+//@@ 0xD96478
+return _pos;
+//@@ 0xD96488
+return _buildingID;
+//@@ 0xD96498
+return _group;
+//@@ 0xD964A8
+return _index;
+//@@ 0xBF34F8
+return _Target_k__BackingField;
+//@@ 0xBF34C0
+// base(FSMMessageType.Attack = 0) is the skeleton's base(default(FSMMessageType))
+_Target_k__BackingField = target;
+//@@ 0x10FC464
+this.aabb = aabb;
+this.area = area;
+//@@ 0x112B020
+return _NextSkill_k__BackingField;
+//@@ 0x112B018
+_NextSkill_k__BackingField = value;
+//@@ 0xD39338
+return _effectList;
+//@@ 0xD39660
+return curCount < maxCount;
+//@@ 0xC225F0
+return _InsertionIndex_k__BackingField;
+//@@ 0xC22600
+//@@ 0xDAF554
+return _WaitTime_k__BackingField;
+//@@ 0xDAF54C
+_WaitTime_k__BackingField = value;
+//@@ 0xD96890
+return _vX;
+//@@ 0xD968A0
+return _vY;
+//@@ 0xD968B0
+return _vZ;
+//@@ 0xD622B0
+return _caster;
+//@@ 0xD622B8
+return _weakDamage;
+//@@ 0xD37A34
+_range = range;
+//@@ 0xD38028
+//@@ 0xD49D30
+//@@ 0xD4A170
+//@@ 0xD960B0
+return _cool_time;
+//@@ 0xD960C0
+return _args;
+//@@ 0xBE97D0
+//@@ 0xBE97D4
+//@@ 0xD3C75C
+// base ctor with FSMMessageType.ChangeSenseTarget (4); the skeleton's base(default(FSMMessageType)) cannot carry it
+MessageType = FSMMessageType.ChangeSenseTarget;
+//@@ 0xD3C768
+// base ctor with FSMMessageType.ChangeState (3); the skeleton's base(default(FSMMessageType)) cannot carry it
+MessageType = FSMMessageType.ChangeState;
+//@@ 0xBE6590
+_actor = actor;
+//@@ 0xD61EFC
+// Ghidra: *(int*)((long)&_castCD + 4), i.e. the int after _remindCount (names shifted by one slot, see PredictionCD)
+return _pridictionID;
+//@@ 0x10F1850
+_MessageType_k__BackingField = value;
+//@@ 0xD3831C
+//@@ 0x10EED88
+//@@ 0x10EED90
+//@@ 0xD39320
+//@@ 0xD3A388
+//@@ 0xD392B4
+//@@ 0x10EEC6C
+//@@ 0x10EED70
+//@@ 0xBE9700
+//@@ 0xD3A3A0
+//@@ 0x10EEC84
+//@@ 0x1130EA4
+//@@ 0xD37634
+//@@ 0xD3A398
+//@@ 0x10EF070
+//@@ 0xD37A2C
+//@@ 0xD3A3B8
+//@@ 0x10EEC74
+//@@ 0x10EEC8C
+//@@ 0x10EED58
+//@@ 0x10EED98
+//@@ 0x10EF058
+//@@ 0xBFAAD0
+//@@ 0xD3A370
+//@@ 0xD39328
+//@@ 0xD3A3A8
+//@@ 0x10EED50
+//@@ 0x10EED68
+//@@ 0x10EED80
+//@@ 0x10EF060
+//@@ 0xD3A390
+//@@ 0xD3A3B0
+//@@ 0x10EEC7C
+//@@ 0x10EED60
+//@@ 0x10EED78
+//@@ 0x10EF068
+//@@ 0xD3A380
+//@@ 0xD3A378
+//@@ 0xD567A4
+//@@ 0x112831C
+//@@ 0x10EE1E0

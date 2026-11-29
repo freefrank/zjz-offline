@@ -15,13 +15,14 @@ public class BattleDataConfig : DataBaseConfig<BattleDataConfig>
 	// RVA 0xD2CD60
 	public void ReloadData()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataBattle>>(Config.PATH.BATTLE_CONFIG);
 	}
 
 	// RVA 0xD2CDE4
 	public Dictionary<int, DataBattle> GetAllData()
 	{
-		throw null;
+		// PORT-CHECK: original round-trips _data through BinaryFormatter (Utils.DeepCopy); relies on Utils.DeepCopy being implemented
+		return Utils.DeepCopy(_data);
 	}
 
 	// RVA 0xD2CE34
@@ -33,6 +34,7 @@ public class BattleDataConfig : DataBaseConfig<BattleDataConfig>
 	// RVA 0xD2CF34
 	public BattleDataConfig()
 	{
-		throw null;
+		_data = new Dictionary<int, DataBattle>();
+		Init();
 	}
 }

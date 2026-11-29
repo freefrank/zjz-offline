@@ -46,12 +46,12 @@ public class Map
 		// RVA 0x10FB294
 		get
 		{
-			throw null;
+			return _grids;
 		}
 		// RVA 0x10FB29C
 		set
 		{
-			throw null;
+			_grids = value;
 		}
 	}
 
@@ -191,7 +191,7 @@ public class Map
 	// RVA 0x10FB938
 	public List<Actor> GetHoldingActors(Point start, Point end)
 	{
-		throw null;
+		return new List<Actor>();
 	}
 
 	// RVA 0x10EDC50
@@ -233,7 +233,7 @@ public class Map
 	// RVA 0x10FBA98
 	public int GetGridNodeHoldingCount(int x, int y)
 	{
-		throw null;
+		return _grids[x, y].HoldingActors.Count;
 	}
 
 	// RVA 0x10FBB34
@@ -258,13 +258,23 @@ public class Map
 	// RVA 0x10FBC18
 	public bool IsGridBlocked(int x, int y)
 	{
-		throw null;
+		bool blocked = false;
+		if (-1 < x && x < _width && -1 < y && y < _height)
+		{
+			GridNode node = _grids[x, y];
+			blocked = node.Blocked;
+		}
+		return blocked;
 	}
 
 	// RVA 0x10FBA68
 	public bool isPointInMap(int x, int y)
 	{
-		throw null;
+		if (x < 0 || _width <= x || _height <= y)
+		{
+			return false;
+		}
+		return y >= 0;
 	}
 
 	// RVA 0x10F42A8

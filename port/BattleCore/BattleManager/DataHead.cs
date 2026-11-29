@@ -18,6 +18,6 @@ public class DataHead
 	// RVA 0x10EED60
 	public DataHead()
 	{
-		throw null;
+
 	}
 }

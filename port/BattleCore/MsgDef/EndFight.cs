@@ -26,12 +26,12 @@ public class EndFight : IExtensible
 		// RVA 0xD95BE4
 		get
 		{
-			throw null;
+			return _fight_id;
 		}
 		// RVA 0xD95BEC
 		set
 		{
-			throw null;
+			_fight_id = value;
 		}
 	}
 
@@ -40,12 +40,12 @@ public class EndFight : IExtensible
 		// RVA 0xD95BF4
 		get
 		{
-			throw null;
+			return _winner;
 		}
 		// RVA 0xD95BFC
 		set
 		{
-			throw null;
+			_winner = value;
 		}
 	}
 
@@ -54,12 +54,12 @@ public class EndFight : IExtensible
 		// RVA 0xD95C04
 		get
 		{
-			throw null;
+			return _duration;
 		}
 		// RVA 0xD95C0C
 		set
 		{
-			throw null;
+			_duration = value;
 		}
 	}
 
@@ -68,7 +68,7 @@ public class EndFight : IExtensible
 		// RVA 0xD95C14
 		get
 		{
-			throw null;
+			return _FightDataList;
 		}
 	}
 
@@ -77,12 +77,12 @@ public class EndFight : IExtensible
 		// RVA 0xD95C1C
 		get
 		{
-			throw null;
+			return _inputData;
 		}
 		// RVA 0xD95C24
 		set
 		{
-			throw null;
+			_inputData = value;
 		}
 	}
 
@@ -91,24 +91,35 @@ public class EndFight : IExtensible
 		// RVA 0xD95C2C
 		get
 		{
-			throw null;
+			return _outputData;
 		}
 		// RVA 0xD95C34
 		set
 		{
-			throw null;
+			_outputData = value;
 		}
 	}
 
 	// RVA 0xD95B74
 	public EndFight()
 	{
-		throw null;
+		_FightDataList = new List<FightStatData>();
 	}
 
 	// RVA 0xD95C3C
 	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
 	{
-		throw null;
+		if (extensionObject == null && createIfMissing)
+		{
+			extensionObject = new BufferExtension();
+		}
+		return extensionObject;
 	}
+
+	// @@new EndFight: // stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	private sealed class BufferExtension : IExtension
+	{
+	}
+	// @@end
 }

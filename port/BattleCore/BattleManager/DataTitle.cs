@@ -22,6 +22,6 @@ public class DataTitle
 	// RVA 0x10EF060
 	public DataTitle()
 	{
-		throw null;
+
 	}
 }

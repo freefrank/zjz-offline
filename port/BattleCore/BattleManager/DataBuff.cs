@@ -56,6 +56,6 @@ public class DataBuff
 	// RVA 0x10EEC7C
 	public DataBuff()
 	{
-		throw null;
+
 	}
 }

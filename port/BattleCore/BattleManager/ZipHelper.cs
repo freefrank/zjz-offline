@@ -40,7 +40,12 @@ internal class ZipHelper
 	// RVA 0xDB034C
 	public static byte[] GZipCompressData(byte[] rawData)
 	{
-		throw null;
+		System.IO.MemoryStream outStream = new System.IO.MemoryStream();
+		// PORT-CHECK: original uses SharpZipLib GZipOutputStream; System.IO.Compression.GZipStream is equivalent but not byte-identical (client-only code)
+		System.IO.Compression.GZipStream gzip = new System.IO.Compression.GZipStream(outStream, System.IO.Compression.CompressionMode.Compress, true);
+		gzip.Write(rawData, 0, rawData.Length);
+		gzip.Close();
+		return outStream.ToArray();
 	}
 
 	// RVA 0xDB044C
@@ -66,7 +71,36 @@ internal class ZipHelper
 	// RVA 0xDB0588
 	public void ZipDir(string DirToZip, string ZipedFile, int CompressionLevel)
 	{
-		throw null;
+		// PORT-CHECK: client-only file IO; original uses SharpZipLib ZipOutputStream (SetLevel, Crc32, ZipEntry); this uses System.IO.Compression.ZipArchive
+		if (ZipedFile == string.Empty)
+		{
+			int slash = DirToZip.LastIndexOf("/");
+			string name = DirToZip.Substring(slash + 1);
+			ZipedFile = DirToZip.Substring(0, DirToZip.LastIndexOf("/")) + "//" + name + ".zip";
+		}
+		if (Path.GetExtension(ZipedFile) != ".zip")
+		{
+			ZipedFile = ZipedFile + ".zip";
+		}
+		FileStream zipFile = File.Create(ZipedFile);
+		System.IO.Compression.ZipArchive archive = new System.IO.Compression.ZipArchive(zipFile, System.IO.Compression.ZipArchiveMode.Create);
+		Hashtable files = getAllFies(DirToZip);
+		foreach (DictionaryEntry entry in files)
+		{
+			string fullName = (string)entry.Key;
+			FileStream fs = File.OpenRead(fullName);
+			byte[] buffer = new byte[fs.Length];
+			fs.Read(buffer, 0, buffer.Length);
+			string entryName = fullName.Substring(DirToZip.Length + 1);
+			System.IO.Compression.ZipArchiveEntry ze = archive.CreateEntry(entryName, CompressionLevel == 0 ? System.IO.Compression.CompressionLevel.NoCompression : System.IO.Compression.CompressionLevel.Optimal);
+			ze.LastWriteTime = new System.DateTimeOffset((System.DateTime)entry.Value);
+			fs.Close();
+			using (Stream zs = ze.Open())
+			{
+				zs.Write(buffer, 0, buffer.Length);
+			}
+		}
+		archive.Dispose();
 	}
 
 	// RVA 0xDB0D68
@@ -114,6 +148,6 @@ internal class ZipHelper
 	// RVA 0xDB11C8
 	public ZipHelper()
 	{
-		throw null;
+		// empty: the original constructor only returns
 	}
 }

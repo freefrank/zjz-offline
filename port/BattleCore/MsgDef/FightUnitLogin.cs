@@ -15,24 +15,35 @@ public class FightUnitLogin : IExtensible
 		// RVA 0xD95FB0
 		get
 		{
-			throw null;
+			return _server_id;
 		}
 		// RVA 0xD95FB8
 		set
 		{
-			throw null;
+			_server_id = value;
 		}
 	}
 
 	// RVA 0xD95FA8
 	public FightUnitLogin()
 	{
-		throw null;
+
 	}
 
 	// RVA 0xD95FC0
 	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
 	{
-		throw null;
+		if (extensionObject == null && createIfMissing)
+		{
+			extensionObject = new BufferExtension();
+		}
+		return extensionObject;
 	}
+
+	// @@new FightUnitLogin: // stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	private sealed class BufferExtension : IExtension
+	{
+	}
+	// @@end
 }

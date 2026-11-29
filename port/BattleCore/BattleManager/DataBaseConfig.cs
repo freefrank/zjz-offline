@@ -9,18 +9,24 @@ public abstract class DataBaseConfig<T0> where T0 : class, new()
 	{
 		get
 		{
-			throw null;
+			// RVA 0x20925EC: lazily Activator.CreateInstance<T0>()
+			if (_instance == null)
+			{
+				_instance = new T0();
+			}
+			return _instance;
 		}
 	}
 
 	public virtual void Start()
 	{
-		throw null;
+		// RVA 0x20926F8: empty
 	}
 
 	protected DataBaseConfig()
 	{
-		throw null;
+		// RVA 0x20926FC calls the virtual Init(). In IL the derived field initialisers run before this; the
+		// port keeps those in the derived constructors, which therefore call Init() themselves at the end.
 	}
 
 	protected virtual void Init()

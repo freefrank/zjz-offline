@@ -8,12 +8,12 @@ public struct MovementArg
 		// RVA 0xAB6B84
 		get
 		{
-			throw null;
+			return _Dest_k__BackingField;
 		}
 		// RVA 0xAB6B90
 		set
 		{
-			throw null;
+			_Dest_k__BackingField = value;
 		}
 	}
 
@@ -22,12 +22,12 @@ public struct MovementArg
 		// RVA 0xAB6B9C
 		get
 		{
-			throw null;
+			return _Dis_k__BackingField;
 		}
 		// RVA 0xAB6BA4
 		set
 		{
-			throw null;
+			_Dis_k__BackingField = value;
 		}
 	}
 
@@ -36,12 +36,12 @@ public struct MovementArg
 		// RVA 0xAB6BAC
 		get
 		{
-			throw null;
+			return _Speed_k__BackingField;
 		}
 		// RVA 0xAB6BB4
 		set
 		{
-			throw null;
+			_Speed_k__BackingField = value;
 		}
 	}
 
@@ -50,12 +50,12 @@ public struct MovementArg
 		// RVA 0xAB6BBC
 		get
 		{
-			throw null;
+			return _Height_k__BackingField;
 		}
 		// RVA 0xAB6BC4
 		set
 		{
-			throw null;
+			_Height_k__BackingField = value;
 		}
 	}
 
@@ -64,18 +64,31 @@ public struct MovementArg
 		// RVA 0xAB6BCC
 		get
 		{
-			throw null;
+			return _InitPos_k__BackingField;
 		}
 		// RVA 0xAB6BD8
 		set
 		{
-			throw null;
+			_InitPos_k__BackingField = value;
 		}
 	}
 
 	// RVA 0xAB6B64
 	public MovementArg(Vector3 dir, float dis, float speed, float height, Vector3 initPos)
 	{
-		throw null;
+		_Dest_k__BackingField = dir;
+		_Dis_k__BackingField = dis;
+		_Speed_k__BackingField = speed;
+		_Height_k__BackingField = height;
+		_InitPos_k__BackingField = initPos;
 	}
+
+	// @@new MovementArg: // unboxed layout: Dest +0x00, Dis +0x0C, Speed +0x10, Height +0x14, InitPos +0x18
+	// unboxed layout: Dest +0x00, Dis +0x0C, Speed +0x10, Height +0x14, InitPos +0x18
+	private Vector3 _Dest_k__BackingField;
+	private float _Dis_k__BackingField;
+	private float _Speed_k__BackingField;
+	private float _Height_k__BackingField;
+	private Vector3 _InitPos_k__BackingField;
+	// @@end
 }

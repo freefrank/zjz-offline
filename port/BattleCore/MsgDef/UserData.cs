@@ -40,12 +40,12 @@ public class UserData : IExtensible
 		// RVA 0xD967C0
 		get
 		{
-			throw null;
+			return _uid;
 		}
 		// RVA 0xD967C8
 		set
 		{
-			throw null;
+			_uid = value;
 		}
 	}
 
@@ -54,12 +54,12 @@ public class UserData : IExtensible
 		// RVA 0xD967D0
 		get
 		{
-			throw null;
+			return _order;
 		}
 		// RVA 0xD967D8
 		set
 		{
-			throw null;
+			_order = value;
 		}
 	}
 
@@ -73,7 +73,7 @@ public class UserData : IExtensible
 		// RVA 0xD967E8
 		set
 		{
-			throw null;
+			_king_id = value;
 		}
 	}
 
@@ -114,7 +114,7 @@ public class UserData : IExtensible
 		// RVA 0xD96810
 		set
 		{
-			throw null;
+			_is_ai_mode = value;
 		}
 	}
 
@@ -128,7 +128,7 @@ public class UserData : IExtensible
 		// RVA 0xD96820
 		set
 		{
-			throw null;
+			_ai_strategy = value;
 		}
 	}
 
@@ -142,7 +142,7 @@ public class UserData : IExtensible
 		// RVA 0xD96830
 		set
 		{
-			throw null;
+			_ai_gold_level = value;
 		}
 	}
 
@@ -156,7 +156,7 @@ public class UserData : IExtensible
 		// RVA 0xD96840
 		set
 		{
-			throw null;
+			_diamond_num = value;
 		}
 	}
 
@@ -170,7 +170,7 @@ public class UserData : IExtensible
 		// RVA 0xD96850
 		set
 		{
-			throw null;
+			_war_coin_num = value;
 		}
 	}
 
@@ -184,7 +184,7 @@ public class UserData : IExtensible
 		// RVA 0xD96860
 		set
 		{
-			throw null;
+			_rune_list = value;
 		}
 	}
 
@@ -198,14 +198,18 @@ public class UserData : IExtensible
 		// RVA 0xD96870
 		set
 		{
-			throw null;
+			_free_card_data = value;
 		}
 	}
 
 	// RVA 0xD96708
 	public UserData()
 	{
-		throw null;
+		_talent_list = new List<int>();
+		_skill_list = new List<int>();
+		_building_list = new List<int>();
+		_rune_list = "";
+		_free_card_data = "";
 	}
 
 	// RVA 0xD96878

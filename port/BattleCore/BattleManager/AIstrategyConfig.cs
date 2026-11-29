@@ -15,13 +15,14 @@ public class AIstrategyConfig : DataBaseConfig<AIstrategyConfig>
 	// RVA 0x238D068
 	public void ReloadData()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataAIstrategy>>(Config.PATH.AIstrategy_CONFIG);
 	}
 
 	// RVA 0x238D0EC
 	public Dictionary<int, DataAIstrategy> GetAllData()
 	{
-		throw null;
+		// PORT-CHECK: original round-trips _data through BinaryFormatter (Utils.DeepCopy); relies on Utils.DeepCopy being implemented
+		return Utils.DeepCopy(_data);
 	}
 
 	// RVA 0x238C304
@@ -33,12 +34,21 @@ public class AIstrategyConfig : DataBaseConfig<AIstrategyConfig>
 	// RVA 0x238D13C
 	public List<int> GetDataByLevel(int level)
 	{
-		throw null;
+		List<int> result = new List<int>();
+		foreach (KeyValuePair<int, DataAIstrategy> kv in _data)
+		{
+			if (kv.Value.Difficulty == level)
+			{
+				result.Add(kv.Key);
+			}
+		}
+		return result;
 	}
 
 	// RVA 0x238D3D0
 	public AIstrategyConfig()
 	{
-		throw null;
+		_data = new Dictionary<int, DataAIstrategy>();
+		Init();
 	}
 }

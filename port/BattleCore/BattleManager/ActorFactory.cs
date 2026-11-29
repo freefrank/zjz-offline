@@ -182,12 +182,12 @@ public class ActorFactory
 	// RVA 0xBE97D0
 	public static void DeposeActor(Actor actor)
 	{
-		throw null;
+
 	}
 
 	// RVA 0xBE97D4
 	public ActorFactory()
 	{
-		throw null;
+
 	}
 }

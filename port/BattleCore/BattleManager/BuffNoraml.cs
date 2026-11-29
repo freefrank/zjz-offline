@@ -86,6 +86,6 @@ public class BuffNoraml : BuffBase
 	// RVA 0xD39328
 	public BuffNoraml()
 	{
-		throw null;
+
 	}
 }

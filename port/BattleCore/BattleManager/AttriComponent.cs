@@ -183,7 +183,90 @@ public class AttriComponent : ActorComponent
 	// RVA 0xBF4AA0
 	public void SubHp(float hp)
 	{
-		throw null;
+		float fVar20 = Get((AttriType)1);
+		if (hp < fVar20)
+		{
+			Set((AttriType)1, fVar20 - hp);
+			float maxHp = Get((AttriType)2);
+			float oldPct = _attriData[0x65];
+			_attriData[0x65] = ((fVar20 - hp) / maxHp) * 100.0f;
+			float newPct = _attriData[0x65];
+			if (oldPct != newPct)
+			{
+				_actor.OnActorAttriChgEventHandler((AttriType)0x65, newPct);
+			}
+			return;
+		}
+		Set((AttriType)1, 0.0f);
+		Set((AttriType)0x65, 0.0f);
+		_actor.OnActorDeadEvent(_actor, true);
+		Set((AttriType)0x7f, 0.0f);
+		Actor killer = _actor.Player.Target.GeneralSkillActor;
+		Actor deadActor = _actor;
+		Player rewardPlayer;
+		int gold;
+		bool crowded;
+		if (_actor.Battle.GameMode == eGameMode.Crowded)
+		{
+			gold = _myData.KillGold;
+			float extra = Get((AttriType)0x51);
+			gold = gold + (int)extra;
+			if (gold < 0)
+			{
+				gold = gold + 1;
+			}
+			gold = gold >> 1;
+			killer.Player.KillReward(gold, killer, deadActor, false, false);
+			int pid = killer.Player.ID;
+			rewardPlayer = killer.Battle.GetPlayer((pid + 2) % 4);
+			crowded = true;
+		}
+		else
+		{
+			rewardPlayer = killer.Player;
+			gold = _myData.KillGold;
+			float extra = Get((AttriType)0x51);
+			gold = gold + (int)extra;
+			crowded = false;
+		}
+		int killGoldRate = rewardPlayer.Battle.BattleData.KillGoldRate;
+		int rnd = killer.Battle.random.Range(0, 99);
+		float runeChance = rewardPlayer.MyRuneDic.GetValue(0xd, 0.0f);
+		gold = (killGoldRate * gold) << (((float)rnd < runeChance) ? 1 : 0);
+		rewardPlayer.ChangeMyGold(gold, eGoldChange.KillUnit);
+		MsgDef.SyncEvent kev = new MsgDef.SyncEvent();
+		kev.eventType = 0x21;
+		kev.id = deadActor.ActorID;
+		int arg1;
+		if (crowded)
+		{
+			if (killer == null)
+			{
+				arg1 = -1;
+			}
+			else
+			{
+				arg1 = Battle.getReinforcementPlayerID(killer.Player.ID);
+			}
+		}
+		else if (killer == null)
+		{
+			arg1 = -1;
+		}
+		else
+		{
+			arg1 = killer.Player.ID;
+		}
+		kev.iArg1 = arg1;
+		kev.fArg2 = (float)gold;
+		kev.pos = new MsgDef.Vector3();
+		Vector3 deadPos = deadActor.Transform.Position;
+		kev.pos.vX = deadPos.X;
+		deadPos = deadActor.Transform.Position;
+		kev.pos.vZ = deadPos.Z;
+		rewardPlayer.Battle.SyncSystem.PushBattleEvent(kev);
+		// PORT-CHECK: original does _totalkill = _totalkill + 1 on the private Player field; helper added to Player via NEW (b08)
+		rewardPlayer.IncTotalKillFromAttri();
 	}
 
 	// RVA 0xBF4E84
@@ -484,7 +567,21 @@ public class AttriComponent : ActorComponent
 	// RVA 0xBF5194
 	public void RecoverMp(float mp)
 	{
-		throw null;
+		if (mp == 0.0f)
+		{
+			return;
+		}
+		float maxMp = Get((AttriType)5);
+		float curMp = Get((AttriType)4);
+		float newMp = MathHelper.Min(curMp + mp, maxMp);
+		Set((AttriType)4, newMp);
+		float oldPct = _attriData[0x68];
+		_attriData[0x68] = (newMp / maxMp) * 100.0f;
+		float newPct = _attriData[0x68];
+		if (oldPct != newPct)
+		{
+			_actor.OnActorAttriChgEventHandler((AttriType)0x68, newPct);
+		}
 	}
 
 	// RVA 0xBF6140
@@ -1818,7 +1915,14 @@ public class AttriComponent : ActorComponent
 	// RVA 0xBFA4B4
 	public void SetAddtionHarm(eAttackType attackType, float num)
 	{
-		throw null;
+		Add((AttriType)0xb, (float)(int)attackType);
+		float oldHarm = _attriData[0x10];
+		_attriData[0x10] = _attriData[0x10] + num;
+		float newHarm = _attriData[0x10];
+		if (newHarm != oldHarm)
+		{
+			_actor.OnActorAttriChgEventHandler((AttriType)0x10, newHarm);
+		}
 	}
 
 	// RVA 0xBE95F0

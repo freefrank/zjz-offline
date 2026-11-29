@@ -25,7 +25,7 @@ public class SyncEvent : IExtensible
 		// RVA 0xD96520
 		get
 		{
-			throw null;
+			return _eventType;
 		}
 		// RVA 0xD96528
 		set
@@ -39,7 +39,7 @@ public class SyncEvent : IExtensible
 		// RVA 0xD96530
 		get
 		{
-			throw null;
+			return _id;
 		}
 		// RVA 0xD96538
 		set
@@ -53,7 +53,7 @@ public class SyncEvent : IExtensible
 		// RVA 0xD96540
 		get
 		{
-			throw null;
+			return _iArg1;
 		}
 		// RVA 0xD96548
 		set
@@ -67,7 +67,7 @@ public class SyncEvent : IExtensible
 		// RVA 0xD96550
 		get
 		{
-			throw null;
+			return _fArg2;
 		}
 		// RVA 0xD96558
 		set
@@ -95,7 +95,7 @@ public class SyncEvent : IExtensible
 		// RVA 0xD96570
 		get
 		{
-			throw null;
+			return _sArg3;
 		}
 		// RVA 0xD96578
 		set

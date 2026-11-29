@@ -15,13 +15,14 @@ public class PVEConfig : DataBaseConfig<PVEConfig>
 	// RVA 0xD565C8
 	public Dictionary<int, PVEData> GetAllData()
 	{
-		throw null;
+		// PORT-CHECK: original = BinaryFormatter serialize/deserialize round trip of _data (deep copy); Utils.DeepCopy is the skeleton helper for it (its body is still `throw null` in the skeleton)
+		return Utils.DeepCopy(_data);
 	}
 
 	// RVA 0xD56544
 	public void ReloadData()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, PVEData>>(Config.PATH.PVE_Config);
 	}
 
 	// RVA 0xD56618
@@ -33,6 +34,7 @@ public class PVEConfig : DataBaseConfig<PVEConfig>
 	// RVA 0xD5672C
 	public PVEConfig()
 	{
-		throw null;
+		_data = new Dictionary<int, PVEData>();
+		Init();
 	}
 }

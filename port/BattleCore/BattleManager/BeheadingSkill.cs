@@ -67,6 +67,6 @@ public class BeheadingSkill : SkillBase
 	// RVA 0xD31970
 	public BeheadingSkill()
 	{
-		throw null;
+		// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
 	}
 }

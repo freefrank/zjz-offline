@@ -57,6 +57,6 @@ public class GodAttriComponent : AttriComponent
 	// RVA 0x10F564C
 	public GodAttriComponent()
 	{
-		throw null;
+		// the pseudo-C inlines the AttriComponent() field setup (_attriData/_rawData float[0xA3], _tmpAtriList, _dmgResult, linkActors, SisterActors); the implicit base constructor does exactly that
 	}
 }

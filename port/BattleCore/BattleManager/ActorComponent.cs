@@ -43,7 +43,7 @@ public abstract class ActorComponent
 	// RVA 0xBE6590
 	public void SetOwner(Actor actor)
 	{
-		throw null;
+		_actor = actor;
 	}
 
 	// RVA 0xBE6598

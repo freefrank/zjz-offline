@@ -23,6 +23,6 @@ public class BuffSleep : BuffBase
 	// RVA 0xD3A3B0
 	public BuffSleep()
 	{
-		throw null;
+
 	}
 }

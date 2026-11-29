@@ -39,6 +39,6 @@ public class ReviveSkill : SkillBase
 	// RVA 0x112727C
 	public ReviveSkill()
 	{
-		throw null;
+		// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
 	}
 }

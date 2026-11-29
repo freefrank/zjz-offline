@@ -14,6 +14,6 @@ public class DataConst
 	// RVA 0x10EED50
 	public DataConst()
 	{
-		throw null;
+
 	}
 }

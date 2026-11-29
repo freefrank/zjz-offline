@@ -4,7 +4,12 @@ public static class DicExtMethod
 {
 	public static Dictionary<TKey, TValue> TryAdd<TKey, TValue>(this Dictionary<TKey, TValue> dict, TKey key, TValue value)
 	{
-		throw null;
+		// RVA 0xDFF5E0
+		if (!dict.ContainsKey(key))
+		{
+			dict.Add(key, value);
+		}
+		return dict;
 	}
 
 	public static Dictionary<TKey, TValue> AddOrReplace<TKey, TValue>(this Dictionary<TKey, TValue> dict, TKey key, TValue value)
@@ -26,6 +31,14 @@ public static class DicExtMethod
 
 	public static Dictionary<TKey, TValue> AddRange<TKey, TValue>(this Dictionary<TKey, TValue> dict, IEnumerable<KeyValuePair<TKey, TValue>> values, bool replaceExisted)
 	{
-		throw null;
+		// RVA 0xDFF284
+		foreach (KeyValuePair<TKey, TValue> kv in values)
+		{
+			if (replaceExisted || !dict.ContainsKey(kv.Key))
+			{
+				dict[kv.Key] = kv.Value;
+			}
+		}
+		return dict;
 	}
 }

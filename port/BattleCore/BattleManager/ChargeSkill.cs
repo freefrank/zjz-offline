@@ -42,7 +42,7 @@ public class ChargeSkill : GeneralSkill
 	// RVA 0xD3CB4C
 	public ChargeSkill()
 	{
-		throw null;
+		// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
 	}
 
 	// @@new ChargeSkill: // compiler-generated closure of Charge (RVAs 0xD3CB44 ctor, 0xD3CB54 b__0)

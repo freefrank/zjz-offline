@@ -15,13 +15,14 @@ public class RuneConfig : DataBaseConfig<RuneConfig>
 	// RVA 0x1127544
 	public void ReloadData()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataRune>>(Config.PATH.RUNE_CONFIG);
 	}
 
 	// RVA 0x11275C8
 	public Dictionary<int, DataRune> GetAllData()
 	{
-		throw null;
+		// PORT-CHECK: original = BinaryFormatter serialize/deserialize round trip of _data (deep copy); Utils.DeepCopy is the skeleton helper for it (its body is still `throw null` in the skeleton)
+		return Utils.DeepCopy(_data);
 	}
 
 	// RVA 0x1127618
@@ -33,6 +34,7 @@ public class RuneConfig : DataBaseConfig<RuneConfig>
 	// RVA 0x1127718
 	public RuneConfig()
 	{
-		throw null;
+		_data = new Dictionary<int, DataRune>();
+		Init();
 	}
 }

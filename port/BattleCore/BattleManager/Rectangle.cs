@@ -19,7 +19,7 @@ public struct Rectangle : IEquatable<Rectangle>
 		// RVA 0x1125784
 		get
 		{
-			throw null;
+			return emptyRectangle;
 		}
 	}
 
@@ -28,7 +28,7 @@ public struct Rectangle : IEquatable<Rectangle>
 		// RVA 0xACAD70
 		get
 		{
-			throw null;
+			return X;
 		}
 	}
 
@@ -37,7 +37,7 @@ public struct Rectangle : IEquatable<Rectangle>
 		// RVA 0xACAD78
 		get
 		{
-			throw null;
+			return X + Width;
 		}
 	}
 
@@ -46,7 +46,7 @@ public struct Rectangle : IEquatable<Rectangle>
 		// RVA 0xACAD88
 		get
 		{
-			throw null;
+			return Y;
 		}
 	}
 
@@ -55,7 +55,7 @@ public struct Rectangle : IEquatable<Rectangle>
 		// RVA 0xACAD90
 		get
 		{
-			throw null;
+			return Y + Height;
 		}
 	}
 
@@ -64,12 +64,13 @@ public struct Rectangle : IEquatable<Rectangle>
 		// RVA 0xACAE74
 		get
 		{
-			throw null;
+			return new Point(X, Y);
 		}
 		// RVA 0xACAEA4
 		set
 		{
-			throw null;
+			X = value.X;
+			Y = value.Y;
 		}
 	}
 
@@ -78,7 +79,8 @@ public struct Rectangle : IEquatable<Rectangle>
 		// RVA 0xACAEB0
 		get
 		{
-			throw null;
+			// (n < 0 ? n + 1 : n) >> 1 is C# n / 2
+			return new Point(X + Width / 2, Y + Height / 2);
 		}
 	}
 
@@ -87,14 +89,17 @@ public struct Rectangle : IEquatable<Rectangle>
 		// RVA 0xACAF24
 		get
 		{
-			throw null;
+			return Width == 0 && Height == 0 && X == 0 && Y == 0;
 		}
 	}
 
 	// RVA 0xACADA0
 	public Rectangle(int x, int y, int width, int height)
 	{
-		throw null;
+		X = x;
+		Y = y;
+		Width = width;
+		Height = height;
 	}
 
 	// RVA 0x1125828
@@ -106,49 +111,81 @@ public struct Rectangle : IEquatable<Rectangle>
 	// RVA 0xACADAC
 	public bool Contains(int x, int y)
 	{
-		throw null;
+		// the struct-by-value arguments are shifted in the Ghidra text (this = pointer, then x, y in the next registers)
+		if (x < X || X + Width < x || y < Y)
+		{
+			return false;
+		}
+		return y <= Y + Height;
 	}
 
 	// RVA 0xACADF0
 	public bool Contains(Vector2 value)
 	{
-		throw null;
+		if ((float)X <= value.X && value.X <= (float)(X + Width) && (float)Y <= value.Y)
+		{
+			return value.Y <= (float)(Y + Height);
+		}
+		return false;
 	}
 
 	// RVA 0xACADF8
 	public bool Contains(Point value)
 	{
-		throw null;
+		if (X <= value.X && value.X <= X + Width)
+		{
+			if (Y <= value.Y)
+			{
+				return value.Y <= Y + Height;
+			}
+		}
+		return false;
 	}
 
 	// RVA 0xACAE40
 	public bool Contains(Rectangle value)
 	{
-		throw null;
+		if (X <= value.X && value.X + value.Width <= X + Width)
+		{
+			if (Y <= value.Y)
+			{
+				return value.Y + value.Height <= Y + Height;
+			}
+		}
+		return false;
 	}
 
 	// RVA 0x1125998
 	public static bool operator !=(Rectangle a, Rectangle b)
 	{
-		throw null;
+		if (a.X == b.X && a.Y == b.Y && a.Width == b.Width)
+		{
+			return a.Height != b.Height;
+		}
+		return true;
 	}
 
 	// RVA 0xACAE48
 	public void Offset(Point offset)
 	{
-		throw null;
+		X = X + offset.X;
+		Y = Y + offset.Y;
 	}
 
 	// RVA 0xACAE60
 	public void Offset(int offsetX, int offsetY)
 	{
-		throw null;
+		X = X + offsetX;
+		Y = Y + offsetY;
 	}
 
 	// RVA 0xACAF00
 	public void Inflate(int horizontalValue, int verticalValue)
 	{
-		throw null;
+		X = X - horizontalValue;
+		Y = Y - verticalValue;
+		Width = Width + horizontalValue * 2;
+		Height = Height + verticalValue * 2;
 	}
 
 	// RVA 0xACAF54
@@ -177,31 +214,66 @@ public struct Rectangle : IEquatable<Rectangle>
 	// RVA 0xACAF6C
 	public override int GetHashCode()
 	{
-		throw null;
+		return Y ^ X ^ Width ^ Height;
 	}
 
 	// RVA 0xACAF84
 	public bool Intersects(Rectangle r2)
 	{
-		throw null;
+		// inclusive comparisons (not the XNA strict ones), as in the pseudo-C
+		if (r2.X <= X + Width && X <= r2.X + r2.Width)
+		{
+			if (r2.Y <= Y + Height)
+			{
+				return Y <= r2.Y + r2.Height;
+			}
+		}
+		return false;
 	}
 
 	// RVA 0xACAF8C
 	public void Intersects(ref Rectangle value, out bool result)
 	{
-		throw null;
+		if (value.X <= X + Width && X <= value.X + value.Width)
+		{
+			if (value.Y <= Y + Height)
+			{
+				result = Y <= value.Y + value.Height;
+				return;
+			}
+		}
+		result = false;
 	}
 
 	// RVA 0x1125FB8
 	public static Rectangle Intersect(Rectangle value1, Rectangle value2)
 	{
-		throw null;
+		Rectangle r;
+		Intersect(ref value1, ref value2, out r);
+		return r;
 	}
 
 	// RVA 0x112603C
 	public static void Intersect(ref Rectangle value1, ref Rectangle value2, out Rectangle result)
 	{
-		throw null;
+		// PORT-CHECK: the original calls rt_1125f04(value1, value2) (an Intersects copy at another address); read as value1.Intersects(value2)
+		int rx = 0;
+		int ry = 0;
+		int rw = 0;
+		int rh = 0;
+		if (value1.Intersects(value2))
+		{
+			int right = Math.Min(value1.Width + value1.X, value2.Width + value2.X);
+			rx = Math.Max(value1.X, value2.X);
+			ry = Math.Max(value1.Y, value2.Y);
+			int bottom = Math.Min(value1.Height + value1.Y, value2.Height + value2.Y);
+			rw = right - rx;
+			rh = bottom - ry;
+		}
+		result.X = rx;
+		result.Y = ry;
+		result.Width = rw;
+		result.Height = rh;
 	}
 
 	// @@new Rectangle: // RVA 0x1126164 (.cctor): empty in the original (emptyRectangle stays zero)

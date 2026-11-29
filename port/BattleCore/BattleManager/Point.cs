@@ -15,20 +15,21 @@ public struct Point : IEquatable<Point>
 		// RVA 0xD619B0
 		get
 		{
-			throw null;
+			return zeroPoint;
 		}
 	}
 
 	// RVA 0xAB6D4C
 	public Point(int x, int y)
 	{
-		throw null;
+		X = x;
+		Y = y;
 	}
 
 	// RVA 0xD4D8DC
 	public static bool operator ==(Point a, Point b)
 	{
-		throw null;
+		return a.X == b.X && a.Y == b.Y;
 	}
 
 	// RVA 0xD61A40
@@ -56,7 +57,7 @@ public struct Point : IEquatable<Point>
 	// RVA 0xAB6D84
 	public override int GetHashCode()
 	{
-		throw null;
+		return X ^ Y;
 	}
 
 	// RVA 0xAB6D90

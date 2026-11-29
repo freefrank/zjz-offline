@@ -35,12 +35,12 @@ public class UnionPridictionSkill : GeneralSkill
 		// RVA 0xDA9528
 		get
 		{
-			throw null;
+			return _pridictionID;
 		}
 		// RVA 0xDA9530
 		set
 		{
-			throw null;
+			_pridictionID = value;
 		}
 	}
 
@@ -74,7 +74,25 @@ public class UnionPridictionSkill : GeneralSkill
 	// RVA 0xDA9658
 	public void AddRound()
 	{
-		throw null;
+		// Ghidra's field names in SkillBase subclasses are shifted: its "_pridictionID" is _passAddRound, its "_useCount" is _remindCount
+		DataSkillCondition cond = _triggerCondition;
+		int round = _passAddRound + 1;
+		_passAddRound = round;
+		int cd = (int)cond.CD;
+		int quotient = 0;
+		if (cd != 0)
+		{
+			quotient = round / cd;
+		}
+		if (round == quotient * cd)
+		{
+			cond = _triggerCondition;
+			int used = _remindCount;
+			if (used < cond.MaxCastCount)
+			{
+				_remindCount = _remindCount + 1;
+			}
+		}
 	}
 
 	// RVA 0xDA96D8

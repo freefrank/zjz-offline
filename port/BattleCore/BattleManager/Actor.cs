@@ -132,7 +132,7 @@ public class Actor
 		// RVA 0x2392934
 		get
 		{
-			throw null;
+			return _deposed;
 		}
 	}
 
@@ -169,7 +169,7 @@ public class Actor
 		// RVA 0x2392954
 		get
 		{
-			throw null;
+			return _TypeID_k__BackingField;
 		}
 		// RVA 0x239295C
 		set
@@ -215,12 +215,12 @@ public class Actor
 		// RVA 0x239297C
 		get
 		{
-			throw null;
+			return _pause;
 		}
 		// RVA 0x2392984
 		set
 		{
-			throw null;
+			_pause = value;
 		}
 	}
 
@@ -247,7 +247,7 @@ public class Actor
 		// RVA 0x2392990
 		get
 		{
-			throw null;
+			return _IsFocus_k__BackingField;
 		}
 		// RVA 0x2392998
 		set
@@ -280,6 +280,7 @@ public class Actor
 		// RVA 0x238E4B0
 		remove
 		{
+			m_ActorMovementEvent = (ActorMovementEventHander)System.Delegate.Remove(m_ActorMovementEvent, value);
 		}
 	}
 
@@ -288,10 +289,12 @@ public class Actor
 		// RVA 0x238E59C
 		add
 		{
+			m_ActorDeposeEvent = (ActorDeposeEventHandler)System.Delegate.Combine(m_ActorDeposeEvent, value);
 		}
 		// RVA 0x238E688
 		remove
 		{
+			m_ActorDeposeEvent = (ActorDeposeEventHandler)System.Delegate.Remove(m_ActorDeposeEvent, value);
 		}
 	}
 
@@ -305,6 +308,7 @@ public class Actor
 		// RVA 0x238E860
 		remove
 		{
+			m_ActorStopMoveEvent = (ActorStopMoveEventHandler)System.Delegate.Remove(m_ActorStopMoveEvent, value);
 		}
 	}
 
@@ -318,6 +322,7 @@ public class Actor
 		// RVA 0x238EA38
 		remove
 		{
+			m_ActorBreakoutEvent = (ActorBreakoutEventHandler)System.Delegate.Remove(m_ActorBreakoutEvent, value);
 		}
 	}
 
@@ -331,6 +336,7 @@ public class Actor
 		// RVA 0x238EC10
 		remove
 		{
+			m_ActorBeforeBreakoutEvent = (ActorBreakoutEventHandler)System.Delegate.Remove(m_ActorBeforeBreakoutEvent, value);
 		}
 	}
 
@@ -344,6 +350,7 @@ public class Actor
 		// RVA 0x238EDE8
 		remove
 		{
+			m_ActorUpdateEvent = (ActorUpdateEventHandler)System.Delegate.Remove(m_ActorUpdateEvent, value);
 		}
 	}
 
@@ -352,10 +359,12 @@ public class Actor
 		// RVA 0x238EED4
 		add
 		{
+			m_ActorDieReasonEvent = (ActorDieReasonEventHandler)System.Delegate.Combine(m_ActorDieReasonEvent, value);
 		}
 		// RVA 0x238EFC0
 		remove
 		{
+			m_ActorDieReasonEvent = (ActorDieReasonEventHandler)System.Delegate.Remove(m_ActorDieReasonEvent, value);
 		}
 	}
 
@@ -369,6 +378,7 @@ public class Actor
 		// RVA 0x238F198
 		remove
 		{
+			m_ActorUnderAttackEvent = (ActorUnderAttackEventHandler)System.Delegate.Remove(m_ActorUnderAttackEvent, value);
 		}
 	}
 
@@ -382,6 +392,7 @@ public class Actor
 		// RVA 0x238F370
 		remove
 		{
+			m_ActorBecomeFocusEvent = (ActorBecomeFocusHandler)System.Delegate.Remove(m_ActorBecomeFocusEvent, value);
 		}
 	}
 
@@ -395,6 +406,7 @@ public class Actor
 		// RVA 0x238F548
 		remove
 		{
+			m_ActorFocusStateChangeEvent = (ActorFocusStateChangeHandler)System.Delegate.Remove(m_ActorFocusStateChangeEvent, value);
 		}
 	}
 
@@ -408,6 +420,7 @@ public class Actor
 		// RVA 0x238F720
 		remove
 		{
+			m_ActorAppearEvent = (ActorAppearEventHandler)System.Delegate.Remove(m_ActorAppearEvent, value);
 		}
 	}
 
@@ -421,6 +434,7 @@ public class Actor
 		// RVA 0x238F8F8
 		remove
 		{
+			m_ActorBuildDoneEvent = (ActorBuildDoneEventHandler)System.Delegate.Remove(m_ActorBuildDoneEvent, value);
 		}
 	}
 
@@ -434,6 +448,7 @@ public class Actor
 		// RVA 0x238FAD0
 		remove
 		{
+			m_ActorBeforeSwingEvent = (ActorBeforeSwingEventHandler)System.Delegate.Remove(m_ActorBeforeSwingEvent, value);
 		}
 	}
 
@@ -447,6 +462,7 @@ public class Actor
 		// RVA 0x238FCA8
 		remove
 		{
+			m_ActorAfterApplyDamageEvent = (ActorAfterApplyDamageEventHandler)System.Delegate.Remove(m_ActorAfterApplyDamageEvent, value);
 		}
 	}
 
@@ -460,6 +476,7 @@ public class Actor
 		// RVA 0x238FE80
 		remove
 		{
+			m_ActorBeforeHurtEvent = (ActorBeforeHurtEventHandler)System.Delegate.Remove(m_ActorBeforeHurtEvent, value);
 		}
 	}
 
@@ -473,6 +490,7 @@ public class Actor
 		// RVA 0x2390058
 		remove
 		{
+			m_ActorAfterHurtEvent = (ActorAfterHurtEventHandler)System.Delegate.Remove(m_ActorAfterHurtEvent, value);
 		}
 	}
 
@@ -486,6 +504,7 @@ public class Actor
 		// RVA 0x2390230
 		remove
 		{
+			m_ActorDeadEvent = (ActorDeadEventHandler)System.Delegate.Remove(m_ActorDeadEvent, value);
 		}
 	}
 
@@ -499,6 +518,7 @@ public class Actor
 		// RVA 0x2390408
 		remove
 		{
+			m_ActorSpecailDeadEvent = (ActorSpecailDeadEventHandler)System.Delegate.Remove(m_ActorSpecailDeadEvent, value);
 		}
 	}
 
@@ -512,6 +532,7 @@ public class Actor
 		// RVA 0x23905E0
 		remove
 		{
+			m_ActorAfterDeadEvent = (ActorAfterDeadEventHandler)System.Delegate.Remove(m_ActorAfterDeadEvent, value);
 		}
 	}
 
@@ -525,6 +546,7 @@ public class Actor
 		// RVA 0x23907B8
 		remove
 		{
+			m_ActorKillEvent = (ActorKillEventHandler)System.Delegate.Remove(m_ActorKillEvent, value);
 		}
 	}
 
@@ -538,6 +560,7 @@ public class Actor
 		// RVA 0x2390990
 		remove
 		{
+			m_ActorWaypointEvent = (ActorWaypointEventHandler)System.Delegate.Remove(m_ActorWaypointEvent, value);
 		}
 	}
 
@@ -551,6 +574,7 @@ public class Actor
 		// RVA 0x2390B68
 		remove
 		{
+			m_ActorAttriChgEvent = (ActorAttriChgEventHandler)System.Delegate.Remove(m_ActorAttriChgEvent, value);
 		}
 	}
 
@@ -564,6 +588,7 @@ public class Actor
 		// RVA 0x2390D40
 		remove
 		{
+			m_ActorMovingStateChangeEvent = (ActorMovingStatusChangeEventHandler)System.Delegate.Remove(m_ActorMovingStateChangeEvent, value);
 		}
 	}
 
@@ -577,6 +602,7 @@ public class Actor
 		// RVA 0x2390F18
 		remove
 		{
+			m_ActorChangeStateEvent = (ActorChangeStateEventHandler)System.Delegate.Remove(m_ActorChangeStateEvent, value);
 		}
 	}
 
@@ -590,6 +616,7 @@ public class Actor
 		// RVA 0x23910F0
 		remove
 		{
+			m_ActorCreateEffectEvent = (ActorCreateEffectEventHandler)System.Delegate.Remove(m_ActorCreateEffectEvent, value);
 		}
 	}
 
@@ -603,6 +630,7 @@ public class Actor
 		// RVA 0x23912C8
 		remove
 		{
+			m_ActorCreateBulletEvent = (ActorCreateBulletEventHandler)System.Delegate.Remove(m_ActorCreateBulletEvent, value);
 		}
 	}
 
@@ -616,6 +644,7 @@ public class Actor
 		// RVA 0x23914A0
 		remove
 		{
+			m_ActorBulletChgTargetEvent = (ActorBulletChgTargetEventHandler)System.Delegate.Remove(m_ActorBulletChgTargetEvent, value);
 		}
 	}
 
@@ -629,6 +658,7 @@ public class Actor
 		// RVA 0x2391678
 		remove
 		{
+			m_ActorBuffChgEvent = (ActorBuffChgEventHandler)System.Delegate.Remove(m_ActorBuffChgEvent, value);
 		}
 	}
 
@@ -642,6 +672,7 @@ public class Actor
 		// RVA 0x2391850
 		remove
 		{
+			m_ActorLookAtTargetEvent = (ActorLookAtTargetEventHandler)System.Delegate.Remove(m_ActorLookAtTargetEvent, value);
 		}
 	}
 
@@ -655,6 +686,7 @@ public class Actor
 		// RVA 0x2391A28
 		remove
 		{
+			m_ActorStartAttackEvent = (ActorStartAttackEventHandler)System.Delegate.Remove(m_ActorStartAttackEvent, value);
 		}
 	}
 
@@ -668,6 +700,7 @@ public class Actor
 		// RVA 0x2391C04
 		remove
 		{
+			m_ActorChgPositionEvent = (ActorChgPositionEventHandler)System.Delegate.Remove(m_ActorChgPositionEvent, value);
 		}
 	}
 
@@ -681,6 +714,7 @@ public class Actor
 		// RVA 0x2391DE4
 		remove
 		{
+			m_ActorRobGoldEvent = (ActorRobGoldEventHandler)System.Delegate.Remove(m_ActorRobGoldEvent, value);
 		}
 	}
 
@@ -694,6 +728,7 @@ public class Actor
 		// RVA 0x2391FC4
 		remove
 		{
+			m_ActorShowCriNumEvent = (ActorShowCriNumEventHandler)System.Delegate.Remove(m_ActorShowCriNumEvent, value);
 		}
 	}
 
@@ -707,6 +742,7 @@ public class Actor
 		// RVA 0x23921A4
 		remove
 		{
+			m_ActorShowDragonEvent = (ActorShowDragonEventHandler)System.Delegate.Remove(m_ActorShowDragonEvent, value);
 		}
 	}
 
@@ -720,6 +756,7 @@ public class Actor
 		// RVA 0x2392384
 		remove
 		{
+			m_ActorShowDodgeFontEvent = (ActorShowDodgeFontEventHandler)System.Delegate.Remove(m_ActorShowDodgeFontEvent, value);
 		}
 	}
 
@@ -733,6 +770,7 @@ public class Actor
 		// RVA 0x2392564
 		remove
 		{
+			m_ActorChangeBattleLineEvent = (ActorChangeBattleLineEventHandler)System.Delegate.Remove(m_ActorChangeBattleLineEvent, value);
 		}
 	}
 
@@ -746,6 +784,7 @@ public class Actor
 		// RVA 0x2392654
 		remove
 		{
+			m_ActorChangeOwnerEvent = (ActorChangeOwnerEventHandler)System.Delegate.Remove(m_ActorChangeOwnerEvent, value);
 		}
 	}
 
@@ -759,6 +798,7 @@ public class Actor
 		// RVA 0x2392834
 		remove
 		{
+			m_AcotrForceSycnAttriEvent = (AcotrForceSycnAttriEventHandler)System.Delegate.Remove(m_AcotrForceSycnAttriEvent, value);
 		}
 	}
 
@@ -787,7 +827,7 @@ public class Actor
 	// RVA 0x23929D8
 	public void OnActorChangeBattleLine()
 	{
-		throw null;
+		m_ActorChangeBattleLineEvent?.Invoke();
 	}
 
 	// RVA 0x23929EC
@@ -811,13 +851,13 @@ public class Actor
 	// RVA 0x2392A28
 	public void OnActorStartAttackEvent(int actorID, Vector3 pos)
 	{
-		throw null;
+		m_ActorStartAttackEvent?.Invoke(actorID, pos);
 	}
 
 	// RVA 0x2392A3C
 	public void OnActorChangeStateEvent(ActorState actorState)
 	{
-		throw null;
+		m_ActorChangeStateEvent?.Invoke(actorState);
 	}
 
 	// RVA 0x2392A50
@@ -880,7 +920,7 @@ public class Actor
 	// RVA 0x2392B28
 	public void OnActorFocusStateChangeEvent()
 	{
-		throw null;
+		m_ActorFocusStateChangeEvent?.Invoke();
 	}
 
 	// RVA 0x2392B3C
@@ -897,13 +937,13 @@ public class Actor
 	// RVA 0x2392B50
 	public void OnActorWaypointEvent(Vector3 waypoint)
 	{
-		throw null;
+		m_ActorWaypointEvent?.Invoke(waypoint);
 	}
 
 	// RVA 0x2392B64
 	public void OnActorBeforeSwingEvent()
 	{
-		throw null;
+		m_ActorBeforeSwingEvent?.Invoke();
 	}
 
 	// RVA 0x2392B78
@@ -1120,7 +1160,7 @@ public class Actor
 	// RVA 0x2393440
 	public void OnActorBuildDoneEvent()
 	{
-		throw null;
+		m_ActorBuildDoneEvent?.Invoke();
 	}
 
 	// RVA 0x2393454

@@ -17,12 +17,12 @@ public class UploadLoadingProgress : IExtensible
 		// RVA 0xD966E0
 		get
 		{
-			throw null;
+			return _loading_progress;
 		}
 		// RVA 0xD92EA8
 		set
 		{
-			throw null;
+			_loading_progress = value;
 		}
 	}
 
@@ -31,24 +31,35 @@ public class UploadLoadingProgress : IExtensible
 		// RVA 0xD966E8
 		get
 		{
-			throw null;
+			return _client_id;
 		}
 		// RVA 0xD966F0
 		set
 		{
-			throw null;
+			_client_id = value;
 		}
 	}
 
 	// RVA 0xD92EA0
 	public UploadLoadingProgress()
 	{
-		throw null;
+
 	}
 
 	// RVA 0xD966F8
 	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
 	{
-		throw null;
+		if (extensionObject == null && createIfMissing)
+		{
+			extensionObject = new BufferExtension();
+		}
+		return extensionObject;
 	}
+
+	// @@new UploadLoadingProgress: // stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	private sealed class BufferExtension : IExtension
+	{
+	}
+	// @@end
 }

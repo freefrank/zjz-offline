@@ -18,7 +18,8 @@ public class ChangeStateMessage : FSMMessage
 	// RVA 0xD3C768
 	public ChangeStateMessage() : base(default(FSMMessageType))
 	{
-		throw null;
+		// base ctor with FSMMessageType.ChangeState (3); the skeleton's base(default(FSMMessageType)) cannot carry it
+		MessageType = FSMMessageType.ChangeState;
 	}
 
 	public void SetState<T>() where T : FSMState

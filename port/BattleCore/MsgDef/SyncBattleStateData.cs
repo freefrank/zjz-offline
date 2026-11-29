@@ -23,12 +23,12 @@ public class SyncBattleStateData : IExtensible
 		// RVA 0xD96418
 		get
 		{
-			throw null;
+			return _fight_id;
 		}
 		// RVA 0xD96420
 		set
 		{
-			throw null;
+			_fight_id = value;
 		}
 	}
 
@@ -37,12 +37,12 @@ public class SyncBattleStateData : IExtensible
 		// RVA 0xD96428
 		get
 		{
-			throw null;
+			return _group;
 		}
 		// RVA 0xD96430
 		set
 		{
-			throw null;
+			_group = value;
 		}
 	}
 
@@ -51,12 +51,12 @@ public class SyncBattleStateData : IExtensible
 		// RVA 0xD95258
 		get
 		{
-			throw null;
+			return _data;
 		}
 		// RVA 0xD96438
 		set
 		{
-			throw null;
+			_data = value;
 		}
 	}
 
@@ -65,12 +65,12 @@ public class SyncBattleStateData : IExtensible
 		// RVA 0xD96440
 		get
 		{
-			throw null;
+			return _uid;
 		}
 		// RVA 0xD96448
 		set
 		{
-			throw null;
+			_uid = value;
 		}
 	}
 
@@ -79,24 +79,35 @@ public class SyncBattleStateData : IExtensible
 		// RVA 0xD96450
 		get
 		{
-			throw null;
+			return _client_id;
 		}
 		// RVA 0xD96458
 		set
 		{
-			throw null;
+			_client_id = value;
 		}
 	}
 
 	// RVA 0xD96410
 	public SyncBattleStateData()
 	{
-		throw null;
+		// empty constructor
 	}
 
 	// RVA 0xD96460
 	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
 	{
-		throw null;
+		if (extensionObject == null && createIfMissing)
+		{
+			extensionObject = new BufferExtension();
+		}
+		return extensionObject;
 	}
+
+	// @@new SyncBattleStateData: // stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	private sealed class BufferExtension : IExtension
+	{
+	}
+	// @@end
 }

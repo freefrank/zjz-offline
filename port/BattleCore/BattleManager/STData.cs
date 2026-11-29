@@ -16,6 +16,6 @@ public class STData
 	// RVA 0x112831C
 	public STData()
 	{
-		throw null;
+
 	}
 }

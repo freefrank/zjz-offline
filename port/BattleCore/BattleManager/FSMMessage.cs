@@ -13,7 +13,7 @@ public class FSMMessage
 		// RVA 0x10F1850
 		set
 		{
-			throw null;
+			_MessageType_k__BackingField = value;
 		}
 	}
 

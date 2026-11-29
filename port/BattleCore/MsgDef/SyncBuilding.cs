@@ -21,7 +21,7 @@ public class SyncBuilding : IExtensible
 		// RVA 0xD96478
 		get
 		{
-			throw null;
+			return _pos;
 		}
 		// RVA 0xD96480
 		set
@@ -35,7 +35,7 @@ public class SyncBuilding : IExtensible
 		// RVA 0xD96488
 		get
 		{
-			throw null;
+			return _buildingID;
 		}
 		// RVA 0xD96490
 		set
@@ -49,7 +49,7 @@ public class SyncBuilding : IExtensible
 		// RVA 0xD96498
 		get
 		{
-			throw null;
+			return _group;
 		}
 		// RVA 0xD964A0
 		set
@@ -63,7 +63,7 @@ public class SyncBuilding : IExtensible
 		// RVA 0xD964A8
 		get
 		{
-			throw null;
+			return _index;
 		}
 		// RVA 0xD964B0
 		set

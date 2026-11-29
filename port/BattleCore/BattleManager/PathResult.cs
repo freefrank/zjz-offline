@@ -9,12 +9,12 @@ public struct PathResult
 		// RVA 0xAB6D28
 		get
 		{
-			throw null;
+			return _Waypoints_k__BackingField;
 		}
 		// RVA 0xAB6D30
 		set
 		{
-			throw null;
+			_Waypoints_k__BackingField = value;
 		}
 	}
 
@@ -23,12 +23,17 @@ public struct PathResult
 		// RVA 0xAB6D38
 		get
 		{
-			throw null;
+			return _Result_k__BackingField;
 		}
 		// RVA 0xAB6D40
 		set
 		{
-			throw null;
+			_Result_k__BackingField = value;
 		}
 	}
+
+	// @@new PathResult: private List<Point> _Waypoints_k__BackingField;
+	private List<Point> _Waypoints_k__BackingField;
+	private bool _Result_k__BackingField;
+	// @@end
 }

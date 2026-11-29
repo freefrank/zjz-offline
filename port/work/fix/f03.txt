@@ -1,0 +1,279 @@
+######## RVA 0xD44898  skeleton BattleManager/ChooseTarget.cs  pseudo-C data/re/clean/BattleManager.ChooseTarget.c  current translation in port/work/out/b15.cs.txt
+--- before-fix
++++ after-fix
+@@ -77,4 +77,6 @@
+                               ((System_Collections_Generic_List_lfAniSpeed__o *)__this_01,
+                                _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++            if (iVar5 <= iVar11) break;
++            pSVar6 = *rtnList;
+             item = (lfAniSpeed_o *)
+                    System_Collections_Generic_List<WeakReference>__get_Item
+@@ -245,4 +247,6 @@
+                                        _MI_Method_System_Collections_Generic_List<Actor>_Contains__)
+                     ;
++                    if (!bVar3) goto LAB_00e44dc0;
++                    if (pBStack_98 == (BattleManager_Actor_o *)0x0) goto LAB_00e450b4;
+                     pBVar8 = (BattleManager_AttriComponent_o *)
+                              BattleManager_Actor__GetComponent<object>
+@@ -326,4 +330,7 @@
+                           index = 0;
+                           do {
++                            if (__this_01 == (System_Collections_Generic_List_EventSystem__o *)0x0)
++                            {
++                            }
+                             iVar5 = System_Collections_Generic_List<lfAniSpeed>__get_Count
+                                               ((System_Collections_Generic_List_lfAniSpeed__o *)
+@@ -331,4 +338,8 @@
+                                                _MI_Method_System_Collections_Generic_List<Actor>_get_Count__
+                                               );
++                            if (iVar5 <= index) goto LAB_00e45464;
++                            if (__this_01 == (System_Collections_Generic_List_EventSystem__o *)0x0)
++                            {
++                            }
+                             pBVar9 = (BattleManager_Actor_o *)
+                                      System_Collections_Generic_List<WeakReference>__get_Item
+@@ -366,4 +377,7 @@
+                             }
+                             fVar13 = BattleManager_AttriComponent__Get(pBVar8,1);
++                            if (__this_01 == (System_Collections_Generic_List_EventSystem__o *)0x0)
++                            {
++                            }
+                             if (fVar14 - fVar12 < fVar17 - fVar13) {
+                               checkNum = _MI_Method_System_Collections_Generic_List<Actor>_Insert__;
+
+######## RVA 0xD45728  skeleton BattleManager/ChooseTarget.cs  pseudo-C data/re/clean/BattleManager.ChooseTarget.c  current translation in port/work/out/b15.cs.txt
+--- before-fix
++++ after-fix
+@@ -32,4 +32,5 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)pSVar3,
+                        _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++    if (iVar2 <= iVar6) break;
+     pBVar4 = (BattleManager_Actor_o *)
+              System_Collections_Generic_List<WeakReference>__get_Item
+@@ -53,4 +54,5 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)pSVar3,
+                        _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++    if (iVar2 <= iVar6) break;
+     pBVar4 = (BattleManager_Actor_o *)
+              System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0xD45988  skeleton BattleManager/ChooseTarget.cs  pseudo-C data/re/clean/BattleManager.ChooseTarget.c  current translation in port/work/out/b16.cs.txt
+--- before-fix
++++ after-fix
+@@ -39,4 +39,5 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)__this_00,
+                        _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++    if (iVar2 <= index) break;
+     __this_02 = (BattleManager_Actor_o *)
+                 System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0xD45B94  skeleton BattleManager/ChooseTarget.cs  pseudo-C data/re/clean/BattleManager.ChooseTarget.c  current translation in port/work/out/b16.cs.txt
+--- before-fix
++++ after-fix
+@@ -21,4 +21,6 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)pSVar3,
+                        _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++    if (maxnum <= iVar1) break;
++    pSVar3 = *tempList;
+     iVar1 = System_Collections_Generic_List<lfAniSpeed>__get_Count
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)pSVar3,
+
+######## RVA 0xD5C270  skeleton BattleManager/Player.cs  pseudo-C data/re/clean/BattleManager.Player.c  current translation in port/work/out/b13.cs.txt
+--- before-fix
++++ after-fix
+@@ -26,4 +26,7 @@
+     iVar3 = System_Collections_Generic_List<int>__get_Count
+                       (runeList,_MI_Method_System_Collections_Generic_List<int>_get_Count__);
++    if (iVar3 <= index) break;
++    __this_00 = BattleManager_DataBaseConfig<SystemSoundConfig>__get_Instance
++                          (_MI_Method_BattleManager_DataBaseConfig<RuneConfig>_get_Instance__);
+     iVar3 = System_Collections_Generic_List<int>__get_Item
+                       (runeList,index,_MI_Method_System_Collections_Generic_List<int>_get_Item__);
+@@ -32,4 +35,6 @@
+     uVar6 = 0;
+     while( true ) {
++      pSVar8 = (pBVar4->fields).AddID;
++      if ((int)pSVar8->max_length <= (int)uVar6) break;
+       pSVar8 = (pBVar4->fields).AddID;
+       pSVar7 = (pBVar4->fields).AddNum;
+
+######## RVA 0xD5C908  skeleton BattleManager/Player.cs  pseudo-C data/re/clean/BattleManager.Player.c  current translation in port/work/out/b13.cs.txt
+--- before-fix
++++ after-fix
+@@ -16,4 +16,6 @@
+     iVar1 = System_Collections_Generic_List<int>__get_Count
+                       (MagicList,_MI_Method_System_Collections_Generic_List<int>_get_Count__);
++    if (iVar1 <= index) break;
++    __this_00 = (__this->fields)._myMagic;
+     iVar1 = System_Collections_Generic_List<int>__get_Item
+                       (MagicList,index,_MI_Method_System_Collections_Generic_List<int>_get_Item__);
+
+######## RVA 0xD5CB20  skeleton BattleManager/Player.cs  pseudo-C data/re/clean/BattleManager.Player.c  current translation in port/work/out/b13.cs.txt
+--- before-fix
++++ after-fix
+@@ -58,4 +58,6 @@
+     iVar2 = System_Collections_Generic_List<int>__get_Count
+                       (pSVar6,_MI_Method_System_Collections_Generic_List<int>_get_Count__);
++    if (iVar2 <= index) break;
++    pSVar6 = (__this->fields)._currentBuildingCards;
+     iVar2 = System_Collections_Generic_List<int>__get_Item
+                       (pSVar6,index,_MI_Method_System_Collections_Generic_List<int>_get_Item__);
+
+######## RVA 0xD5CE04  skeleton BattleManager/Player.cs  pseudo-C data/re/clean/BattleManager.Player.c  current translation in port/work/out/b13.cs.txt
+--- before-fix
++++ after-fix
+@@ -27,4 +27,6 @@
+     iVar1 = System_Collections_Generic_List<int>__get_Count
+                       (pSVar5,_MI_Method_System_Collections_Generic_List<int>_get_Count__);
++    if (iVar1 <= index) break;
++    pSVar5 = (__this->fields)._currentBuildingCards;
+     iVar1 = System_Collections_Generic_List<int>__get_Item
+                       (pSVar5,index,_MI_Method_System_Collections_Generic_List<int>_get_Item__);
+
+######## RVA 0xD5CFE8  skeleton BattleManager/Player.cs  pseudo-C data/re/clean/BattleManager.Player.c  current translation in port/work/out/b13.cs.txt
+--- before-fix
++++ after-fix
+@@ -55,4 +55,7 @@
+         pSVar4 = Newtonsoft_Json_Linq_JObject__GetEnumerator(__this_00);
+ LAB_00e5d234:
++        if (pSVar4 == (System_Collections_Generic_IEnumerator_KeyValuePair_string__JToken___o *)0x0)
++        {
++        }
+         pSVar8 = pSVar4->klass;
+         uVar9 = (ulong)(pSVar8->_2).interface_offsets_count;
+
+######## RVA 0xD5E80C  skeleton BattleManager/Player.cs  pseudo-C data/re/clean/BattleManager.Player.c  current translation in port/work/out/b14.cs.txt
+--- before-fix
++++ after-fix
+@@ -183,7 +183,13 @@
+         iVar2 = System_Collections_Generic_List<int>__get_Count
+                           (pSVar9,_MI_Method_System_Collections_Generic_List<int>_get_Count__);
++        if (iVar2 < 1) break;
++        iVar2 = rt_198c130(auStack_a0,
++                           _MI_Method_System_Collections_Generic_KeyValuePair<int,_List<int>>_get_Key__
++                          );
+         bVar1 = System_Collections_Generic_List<int>__Contains
+                           (__this_00,iVar2,
+                            _MI_Method_System_Collections_Generic_List<int>_Contains__);
++        if (!bVar1) break;
++        pBVar10 = (__this->fields)._battle;
+         pBVar11 = (pBVar10->fields).random;
+         pSVar9 = (System_Collections_Generic_List_int__o *)
+@@ -208,6 +214,17 @@
+                             (pSVar9,iVar4 + -1,
+                              _MI_Method_System_Collections_Generic_List<int>_get_Item__);
++          if (iVar2 != iVar3) break;
++          pSVar9 = (System_Collections_Generic_List_int__o *)
++                   rt_198c138(auStack_a0,
++                              _MI_Method_System_Collections_Generic_KeyValuePair<int,_List<int>>_get_Value__
++                             );
+           iVar3 = System_Collections_Generic_List<int>__get_Count
+                             (pSVar9,_MI_Method_System_Collections_Generic_List<int>_get_Count__);
++          if (iVar3 < 2) break;
++          pSVar9 = (System_Collections_Generic_List_int__o *)
++                   rt_198c138(auStack_a0,
++                              _MI_Method_System_Collections_Generic_KeyValuePair<int,_List<int>>_get_Value__
++                             );
++          pBVar10 = (__this->fields)._battle;
+           pBVar11 = (pBVar10->fields).random;
+           pSVar7 = (System_Collections_Generic_List_int__o *)
+@@ -295,4 +312,6 @@
+                             (pSVar5,iVar3,_MI_Method_System_Collections_Generic_List<int>_Contains__
+                             );
++          if (!bVar1) break;
++          pBVar10 = (__this->fields)._battle;
+           pBVar11 = (pBVar10->fields).random;
+           pSVar9 = (System_Collections_Generic_List_int__o *)
+@@ -324,4 +343,6 @@
+         bVar1 = System_Collections_Generic_List<int>__Contains
+                           (pSVar7,iVar2,_MI_Method_System_Collections_Generic_List<int>_Contains__);
++        if (!bVar1) goto LAB_00e5f16c;
++        pBVar10 = (__this->fields)._battle;
+         pBVar11 = (pBVar10->fields).random;
+         pSVar9 = (System_Collections_Generic_List_int__o *)
+@@ -345,4 +366,6 @@
+                             (pSVar7,iVar3,_MI_Method_System_Collections_Generic_List<int>_Contains__
+                             );
++          if (!bVar1) break;
++          pBVar10 = (__this->fields)._battle;
+           pBVar11 = (pBVar10->fields).random;
+           pSVar9 = (System_Collections_Generic_List_int__o *)
+@@ -390,4 +413,6 @@
+                             (pSVar5,iVar3,_MI_Method_System_Collections_Generic_List<int>_Contains__
+                             );
++          if (!bVar1) break;
++          pBVar10 = (__this->fields)._battle;
+           pBVar11 = (pBVar10->fields).random;
+           pSVar9 = (System_Collections_Generic_List_int__o *)
+
+######## RVA 0xD60060  skeleton BattleManager/Player.cs  pseudo-C data/re/clean/BattleManager.Player.c  current translation in port/work/out/b14.cs.txt
+--- before-fix
++++ after-fix
+@@ -43,4 +43,10 @@
+     iVar1 = System_Collections_Generic_List<int>__get_Count
+                       (pSVar5,_MI_Method_System_Collections_Generic_List<int>_get_Count__);
++    if (iVar1 <= iVar3) break;
++    __this_00 = BattleManager_DataBaseConfig<SystemSoundConfig>__get_Instance
++                          (
++                          _MI_Method_BattleManager_DataBaseConfig<BuildingDataConfig>_get_Instance__
++                          );
++    pSVar5 = (__this->fields)._totalBuildingID;
+     iVar1 = System_Collections_Generic_List<int>__get_Item
+                       (pSVar5,iVar3,_MI_Method_System_Collections_Generic_List<int>_get_Item__);
+
+######## RVA 0xD60280  skeleton BattleManager/Player.cs  pseudo-C data/re/clean/BattleManager.Player.c  current translation in port/work/out/r05.cs.txt
+--- before-fix
++++ after-fix
+@@ -76,4 +76,9 @@
+     uVar1 = uStack_c0;
+     lVar12 = lStack_c8;
++    if ((uVar7 & 1) == 0) break;
++    iVar3 = rt_19ab608(&pSStack_80,
++                       _MI_Method_System_Collections_Generic_List_Enumerator<int>_get_Current__);
++    __this_00 = (System_Collections_Generic_Dictionary_int__GameObject__o *)
++                (__this->fields).PlaceIndexDef;
+     bVar2 = System_Collections_Generic_Dictionary<int,_GameObject>__ContainsKey
+                       (__this_00,iVar3,
+
+######## RVA 0xD60860  skeleton BattleManager/Player.cs  pseudo-C data/re/clean/BattleManager.Player.c  current translation in port/work/out/r05.cs.txt
+--- before-fix
++++ after-fix
+@@ -86,4 +86,5 @@
+                        _MI_Method_System_Collections_Generic_Dictionary<int,_List<int>>_get_Count__)
+     ;
++    if (iVar2 < iVar9) break;
+     System_Collections_Generic_Dictionary<int,_int>__Add
+               (__this_00,iVar9,0,_MI_Method_System_Collections_Generic_Dictionary<int,_int>_Add__);
+
+######## RVA 0xD61218  skeleton BattleManager/Player.cs  pseudo-C data/re/clean/BattleManager.Player.c  current translation in port/work/out/r05.cs.txt
+--- before-fix
++++ after-fix
+@@ -225,4 +225,8 @@
+     while( true ) {
+       iVar3 = BattleManager_Player__GetAIReplaceBuildingID(__this,pMVar10);
++      if (iVar3 < 1) break;
++      pSVar5 = BattleManager_DataBaseConfig<SystemSoundConfig>__get_Instance
++                         (_MI_Method_BattleManager_DataBaseConfig<BuildingDataConfig>_get_Instance__
++                         );
+       pMVar10 = (MethodInfo *)0x0;
+       BattleManager_BuildingDataConfig__GetData
+
+######## RVA 0xDA8530  skeleton BattleManager/TrollHunterSkill.cs  pseudo-C data/re/clean/BattleManager.TrollHunterSkill.c  current translation in port/work/out/b20.cs.txt
+--- before-fix
++++ after-fix
+@@ -640,4 +640,7 @@
+                             ((System_Collections_Generic_List_lfAniSpeed__o *)__this_05,
+                              _MI_Method_System_Collections_Generic_List<BuffBase>_get_Count__);
++          if (iVar4 <= iVar34) break;
++          pSVar7 = BattleManager_DataBaseConfig<SystemSoundConfig>__get_Instance
++                             (_MI_Method_BattleManager_DataBaseConfig<BuffConfig>_get_Instance__);
+           __this_06 = (BattleManager_BuffBase_o *)
+                       System_Collections_Generic_List<WeakReference>__get_Item
+@@ -652,4 +655,6 @@
+           uVar30 = 0;
+           while( true ) {
++            pSVar33 = (pBVar15->fields).AddAttri;
++            if ((int)pSVar33->max_length <= (int)uVar30) break;
+             pSVar33 = (pBVar15->fields).AddAttri;
+             if ((uint)pSVar33->max_length <= uVar30) {
+

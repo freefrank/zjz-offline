@@ -8,12 +8,12 @@ public class WaitMessage : FSMMessage
 		// RVA 0xDAF554
 		get
 		{
-			throw null;
+			return _WaitTime_k__BackingField;
 		}
 		// RVA 0xDAF54C
 		set
 		{
-			throw null;
+			_WaitTime_k__BackingField = value;
 		}
 	}
 

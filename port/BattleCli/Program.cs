@@ -12,6 +12,7 @@ static class Program
         switch (args[0])
         {
             case "leaf": return Leaf.Run(args[1]);
+            case "timers": return Debug.Timers(args[1], int.Parse(args[2]), int.Parse(args[3]));
             case "replay":
                 int rc = 0;
                 for (int i = 1; i < args.Length; i++) rc |= Replay.Run(args[i]);

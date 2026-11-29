@@ -293,13 +293,13 @@ public class AttackComponent : ActorComponent
 	// RVA 0xBF2A24
 	public void SetCD()
 	{
-		throw null;
+		_isInCD = true;
 	}
 
 	// RVA 0xBF2A30
 	public void ResetCD()
 	{
-		throw null;
+		_isInCD = false;
 	}
 
 	// RVA 0xBF2A38
@@ -315,13 +315,51 @@ public class AttackComponent : ActorComponent
 	// RVA 0xBF2A84
 	public void Attack(Actor other)
 	{
-		throw null;
+		if (other != null && !other.Dead && IsInAttackRange(other))
+		{
+			// the original stores _actor into field +0x28 of other's FocusComponent (AckSource)
+			other.GetComponent<FocusComponent>(ComponentType.ForcusComponent).AckSource = _actor;
+			NormalAttack(other);
+			_isInCD = true;
+		}
 	}
 
 	// RVA 0xBF2B34
 	public void NormalAttack(Actor other)
 	{
-		throw null;
+		DataUnit unitData = _actor.GetComponent<DataComponent>(ComponentType.DataComponent).GetData();
+		if (unitData.WeaponType == 2)
+		{
+			if (_attriComponent.Get((AttriType)0x5c) != 0.0f)
+			{
+				_attriComponent.Set((AttriType)0x5c, 0.0f);
+			}
+			unitData = _actor.GetComponent<DataComponent>(ComponentType.DataComponent).GetData();
+			int bulletID = unitData.MissileLeart;
+			ProjectileAttack(_target, bulletID);
+		}
+		else
+		{
+			int actorID = other.DataID;
+			Vector3 pos = _actor.Transform.Position;
+			_actor.OnActorStartAttackEvent(actorID, pos);
+			DamageSource beforeHurt = new DamageSource(_actor, 1.0f, (eDamageType)1);
+			other.OnActorBeforeHurtEvent(beforeHurt);
+			if ((int)_attriComponent.Get((AttriType)0x3c) == 0)
+			{
+				if ((int)_attriComponent.Get((AttriType)0x4b) == 0)
+				{
+					DamageSource underAttack = new DamageSource(_actor, 1.0f, (eDamageType)1);
+					other.OnActorUnderAttackEvent(underAttack);
+				}
+			}
+		}
+		int buffAtkCount = (int)_attriComponent.Get((AttriType)0x38);
+		if (buffAtkCount != -1)
+		{
+			DYLog.Log(string.Concat("攻击前的BUFF攻击次数：", (object)buffAtkCount));
+			_attriComponent.Add((AttriType)0x38, 1.0f);
+		}
 	}
 
 	// RVA 0xBF1E28
@@ -409,7 +447,7 @@ public class AttackComponent : ActorComponent
 	// RVA 0xBE96F8
 	public AttackComponent()
 	{
-		throw null;
+		// empty: the original constructor only returns
 	}
 
 	// @@new AttackComponent: // AttackState writes/reads these protected members of AttackComponent directly in the original

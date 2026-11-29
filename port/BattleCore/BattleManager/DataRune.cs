@@ -28,6 +28,6 @@ public class DataRune
 	// RVA 0x10EED78
 	public DataRune()
 	{
-		throw null;
+
 	}
 }

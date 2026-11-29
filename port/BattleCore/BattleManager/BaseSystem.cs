@@ -22,6 +22,6 @@ public class BaseSystem
 	// RVA 0xBFAAD0
 	public BaseSystem()
 	{
-		throw null;
+
 	}
 }

@@ -33,6 +33,6 @@ public class SwordRainSkill : SkillBase
 	// RVA 0x1130E94
 	public SwordRainSkill()
 	{
-		throw null;
+		// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
 	}
 }

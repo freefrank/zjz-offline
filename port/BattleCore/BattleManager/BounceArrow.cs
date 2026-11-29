@@ -140,7 +140,97 @@ public class BounceArrow : TargetedProjectile
 	// RVA 0xD34D44
 	protected void FindNeastTarget()
 	{
-		throw null;
+		// PORT-CHECK: same code as the tail of OnHitTarget (0xD34B38) after the hit-count bookkeeping
+		_candicates.Clear();
+		DYLog.Log(string.Concat("当前弹射数为 ", (object)_hitCount));
+		ChooseTarget.ChooseTargetHandler chooseHandler = ChooseTarget.ChooseDic[(eTargetType)4];
+		chooseHandler(ref _candicates, _actor, 0, _config.TargRange);
+		Compat.Sort(_candicates, new System.Comparison<Actor>(_003CFindNeastTarget_003Eb__5_0));
+		if (_config.TargType != 1)
+		{
+			int i = 0;
+			while (true)
+			{
+				int unusedCount = _candicates.Count;
+				Actor cand = _candicates[i];
+				AttriComponent candAttri = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+				float hideVal = candAttri.Get((AttriType)0x35);
+				float invVal = candAttri.Get((AttriType)0x33);
+				if (hideVal == 0.0f && invVal == 0.0f)
+				{
+					if (_actor != cand)
+					{
+						if (!_hitedActors.Contains(cand))
+						{
+							AttriComponent candAttri2 = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+							float immuneVal = candAttri2.Get((AttriType)0x34);
+							bool fireAtCand = false;
+							if ((int)immuneVal != 1)
+							{
+								fireAtCand = true;
+							}
+							else if (_config.AHarmType != 3)
+							{
+								if (_config.AHarmType != 7)
+								{
+									fireAtCand = true;
+								}
+							}
+							if (fireAtCand)
+							{
+								_caster.OnActorBulletChgTargetEvent(_actor.ActorID, cand.ActorID);
+								FireToTarget(cand, _caster);
+								return;
+							}
+						}
+					}
+					int count = _candicates.Count;
+					if (i != 0 && i == count - 1)
+					{
+						if (_config.TargType != 3)
+						{
+							_caster.OnActorBulletChgTargetEvent(_actor.ActorID, _candicates[1].ActorID);
+							FireToTarget(_candicates[1], _caster);
+							return;
+						}
+					}
+				}
+				i = i + 1;
+			}
+		}
+		if (_candicates.Count > 1)
+		{
+			int tries = -1;
+			int idx;
+			int cnt;
+			do
+			{
+				Random random = _caster.Battle.random;
+				idx = random.Range(1, _candicates.Count);
+				Actor cand = _candicates[idx];
+				AttriComponent candAttri = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+				float hideVal = candAttri.Get((AttriType)0x35);
+				float invVal = candAttri.Get((AttriType)0x33);
+				if (hideVal == 0.0f && invVal == 0.0f)
+				{
+					if (!_hitedActors.Contains(cand))
+					{
+						_caster.OnActorBulletChgTargetEvent(_actor.ActorID, cand.ActorID);
+						FireToTarget(cand, _caster);
+						return;
+					}
+				}
+				_candicates.RemoveAt(idx);
+				cnt = _candicates.Count;
+				if (cnt == 1)
+				{
+					break;
+				}
+				tries = tries + 1;
+			}
+			while (tries < 9);
+		}
+		Arrived();
 	}
 
 	// RVA 0xD35948

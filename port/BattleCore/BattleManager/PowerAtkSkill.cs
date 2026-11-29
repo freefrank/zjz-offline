@@ -30,6 +30,6 @@ public class PowerAtkSkill : SkillBase
 	// RVA 0xD61E24
 	public PowerAtkSkill()
 	{
-		throw null;
+		// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
 	}
 }

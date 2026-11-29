@@ -13,7 +13,7 @@ public class FocusComponent : ActorComponent
 		// RVA 0x10F2B20
 		get
 		{
-			throw null;
+			return _sourcesList;
 		}
 	}
 
@@ -53,7 +53,15 @@ public class FocusComponent : ActorComponent
 	// RVA 0x10F2D2C
 	public void onFocusStateChangeEvent()
 	{
-		throw null;
+		for (int index = 0; index < _sourcesList.Count; index++)
+		{
+			Actor actor = _sourcesList[index];
+			if (actor != null && !actor.Dead)
+			{
+				actor.OnActorFocusStateChangeEvent();
+			}
+		}
+		_sourcesList.Clear();
 	}
 
 	// RVA 0x10F2E14

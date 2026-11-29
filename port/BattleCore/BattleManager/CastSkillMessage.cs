@@ -8,12 +8,12 @@ public class CastSkillMessage : FSMMessage
 		// RVA 0xD3C74C
 		get
 		{
-			throw null;
+			return _Src_k__BackingField;
 		}
 		// RVA 0xD3C73C
 		set
 		{
-			throw null;
+			_Src_k__BackingField = value;
 		}
 	}
 
@@ -27,7 +27,7 @@ public class CastSkillMessage : FSMMessage
 		// RVA 0xD3C744
 		set
 		{
-			throw null;
+			_SkillID_k__BackingField = value;
 		}
 	}
 

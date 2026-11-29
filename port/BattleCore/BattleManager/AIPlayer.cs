@@ -151,7 +151,95 @@ public class AIPlayer : Player
 	// RVA 0x238C414
 	public void ReadyBuild()
 	{
-		throw null;
+		// the first branch of the original is the same code as AIStrategyRandom (0x238C424): checked line by line against the pseudo-C
+		if (_isAllStrategyOver)
+		{
+			AIStrategyRandom();
+			return;
+		}
+		if (_buildingWaitForUpdate == 0)
+		{
+			if (_currentStrategy.Length <= _strategyIndex)
+			{
+				_isAllStrategyOver = true;
+				return;
+			}
+			List<int> placeList = new List<int>();
+			int area = _strategyArea[_strategyIndex];
+			if (!PlaceIndexDef.TryGetValue(area, out placeList))
+			{
+				return;
+			}
+			int pick = Battle.random.Range(0, placeList.Count);
+			int placeIndex = placeList[pick];
+			int buildingID = _currentStrategy[_strategyIndex] * 10 + 600000;
+			_currentUpdateList.Clear();
+			_currentUpdateList.Add(buildingID);
+			int depth = 0;
+			while (true)
+			{
+				DataBuilding cfg = DataBaseConfig<BuildingDataConfig>.Instance.GetData(buildingID);
+				if (4 < depth || cfg.FrontBuliding == 0)
+				{
+					break;
+				}
+				cfg = DataBaseConfig<BuildingDataConfig>.Instance.GetData(buildingID);
+				buildingID = cfg.FrontBuliding;
+				_currentUpdateList.Add(buildingID);
+				depth = depth + 1;
+			}
+			if (!placeBuilding(buildingID, placeIndex))
+			{
+				return;
+			}
+			int wait;
+			if (_currentUpdateList.Count < 2)
+			{
+				wait = 0;
+			}
+			else
+			{
+				wait = _currentUpdateList[_currentUpdateList.Count - 1];
+			}
+			_buildingWaitForUpdate = wait;
+			_currentUpdateList.RemoveAt(_currentUpdateList.Count - 1);
+			_buildingIndex = placeIndex;
+			_strategyIndex = _strategyIndex + 1;
+			// the shared tail of the original: RemoveAt(placeList, pick) removes the used slot from the list stored in PlaceIndexDef (the out parameter aliases the dictionary's list)
+			placeList.RemoveAt(pick);
+		}
+		else
+		{
+			int bIdx = _buildingIndex;
+			int waitID = _buildingWaitForUpdate;
+			DataBuilding waitCfg = DataBaseConfig<BuildingDataConfig>.Instance.GetData(waitID);
+			List<int> upd = _currentUpdateList;
+			int last = upd[upd.Count - 1];
+			uint upgradeIndex = 0;
+			for (uint i = 0; (int)i < waitCfg.Upgrade.Length; i++)
+			{
+				if (waitCfg.Upgrade[i] == last)
+				{
+					upgradeIndex = i;
+				}
+			}
+			DataBuilding lastCfg = DataBaseConfig<BuildingDataConfig>.Instance.GetData(last);
+			if (lastCfg == null)
+			{
+				_buildingWaitForUpdate = 0;
+				return;
+			}
+			int cost = lastCfg.GoldCost;
+			if (MyGold < cost)
+			{
+				return;
+			}
+			Battle.UpgradeStructure(bIdx, (int)upgradeIndex, ID);
+			int count = _currentUpdateList.Count;
+			List<int> upd2 = _currentUpdateList;
+			_buildingWaitForUpdate = 1 < count ? last : 0;
+			upd2.RemoveAt(upd2.Count - 1);
+		}
 	}
 
 	// RVA 0x238C840

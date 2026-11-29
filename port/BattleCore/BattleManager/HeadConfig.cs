@@ -15,12 +15,12 @@ public class HeadConfig : DataBaseConfig<HeadConfig>
 	// RVA 0x10F696C
 	public HeadConfig GetData(int id)
 	{
-		throw null;
+		return _data[id];
 	}
 
 	// RVA 0x10F6A64
 	public HeadConfig()
 	{
-		throw null;
+		_data = new Dictionary<int, HeadConfig>();
 	}
 }

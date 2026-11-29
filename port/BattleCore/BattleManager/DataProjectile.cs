@@ -98,6 +98,6 @@ public class DataProjectile
 	// RVA 0x10EED70
 	public DataProjectile()
 	{
-		throw null;
+
 	}
 }

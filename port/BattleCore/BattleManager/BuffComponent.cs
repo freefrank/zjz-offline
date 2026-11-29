@@ -35,7 +35,7 @@ public class BuffComponent : ActorComponent
 		// RVA 0xD39338
 		get
 		{
-			throw null;
+			return _effectList;
 		}
 	}
 
@@ -70,7 +70,7 @@ public class BuffComponent : ActorComponent
 	// RVA 0xD39660
 	public bool CanAddBuff(int curCount, int maxCount)
 	{
-		throw null;
+		return curCount < maxCount;
 	}
 
 	// RVA 0xD316A4

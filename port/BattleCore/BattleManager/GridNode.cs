@@ -17,12 +17,12 @@ public class GridNode
 		// RVA 0x10F5E64
 		get
 		{
-			throw null;
+			return _Cost_k__BackingField;
 		}
 		// RVA 0x10F5E6C
 		set
 		{
-			throw null;
+			_Cost_k__BackingField = value;
 		}
 	}
 
@@ -31,12 +31,12 @@ public class GridNode
 		// RVA 0x10F5E74
 		get
 		{
-			throw null;
+			return _X_k__BackingField;
 		}
 		// RVA 0x10F5E7C
 		set
 		{
-			throw null;
+			_X_k__BackingField = value;
 		}
 	}
 
@@ -45,12 +45,12 @@ public class GridNode
 		// RVA 0x10F5E84
 		get
 		{
-			throw null;
+			return _Y_k__BackingField;
 		}
 		// RVA 0x10F5E8C
 		set
 		{
-			throw null;
+			_Y_k__BackingField = value;
 		}
 	}
 
@@ -59,12 +59,14 @@ public class GridNode
 		// RVA 0x10F5E94
 		get
 		{
-			throw null;
+			return _Position_k__BackingField;
 		}
 		// RVA 0x10F5EA0
 		set
 		{
-			throw null;
+			_Position_k__BackingField.X = value.X;
+			_Position_k__BackingField.Y = value.Y;
+			_Position_k__BackingField.Z = value.Z;
 		}
 	}
 
@@ -91,7 +93,16 @@ public class GridNode
 		// RVA 0x10F5F44
 		set
 		{
-			throw null;
+			unchecked
+			{
+				ushort uVar2 = (ushort)_gridStates;
+				ushort uVar1 = (ushort)(uVar2 | 2);
+				if (!value)
+				{
+					uVar1 = (ushort)(uVar2 & 0xfffd);
+				}
+				_gridStates = (short)uVar1;
+			}
 		}
 	}
 
@@ -114,7 +125,7 @@ public class GridNode
 		// RVA 0x10F5F6C
 		set
 		{
-			throw null;
+			_holdingActors = value;
 		}
 	}
 
@@ -123,4 +134,11 @@ public class GridNode
 	{
 		_holdingActors = new List<Actor>(1);
 	}
+
+	// @@new GridNode: private short _Cost_k__BackingField;
+	private short _Cost_k__BackingField;
+	private short _X_k__BackingField;
+	private short _Y_k__BackingField;
+	private Vector3 _Position_k__BackingField;
+	// @@end
 }

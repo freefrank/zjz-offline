@@ -23,6 +23,6 @@ public class BuffPetrified : BuffBase
 	// RVA 0xD3A3A0
 	public BuffPetrified()
 	{
-		throw null;
+
 	}
 }

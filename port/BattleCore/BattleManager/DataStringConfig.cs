@@ -15,13 +15,14 @@ public class DataStringConfig : DataBaseConfig<DataStringConfig>
 	// RVA 0x10EEE24
 	public void ReloadData()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<string, DataString>>(Config.PATH.String_Config);
 	}
 
 	// RVA 0x10EEEA8
 	public Dictionary<string, DataString> GetAllData()
 	{
-		throw null;
+		// PORT-CHECK: original round-trips _data through BinaryFormatter (Utils.DeepCopy); relies on Utils.DeepCopy being implemented
+		return Utils.DeepCopy(_data);
 	}
 
 	// RVA 0x10EEEF8
@@ -33,6 +34,7 @@ public class DataStringConfig : DataBaseConfig<DataStringConfig>
 	// RVA 0x10EEFE0
 	public DataStringConfig()
 	{
-		throw null;
+		_data = new Dictionary<string, DataString>();
+		Init();
 	}
 }

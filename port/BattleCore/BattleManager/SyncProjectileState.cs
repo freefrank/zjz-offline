@@ -8,12 +8,14 @@ public class SyncProjectileState
 		// RVA 0x1138AF4
 		get
 		{
-			throw null;
+			return _Position_k__BackingField;
 		}
 		// RVA 0x1138B00
 		set
 		{
-			throw null;
+			_Position_k__BackingField.X = value.X;
+			_Position_k__BackingField.Y = value.Y;
+			_Position_k__BackingField.Z = value.Z;
 		}
 	}
 
@@ -22,12 +24,14 @@ public class SyncProjectileState
 		// RVA 0x1138B0C
 		get
 		{
-			throw null;
+			return _Heading_k__BackingField;
 		}
 		// RVA 0x1138B18
 		set
 		{
-			throw null;
+			_Heading_k__BackingField.X = value.X;
+			_Heading_k__BackingField.Y = value.Y;
+			_Heading_k__BackingField.Z = value.Z;
 		}
 	}
 
@@ -36,12 +40,12 @@ public class SyncProjectileState
 		// RVA 0x1138B24
 		get
 		{
-			throw null;
+			return _ProjectileType_k__BackingField;
 		}
 		// RVA 0x1138B2C
 		set
 		{
-			throw null;
+			_ProjectileType_k__BackingField = value;
 		}
 	}
 
@@ -50,18 +54,25 @@ public class SyncProjectileState
 		// RVA 0x1138B34
 		get
 		{
-			throw null;
+			return _State_k__BackingField;
 		}
 		// RVA 0x1138B3C
 		set
 		{
-			throw null;
+			_State_k__BackingField = value;
 		}
 	}
 
 	// RVA 0x1138B44
 	public SyncProjectileState()
 	{
-		throw null;
+		// empty constructor
 	}
+
+	// @@new SyncProjectileState: private Vector3 _Position_k__BackingField;
+	private Vector3 _Position_k__BackingField;
+	private Vector3 _Heading_k__BackingField;
+	private ProjectileType _ProjectileType_k__BackingField;
+	private ActorState _State_k__BackingField;
+	// @@end
 }

@@ -74,6 +74,6 @@ public class BuffFactory
 	// RVA 0xD3A3B8
 	public BuffFactory()
 	{
-		throw null;
+
 	}
 }

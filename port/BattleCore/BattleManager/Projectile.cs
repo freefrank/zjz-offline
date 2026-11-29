@@ -40,7 +40,7 @@ public abstract class Projectile : ActorComponent
 		// RVA 0xD622B0
 		get
 		{
-			throw null;
+			return _caster;
 		}
 	}
 
@@ -49,7 +49,7 @@ public abstract class Projectile : ActorComponent
 		// RVA 0xD622B8
 		get
 		{
-			throw null;
+			return _weakDamage;
 		}
 	}
 

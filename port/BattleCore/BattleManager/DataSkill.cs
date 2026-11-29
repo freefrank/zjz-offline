@@ -120,6 +120,6 @@ public class DataSkill
 	// RVA 0x10EED80
 	public DataSkill()
 	{
-		throw null;
+
 	}
 }

@@ -24,12 +24,12 @@ public class NewFight : IExtensible
 		// RVA 0xD96040
 		get
 		{
-			throw null;
+			return _fight_id;
 		}
 		// RVA 0xD96048
 		set
 		{
-			throw null;
+			_fight_id = value;
 		}
 	}
 
@@ -38,12 +38,12 @@ public class NewFight : IExtensible
 		// RVA 0xD96050
 		get
 		{
-			throw null;
+			return _fight_seed;
 		}
 		// RVA 0xD96058
 		set
 		{
-			throw null;
+			_fight_seed = value;
 		}
 	}
 
@@ -52,7 +52,7 @@ public class NewFight : IExtensible
 		// RVA 0xD96060
 		get
 		{
-			throw null;
+			return _user_list;
 		}
 	}
 
@@ -61,12 +61,12 @@ public class NewFight : IExtensible
 		// RVA 0xD96068
 		get
 		{
-			throw null;
+			return _fight_type;
 		}
 		// RVA 0xD96070
 		set
 		{
-			throw null;
+			_fight_type = value;
 		}
 	}
 
@@ -75,24 +75,35 @@ public class NewFight : IExtensible
 		// RVA 0xD96078
 		get
 		{
-			throw null;
+			return _play_mode;
 		}
 		// RVA 0xD96080
 		set
 		{
-			throw null;
+			_play_mode = value;
 		}
 	}
 
 	// RVA 0xD95FD0
 	public NewFight()
 	{
-		throw null;
+		_user_list = new List<UserData>();
 	}
 
 	// RVA 0xD96088
 	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
 	{
-		throw null;
+		if (extensionObject == null && createIfMissing)
+		{
+			extensionObject = new BufferExtension();
+		}
+		return extensionObject;
 	}
+
+	// @@new NewFight: // stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	private sealed class BufferExtension : IExtension
+	{
+	}
+	// @@end
 }

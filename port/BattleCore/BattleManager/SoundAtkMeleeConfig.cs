@@ -21,6 +21,7 @@ public class SoundAtkMeleeConfig : DataBaseConfig<SoundAtkMeleeConfig>
 	// RVA 0x1132340
 	public SoundAtkMeleeConfig()
 	{
-		throw null;
+		_data = new Dictionary<int, DataSoundAtkMelee>();
+		Init();
 	}
 }

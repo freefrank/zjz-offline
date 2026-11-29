@@ -16,6 +16,6 @@ public class DataAIstrategy
 	// RVA 0x10EEC6C
 	public DataAIstrategy()
 	{
-		throw null;
+
 	}
 }

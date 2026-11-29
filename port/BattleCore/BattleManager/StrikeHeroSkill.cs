@@ -56,6 +56,6 @@ public class StrikeHeroSkill : SkillBase
 	// RVA 0x1130E8C
 	public StrikeHeroSkill()
 	{
-		throw null;
+		// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
 	}
 }

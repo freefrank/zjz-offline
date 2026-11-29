@@ -64,6 +64,6 @@ public class DataBattle
 	// RVA 0x10EEC74
 	public DataBattle()
 	{
-		throw null;
+
 	}
 }

@@ -12,6 +12,6 @@ public class DataMagic
 	// RVA 0x10EED68
 	public DataMagic()
 	{
-		throw null;
+
 	}
 }

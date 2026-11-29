@@ -33,6 +33,6 @@ public class AliveComponent : ActorComponent
 	// RVA 0xBE9700
 	public AliveComponent()
 	{
-		throw null;
+
 	}
 }

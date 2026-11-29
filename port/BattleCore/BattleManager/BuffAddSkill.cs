@@ -49,6 +49,6 @@ public class BuffAddSkill : BuffBase
 	// RVA 0xD37634
 	public BuffAddSkill()
 	{
-		throw null;
+
 	}
 }

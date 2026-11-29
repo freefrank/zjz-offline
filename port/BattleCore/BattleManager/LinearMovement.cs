@@ -18,19 +18,35 @@ public class LinearMovement : IMovement
 	// RVA 0x10FA0A0
 	public void Set(MovementArg arg)
 	{
-		throw null;
+		_arg = arg;
+		// rt_d4cf70 / rt_d4cf84 / rt_d4cf94 (disassembled): unboxed MovementArg getters Dest (+0x00), Speed (+0x10), InitPos (+0x18)
+		_targetPos = arg.Dest;
+		_speed = arg.Speed;
+		Vector3 v1 = _arg.Dest;
+		Vector3 v2 = _arg.InitPos;
+		float dist = Vector3.Distance(v1, v2);
+		_duration = dist / _speed;
+		Vector3 init = _arg.InitPos;
+		_currentPos = init;
+		_initPos = init;
 	}
 
 	// RVA 0x10FA1D8
 	public void CurrentPosition(Vector3 currentPos)
 	{
-		throw null;
+		_currentPos.X = currentPos.X;
+		_currentPos.Y = currentPos.Y;
+		_currentPos.Z = currentPos.Z;
 	}
 
 	// RVA 0x10FA1E4
 	public Vector3 Step(float deltaTime)
 	{
-		throw null;
+		Vector3 pos = Vector3.MoveTowards(_currentPos, _targetPos, _speed * deltaTime);
+		_currentPos.X = pos.X;
+		_currentPos.Y = pos.Y;
+		_currentPos.Z = pos.Z;
+		return pos;
 	}
 
 	// RVA 0x10FA2A4
@@ -44,7 +60,11 @@ public class LinearMovement : IMovement
 	// RVA 0x10FA2B0
 	public Vector3 GetLocation(float passTime, float deltaTime)
 	{
-		throw null;
+		Vector3 pos = Vector3.MoveTowards(_initPos, _targetPos, _speed * passTime);
+		_currentPos.X = pos.X;
+		_currentPos.Y = pos.Y;
+		_currentPos.Z = pos.Z;
+		return pos;
 	}
 
 	// RVA 0x10FA370

@@ -11,7 +11,7 @@ public class WarBossConfig : DataBaseConfig<WarBossConfig>
 		// RVA 0xDAF7D4
 		get
 		{
-			throw null;
+			return _data;
 		}
 	}
 
@@ -24,12 +24,13 @@ public class WarBossConfig : DataBaseConfig<WarBossConfig>
 	// RVA 0xDAF860
 	public DataWarBoss GetData(int id)
 	{
-		throw null;
+		return _data[id];
 	}
 
 	// RVA 0xDAF974
 	public WarBossConfig()
 	{
-		throw null;
+		_data = new Dictionary<int, DataWarBoss>();
+		Init();
 	}
 }

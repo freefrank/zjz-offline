@@ -29,6 +29,6 @@ public class BuffAirLock : BuffBase
 	// RVA 0xD37A2C
 	public BuffAirLock()
 	{
-		throw null;
+
 	}
 }

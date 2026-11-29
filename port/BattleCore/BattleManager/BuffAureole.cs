@@ -8,7 +8,7 @@ public class BuffAureole : BuffBase
 	// RVA 0xD37A34
 	public void SetRange(float range)
 	{
-		throw null;
+		_range = range;
 	}
 
 	// RVA 0xD37A3C
@@ -108,6 +108,6 @@ public class BuffAureole : BuffBase
 	// RVA 0xD38028
 	public BuffAureole()
 	{
-		throw null;
+
 	}
 }

@@ -22,12 +22,12 @@ public abstract class FSMState
 		// RVA 0x10F18F4
 		get
 		{
-			throw null;
+			return _transitions;
 		}
 		// RVA 0x10F1948
 		set
 		{
-			throw null;
+			_transitions = value;
 		}
 	}
 
@@ -52,7 +52,9 @@ public abstract class FSMState
 	// RVA 0x10F186C
 	public void AddTransition(FSMTransition transition)
 	{
-		throw null;
+		_transitions.Add(transition);
+		// transition._fsm = _fsm (protected in FSMTransition; direct-store helper declared below)
+		transition.R11SetFsmDirect(_fsm);
 	}
 
 	// RVA 0x10F1904
@@ -64,12 +66,12 @@ public abstract class FSMState
 	// RVA 0x10F1940
 	public void SetFSM(FiniteStateMachine fsm)
 	{
-		throw null;
+		_fsm = fsm;
 	}
 
 	// RVA 0x10F1950
 	protected FSMState()
 	{
-		throw null;
+		_transitions = new List<FSMTransition>();
 	}
 }

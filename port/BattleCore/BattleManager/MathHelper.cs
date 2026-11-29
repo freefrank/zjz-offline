@@ -23,37 +23,60 @@ public static class MathHelper
 	// RVA 0x10FC91C
 	public static float Barycentric(float value1, float value2, float value3, float amount1, float amount2)
 	{
-		throw null;
+		return (value2 - value1) * amount1 + value1 + (value3 - value1) * amount2;
 	}
 
 	// RVA 0x10FC938
 	public static float CatmullRom(float value1, float value2, float value3, float value4, float amount)
 	{
-		throw null;
+		// FP-ORDER from the pseudo-C
+		return (((((value2 + value2) + ((value3 - value1) * amount)) + (((((value1 + value1) + (value2 * -5.0f)) + (value3 * 4.0f)) - value4) * (amount * amount))) + (((((value2 * 3.0f) - value1) - (value3 * 3.0f)) + value4) * (amount * (amount * amount)))) * 0.5f);
 	}
 
 	// RVA 0x10FB99C
 	public static float Clamp(float value, float min, float max)
 	{
-		throw null;
+		float max2 = max;
+		if (value <= max2)
+		{
+			max2 = value;
+		}
+		float min2 = min;
+		if (min2 <= max2)
+		{
+			min2 = max2;
+		}
+		return min2;
 	}
 
 	// RVA 0x10FC9C4
 	public static float Distance(float value1, float value2)
 	{
-		throw null;
+		return MathF.Abs(value1 - value2);
 	}
 
 	// RVA 0x10FCA38
 	public static float Hermite(float value1, float tangent1, float value2, float tangent2, float amount)
 	{
-		throw null;
+		if (amount != 0.0f)
+		{
+			if (amount == 1.0f)
+			{
+				value1 = value2;
+			}
+			else
+			{
+				// FP-ORDER from the pseudo-C
+				value1 = (((tangent1 * amount) + ((((((value1 + value1) - (value2 + value2)) + tangent2) + tangent1) * ((amount * amount) * amount)) + ((amount * amount) * ((((value2 * 3.0f) - (value1 * 3.0f)) - (tangent1 + tangent1)) - tangent2)))) + value1);
+			}
+		}
+		return value1;
 	}
 
 	// RVA 0x10FCAC0
 	public static float Lerp(float value1, float value2, float amount)
 	{
-		throw null;
+		return (value2 - value1) * amount + value1;
 	}
 
 	// RVA 0x10FCAD0
@@ -82,43 +105,81 @@ public static class MathHelper
 
 	public static void Swap<T>(ref T value1, ref T value2)
 	{
-		throw null;
+		T tmp = value1;
+		value1 = value2;
+		value2 = tmp;
 	}
 
 	// RVA 0x10FCCB0
 	public static float SmoothStep(float value1, float value2, float amount)
 	{
-		throw null;
+		if (1.0f < amount)
+		{
+			amount = 1.0f;
+		}
+		if (amount != 0.0f)
+		{
+			if (amount == 1.0f)
+			{
+				value1 = value2;
+			}
+			else
+			{
+				// FP-ORDER from the pseudo-C
+				value1 = (((amount * 0.0f) + ((((((value1 + value1) - (value2 + value2)) + 0.0f) + 0.0f) * ((amount * amount) * amount)) + ((amount * amount) * ((((value2 * 3.0f) - (value1 * 3.0f)) - 0.0f) - 0.0f)))) + value1);
+			}
+		}
+		return value1;
 	}
 
 	// RVA 0x10FCCD4
 	public static float ToDegrees(float radians)
 	{
-		throw null;
+		return radians * 57.29578f;
 	}
 
 	// RVA 0x10FCCEC
 	public static float ToRadians(float degrees)
 	{
-		throw null;
+		return degrees * 0.017453292f;
 	}
 
 	// RVA 0x10FCD04
 	public static float WrapAngle(float angle)
 	{
-		throw null;
+		// PORT-CHECK: Math.IEEERemainder here is .NET's; the original ran Mono's/IL2CPP's implementation (results should match: remainder is exact)
+		double dVar3 = Math.IEEERemainder((double)angle, 6.2831854820251465);
+		float fVar1 = (float)dVar3;
+		float fVar2;
+		if (fVar1 <= -3.1415927f)
+		{
+			fVar2 = fVar1 + 6.2831855f;
+		}
+		else
+		{
+			fVar2 = fVar1 + -6.2831855f;
+			if (fVar1 <= 3.1415927f)
+			{
+				fVar2 = fVar1;
+			}
+		}
+		return fVar2;
 	}
 
 	// RVA 0x10FCDC0
 	public static bool IsPowerOfTwo(int value)
 	{
-		throw null;
+		if (value < 1)
+		{
+			return false;
+		}
+		return (((uint)value - 1U) & (uint)value) == 0U;
 	}
 
 	// RVA 0x10FCDDC
 	public static float Sqrt(float num)
 	{
-		throw null;
+		return MathF.Sqrt(num);
 	}
 
 	// RVA 0x10FCE64

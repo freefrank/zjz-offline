@@ -28,7 +28,7 @@ public class SummonHellFireSkill : SkillBase
 	// RVA 0x1130E78
 	public SummonHellFireSkill()
 	{
-		throw null;
+		// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
 	}
 
 	// @@new SummonHellFireSkill: // compiler-generated closure of SummonHellFire (RVAs 0x1134E90 ctor, 0x1134E98 b__0)

@@ -54,12 +54,12 @@ public class SyncBattleState : IExtensible
 		// RVA 0xD96380
 		get
 		{
-			throw null;
+			return _currentRound;
 		}
 		// RVA 0xD96388
 		set
 		{
-			throw null;
+			_currentRound = value;
 		}
 	}
 
@@ -68,7 +68,7 @@ public class SyncBattleState : IExtensible
 		// RVA 0xD96390
 		get
 		{
-			throw null;
+			return _goldCount;
 		}
 		// RVA 0xD96398
 		set
@@ -82,12 +82,12 @@ public class SyncBattleState : IExtensible
 		// RVA 0xD963A0
 		get
 		{
-			throw null;
+			return _foodCount;
 		}
 		// RVA 0xD963A8
 		set
 		{
-			throw null;
+			_foodCount = value;
 		}
 	}
 
@@ -96,7 +96,7 @@ public class SyncBattleState : IExtensible
 		// RVA 0xD963B0
 		get
 		{
-			throw null;
+			return _fight_id;
 		}
 		// RVA 0xD963B8
 		set
@@ -110,7 +110,7 @@ public class SyncBattleState : IExtensible
 		// RVA 0xD963C0
 		get
 		{
-			throw null;
+			return _group;
 		}
 		// RVA 0xD963C8
 		set
@@ -124,7 +124,7 @@ public class SyncBattleState : IExtensible
 		// RVA 0xD963D0
 		get
 		{
-			throw null;
+			return _productivityCount;
 		}
 		// RVA 0xD963D8
 		set
@@ -138,7 +138,7 @@ public class SyncBattleState : IExtensible
 		// RVA 0xD963E0
 		get
 		{
-			throw null;
+			return _frameCount;
 		}
 		// RVA 0xD963E8
 		set

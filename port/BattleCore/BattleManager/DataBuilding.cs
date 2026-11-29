@@ -48,6 +48,6 @@ public class DataBuilding
 	// RVA 0x10EEC84
 	public DataBuilding()
 	{
-		throw null;
+
 	}
 }

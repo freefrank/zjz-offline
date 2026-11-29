@@ -16,7 +16,7 @@ public class DamageResult
 		// RVA 0x10EE1E8
 		get
 		{
-			throw null;
+			return _atkResult;
 		}
 	}
 
@@ -25,7 +25,7 @@ public class DamageResult
 		// RVA 0x10EE1F0
 		get
 		{
-			throw null;
+			return _atkDmg;
 		}
 	}
 
@@ -34,7 +34,7 @@ public class DamageResult
 		// RVA 0x10EE1F8
 		get
 		{
-			throw null;
+			return _defer;
 		}
 	}
 
@@ -43,7 +43,7 @@ public class DamageResult
 		// RVA 0x10EE200
 		get
 		{
-			throw null;
+			return _hitEffect;
 		}
 	}
 

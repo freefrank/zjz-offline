@@ -8,7 +8,7 @@ public class StablePriorityQueueNode : FastPriorityQueueNode
 		// RVA 0xC225F0
 		get
 		{
-			throw null;
+			return _InsertionIndex_k__BackingField;
 		}
 		// RVA 0xC225F8
 		internal set
@@ -20,7 +20,7 @@ public class StablePriorityQueueNode : FastPriorityQueueNode
 	// RVA 0xC22600
 	public StablePriorityQueueNode()
 	{
-		throw null;
+
 	}
 
 	// @@new StablePriorityQueueNode: private long _InsertionIndex_k__BackingField;

@@ -24,6 +24,6 @@ public class DYLog
 	// RVA 0x10EE1E0
 	public DYLog()
 	{
-		throw null;
+
 	}
 }

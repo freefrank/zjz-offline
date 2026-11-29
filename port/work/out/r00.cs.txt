@@ -1,0 +1,791 @@
+//@@ 0xACAA34
+return new Vector3 { X = M31, Y = M32, Z = M33 };
+//@@ 0xACAA70
+M31 = value.X;
+M32 = value.Y;
+M33 = value.Z;
+//@@ 0xACAA7C
+return new Vector3 { X = -M21, Y = -M22, Z = -M23 };
+//@@ 0xACAA84
+M21 = -value.X;
+M22 = -value.Y;
+M23 = -value.Z;
+//@@ 0xACAA9C
+return new Vector3 { X = -M31, Y = -M32, Z = -M33 };
+//@@ 0xACAAA4
+M31 = -value.X;
+M32 = -value.Y;
+M33 = -value.Z;
+//@@ 0xACAABC
+return new Vector3 { X = -M11, Y = -M12, Z = -M13 };
+//@@ 0xACAAC4
+M11 = -value.X;
+M12 = -value.Y;
+M13 = -value.Z;
+//@@ 0xACAADC
+return new Vector3 { X = M11, Y = M12, Z = M13 };
+//@@ 0xACAB18
+M11 = value.X;
+M12 = value.Y;
+M13 = value.Z;
+//@@ 0xACAB24
+return new Vector3 { X = M41, Y = M42, Z = M43 };
+//@@ 0xACAB60
+M41 = value.X;
+M42 = value.Y;
+M43 = value.Z;
+//@@ 0xACAB6C
+return new Vector3 { X = M21, Y = M22, Z = M23 };
+//@@ 0xACABA8
+M21 = value.X;
+M22 = value.Y;
+M23 = value.Z;
+//@@ 0xACA9F0
+// Ghidra shows 'this' shifted by one row; the C# ctor assigns field i from parameter i.
+M11 = m11;
+M12 = m12;
+M13 = m13;
+M14 = m14;
+M21 = m21;
+M22 = m22;
+M23 = m23;
+M24 = m24;
+M31 = m31;
+M32 = m32;
+M33 = m33;
+M34 = m34;
+M41 = m41;
+M42 = m42;
+M43 = m43;
+M44 = m44;
+//@@ 0x10FD10C
+float[] r = new float[16];
+r[0] = mat.M11;
+r[1] = mat.M12;
+r[2] = mat.M13;
+r[3] = mat.M14;
+r[4] = mat.M21;
+r[5] = mat.M22;
+r[6] = mat.M23;
+r[7] = mat.M24;
+r[8] = mat.M31;
+r[9] = mat.M32;
+r[10] = mat.M33;
+r[11] = mat.M34;
+r[12] = mat.M41;
+r[13] = mat.M42;
+r[14] = mat.M43;
+r[15] = mat.M44;
+return r;
+//@@ 0x10FD4EC
+matrix1.M11 = matrix1.M11 + matrix2.M11;
+matrix1.M12 = matrix1.M12 + matrix2.M12;
+matrix1.M13 = matrix1.M13 + matrix2.M13;
+matrix1.M14 = matrix1.M14 + matrix2.M14;
+matrix1.M21 = matrix1.M21 + matrix2.M21;
+matrix1.M22 = matrix1.M22 + matrix2.M22;
+matrix1.M23 = matrix1.M23 + matrix2.M23;
+matrix1.M24 = matrix1.M24 + matrix2.M24;
+matrix1.M31 = matrix1.M31 + matrix2.M31;
+matrix1.M32 = matrix1.M32 + matrix2.M32;
+matrix1.M33 = matrix1.M33 + matrix2.M33;
+matrix1.M34 = matrix1.M34 + matrix2.M34;
+matrix1.M41 = matrix1.M41 + matrix2.M41;
+matrix1.M42 = matrix1.M42 + matrix2.M42;
+matrix1.M43 = matrix1.M43 + matrix2.M43;
+matrix1.M44 = matrix1.M44 + matrix2.M44;
+return matrix1;
+//@@ 0x10FD5EC
+result.M11 = matrix1.M11 + matrix2.M11;
+result.M12 = matrix1.M12 + matrix2.M12;
+result.M13 = matrix1.M13 + matrix2.M13;
+result.M14 = matrix1.M14 + matrix2.M14;
+result.M21 = matrix1.M21 + matrix2.M21;
+result.M22 = matrix1.M22 + matrix2.M22;
+result.M23 = matrix1.M23 + matrix2.M23;
+result.M24 = matrix1.M24 + matrix2.M24;
+result.M31 = matrix1.M31 + matrix2.M31;
+result.M32 = matrix1.M32 + matrix2.M32;
+result.M33 = matrix1.M33 + matrix2.M33;
+result.M34 = matrix1.M34 + matrix2.M34;
+result.M41 = matrix1.M41 + matrix2.M41;
+result.M42 = matrix1.M42 + matrix2.M42;
+result.M43 = matrix1.M43 + matrix2.M43;
+result.M44 = matrix1.M44 + matrix2.M44;
+//@@ 0x10FD6F0
+Matrix id = Identity;
+Vector3 v = cameraPosition - objectPosition;
+v.Normalize();
+float nx = -v.X;
+float ny = -v.Y;
+float nz = -v.Z;
+Vector3 cr = Vector3.Cross(v, cameraUpVector);
+Matrix r;
+r.M14 = id.M14;
+r.M21 = cameraUpVector.X;
+r.M22 = cameraUpVector.Y;
+r.M23 = cameraUpVector.Z;
+r.M24 = id.M24;
+r.M31 = nx;
+r.M32 = ny;
+r.M33 = nz;
+r.M34 = id.M34;
+r.M41 = objectPosition.X;
+r.M42 = objectPosition.Y;
+r.M43 = objectPosition.Z;
+r.M11 = -cr.X;
+r.M12 = -cr.Y;
+r.M13 = -cr.Z;
+r.M44 = id.M44;
+return r;
+//@@ 0x10FD884
+Vector3 vector2 = default;
+Vector3 vector3 = default;
+Vector3 vector;
+vector.X = objectPosition.X - cameraPosition.X;
+vector.Y = objectPosition.Y - cameraPosition.Y;
+vector.Z = objectPosition.Z - cameraPosition.Z;
+float num = vector.LengthSquared();
+if (0.0001f <= num)
+{
+	Vector3.Multiply(ref vector, 1f / MathF.Sqrt(num), out vector);
+}
+else if (!cameraForwardVector.HasValue)
+{
+	vector = Vector3.Forward;
+}
+else
+{
+	vector = -cameraForwardVector.Value;
+}
+Vector3.Cross(ref cameraUpVector, ref vector, out vector2);
+vector2.Normalize();
+Vector3.Cross(ref vector, ref vector2, out vector3);
+result.M11 = vector2.X;
+result.M12 = vector2.Y;
+result.M13 = vector2.Z;
+result.M14 = 0f;
+result.M21 = vector3.X;
+result.M22 = vector3.Y;
+result.M23 = vector3.Z;
+result.M24 = 0f;
+result.M31 = vector.X;
+result.M32 = vector.Y;
+result.M33 = vector.Z;
+result.M34 = 0f;
+result.M41 = objectPosition.X;
+result.M42 = objectPosition.Y;
+result.M43 = objectPosition.Z;
+result.M44 = 1f;
+//@@ 0x10FDB28
+// A = rotateAxis copy, C = view vector, E = copy of axis (row 2), D = row 1, B = row 3
+Vector3 A;
+A.X = rotateAxis.X;
+A.Y = rotateAxis.Y;
+A.Z = rotateAxis.Z;
+Vector3 C;
+C.X = objectPosition.X - cameraPosition.X;
+C.Y = objectPosition.Y - cameraPosition.Y;
+C.Z = objectPosition.Z - cameraPosition.Z;
+Vector3 B = default;
+Vector3 D = default;
+Vector3 E = default;
+float n;
+float lenSq = C.LengthSquared();
+if (0.0001f <= lenSq)
+{
+	Vector3.Multiply(ref C, 1f / MathF.Sqrt(lenSq), out C);
+}
+else if (!cameraForwardVector.HasValue)
+{
+	C = Vector3.Forward;
+}
+else
+{
+	C = -cameraForwardVector.Value;
+}
+E.X = A.X;
+E.Y = A.Y;
+E.Z = A.Z;
+Vector3.Dot(ref A, ref C, out n);
+if (MathF.Abs(n) <= 0.9982547f)
+{
+	Vector3.Cross(ref A, ref C, out D);
+	D.Normalize();
+	Vector3.Cross(ref D, ref E, out B);
+	B.Normalize();
+}
+else
+{
+	bool useForward;
+	if (!objectForwardVector.HasValue)
+	{
+		useForward = true;
+	}
+	else
+	{
+		B = objectForwardVector.Value;
+		Vector3.Dot(ref A, ref B, out n);
+		useForward = 0.9982547f < MathF.Abs(n);
+	}
+	if (useForward)
+	{
+		Vector3 f1 = Vector3.Forward;
+		Vector3 f2 = Vector3.Forward;
+		Vector3 f3 = Vector3.Forward;
+		// PORT-CHECK: dot written left-associated (a*b + c*d) + e*f; no FP-ORDER block was emitted
+		n = A.X * f1.X + A.Y * f2.Y + A.Z * f3.Z;
+		if (MathF.Abs(n) <= 0.9982547f)
+		{
+			B = Vector3.Forward;
+		}
+		else
+		{
+			B = Vector3.Right;
+		}
+	}
+	Vector3.Cross(ref A, ref B, out D);
+	D.Normalize();
+	Vector3.Cross(ref D, ref A, out B);
+	B.Normalize();
+}
+Matrix r;
+r.M11 = D.X;
+r.M12 = D.Y;
+r.M41 = objectPosition.X;
+r.M42 = objectPosition.Y;
+r.M43 = objectPosition.Z;
+r.M13 = D.Z;
+r.M14 = 0f;
+r.M21 = E.X;
+r.M22 = E.Y;
+r.M23 = E.Z;
+r.M24 = 0f;
+r.M31 = B.X;
+r.M32 = B.Y;
+r.M33 = B.Z;
+r.M34 = 0f;
+r.M44 = 1f;
+return r;
+//@@ 0x10FE0A8
+Vector3 vector = default;
+Vector3 rowA = default;
+Vector3 rowB = default;
+Vector3 rowC = default;
+float n;
+vector.X = objectPosition.X - cameraPosition.X;
+vector.Y = objectPosition.Y - cameraPosition.Y;
+vector.Z = objectPosition.Z - cameraPosition.Z;
+float lenSq = vector.LengthSquared();
+if (0.0001f <= lenSq)
+{
+	Vector3.Multiply(ref vector, 1f / MathF.Sqrt(lenSq), out vector);
+}
+else if (!cameraForwardVector.HasValue)
+{
+	vector = Vector3.Forward;
+}
+else
+{
+	vector = -cameraForwardVector.Value;
+}
+// rowB = copy of rotateAxis (row 2 of the result)
+rowB.X = rotateAxis.X;
+rowB.Y = rotateAxis.Y;
+rowB.Z = rotateAxis.Z;
+Vector3.Dot(ref rotateAxis, ref vector, out n);
+if (MathF.Abs(n) <= 0.9982547f)
+{
+	Vector3.Cross(ref rotateAxis, ref vector, out rowA);
+	rowA.Normalize();
+	Vector3.Cross(ref rowA, ref rowB, out rowC);
+	rowC.Normalize();
+}
+else
+{
+	bool useForward;
+	if (!objectForwardVector.HasValue)
+	{
+		useForward = true;
+	}
+	else
+	{
+		rowC = objectForwardVector.Value;
+		Vector3.Dot(ref rotateAxis, ref rowC, out n);
+		useForward = 0.9982547f < MathF.Abs(n);
+	}
+	if (useForward)
+	{
+		Vector3 f1 = Vector3.Forward;
+		Vector3 f2 = Vector3.Forward;
+		Vector3 f3 = Vector3.Forward;
+		// PORT-CHECK: dot written left-associated (a*b + c*d) + e*f; no FP-ORDER block was emitted
+		n = rotateAxis.X * f1.X + rotateAxis.Y * f2.Y + rotateAxis.Z * f3.Z;
+		if (MathF.Abs(n) <= 0.9982547f)
+		{
+			rowC = Vector3.Forward;
+		}
+		else
+		{
+			rowC = Vector3.Right;
+		}
+	}
+	Vector3.Cross(ref rotateAxis, ref rowC, out rowA);
+	rowA.Normalize();
+	Vector3.Cross(ref rowA, ref rotateAxis, out rowC);
+	rowC.Normalize();
+}
+result.M11 = rowA.X;
+result.M12 = rowA.Y;
+result.M13 = rowA.Z;
+result.M14 = 0f;
+result.M21 = rowB.X;
+result.M22 = rowB.Y;
+result.M23 = rowB.Z;
+result.M24 = 0f;
+result.M31 = rowC.X;
+result.M32 = rowC.Y;
+result.M33 = rowC.Z;
+result.M34 = 0f;
+result.M41 = objectPosition.X;
+result.M42 = objectPosition.Y;
+result.M43 = objectPosition.Z;
+result.M44 = 1f;
+//@@ 0x10FE578
+float x = axis.X;
+float y = axis.Y;
+float z = axis.Z;
+float sin = (float)Math.Sin((double)angle);
+float cos = (float)Math.Cos((double)angle);
+float xy = x * y - x * y * cos;
+float xz = x * z - x * z * cos;
+float yz = y * z - y * z * cos;
+Matrix r;
+r.M14 = 0f;
+r.M24 = 0f;
+r.M42 = 0f;
+r.M43 = 0f;
+r.M34 = 0f;
+r.M41 = 0f;
+r.M11 = x * x + (1f - x * x) * cos;
+r.M12 = (z * sin) + xy;
+r.M13 = xz - (y * sin);
+r.M21 = xy - (z * sin);
+r.M22 = y * y + (1f - y * y) * cos;
+r.M23 = (x * sin) + yz;
+r.M31 = (y * sin) + xz;
+r.M32 = yz - (x * sin);
+r.M33 = z * z + (1f - z * z) * cos;
+r.M44 = 1f;
+return r;
+//@@ 0x10FE6C8
+float x = axis.X;
+float y = axis.Y;
+float z = axis.Z;
+float sin = (float)Math.Sin((double)angle);
+float cos = (float)Math.Cos((double)angle);
+float xy = x * y - x * y * cos;
+float xz = x * z - x * z * cos;
+float yz = y * z - y * z * cos;
+result.M14 = 0f;
+result.M24 = 0f;
+result.M42 = 0f;
+result.M43 = 0f;
+result.M34 = 0f;
+result.M41 = 0f;
+result.M11 = x * x + (1f - x * x) * cos;
+result.M12 = (z * sin) + xy;
+result.M13 = xz - (y * sin);
+result.M21 = xy - (z * sin);
+result.M22 = y * y + (1f - y * y) * cos;
+result.M23 = (x * sin) + yz;
+result.M31 = (y * sin) + xz;
+result.M32 = yz - (x * sin);
+result.M33 = z * z + (1f - z * z) * cos;
+result.M44 = 1f;
+//@@ 0x10FE820
+float w = quaternion.W;
+float z = quaternion.Z;
+float y = quaternion.Y;
+float x = quaternion.X;
+float f10 = x * y + z * w;
+float f6 = x * y - z * w;
+float f7 = z * x - y * w;
+float f5 = z * z + x * x;
+float f8 = z * x + y * w;
+float f9 = y * z + x * w;
+float f1 = y * z - x * w;
+float f3 = y * y + x * x;
+Matrix r;
+r.M14 = 0f;
+r.M24 = 0f;
+r.M42 = 0f;
+r.M43 = 0f;
+r.M34 = 0f;
+r.M41 = 0f;
+r.M12 = (f10 + f10);
+r.M13 = (f7 + f7);
+r.M22 = (1f - (f5 + f5));
+r.M23 = (f9 + f9);
+r.M31 = (f8 + f8);
+r.M32 = (f1 + f1);
+r.M11 = (y * y + z * z) * -2f + 1f;
+r.M21 = (f6 + f6);
+r.M33 = (1f - (f3 + f3));
+r.M44 = 1f;
+return r;
+//@@ 0x10FE8D4
+float x = quaternion.X;
+float y = quaternion.Y;
+float z = quaternion.Z;
+float w = quaternion.W;
+float f6 = x * y + z * w;
+float f8 = x * y - z * w;
+float f9 = x * z - y * w;
+float f3 = x * z + y * w;
+float f10 = y * z + x * w;
+float f5 = y * z - x * w;
+float f7 = x * x + z * z;
+float f1 = x * x + y * y;
+result.M12 = (f6 + f6);
+result.M13 = (f9 + f9);
+result.M31 = (f3 + f3);
+result.M32 = (f5 + f5);
+result.M14 = 0f;
+result.M24 = 0f;
+result.M42 = 0f;
+result.M43 = 0f;
+result.M34 = 0f;
+result.M41 = 0f;
+result.M22 = (1f - (f7 + f7));
+result.M23 = (f10 + f10);
+result.M11 = (y * y + z * z) * -2f + 1f;
+result.M21 = (f8 + f8);
+result.M33 = (1f - (f1 + f1));
+result.M44 = 1f;
+//@@ 0x10FE990
+Quaternion q = default;
+Matrix m = default;
+Quaternion.CreateFromYawPitchRoll(yaw, pitch, roll, out q);
+CreateFromQuaternion(ref q, out m);
+return m;
+//@@ 0x10FEA78
+Quaternion q = default;
+Quaternion.CreateFromYawPitchRoll(yaw, pitch, roll, out q);
+CreateFromQuaternion(ref q, out result);
+//@@ 0x10FEB44
+Vector3 v3 = Vector3.Normalize(cameraPosition - cameraTarget);
+Vector3 v1 = Vector3.Normalize(Vector3.Cross(cameraUpVector, v3));
+Vector3 v2 = Vector3.Cross(v3, v1);
+float d1 = Vector3.Dot(v1, cameraPosition);
+float d2 = Vector3.Dot(v2, cameraPosition);
+float d3 = Vector3.Dot(v3, cameraPosition);
+Matrix r;
+r.M13 = v3.X;
+r.M11 = v1.X;
+r.M12 = v2.X;
+r.M14 = 0f;
+r.M23 = v3.Y;
+r.M24 = 0f;
+r.M21 = v1.Y;
+r.M22 = v2.Y;
+r.M34 = 0f;
+r.M44 = 1f;
+r.M31 = v1.Z;
+r.M32 = v2.Z;
+r.M33 = v3.Z;
+r.M41 = -d1;
+r.M42 = -d2;
+r.M43 = -d3;
+return r;
+//@@ 0x10FED74
+Vector3 v3 = Vector3.Normalize(cameraPosition - cameraTarget);
+Vector3 v1 = Vector3.Normalize(Vector3.Cross(cameraUpVector, v3));
+Vector3 v2 = Vector3.Cross(v3, v1);
+result.M11 = v1.X;
+result.M12 = v2.X;
+result.M13 = v3.X;
+result.M14 = 0f;
+result.M21 = v1.Y;
+result.M22 = v2.Y;
+result.M23 = v3.Y;
+result.M24 = 0f;
+result.M31 = v1.Z;
+result.M32 = v2.Z;
+result.M34 = 0f;
+result.M33 = v3.Z;
+result.M41 = -Vector3.Dot(v1, cameraPosition);
+result.M42 = -Vector3.Dot(v2, cameraPosition);
+result.M43 = -Vector3.Dot(v3, cameraPosition);
+result.M44 = 1f;
+//@@ 0x10FEF58
+Matrix r;
+r.M14 = 0f;
+r.M21 = 0f;
+r.M12 = 0f;
+r.M13 = 0f;
+r.M23 = 0f;
+r.M24 = 0f;
+r.M31 = 0f;
+r.M32 = 0f;
+r.M34 = 0f;
+r.M41 = 0f;
+r.M42 = 0f;
+r.M11 = 2f / width;
+r.M22 = 2f / height;
+r.M33 = 1f / (zNearPlane - zFarPlane);
+r.M43 = zNearPlane / (zNearPlane - zFarPlane);
+r.M44 = 1f;
+return r;
+//@@ 0x10FEFA4
+result.M14 = 0f;
+result.M21 = 0f;
+result.M12 = 0f;
+result.M13 = 0f;
+result.M31 = 0f;
+result.M32 = 0f;
+result.M23 = 0f;
+result.M24 = 0f;
+result.M34 = 0f;
+result.M41 = 0f;
+result.M42 = 0f;
+result.M11 = 2f / width;
+result.M22 = 2f / height;
+result.M33 = 1f / (zNearPlane - zFarPlane);
+result.M43 = zNearPlane / (zNearPlane - zFarPlane);
+result.M44 = 1f;
+//@@ 0x10FEFF0
+Matrix r;
+r.M14 = 0f;
+r.M21 = 0f;
+r.M12 = 0f;
+r.M13 = 0f;
+r.M23 = 0f;
+r.M24 = 0f;
+r.M31 = 0f;
+r.M32 = 0f;
+r.M34 = 0f;
+r.M11 = 2f / (right - left);
+r.M22 = 2f / (top - bottom);
+r.M33 = 1f / (zNearPlane - zFarPlane);
+r.M41 = (left + right) / (left - right);
+r.M42 = (bottom + top) / (bottom - top);
+r.M43 = zNearPlane / (zNearPlane - zFarPlane);
+r.M44 = 1f;
+return r;
+//@@ 0x10FF08C
+result.M14 = 0f;
+result.M21 = 0f;
+result.M12 = 0f;
+result.M13 = 0f;
+result.M23 = 0f;
+result.M24 = 0f;
+result.M31 = 0f;
+result.M32 = 0f;
+result.M34 = 0f;
+result.M11 = 2f / (right - left);
+result.M22 = 2f / (top - bottom);
+result.M33 = 1f / (zNearPlane - zFarPlane);
+result.M41 = (left + right) / (left - right);
+result.M42 = (bottom + top) / (bottom - top);
+result.M43 = zNearPlane / (zNearPlane - zFarPlane);
+result.M44 = 1f;
+//@@ 0x10FF128
+if (nearPlaneDistance <= 0f)
+{
+	throw new ArgumentException("nearPlaneDistance <= 0");
+}
+if (farPlaneDistance <= 0f)
+{
+	throw new ArgumentException("farPlaneDistance <= 0");
+}
+if (!(nearPlaneDistance < farPlaneDistance))
+{
+	throw new ArgumentException("nearPlaneDistance >= farPlaneDistance");
+}
+Matrix r;
+r.M14 = 0f;
+r.M21 = 0f;
+r.M12 = 0f;
+r.M13 = 0f;
+r.M23 = 0f;
+r.M24 = 0f;
+r.M31 = 0f;
+r.M32 = 0f;
+r.M42 = 0f;
+r.M34 = -1f;
+r.M41 = 0f;
+r.M11 = (nearPlaneDistance + nearPlaneDistance) / width;
+r.M22 = (nearPlaneDistance + nearPlaneDistance) / height;
+r.M33 = farPlaneDistance / (nearPlaneDistance - farPlaneDistance);
+r.M43 = (nearPlaneDistance * farPlaneDistance) / (nearPlaneDistance - farPlaneDistance);
+r.M44 = 0f;
+return r;
+//@@ 0x10FF264
+if (nearPlaneDistance <= 0f)
+{
+	throw new ArgumentException("nearPlaneDistance <= 0");
+}
+if (farPlaneDistance <= 0f)
+{
+	throw new ArgumentException("farPlaneDistance <= 0");
+}
+if (!(nearPlaneDistance < farPlaneDistance))
+{
+	throw new ArgumentException("nearPlaneDistance >= farPlaneDistance");
+}
+result.M14 = 0f;
+result.M21 = 0f;
+result.M12 = 0f;
+result.M13 = 0f;
+result.M31 = 0f;
+result.M32 = 0f;
+result.M23 = 0f;
+result.M24 = 0f;
+result.M44 = 0f;
+result.M42 = 0f;
+result.M34 = -1f;
+result.M41 = 0f;
+result.M11 = (nearPlaneDistance + nearPlaneDistance) / width;
+result.M22 = (nearPlaneDistance + nearPlaneDistance) / height;
+result.M33 = farPlaneDistance / (nearPlaneDistance - farPlaneDistance);
+result.M43 = (nearPlaneDistance * farPlaneDistance) / (nearPlaneDistance - farPlaneDistance);
+//@@ 0x10FF3A0
+if (fieldOfView <= 0f || 3.141593f <= fieldOfView)
+{
+	throw new ArgumentException("fieldOfView <= 0 O >= PI");
+}
+if (nearPlaneDistance <= 0f)
+{
+	throw new ArgumentException("nearPlaneDistance <= 0");
+}
+if (farPlaneDistance <= 0f)
+{
+	throw new ArgumentException("farPlaneDistance <= 0");
+}
+if (!(nearPlaneDistance < farPlaneDistance))
+{
+	throw new ArgumentException("nearPlaneDistance >= farPlaneDistance");
+}
+float tan = (float)Math.Tan((double)(fieldOfView * 0.5f));
+Matrix r;
+r.M14 = 0f;
+r.M21 = 0f;
+r.M12 = 0f;
+r.M13 = 0f;
+r.M23 = 0f;
+r.M24 = 0f;
+r.M31 = 0f;
+r.M32 = 0f;
+r.M42 = 0f;
+r.M34 = -1f;
+r.M41 = 0f;
+r.M22 = 1f / tan;
+r.M33 = farPlaneDistance / (nearPlaneDistance - farPlaneDistance);
+r.M43 = (nearPlaneDistance * farPlaneDistance) / (nearPlaneDistance - farPlaneDistance);
+r.M11 = (1f / tan) / aspectRatio;
+r.M44 = 0f;
+return r;
+//@@ 0x10FF544
+if (fieldOfView <= 0f || 3.141593f <= fieldOfView)
+{
+	throw new ArgumentException("fieldOfView <= 0 or >= PI");
+}
+if (nearPlaneDistance <= 0f)
+{
+	throw new ArgumentException("nearPlaneDistance <= 0");
+}
+if (farPlaneDistance <= 0f)
+{
+	throw new ArgumentException("farPlaneDistance <= 0");
+}
+if (!(nearPlaneDistance < farPlaneDistance))
+{
+	throw new ArgumentException("nearPlaneDistance >= farPlaneDistance");
+}
+float tan = (float)Math.Tan((double)(fieldOfView * 0.5f));
+result.M13 = 0f;
+result.M14 = 0f;
+result.M21 = 0f;
+result.M12 = 0f;
+result.M23 = 0f;
+result.M24 = 0f;
+result.M31 = 0f;
+result.M32 = 0f;
+result.M44 = 0f;
+result.M42 = 0f;
+result.M34 = -1f;
+result.M41 = 0f;
+result.M22 = 1f / tan;
+result.M33 = farPlaneDistance / (nearPlaneDistance - farPlaneDistance);
+result.M11 = (1f / tan) / aspectRatio;
+result.M43 = (nearPlaneDistance * farPlaneDistance) / (nearPlaneDistance - farPlaneDistance);
+//@@ 0x10FF6EC
+if (nearPlaneDistance <= 0f)
+{
+	throw new ArgumentException("nearPlaneDistance <= 0");
+}
+if (farPlaneDistance <= 0f)
+{
+	throw new ArgumentException("farPlaneDistance <= 0");
+}
+if (!(nearPlaneDistance < farPlaneDistance))
+{
+	throw new ArgumentException("nearPlaneDistance >= farPlaneDistance");
+}
+Matrix r;
+r.M14 = 0f;
+r.M21 = 0f;
+r.M12 = 0f;
+r.M13 = 0f;
+r.M23 = 0f;
+r.M24 = 0f;
+r.M42 = 0f;
+r.M34 = -1f;
+r.M41 = 0f;
+r.M11 = (nearPlaneDistance + nearPlaneDistance) / (right - left);
+r.M22 = (nearPlaneDistance + nearPlaneDistance) / (top - bottom);
+r.M31 = (left + right) / (right - left);
+r.M32 = (bottom + top) / (top - bottom);
+r.M33 = farPlaneDistance / (nearPlaneDistance - farPlaneDistance);
+r.M43 = (nearPlaneDistance * farPlaneDistance) / (nearPlaneDistance - farPlaneDistance);
+r.M44 = 0f;
+return r;
+//@@ 0x10FF854
+if (nearPlaneDistance <= 0f)
+{
+	throw new ArgumentException("nearPlaneDistance <= 0");
+}
+if (farPlaneDistance <= 0f)
+{
+	throw new ArgumentException("farPlaneDistance <= 0");
+}
+if (!(nearPlaneDistance < farPlaneDistance))
+{
+	throw new ArgumentException("nearPlaneDistance >= farPlaneDistance");
+}
+result.M14 = 0f;
+result.M21 = 0f;
+result.M12 = 0f;
+result.M13 = 0f;
+result.M23 = 0f;
+result.M24 = 0f;
+result.M44 = 0f;
+result.M34 = -1f;
+result.M41 = 0f;
+result.M11 = (nearPlaneDistance + nearPlaneDistance) / (right - left);
+result.M22 = (nearPlaneDistance + nearPlaneDistance) / (top - bottom);
+result.M31 = (left + right) / (right - left);
+result.M32 = (bottom + top) / (top - bottom);
+result.M33 = farPlaneDistance / (nearPlaneDistance - farPlaneDistance);
+result.M43 = (nearPlaneDistance * farPlaneDistance) / (nearPlaneDistance - farPlaneDistance);
+result.M42 = 0f;
+//@@ 0x10FF9C0
+Matrix r = Identity;
+float cos = (float)Math.Cos((double)radians);
+float sin = (float)Math.Sin((double)radians);
+r.M22 = cos;
+r.M23 = sin;
+r.M32 = -sin;
+r.M33 = cos;
+return r;

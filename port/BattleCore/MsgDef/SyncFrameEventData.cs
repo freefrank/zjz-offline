@@ -20,12 +20,12 @@ public class SyncFrameEventData : IExtensible
 		// RVA 0xD96688
 		get
 		{
-			throw null;
+			return _fight_id;
 		}
 		// RVA 0xD96690
 		set
 		{
-			throw null;
+			_fight_id = value;
 		}
 	}
 
@@ -34,12 +34,12 @@ public class SyncFrameEventData : IExtensible
 		// RVA 0xD94DC8
 		get
 		{
-			throw null;
+			return _data;
 		}
 		// RVA 0xD96698
 		set
 		{
-			throw null;
+			_data = value;
 		}
 	}
 
@@ -48,19 +48,30 @@ public class SyncFrameEventData : IExtensible
 		// RVA 0xD966A0
 		get
 		{
-			throw null;
+			return _client_list;
 		}
 	}
 
 	// RVA 0xD96618
 	public SyncFrameEventData()
 	{
-		throw null;
+		_client_list = new List<int>();
 	}
 
 	// RVA 0xD966A8
 	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
 	{
-		throw null;
+		if (extensionObject == null && createIfMissing)
+		{
+			extensionObject = new BufferExtension();
+		}
+		return extensionObject;
 	}
+
+	// @@new SyncFrameEventData: // stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	private sealed class BufferExtension : IExtension
+	{
+	}
+	// @@end
 }

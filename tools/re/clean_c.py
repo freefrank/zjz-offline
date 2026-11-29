@@ -48,11 +48,15 @@ def clean_body(lines):
         line = lines[i]
         m = IF_OPEN.match(line)
         if m:
-            # gather the condition (may span lines) up to the opening brace
-            j = i
-            while not lines[j].rstrip().endswith("{") and j + 1 < len(lines) and j - i < 6:
+            # gather the condition (may span lines while its parentheses are open) up to `{`.
+            # A one-line `if (...) break;` must not swallow the next block.
+            j, depth = i, 0
+            while True:
+                depth += lines[j].count("(") - lines[j].count(")")
+                if depth <= 0 or j + 1 >= len(lines) or j - i >= 6:
+                    break
                 j += 1
-            if lines[j].rstrip().endswith("{"):
+            if depth <= 0 and lines[j].rstrip().endswith("{"):
                 ind = m.group(1)
                 k, body = j + 1, []
                 while k < len(lines) and lines[k] != ind + "}":

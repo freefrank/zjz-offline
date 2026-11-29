@@ -15,13 +15,14 @@ public class BuffConfig : DataBaseConfig<BuffConfig>
 	// RVA 0xD39D0C
 	public void ReloadData()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataBuff>>(Config.PATH.BUFF_CONFIG);
 	}
 
 	// RVA 0xD39D90
 	public Dictionary<int, DataBuff> GetAllData()
 	{
-		throw null;
+		// PORT-CHECK: original = BinaryFormatter serialize/deserialize round trip of _data (deep copy); Utils.DeepCopy is the skeleton helper for it (its body is still `throw null` in the skeleton)
+		return Utils.DeepCopy(_data);
 	}
 
 	// RVA 0xD34190
@@ -33,6 +34,7 @@ public class BuffConfig : DataBaseConfig<BuffConfig>
 	// RVA 0xD39DE0
 	public BuffConfig()
 	{
-		throw null;
+		_data = new Dictionary<int, DataBuff>();
+		Init();
 	}
 }

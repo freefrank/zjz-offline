@@ -57,7 +57,7 @@ public class TransformComponent : ActorComponent
 		// RVA 0xDA8028
 		get
 		{
-			throw null;
+			return _siding;
 		}
 		// RVA 0xDA8034
 		set
@@ -74,12 +74,14 @@ public class TransformComponent : ActorComponent
 		// RVA 0xDA8048
 		get
 		{
-			throw null;
+			return _SmoothHeading_k__BackingField;
 		}
 		// RVA 0xDA8054
 		set
 		{
-			throw null;
+			_SmoothHeading_k__BackingField.X = value.X;
+			_SmoothHeading_k__BackingField.Y = value.Y;
+			_SmoothHeading_k__BackingField.Z = value.Z;
 		}
 	}
 
@@ -97,7 +99,34 @@ public class TransformComponent : ActorComponent
 		// RVA 0xDA8068
 		get
 		{
-			throw null;
+			if (_isDirty)
+			{
+				float fVar12 = _position.X;
+				float fVar13 = _position.Y;
+				float fVar14 = _position.Z;
+				float fVar7 = fVar12;
+				float fVar6 = fVar13;
+				float fVar5 = fVar14;
+				float fVar8 = _heading.Y;
+				float fVar9 = _heading.Z;
+				float fVar4 = _heading.X;
+				float fVar10 = _siding.X;
+				float fVar11 = _siding.Y;
+				float fVar15 = _siding.Z;
+				// rt_d4b174..rt_d4b1b4 (disassembled) are the nine C2DMatrix setters _11.._33 (str s0,[x0,#0..0x20]); the first value (heading.X) is lost in the decompile, taken from the inverse-rotation pattern (_22 = heading.X, _12 = heading.Z, _21 = -heading.Z)
+				// PORT-CHECK: _11 = heading.X is inferred, not visible in the pseudo-C
+				_worldToLocal._11 = fVar4;
+				_worldToLocal._12 = _heading.Z;
+				// FP-ORDER from the pseudo-C
+				_worldToLocal._13 = ((-(fVar13 * fVar8) - (fVar12 * fVar4)) - (fVar14 * fVar9));
+				_worldToLocal._21 = -_heading.Z;
+				_worldToLocal._22 = _heading.X;
+				_worldToLocal._23 = ((-(fVar6 * fVar11) - (fVar7 * fVar10)) - (fVar5 * fVar15));
+				_worldToLocal._31 = 0f;
+				_worldToLocal._32 = 0f;
+				_worldToLocal._33 = 1.0f;
+			}
+			return _worldToLocal;
 		}
 	}
 
@@ -168,4 +197,8 @@ public class TransformComponent : ActorComponent
 	{
 
 	}
+
+	// @@new TransformComponent: private Vector3 _SmoothHeading_k__BackingField;
+	private Vector3 _SmoothHeading_k__BackingField;
+	// @@end
 }

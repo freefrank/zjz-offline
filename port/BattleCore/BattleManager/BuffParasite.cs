@@ -29,7 +29,7 @@ public class BuffParasite : BuffBase
 	// RVA 0xD3A398
 	public BuffParasite()
 	{
-		throw null;
+
 	}
 
 	// RVA 0xD3ABDC

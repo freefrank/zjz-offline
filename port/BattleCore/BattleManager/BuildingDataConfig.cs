@@ -15,13 +15,14 @@ public class BuildingDataConfig : DataBaseConfig<BuildingDataConfig>
 	// RVA 0xD3B26C
 	public void ReloadData()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataBuilding>>(Config.PATH.BUILDING_CONFIG);
 	}
 
 	// RVA 0xD3B2F0
 	public Dictionary<int, DataBuilding> GetAllData()
 	{
-		throw null;
+		// PORT-CHECK: original round-trips _data through BinaryFormatter (Utils.DeepCopy); relies on Utils.DeepCopy being implemented
+		return Utils.DeepCopy(_data);
 	}
 
 	// RVA 0xD3B340
@@ -40,6 +41,7 @@ public class BuildingDataConfig : DataBaseConfig<BuildingDataConfig>
 	// RVA 0xD3B4D4
 	public BuildingDataConfig()
 	{
-		throw null;
+		_data = new Dictionary<int, DataBuilding>();
+		Init();
 	}
 }

@@ -97,7 +97,9 @@ public class ClanTaskBattle : Battle
 	// RVA 0xD48028
 	protected override void startBattleRound()
 	{
-		throw null;
+		onBattleRound();
+		// PORT-CHECK: the OnTime delegate target is not visible in the decompile (OnTime ctor shows no target); onCheckRoundEnd assumed (the only private method of this class that otherwise has no caller and tests round end)
+		_timerSystem.AddTimer((float)_checkRoundInterval, _totalBattleRound, new OnTime(onCheckRoundEnd), null);
 	}
 
 	// RVA 0xD480E8
@@ -138,7 +140,23 @@ public class ClanTaskBattle : Battle
 	// RVA 0xD48F84
 	protected override void onBattleRound()
 	{
-		throw null;
+		base.onBattleRound();
+		_battlestate = 0;
+		// PORT-CHECK: the OnTime delegate target is not visible in the decompile; onAIRefreshBuild assumed (the AI-refresh interval timer; the method is otherwise never referenced)
+		_timerSystem.AddTimer((float)_aiRefreshInterval, 1, new OnTime(onAIRefreshBuild), null);
+		// same loop as OnPridictionRoundEnd
+		foreach (KeyValuePair<int, Player> pkv in _allPlayers)
+		{
+			Player ply = pkv.Value;
+			SkillComponent skillComp = ply.GeneralSkillActor.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+			foreach (KeyValuePair<int, SkillBase> skv in skillComp.UnitAllSkills)
+			{
+				if (skv.Key == 0xaae72)
+				{
+					((UnionPridictionSkill)skv.Value).AddRound();
+				}
+			}
+		}
 	}
 
 	// RVA 0xD47EA0
@@ -231,7 +249,16 @@ public class ClanTaskBattle : Battle
 	// RVA 0xD497F0
 	protected override bool CheckFinalRound()
 	{
-		throw null;
+		if (_currentRound >= _battleData.FinalRound)
+		{
+			_battleEnd = true;
+			_winner = 1;
+			SyncEvent ev = new SyncEvent();
+			ev.eventType = 0x1c;
+			ev.id = _winner % 2 + 1;
+			_battleSyncSystem.PushBattleEvent(ev);
+		}
+		return _battleEnd;
 	}
 
 	// RVA 0xD4990C
@@ -251,31 +278,38 @@ public class ClanTaskBattle : Battle
 	// RVA 0xD49A5C
 	public override int CalBattleResult(int playerID)
 	{
-		throw null;
+		int winner = Winner;
+		int result = 3;
+		if (playerID % 2 == winner - 1)
+		{
+			result = 1;
+		}
+		return result;
 	}
 
 	// RVA 0xD49AA0
 	public void AddMercenary(string ID)
 	{
-		throw null;
+		return;
 	}
 
 	// RVA 0xD49AA4
 	public void DeleteMercenary(string ID)
 	{
-		throw null;
+		return;
 	}
 
 	// RVA 0xD49AA8
 	public void OnSTUpgrade()
 	{
-		throw null;
+		// PORT-CHECK: not ported. The original upgrades the PVE strength-tower level on pveData (PVEDataCache.m_STLevel/m_STPoint/m_Gold, STConfig.GetData(level).UpgradeCost/UpgradeType). PVEDataCache is a client-only empty shim here, so this is a no-op.
+		return;
 	}
 
 	// RVA 0xD49AD8
 	public void OnTowerUpgrade()
 	{
-		throw null;
+		return;
 	}
 
 	// RVA 0xD4903C
@@ -298,12 +332,29 @@ public class ClanTaskBattle : Battle
 	// RVA 0xD49ADC
 	public override void UseSkill(int skillID, int playerID, Vector3 pos, int flag)
 	{
-		throw null;
+		base.UseSkill(skillID, playerID, pos, flag);
+		Player ply;
+		bool found = _allPlayers.TryGetValue(playerID, out ply);
+		// the rest of the original only reads BuyPrediction / DiamondNum / WarCoinNum / BuyPredictionCast and discards the values (no effect)
+		if (flag == 1 && skillID == 0xaae72 && found)
+		{
+			int bp = ply.BuyPrediction;
+			if (bp < 3)
+			{
+				int diamond = ply.DiamondNum;
+				int warCoin = ply.WarCoinNum;
+				int[] cast = BuyPredictionCast;
+				int bp2 = ply.BuyPrediction;
+			}
+		}
 	}
 
 	// RVA 0xD49C74
 	public ClanTaskBattle()
 	{
-		throw null;
+		// the inlined Battle() field initialisation of the pseudo-C is done by the Battle() base constructor
+		_checkRoundInterval = 10;
+		_aiMaxPoint = 100;
+		_aiRefreshInterval = 5;
 	}
 }

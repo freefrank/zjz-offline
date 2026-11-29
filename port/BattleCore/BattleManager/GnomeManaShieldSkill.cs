@@ -23,6 +23,6 @@ public class GnomeManaShieldSkill : SkillBase
 	// RVA 0x10F4C10
 	public GnomeManaShieldSkill()
 	{
-		throw null;
+		// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
 	}
 }

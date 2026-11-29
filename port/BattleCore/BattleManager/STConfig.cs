@@ -15,13 +15,14 @@ public class STConfig : DataBaseConfig<STConfig>
 	// RVA 0x1128140
 	public Dictionary<int, STData> GetAllData()
 	{
-		throw null;
+		// PORT-CHECK: original = BinaryFormatter serialize/deserialize round trip of _data (deep copy); Utils.DeepCopy is the skeleton helper for it (its body is still `throw null` in the skeleton)
+		return Utils.DeepCopy(_data);
 	}
 
 	// RVA 0x11280BC
 	public void ReloadData()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, STData>>(Config.PATH.ST_Config);
 	}
 
 	// RVA 0x1128190
@@ -33,6 +34,7 @@ public class STConfig : DataBaseConfig<STConfig>
 	// RVA 0x11282A4
 	public STConfig()
 	{
-		throw null;
+		_data = new Dictionary<int, STData>();
+		Init();
 	}
 }

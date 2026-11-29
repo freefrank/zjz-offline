@@ -34,6 +34,6 @@ public class DataSoundAtkMelee
 	// RVA 0x10EED90
 	public DataSoundAtkMelee()
 	{
-		throw null;
+
 	}
 }

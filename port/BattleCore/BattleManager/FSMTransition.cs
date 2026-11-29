@@ -14,7 +14,7 @@ public abstract class FSMTransition
 		// RVA 0x10F1A0C
 		get
 		{
-			throw null;
+			return _fsm.Owner;
 		}
 	}
 
@@ -27,24 +27,33 @@ public abstract class FSMTransition
 	// RVA 0x10F19C8
 	public virtual FSMState GetNextState()
 	{
-		throw null;
+		return _nextState;
 	}
 
 	// RVA 0x10F19D0
 	public virtual void OnTransition()
 	{
-		throw null;
+
 	}
 
 	// RVA 0x10F19D4
 	public FSMTransition(FSMState fromState, FSMState nextState)
 	{
-		throw null;
+		_nextState = nextState;
+		_fromState = fromState;
 	}
 
 	// RVA 0x10F18FC
 	public void SetFSM(FiniteStateMachine fsm)
 	{
-		throw null;
+		_fsm = fsm;
 	}
+
+	// @@new FSMTransition: // r11: lets FSMState.AddTransition store _fsm like the original (same as SetFSM)
+	// r11: lets FSMState.AddTransition store _fsm like the original (same as SetFSM)
+	internal void R11SetFsmDirect(FiniteStateMachine fsm)
+	{
+		_fsm = fsm;
+	}
+	// @@end
 }

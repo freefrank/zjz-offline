@@ -56,12 +56,12 @@ public class FightStatData : IExtensible
 		// RVA 0xD95E4C
 		get
 		{
-			throw null;
+			return _order;
 		}
 		// RVA 0xD95E54
 		set
 		{
-			throw null;
+			_order = value;
 		}
 	}
 
@@ -70,12 +70,12 @@ public class FightStatData : IExtensible
 		// RVA 0xD95E5C
 		get
 		{
-			throw null;
+			return _hero_id;
 		}
 		// RVA 0xD95E64
 		set
 		{
-			throw null;
+			_hero_id = value;
 		}
 	}
 
@@ -84,12 +84,12 @@ public class FightStatData : IExtensible
 		// RVA 0xD95E6C
 		get
 		{
-			throw null;
+			return _is_win;
 		}
 		// RVA 0xD95E74
 		set
 		{
-			throw null;
+			_is_win = value;
 		}
 	}
 
@@ -98,12 +98,12 @@ public class FightStatData : IExtensible
 		// RVA 0xD95E80
 		get
 		{
-			throw null;
+			return _result_type;
 		}
 		// RVA 0xD95E88
 		set
 		{
-			throw null;
+			_result_type = value;
 		}
 	}
 
@@ -112,12 +112,12 @@ public class FightStatData : IExtensible
 		// RVA 0xD95E90
 		get
 		{
-			throw null;
+			return _productivity;
 		}
 		// RVA 0xD95E98
 		set
 		{
-			throw null;
+			_productivity = value;
 		}
 	}
 
@@ -126,7 +126,7 @@ public class FightStatData : IExtensible
 		// RVA 0xD95EA0
 		get
 		{
-			throw null;
+			return _building_list;
 		}
 	}
 
@@ -135,12 +135,12 @@ public class FightStatData : IExtensible
 		// RVA 0xD95EA8
 		get
 		{
-			throw null;
+			return _breakoutGetGold;
 		}
 		// RVA 0xD95EB0
 		set
 		{
-			throw null;
+			_breakoutGetGold = value;
 		}
 	}
 
@@ -149,12 +149,12 @@ public class FightStatData : IExtensible
 		// RVA 0xD95EB8
 		get
 		{
-			throw null;
+			return _killGetGold;
 		}
 		// RVA 0xD95EC0
 		set
 		{
-			throw null;
+			_killGetGold = value;
 		}
 	}
 
@@ -163,12 +163,12 @@ public class FightStatData : IExtensible
 		// RVA 0xD95EC8
 		get
 		{
-			throw null;
+			return _skillUseGold;
 		}
 		// RVA 0xD95ED0
 		set
 		{
-			throw null;
+			_skillUseGold = value;
 		}
 	}
 
@@ -177,12 +177,12 @@ public class FightStatData : IExtensible
 		// RVA 0xD95ED8
 		get
 		{
-			throw null;
+			return _IsFirstBlood;
 		}
 		// RVA 0xD95EE0
 		set
 		{
-			throw null;
+			_IsFirstBlood = value;
 		}
 	}
 
@@ -191,12 +191,12 @@ public class FightStatData : IExtensible
 		// RVA 0xD95EE8
 		get
 		{
-			throw null;
+			return _achievement;
 		}
 		// RVA 0xD95EF0
 		set
 		{
-			throw null;
+			_achievement = value;
 		}
 	}
 
@@ -205,12 +205,12 @@ public class FightStatData : IExtensible
 		// RVA 0xD95EF8
 		get
 		{
-			throw null;
+			return _UseSkillList;
 		}
 		// RVA 0xD95F00
 		set
 		{
-			throw null;
+			_UseSkillList = value;
 		}
 	}
 
@@ -219,12 +219,12 @@ public class FightStatData : IExtensible
 		// RVA 0xD95F08
 		get
 		{
-			throw null;
+			return _CreateBuildingList;
 		}
 		// RVA 0xD95F10
 		set
 		{
-			throw null;
+			_CreateBuildingList = value;
 		}
 	}
 
@@ -233,12 +233,12 @@ public class FightStatData : IExtensible
 		// RVA 0xD95F18
 		get
 		{
-			throw null;
+			return _UpgradeBuildingList;
 		}
 		// RVA 0xD95F20
 		set
 		{
-			throw null;
+			_UpgradeBuildingList = value;
 		}
 	}
 
@@ -247,12 +247,12 @@ public class FightStatData : IExtensible
 		// RVA 0xD95F28
 		get
 		{
-			throw null;
+			return _SellBuildingList;
 		}
 		// RVA 0xD95F30
 		set
 		{
-			throw null;
+			_SellBuildingList = value;
 		}
 	}
 
@@ -261,12 +261,12 @@ public class FightStatData : IExtensible
 		// RVA 0xD95F38
 		get
 		{
-			throw null;
+			return _IdleCount;
 		}
 		// RVA 0xD95F40
 		set
 		{
-			throw null;
+			_IdleCount = value;
 		}
 	}
 
@@ -275,12 +275,12 @@ public class FightStatData : IExtensible
 		// RVA 0xD95F48
 		get
 		{
-			throw null;
+			return _AllIdleCount;
 		}
 		// RVA 0xD95F50
 		set
 		{
-			throw null;
+			_AllIdleCount = value;
 		}
 	}
 
@@ -289,12 +289,12 @@ public class FightStatData : IExtensible
 		// RVA 0xD95F58
 		get
 		{
-			throw null;
+			return _buyPrediction;
 		}
 		// RVA 0xD95F60
 		set
 		{
-			throw null;
+			_buyPrediction = value;
 		}
 	}
 
@@ -303,12 +303,12 @@ public class FightStatData : IExtensible
 		// RVA 0xD95F68
 		get
 		{
-			throw null;
+			return _StatData;
 		}
 		// RVA 0xD95F70
 		set
 		{
-			throw null;
+			_StatData = value;
 		}
 	}
 
@@ -317,12 +317,12 @@ public class FightStatData : IExtensible
 		// RVA 0xD95F78
 		get
 		{
-			throw null;
+			return _LastBuildData;
 		}
 		// RVA 0xD95F80
 		set
 		{
-			throw null;
+			_LastBuildData = value;
 		}
 	}
 
@@ -331,24 +331,35 @@ public class FightStatData : IExtensible
 		// RVA 0xD95F88
 		get
 		{
-			throw null;
+			return _hero_id2;
 		}
 		// RVA 0xD95F90
 		set
 		{
-			throw null;
+			_hero_id2 = value;
 		}
 	}
 
 	// RVA 0xD95DDC
 	public FightStatData()
 	{
-		throw null;
+		_building_list = new List<int>();
 	}
 
 	// RVA 0xD95F98
 	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
 	{
-		throw null;
+		if (extensionObject == null && createIfMissing)
+		{
+			extensionObject = new BufferExtension();
+		}
+		return extensionObject;
 	}
+
+	// @@new FightStatData: // stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	private sealed class BufferExtension : IExtension
+	{
+	}
+	// @@end
 }

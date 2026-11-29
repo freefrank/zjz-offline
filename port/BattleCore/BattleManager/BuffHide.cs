@@ -22,6 +22,6 @@ public class BuffHide : BuffBase
 	// RVA 0xD3A380
 	public BuffHide()
 	{
-		throw null;
+
 	}
 }

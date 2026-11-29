@@ -57,7 +57,7 @@ public class PathHandler
 		// RVA 0xD57788
 		get
 		{
-			throw null;
+			return _pathNodes;
 		}
 	}
 
@@ -117,7 +117,12 @@ public class PathHandler
 	// RVA 0xD580BC
 	public Action FindPathDebug(PathRequest request)
 	{
-		throw null;
+		// PORT-CHECK: only `_needReset = true`, closure creation (<>4__this = this, currentSearch = 0) and the Action are visible in the pseudo-C; the request argument is not used here
+		_needReset = true;
+		_003C_003Ec__DisplayClass26_0 closure = new _003C_003Ec__DisplayClass26_0();
+		closure.__4__this = this;
+		closure.currentSearch = 0;
+		return new Action(closure._003CFindPathDebug_003Eb__0);
 	}
 
 	// RVA 0xD58188

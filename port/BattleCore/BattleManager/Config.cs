@@ -98,6 +98,39 @@ public class Config
 		public const string TW_SYSTEM_SOUND_CONFIG = "Audio_zh_tw_/SystemSound/";
 
 		public const string TW_BGM_SOUND_CONFIG = "Audio_zh_tw_/BGM/";
+
+		// @@new Config.PATH: // RVA 0x10ECC0C (.cctor)
+		// RVA 0x10ECC0C (.cctor)
+		static PATH()
+		{
+			CONFIG_PATH = "configs/";
+			UNIT_CONFIG = ROOT_PATH + CONFIG_PATH + "Unit.json";
+			WARBOSS_CONFIG = ROOT_PATH + CONFIG_PATH + "WarBoss.json";
+			EFFECT_CONFIG = ROOT_PATH + CONFIG_PATH + "EffectConfig.json";
+			BUFF_CONFIG = ROOT_PATH + CONFIG_PATH + "BuffCfg.json";
+			PROJECTILE_CONFIG = ROOT_PATH + CONFIG_PATH + "ProjectileCfg.json";
+			SKILL_CONFIG = ROOT_PATH + CONFIG_PATH + "SkillCfg.json";
+			SKILL_CONDITION_CONFIG = ROOT_PATH + CONFIG_PATH + "TriggerConditionCfg.json";
+			TARGET_CONFIG = ROOT_PATH + CONFIG_PATH + "TargetCfg.json";
+			BATTLE_CONFIG = ROOT_PATH + CONFIG_PATH + "BattleConfig.json";
+			BUILDING_CONFIG = ROOT_PATH + CONFIG_PATH + "Building.json";
+			SOUNDATKMELEE_CONFIG = ROOT_PATH + CONFIG_PATH + "SoundAtkMelee.json";
+			SYSTEMSOUND_CONFIG = ROOT_PATH + CONFIG_PATH + "SystemSound.json";
+			BGM_CONFIG = ROOT_PATH + CONFIG_PATH + "BGM.json";
+			Magic_CONFIG = ROOT_PATH + CONFIG_PATH + "MagicCfg.json";
+			RUNE_CONFIG = ROOT_PATH + CONFIG_PATH + "RuneConfig.json";
+			Head_CONFIG = ROOT_PATH + CONFIG_PATH + "HeadConfig.json";
+			AIstrategy_CONFIG = ROOT_PATH + CONFIG_PATH + "AIstrategy.json";
+			Title_CONFIG = ROOT_PATH + CONFIG_PATH + "Title.json";
+			Const_Config = ROOT_PATH + CONFIG_PATH + "const_def.json";
+			String_Config = ROOT_PATH + CONFIG_PATH + "ShowDesc.json";
+			PVE_Config = ROOT_PATH + CONFIG_PATH + "PVE.json";
+			Mer_Config = ROOT_PATH + CONFIG_PATH + "Mercenary.json";
+			Tower_Config = ROOT_PATH + CONFIG_PATH + "Tower.json";
+			ST_Config = ROOT_PATH + CONFIG_PATH + "ST.json";
+			CLANAI_CONFIG = ROOT_PATH + CONFIG_PATH + "Guild_AI.json";
+		}
+		// @@end
 	}
 
 	// RVA 0x10ECC04

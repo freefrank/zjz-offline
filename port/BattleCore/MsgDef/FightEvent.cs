@@ -31,12 +31,12 @@ public class FightEvent : IExtensible
 		// RVA 0xD95C4C
 		get
 		{
-			throw null;
+			return _event_type;
 		}
 		// RVA 0xD92FAC
 		set
 		{
-			throw null;
+			_event_type = value;
 		}
 	}
 
@@ -45,12 +45,12 @@ public class FightEvent : IExtensible
 		// RVA 0xD95C54
 		get
 		{
-			throw null;
+			return _id;
 		}
 		// RVA 0xD92FBC
 		set
 		{
-			throw null;
+			_id = value;
 		}
 	}
 
@@ -59,12 +59,12 @@ public class FightEvent : IExtensible
 		// RVA 0xD95C5C
 		get
 		{
-			throw null;
+			return _flag;
 		}
 		// RVA 0xD92FB4
 		set
 		{
-			throw null;
+			_flag = value;
 		}
 	}
 
@@ -73,12 +73,12 @@ public class FightEvent : IExtensible
 		// RVA 0xD95C64
 		get
 		{
-			throw null;
+			return _pos;
 		}
 		// RVA 0xD92FC4
 		set
 		{
-			throw null;
+			_pos = value;
 		}
 	}
 
@@ -87,12 +87,12 @@ public class FightEvent : IExtensible
 		// RVA 0xD95C6C
 		get
 		{
-			throw null;
+			return _fight_id;
 		}
 		// RVA 0xD95C74
 		set
 		{
-			throw null;
+			_fight_id = value;
 		}
 	}
 
@@ -101,12 +101,12 @@ public class FightEvent : IExtensible
 		// RVA 0xD95C7C
 		get
 		{
-			throw null;
+			return _group;
 		}
 		// RVA 0xD95C84
 		set
 		{
-			throw null;
+			_group = value;
 		}
 	}
 
@@ -115,12 +115,12 @@ public class FightEvent : IExtensible
 		// RVA 0xD95C8C
 		get
 		{
-			throw null;
+			return _client_id;
 		}
 		// RVA 0xD95C94
 		set
 		{
-			throw null;
+			_client_id = value;
 		}
 	}
 
@@ -129,12 +129,12 @@ public class FightEvent : IExtensible
 		// RVA 0xD95C9C
 		get
 		{
-			throw null;
+			return _uid;
 		}
 		// RVA 0xD95CA4
 		set
 		{
-			throw null;
+			_uid = value;
 		}
 	}
 
@@ -143,24 +143,35 @@ public class FightEvent : IExtensible
 		// RVA 0xD95CAC
 		get
 		{
-			throw null;
+			return _frameCount;
 		}
 		// RVA 0xD95CB4
 		set
 		{
-			throw null;
+			_frameCount = value;
 		}
 	}
 
 	// RVA 0xD92FA4
 	public FightEvent()
 	{
-		throw null;
+		// empty constructor
 	}
 
 	// RVA 0xD95CBC
 	private IExtension global_003A_003AProtoBuf_002EIExtensible_002EGetExtensionObject(bool createIfMissing)
 	{
-		throw null;
+		if (extensionObject == null && createIfMissing)
+		{
+			extensionObject = new BufferExtension();
+		}
+		return extensionObject;
 	}
+
+	// @@new FightEvent: // stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+	private sealed class BufferExtension : IExtension
+	{
+	}
+	// @@end
 }

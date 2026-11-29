@@ -15,19 +15,20 @@ public class ClanAIConfig : DataBaseConfig<ClanAIConfig>
 	// RVA 0xD472E0
 	public void ReloadData()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataClanAI>>(Config.PATH.CLANAI_CONFIG);
 	}
 
 	// RVA 0xD47364
 	public Dictionary<int, DataClanAI> GetAllData()
 	{
-		throw null;
+		// PORT-CHECK: original round-trips _data through BinaryFormatter (Utils.DeepCopy); relies on Utils.DeepCopy being implemented
+		return Utils.DeepCopy(_data);
 	}
 
 	// RVA 0xD473B4
 	public DataClanAI GetData(int id)
 	{
-		throw null;
+		return _data[id];
 	}
 
 	// RVA 0xD474B4
@@ -51,6 +52,7 @@ public class ClanAIConfig : DataBaseConfig<ClanAIConfig>
 	// RVA 0xD47664
 	public ClanAIConfig()
 	{
-		throw null;
+		_data = new Dictionary<int, DataClanAI>();
+		Init();
 	}
 }

@@ -22,6 +22,6 @@ public class DataClanAI
 	// RVA 0x10EEC8C
 	public DataClanAI()
 	{
-		throw null;
+
 	}
 }

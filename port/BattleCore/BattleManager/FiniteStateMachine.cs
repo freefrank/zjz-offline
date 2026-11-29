@@ -19,7 +19,7 @@ public class FiniteStateMachine
 		// RVA 0x10F1FD0
 		get
 		{
-			throw null;
+			return _activeState;
 		}
 	}
 
@@ -28,7 +28,7 @@ public class FiniteStateMachine
 		// RVA 0x10F1FD8
 		get
 		{
-			throw null;
+			return _initState;
 		}
 	}
 
@@ -38,7 +38,7 @@ public class FiniteStateMachine
 		// RVA 0x10F1938
 		get
 		{
-			throw null;
+			return _Owner_k__BackingField;
 		}
 		// RVA 0x10F1FE0
 		set
@@ -52,7 +52,7 @@ public class FiniteStateMachine
 		// RVA 0x10F1FE8
 		get
 		{
-			throw null;
+			return _stateDict;
 		}
 	}
 

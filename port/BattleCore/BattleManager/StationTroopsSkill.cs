@@ -41,7 +41,7 @@ public class StationTroopsSkill : GeneralSkill
 	// RVA 0x1130E9C
 	public StationTroopsSkill()
 	{
-		throw null;
+		// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
 	}
 
 	// @@new StationTroopsSkill: // compiler-generated closure of StationTroops (RVAs 0x11334FC ctor, 0x1133504 b__0)

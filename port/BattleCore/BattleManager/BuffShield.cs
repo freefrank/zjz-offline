@@ -60,6 +60,6 @@ public class BuffShield : BuffBase
 	// RVA 0xD3A3A8
 	public BuffShield()
 	{
-		throw null;
+
 	}
 }

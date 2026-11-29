@@ -29,12 +29,32 @@ public class RectangleArea : IArea
 	// RVA 0x1126208
 	public Vector3 GetEdge(GroupDef group)
 	{
-		throw null;
+		float x = _x;
+		float z;
+		if (group == GroupDef.Left)
+		{
+			z = _y + _height * 0.5f;
+		}
+		else
+		{
+			x = x + _width;
+			z = _y + _height * 0.5f;
+		}
+		return new Vector3(x, 0f, z);
 	}
 
 	// RVA 0x1126278
 	public bool IsInArea(Vector3 point)
 	{
-		throw null;
+		float x = _x;
+		if (x < point.X && point.X < x + _width)
+		{
+			float y = _y;
+			if (y < point.Z && point.Z < y + _height)
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 }

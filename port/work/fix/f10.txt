@@ -1,0 +1,348 @@
+######## RVA 0xD38758  skeleton BattleManager/BuffBase.cs  pseudo-C data/re/clean/BattleManager.BuffBase.c  current translation in port/work/out/b30.cs.txt
+--- before-fix
++++ after-fix
+@@ -37,4 +37,6 @@
+       pBVar10 = (__this->fields)._config;
+       pSVar11 = (pBVar10->fields).AddAttri;
++      if ((int)pSVar11->max_length <= (int)uVar12) break;
++      pBVar10 = (__this->fields)._config;
+       pSVar11 = (pBVar10->fields).AddAttri;
+       if (pSVar11->m_Items[(int)uVar12] != 0) {
+@@ -88,4 +90,6 @@
+           iVar1 = pSVar11->m_Items[(int)uVar12];
+           if (bVar2 == false) {
++            if (iVar1 != 0x7a) goto LAB_00e38998;
++            pBVar9 = (__this->fields)._caster;
+             __this_00 = BattleManager_Actor__get_Player(pBVar9);
+             dict = BattleManager_Player__get_NewMyRune(__this_00);
+
+######## RVA 0x1127C08  skeleton BattleManager/SKillStoneSkin.cs  pseudo-C data/re/clean/BattleManager.SKillStoneSkin.c  current translation in port/work/out/b41.cs.txt
+--- before-fix
++++ after-fix
+@@ -43,4 +43,5 @@
+     while( true ) {
+       pSVar9 = (pBVar7->fields).BuffId;
++      if ((int)pSVar9->max_length <= (int)uVar8) break;
+       pBVar2 = (BattleManager_Actor_o *)
+                System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0x1127C20  skeleton BattleManager/SKillStoneSkin.cs  pseudo-C data/re/clean/BattleManager.SKillStoneSkin.c  current translation in port/work/out/b41.cs.txt
+--- before-fix
++++ after-fix
+@@ -38,4 +38,5 @@
+     while( true ) {
+       pSVar8 = (skillData->fields).BuffId;
++      if ((int)pSVar8->max_length <= (int)uVar7) break;
+       pBVar2 = (BattleManager_Actor_o *)
+                System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0x1128A24  skeleton BattleManager/SkeletonSummonSkill.cs  pseudo-C data/re/clean/BattleManager.SkeletonSummonSkill.c  current translation in port/work/out/b43.cs.txt
+--- before-fix
++++ after-fix
+@@ -98,4 +98,5 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)__this_01,
+                        _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++    if (iVar6 <= iVar2) break;
+     method_00 = _MI_Method_System_Collections_Generic_List<Actor>_get_Item__;
+     _caster = (BattleManager_Actor_o *)
+
+######## RVA 0x1128A3C  skeleton BattleManager/SkeletonSummonSkill.cs  pseudo-C data/re/clean/BattleManager.SkeletonSummonSkill.c  current translation in port/work/out/b43.cs.txt
+--- before-fix
++++ after-fix
+@@ -93,4 +93,5 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)__this_01,
+                        _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++    if (iVar6 <= iVar2) break;
+     method_00 = _MI_Method_System_Collections_Generic_List<Actor>_get_Item__;
+     _caster = (BattleManager_Actor_o *)
+
+######## RVA 0x2393588  skeleton BattleManager/Actor.cs  pseudo-C data/re/clean/BattleManager.Actor.c  current translation in port/work/out/b07.cs.txt
+--- before-fix
++++ after-fix
+@@ -48,4 +48,6 @@
+   while( true ) {
+     pBVar18 = (__this->fields)._components;
++    if ((int)pBVar18->max_length <= (int)uVar19) break;
++    pBVar18 = (__this->fields)._components;
+     if (pBVar18->m_Items[(int)uVar19] != (BattleManager_ActorComponent_o *)0x0) {
+       pBVar18 = (__this->fields)._components;
+
+######## RVA 0x239369C  skeleton BattleManager/Actor.cs  pseudo-C data/re/clean/BattleManager.Actor.c  current translation in port/work/out/b07.cs.txt
+--- before-fix
++++ after-fix
+@@ -27,4 +27,6 @@
+   while( true ) {
+     pBVar5 = (__this->fields)._components;
++    if ((int)pBVar5->max_length <= (int)uVar6) break;
++    pBVar5 = (__this->fields)._components;
+     if (pBVar5->m_Items[(int)uVar6] != (BattleManager_ActorComponent_o *)0x0) {
+       pBVar5 = (__this->fields)._components;
+
+######## RVA 0x239388C  skeleton BattleManager/Actor.cs  pseudo-C data/re/clean/BattleManager.Actor.c  current translation in port/work/out/b07.cs.txt
+--- before-fix
++++ after-fix
+@@ -19,4 +19,6 @@
+   while( true ) {
+     pBVar4 = (__this->fields)._components;
++    if ((int)pBVar4->max_length <= (int)uVar5) break;
++    pBVar4 = (__this->fields)._components;
+     if (pBVar4->m_Items[(int)uVar5] != (BattleManager_ActorComponent_o *)0x0) {
+       pBVar4 = (__this->fields)._components;
+
+######## RVA 0x23939A4  skeleton BattleManager/Actor.cs  pseudo-C data/re/clean/BattleManager.Actor.c  current translation in port/work/out/b07.cs.txt
+--- before-fix
++++ after-fix
+@@ -21,4 +21,6 @@
+   while( true ) {
+     pBVar3 = (__this->fields)._components;
++    if ((int)pBVar3->max_length <= (int)uVar4) break;
++    pBVar3 = (__this->fields)._components;
+     if (pBVar3->m_Items[(int)uVar4] != (BattleManager_ActorComponent_o *)0x0) {
+       pBVar3 = (__this->fields)._components;
+
+######## RVA 0x1131CE0  skeleton BattleManager/SoulLinkSkill.cs  pseudo-C data/re/clean/BattleManager.SoulLinkSkill.c  current translation in port/work/out/b43.cs.txt
+--- before-fix
++++ after-fix
+@@ -42,4 +42,5 @@
+       pBVar11 = (__this->fields).super._data;
+       pSVar10 = (pBVar11->fields).BuffId;
++      if ((int)pSVar10->max_length <= (int)uVar12) break;
+       pBVar8 = (BattleManager_Actor_o *)
+                System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0x1131CF4  skeleton BattleManager/SoulLinkSkill.cs  pseudo-C data/re/clean/BattleManager.SoulLinkSkill.c  current translation in port/work/out/b43.cs.txt
+--- before-fix
++++ after-fix
+@@ -39,4 +39,5 @@
+       pBVar10 = (__this->fields).super._data;
+       pSVar9 = (pBVar10->fields).BuffId;
++      if ((int)pSVar9->max_length <= (int)uVar11) break;
+       pBVar7 = (BattleManager_Actor_o *)
+                System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0xD35B20  skeleton BattleManager/BounceCure.cs  pseudo-C data/re/clean/BattleManager.BounceCure.c  current translation in port/work/out/b42.cs.txt
+--- before-fix
++++ after-fix
+@@ -119,4 +119,6 @@
+                           ((System_Collections_Generic_List_lfAniSpeed__o *)pBVar6,
+                            _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++        if (iVar2 <= iVar7) break;
++        pBVar6 = (rtnList->super).super._transform;
+         pBVar5 = (BattleManager_Actor_o *)
+                  System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0xD35DB0  skeleton BattleManager/BounceCure.cs  pseudo-C data/re/clean/BattleManager.BounceCure.c  current translation in port/work/out/r11.cs.txt
+--- before-fix
++++ after-fix
+@@ -66,4 +66,6 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)pSVar5,
+                        _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++    if (iVar3 <= index) break;
++    pSVar5 = *rtnList;
+     pBVar4 = (BattleManager_Actor_o *)
+              System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0x113384C  skeleton BattleManager/StiffSkill.cs  pseudo-C data/re/clean/BattleManager.StiffSkill.c  current translation in port/work/out/b44.cs.txt
+--- before-fix
++++ after-fix
+@@ -25,4 +25,5 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)__this_02,
+                        _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++    if (iVar1 <= index) break;
+     __this_00 = (BattleManager_Actor_o *)
+                 System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0x1133864  skeleton BattleManager/StiffSkill.cs  pseudo-C data/re/clean/BattleManager.StiffSkill.c  current translation in port/work/out/b44.cs.txt
+--- before-fix
++++ after-fix
+@@ -21,4 +21,5 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)targets,
+                        _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++    if (iVar1 <= index) break;
+     __this_00 = (BattleManager_Actor_o *)
+                 System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0x1133A4C  skeleton BattleManager/StiffSkill.cs  pseudo-C data/re/clean/BattleManager.StiffSkill.c  current translation in port/work/out/b44.cs.txt
+--- before-fix
++++ after-fix
+@@ -75,4 +75,5 @@
+                         ((System_Collections_Generic_List_lfAniSpeed__o *)pSVar12,
+                          _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++      if (iVar2 <= index) break;
+       pBVar9 = (BattleManager_Actor_o *)
+                System_Collections_Generic_List<WeakReference>__get_Item
+@@ -109,4 +110,5 @@
+                              _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
+           pBVar13 = (__this->fields).super._targetCfg;
++          if ((pBVar13->fields).TargetNum <= iVar2) break;
+           iVar2 = System_Collections_Generic_List<lfAniSpeed>__get_Count
+                             ((System_Collections_Generic_List_lfAniSpeed__o *)__this_01,
+
+######## RVA 0xD31AB0  skeleton BattleManager/BinaryHeapM.cs  pseudo-C data/re/clean/BattleManager.BinaryHeapM.c  current translation in port/work/out/r09.cs.txt
+--- before-fix
++++ after-fix
+@@ -71,4 +71,6 @@
+     while( true ) {
+       pBVar12 = (__this->fields).binaryHeap;
++      if ((int)pBVar12->max_length <= (int)uVar13) break;
++      pBVar12 = (__this->fields).binaryHeap;
+       uVar5 = pBVar12->m_Items[(int)uVar13].fields.F;
+       uVar3 = *(undefined4 *)&pBVar12->m_Items[(int)uVar13].fields.field_0x4;
+@@ -98,4 +100,6 @@
+         uVar1 = iVar2 >> 2;
+         if (pBVar11->m_Items[(int)uVar1].fields.F <= uVar6) {
++          pBVar11 = (__this->fields).binaryHeap;
++          if (uVar6 != pBVar11->m_Items[(int)uVar1].fields.F) break;
+           pBVar11 = (__this->fields).binaryHeap;
+           pBVar14 = pBVar11->m_Items[(int)uVar1].fields.node;
+
+######## RVA 0xD3272C  skeleton BattleManager/BinaryHeapM.cs  pseudo-C data/re/clean/BattleManager.BinaryHeapM.c  current translation in port/work/out/r09.cs.txt
+--- before-fix
++++ after-fix
+@@ -112,4 +112,6 @@
+                 uVar5 = (int)uVar5 >> 2;
+                 lVar17 = (long)(int)uVar5;
++                if (*(uint *)(lVar13 + lVar17 * 0x10 + 0x20) <= (uint)uVar6) break;
++                lVar13 = *(long *)(lVar8 + 0x18);
+                 uVar11 = (uint)*(undefined8 *)(lVar13 + 0x18);
+                 if (uVar11 <= uVar5) {
+
+######## RVA 0xD32AD0  skeleton BattleManager/BinaryHeapM.cs  pseudo-C data/re/clean/BattleManager.BinaryHeapM.c  current translation in port/work/out/r09.cs.txt
+--- before-fix
++++ after-fix
+@@ -40,4 +40,6 @@
+           }
+           uVar1 = (int)uVar1 >> 2;
++          if (pBVar10->m_Items[(int)uVar1].fields.F <= (uint)uVar6) break;
++          pBVar10 = (__this->fields).binaryHeap;
+           uVar8 = (uint)pBVar10->max_length;
+           if (uVar8 <= uVar1) {
+
+######## RVA 0x1124CB0  skeleton BattleManager/RecoveryContractSkill.cs  pseudo-C data/re/clean/BattleManager.RecoveryContractSkill.c  current translation in port/work/out/b23.cs.txt
+--- before-fix
++++ after-fix
+@@ -42,4 +42,5 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)__this_01,
+                        _MI_Method_System_Collections_Generic_List<BuffBase>_get_Count__);
++    if (iVar2 <= index) break;
+     pBVar3 = (BattleManager_BuffBase_o *)
+              System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0x1124CC4  skeleton BattleManager/RecoveryContractSkill.cs  pseudo-C data/re/clean/BattleManager.RecoveryContractSkill.c  current translation in port/work/out/b23.cs.txt
+--- before-fix
++++ after-fix
+@@ -40,4 +40,5 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)__this_01,
+                        _MI_Method_System_Collections_Generic_List<BuffBase>_get_Count__);
++    if (iVar2 <= index) break;
+     pBVar3 = (BattleManager_BuffBase_o *)
+              System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0x1125308  skeleton BattleManager/RecoveryContractSkill.cs  pseudo-C data/re/clean/BattleManager.RecoveryContractSkill.c  current translation in port/work/out/b23.cs.txt
+--- before-fix
++++ after-fix
+@@ -29,4 +29,5 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)__this_01,
+                        _MI_Method_System_Collections_Generic_List<BuffBase>_get_Count__);
++    if (iVar1 <= index) break;
+     __this_02 = (BattleManager_BuffBase_o *)
+                 System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0xD310F0  skeleton BattleManager/BeheadingSkill.cs  pseudo-C data/re/clean/BattleManager.BeheadingSkill.c  current translation in port/work/out/b43.cs.txt
+--- before-fix
++++ after-fix
+@@ -106,4 +106,5 @@
+     while( true ) {
+       pSVar9 = (pBVar8->fields).BuffId;
++      if ((int)pSVar9->max_length <= (int)uVar12) break;
+       pBVar10 = (BattleManager_Actor_o *)
+                 System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0xD31108  skeleton BattleManager/BeheadingSkill.cs  pseudo-C data/re/clean/BattleManager.BeheadingSkill.c  current translation in port/work/out/b43.cs.txt
+--- before-fix
++++ after-fix
+@@ -102,4 +102,5 @@
+     while( true ) {
+       pSVar8 = (skillData->fields).BuffId;
++      if ((int)pSVar8->max_length <= (int)uVar11) break;
+       pBVar9 = (BattleManager_Actor_o *)
+                System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0xDA62E4  skeleton BattleManager/ThunderDieSkill.cs  pseudo-C data/re/clean/BattleManager.ThunderDieSkill.c  current translation in port/work/out/b42.cs.txt
+--- before-fix
++++ after-fix
+@@ -52,4 +52,6 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)pSVar7,
+                        _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++    if (iVar1 <= iVar5) break;
++    pSVar7 = (__this->fields).super._skillTargetList;
+     pBVar6 = (BattleManager_Actor_o *)
+              System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0xDA62FC  skeleton BattleManager/ThunderDieSkill.cs  pseudo-C data/re/clean/BattleManager.ThunderDieSkill.c  current translation in port/work/out/b42.cs.txt
+--- before-fix
++++ after-fix
+@@ -53,4 +53,6 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)pSVar7,
+                        _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++    if (iVar1 <= iVar4) break;
++    pSVar7 = (__this->fields).super._skillTargetList;
+     pBVar6 = (BattleManager_Actor_o *)
+              System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0xDA6574  skeleton BattleManager/ThunderDieSkill.cs  pseudo-C data/re/clean/BattleManager.ThunderDieSkill.c  current translation in port/work/out/b42.cs.txt
+--- before-fix
++++ after-fix
+@@ -69,4 +69,5 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)pSVar7,
+                        _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++    if (iVar4 <= index) break;
+     pBVar9 = (BattleManager_Actor_o *)
+              System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0x238D448  skeleton BattleManager/AbsorbBuffSkill.cs  pseudo-C data/re/clean/BattleManager.AbsorbBuffSkill.c  current translation in port/work/out/b44.cs.txt
+--- before-fix
++++ after-fix
+@@ -44,4 +44,5 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)__this_00,
+                        _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++    if (iVar2 <= index) break;
+     pBVar5 = (BattleManager_Actor_o *)
+              System_Collections_Generic_List<WeakReference>__get_Item
+@@ -57,4 +58,7 @@
+                         ((System_Collections_Generic_List_lfAniSpeed__o *)__this_02,
+                          _MI_Method_System_Collections_Generic_List<BuffBase>_get_Count__);
++      if (iVar2 <= index_00) break;
++      __this_03 = BattleManager_DataBaseConfig<SystemSoundConfig>__get_Instance
++                            (_MI_Method_BattleManager_DataBaseConfig<BuffConfig>_get_Instance__);
+       __this_04 = (BattleManager_BuffBase_o *)
+                   System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0x238D45C  skeleton BattleManager/AbsorbBuffSkill.cs  pseudo-C data/re/clean/BattleManager.AbsorbBuffSkill.c  current translation in port/work/out/b44.cs.txt
+--- before-fix
++++ after-fix
+@@ -40,4 +40,5 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)targets,
+                        _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++    if (iVar2 <= index) break;
+     pBVar5 = (BattleManager_Actor_o *)
+              System_Collections_Generic_List<WeakReference>__get_Item
+@@ -53,4 +54,7 @@
+                         ((System_Collections_Generic_List_lfAniSpeed__o *)__this_01,
+                          _MI_Method_System_Collections_Generic_List<BuffBase>_get_Count__);
++      if (iVar2 <= index_00) break;
++      __this_02 = BattleManager_DataBaseConfig<SystemSoundConfig>__get_Instance
++                            (_MI_Method_BattleManager_DataBaseConfig<BuffConfig>_get_Instance__);
+       __this_03 = (BattleManager_BuffBase_o *)
+                   System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0x10FB610  skeleton BattleManager/Map.cs  pseudo-C data/re/clean/BattleManager.Map.c  current translation in port/work/out/b29.cs.txt
+--- before-fix
++++ after-fix
+@@ -71,4 +71,5 @@
+                         (__this_00,_MI_Method_System_Collections_Generic_Queue<GridNode>_get_Count__
+                         );
++      if (iVar4 < 1) break;
+       node_00 = (BattleManager_GridNode_o *)
+                 System_Collections_Generic_Queue<object>__Dequeue
+

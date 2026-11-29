@@ -34,6 +34,6 @@ public class DataSkillCondition
 	// RVA 0x10EED88
 	public DataSkillCondition()
 	{
-		throw null;
+
 	}
 }

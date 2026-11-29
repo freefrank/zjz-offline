@@ -34,7 +34,7 @@ public class SoulAttackSkill : SkillBase
 	// RVA 0x1130E74
 	public SoulAttackSkill()
 	{
-		throw null;
+		// SkillBase()/GeneralSkill() (FriendList, _skillTargetList(0x20), _spacialValue = -1) is inlined in the pseudo-C and already done by the base constructor
 	}
 
 	// @@new SoulAttackSkill: private sealed class _003C_003Ec__DisplayClass1_0

@@ -50,12 +50,12 @@ public class CreatorComponent : ActorComponent
 		// RVA 0x10ED3B8
 		get
 		{
-			throw null;
+			return _created;
 		}
 		// RVA 0x10ED3C0
 		set
 		{
-			throw null;
+			_created = value;
 		}
 	}
 
@@ -64,7 +64,7 @@ public class CreatorComponent : ActorComponent
 		// RVA 0x10ED3CC
 		get
 		{
-			throw null;
+			return _generated;
 		}
 		// RVA 0x10ED3D4
 		set
@@ -78,7 +78,7 @@ public class CreatorComponent : ActorComponent
 		// RVA 0x10ED3E0
 		get
 		{
-			throw null;
+			return _isAssisted;
 		}
 		// RVA 0x10ED3E8
 		set
@@ -92,7 +92,7 @@ public class CreatorComponent : ActorComponent
 		// RVA 0x10ED3F4
 		get
 		{
-			throw null;
+			return _isRein;
 		}
 		// RVA 0x10ED3FC
 		set

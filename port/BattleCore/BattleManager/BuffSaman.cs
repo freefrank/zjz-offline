@@ -20,6 +20,6 @@ public class BuffSaman : BuffAureole
 	// RVA 0xD3A390
 	public BuffSaman()
 	{
-		throw null;
+
 	}
 }

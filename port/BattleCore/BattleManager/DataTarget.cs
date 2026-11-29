@@ -50,6 +50,6 @@ public class DataTarget
 	// RVA 0x10EF058
 	public DataTarget()
 	{
-		throw null;
+
 	}
 }

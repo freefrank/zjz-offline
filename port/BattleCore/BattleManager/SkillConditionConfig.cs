@@ -15,13 +15,14 @@ public class SkillConditionConfig : DataBaseConfig<SkillConditionConfig>
 	// RVA 0x1130B4C
 	public void ReloadData()
 	{
-		throw null;
+		_data = GetConfig<Dictionary<int, DataSkillCondition>>(Config.PATH.SKILL_CONDITION_CONFIG);
 	}
 
 	// RVA 0x1130BD0
 	public Dictionary<int, DataSkillCondition> GetAllData()
 	{
-		throw null;
+		// PORT-CHECK: original round-trips _data through BinaryFormatter (Utils.DeepCopy); relies on Utils.DeepCopy being implemented
+		return Utils.DeepCopy(_data);
 	}
 
 	// RVA 0x11297BC
@@ -33,6 +34,7 @@ public class SkillConditionConfig : DataBaseConfig<SkillConditionConfig>
 	// RVA 0x1130C20
 	public SkillConditionConfig()
 	{
-		throw null;
+		_data = new Dictionary<int, DataSkillCondition>();
+		Init();
 	}
 }

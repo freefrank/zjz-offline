@@ -16,7 +16,7 @@ public class PathSystem : BaseSystem
 		// RVA 0xD59FF4
 		get
 		{
-			throw null;
+			return _pathHandler.PathNodes;
 		}
 	}
 
@@ -36,7 +36,7 @@ public class PathSystem : BaseSystem
 	// RVA 0xD502C0
 	public void FindPathRequest(PathRequest request)
 	{
-		throw null;
+		find(request);
 	}
 
 	// RVA 0xD5A218
@@ -48,7 +48,8 @@ public class PathSystem : BaseSystem
 	// RVA 0xD5A21C
 	public Action FindPathDebug(PathRequest request)
 	{
-		throw null;
+		// PORT-CHECK: the pseudo-C inlines PathHandler.FindPathDebug (sets _pathHandler._needReset = true, creates the private closure <>c__DisplayClass26_0 {<>4__this = _pathHandler, currentSearch = 0} and returns an Action on its b__0); the closure class is private to PathHandler, so call the method that does exactly that
+		return _pathHandler.FindPathDebug(request);
 	}
 
 	// RVA 0xD5A120

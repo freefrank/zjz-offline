@@ -8,12 +8,12 @@ public struct PathRequest
 		// RVA 0xAB6C3C
 		get
 		{
-			throw null;
+			return _StartPoint_k__BackingField;
 		}
 		// RVA 0xAB6C48
 		set
 		{
-			throw null;
+			_StartPoint_k__BackingField = value;
 		}
 	}
 
@@ -22,12 +22,12 @@ public struct PathRequest
 		// RVA 0xAB6C54
 		get
 		{
-			throw null;
+			return _DesPoint_k__BackingField;
 		}
 		// RVA 0xAB6C60
 		set
 		{
-			throw null;
+			_DesPoint_k__BackingField = value;
 		}
 	}
 
@@ -36,12 +36,12 @@ public struct PathRequest
 		// RVA 0xAB6C6C
 		get
 		{
-			throw null;
+			return _StartGrid_k__BackingField;
 		}
 		// RVA 0xAB6C74
 		set
 		{
-			throw null;
+			_StartGrid_k__BackingField = value;
 		}
 	}
 
@@ -50,12 +50,12 @@ public struct PathRequest
 		// RVA 0xAB6C7C
 		get
 		{
-			throw null;
+			return _TargetGrid_k__BackingField;
 		}
 		// RVA 0xAB6C84
 		set
 		{
-			throw null;
+			_TargetGrid_k__BackingField = value;
 		}
 	}
 
@@ -64,12 +64,12 @@ public struct PathRequest
 		// RVA 0xAB6C8C
 		get
 		{
-			throw null;
+			return _Radius_k__BackingField;
 		}
 		// RVA 0xAB6C94
 		set
 		{
-			throw null;
+			_Radius_k__BackingField = value;
 		}
 	}
 
@@ -78,12 +78,12 @@ public struct PathRequest
 		// RVA 0xAB6C9C
 		get
 		{
-			throw null;
+			return _PathComplete_k__BackingField;
 		}
 		// RVA 0xAB6CA4
 		set
 		{
-			throw null;
+			_PathComplete_k__BackingField = value;
 		}
 	}
 
@@ -92,12 +92,12 @@ public struct PathRequest
 		// RVA 0xAB6CAC
 		get
 		{
-			throw null;
+			return _DesSpace_k__BackingField;
 		}
 		// RVA 0xAB6CB4
 		set
 		{
-			throw null;
+			_DesSpace_k__BackingField = value;
 		}
 	}
 
@@ -106,12 +106,12 @@ public struct PathRequest
 		// RVA 0xAB6CBC
 		get
 		{
-			throw null;
+			return _ActorID_k__BackingField;
 		}
 		// RVA 0xAB6CC4
 		set
 		{
-			throw null;
+			_ActorID_k__BackingField = value;
 		}
 	}
 
@@ -120,12 +120,25 @@ public struct PathRequest
 		// RVA 0xAB6CCC
 		get
 		{
-			throw null;
+			return _BattleMap_k__BackingField;
 		}
 		// RVA 0xAB6CD4
 		set
 		{
-			throw null;
+			_BattleMap_k__BackingField = value;
 		}
 	}
+
+	// @@new PathRequest: // backing fields of the auto-properties (the skeleton declares only the properties)
+	// backing fields of the auto-properties (the skeleton declares only the properties)
+	private Vector3 _StartPoint_k__BackingField;
+	private Vector3 _DesPoint_k__BackingField;
+	private Point _StartGrid_k__BackingField;
+	private Point _TargetGrid_k__BackingField;
+	private float _Radius_k__BackingField;
+	private OnPathComplete _PathComplete_k__BackingField;
+	private float _DesSpace_k__BackingField;
+	private int _ActorID_k__BackingField;
+	private Map _BattleMap_k__BackingField;
+	// @@end
 }

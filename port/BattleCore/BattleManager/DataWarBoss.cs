@@ -52,6 +52,6 @@ public class DataWarBoss
 	// RVA 0x10EF070
 	public DataWarBoss()
 	{
-		throw null;
+
 	}
 }

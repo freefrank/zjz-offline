@@ -428,6 +428,6 @@ public class SkillFactory
 	// RVA 0x1130EA4
 	public SkillFactory()
 	{
-		throw null;
+
 	}
 }

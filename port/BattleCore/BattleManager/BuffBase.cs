@@ -63,7 +63,7 @@ public abstract class BuffBase
 		// RVA 0xD38358
 		get
 		{
-			throw null;
+			return _maxCount;
 		}
 	}
 
@@ -123,7 +123,7 @@ public abstract class BuffBase
 	// RVA 0xD38368
 	public virtual void OnRevertBuff()
 	{
-		throw null;
+		// empty in the original
 	}
 
 	// RVA 0xD374B0
@@ -288,48 +288,66 @@ public abstract class BuffBase
 	// RVA 0xD38B5C
 	protected void sleep()
 	{
-		throw null;
+		_owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).SetTarget(null);
+		_owner.GetComponent<AIComponent>(ComponentType.AIComponent).FSM.SetActiveState(typeof(IdleState));
+		// inlined AttriComponent.Set(sleep, 1f)
+		_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set(AttriType.sleep, 1f);
 	}
 
 	// RVA 0xD38CCC
 	protected void hide()
 	{
-		throw null;
+		_owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).SetTarget(null);
+		_owner.GetComponent<AIComponent>(ComponentType.AIComponent).FSM.SetActiveState(typeof(IdleState));
+		// inlined AttriComponent.Set(hide, 1f)
+		_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set(AttriType.hide, 1f);
 	}
 
 	// RVA 0xD38E3C
 	protected void petrified()
 	{
-		throw null;
+		_owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).SetTarget(null);
+		_owner.GetComponent<AIComponent>(ComponentType.AIComponent).FSM.SetActiveState(typeof(IdleState));
+		// inlined AttriComponent.Set(petrified, 1f)
+		_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set(AttriType.petrified, 1f);
 	}
 
 	// RVA 0xD38FAC
 	protected void revertHide()
 	{
-		throw null;
+		// inlined AttriComponent.Set(hide, 0f)
+		_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set(AttriType.hide, 0f);
 	}
 
 	// RVA 0xD39030
 	protected void revertPetrified()
 	{
-		throw null;
+		// inlined AttriComponent.Set(petrified, 0f)
+		_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set(AttriType.petrified, 0f);
 	}
 
 	// RVA 0xD3790C
 	protected void revertStun()
 	{
-		throw null;
+		_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Add(AttriType.stunNum, -1f);
+		if (0f < _owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get(AttriType.stunNum))
+		{
+			return;
+		}
+		// inlined AttriComponent.Set(stun, 0f)
+		_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set(AttriType.stun, 0f);
 	}
 
 	// RVA 0xD390B4
 	protected void revertSleep()
 	{
-		throw null;
+		// inlined AttriComponent.Set(sleep, 0f)
+		_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set(AttriType.sleep, 0f);
 	}
 
 	// RVA 0xD3763C
 	protected BuffBase()
 	{
-		throw null;
+		// empty in the original
 	}
 }

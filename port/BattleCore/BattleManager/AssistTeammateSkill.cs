@@ -13,20 +13,26 @@ public class AssistTeammateSkill : GeneralSkill
 		// RVA 0xBF14DC
 		get
 		{
-			throw null;
+			return _remindCount;
 		}
 	}
 
 	// RVA 0xBF14E4
 	public void AddCount()
 	{
-		throw null;
+		int max = 100;
+		int.TryParse(ConstConfig.Instance.GetData("assist_teammate_max").value, out max);
+		if (_remindCount < max)
+		{
+			_remindCount = _remindCount + 1;
+		}
 	}
 
 	// RVA 0xBF159C
 	public void ClearSelection()
 	{
-		throw null;
+		// Ghidra's "_remindCount" at this slot is selectedPos (shifted names); inlined List<int>.Clear()
+		selectedPos.Clear();
 	}
 
 	// RVA 0xBF15FC

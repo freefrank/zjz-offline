@@ -166,6 +166,6 @@ public class DataUnit
 	// RVA 0x10EF068
 	public DataUnit()
 	{
-		throw null;
+
 	}
 }

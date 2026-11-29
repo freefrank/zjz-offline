@@ -16,6 +16,6 @@ public class PVEData
 	// RVA 0xD567A4
 	public PVEData()
 	{
-		throw null;
+
 	}
 }

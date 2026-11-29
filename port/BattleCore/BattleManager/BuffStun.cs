@@ -29,6 +29,6 @@ public class BuffStun : BuffBase
 	// RVA 0xD3A378
 	public BuffStun()
 	{
-		throw null;
+
 	}
 }

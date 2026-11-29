@@ -319,7 +319,7 @@ public class Player
 		// RVA 0xD5AEBC
 		get
 		{
-			throw null;
+			return _curChooseRunePage;
 		}
 		// RVA 0xD5AEC4
 		set
@@ -333,12 +333,12 @@ public class Player
 		// RVA 0xD5AECC
 		get
 		{
-			throw null;
+			return _hasChangeRuneNum;
 		}
 		// RVA 0xD5AED4
 		set
 		{
-			throw null;
+			_hasChangeRuneNum = value;
 		}
 	}
 
@@ -366,7 +366,7 @@ public class Player
 		// RVA 0xD5AEF4
 		set
 		{
-			throw null;
+			_FixUnitBanHero_k__BackingField = value;
 		}
 	}
 
@@ -380,7 +380,7 @@ public class Player
 		// RVA 0xD5AF04
 		set
 		{
-			throw null;
+			_FixUnitCurrPage_k__BackingField = value;
 		}
 	}
 
@@ -394,7 +394,7 @@ public class Player
 		// RVA 0xD5AF14
 		set
 		{
-			throw null;
+			_PlayerFixUnit_k__BackingField = value;
 		}
 	}
 
@@ -422,7 +422,7 @@ public class Player
 		// RVA 0xD5AE48
 		set
 		{
-			throw null;
+			_LinghunData_k__BackingField = value;
 		}
 	}
 
@@ -449,7 +449,7 @@ public class Player
 		// RVA 0xD5AF44
 		get
 		{
-			throw null;
+			return _GodIsDead_k__BackingField;
 		}
 		// RVA 0xD5AF4C
 		set
@@ -463,12 +463,12 @@ public class Player
 		// RVA 0xD5AF58
 		get
 		{
-			throw null;
+			return _tmpHP;
 		}
 		// RVA 0xD5AF60
 		set
 		{
-			throw null;
+			_tmpHP = value;
 		}
 	}
 
@@ -482,7 +482,7 @@ public class Player
 		// RVA 0xD5AF70
 		set
 		{
-			throw null;
+			_generalSkillActor = value;
 		}
 	}
 
@@ -546,12 +546,12 @@ public class Player
 		// RVA 0xD5AFB4
 		get
 		{
-			throw null;
+			return _FocusActor_k__BackingField;
 		}
 		// RVA 0xD5AFBC
 		set
 		{
-			throw null;
+			_FocusActor_k__BackingField = value;
 		}
 	}
 
@@ -560,7 +560,7 @@ public class Player
 		// RVA 0xD5AFC4
 		get
 		{
-			throw null;
+			return _myMagic;
 		}
 	}
 
@@ -615,7 +615,7 @@ public class Player
 		// RVA 0xD5AFFC
 		set
 		{
-			throw null;
+			_goldLevel = value;
 		}
 	}
 
@@ -624,7 +624,7 @@ public class Player
 		// RVA 0xD5B004
 		get
 		{
-			throw null;
+			return _isFirstBlood;
 		}
 		// RVA 0xD5B00C
 		set
@@ -638,12 +638,12 @@ public class Player
 		// RVA 0xD5B014
 		get
 		{
-			throw null;
+			return _breakoutNum;
 		}
 		// RVA 0xD5B01C
 		set
 		{
-			throw null;
+			_breakoutNum = value;
 		}
 	}
 
@@ -666,12 +666,12 @@ public class Player
 		// RVA 0xD5B034
 		get
 		{
-			throw null;
+			return _breakoutGetGold;
 		}
 		// RVA 0xD5B03C
 		set
 		{
-			throw null;
+			_breakoutGetGold = value;
 		}
 	}
 
@@ -680,12 +680,12 @@ public class Player
 		// RVA 0xD5B044
 		get
 		{
-			throw null;
+			return _killGetGold;
 		}
 		// RVA 0xD5B04C
 		set
 		{
-			throw null;
+			_killGetGold = value;
 		}
 	}
 
@@ -694,12 +694,12 @@ public class Player
 		// RVA 0xD5B054
 		get
 		{
-			throw null;
+			return _skillUseGold;
 		}
 		// RVA 0xD5B05C
 		set
 		{
-			throw null;
+			_skillUseGold = value;
 		}
 	}
 
@@ -713,7 +713,7 @@ public class Player
 		// RVA 0xD5B06C
 		set
 		{
-			throw null;
+			_passiveSkillID = value;
 		}
 	}
 
@@ -731,7 +731,7 @@ public class Player
 		// RVA 0xD5B07C
 		get
 		{
-			throw null;
+			return _playerBuildList;
 		}
 	}
 
@@ -740,7 +740,7 @@ public class Player
 		// RVA 0xD5B084
 		get
 		{
-			throw null;
+			return _playerUpgradeList;
 		}
 	}
 
@@ -749,7 +749,7 @@ public class Player
 		// RVA 0xD5B08C
 		get
 		{
-			throw null;
+			return _playerSellList;
 		}
 	}
 
@@ -758,7 +758,7 @@ public class Player
 		// RVA 0xD5B094
 		get
 		{
-			throw null;
+			return _playerLastBuildCtrl;
 		}
 	}
 
@@ -772,7 +772,7 @@ public class Player
 		// RVA 0xD5B0A4
 		set
 		{
-			throw null;
+			_buyPrediction = value;
 		}
 	}
 
@@ -823,12 +823,12 @@ public class Player
 		// RVA 0xD5B0DC
 		get
 		{
-			throw null;
+			return _titleLevel;
 		}
 		// RVA 0xD5B0E4
 		set
 		{
-			throw null;
+			_titleLevel = value;
 		}
 	}
 
@@ -846,7 +846,7 @@ public class Player
 		// RVA 0xD5B0F4
 		get
 		{
-			throw null;
+			return _surrendPlayerID;
 		}
 		// RVA 0xD5B0FC
 		set
@@ -970,7 +970,7 @@ public class Player
 		// RVA 0xD5B3B4
 		get
 		{
-			throw null;
+			return _allies;
 		}
 	}
 
@@ -1614,25 +1614,27 @@ public class Player
 	// RVA 0xD5F7DC
 	public int GetPredictionCount()
 	{
-		throw null;
+		int v = _predictionCount - 1;
+		return v & ~(v >> 31);
 	}
 
 	// RVA 0xD5F7EC
 	public void AddTroopskill(int num)
 	{
-		throw null;
+		_troopskill = _troopskill + num;
+		_boomCount = _boomCount + 1;
 	}
 
 	// RVA 0xD5F808
 	public void AddEngulfKill(int num)
 	{
-		throw null;
+		_engulfkill = _engulfkill + num;
 	}
 
 	// RVA 0xD5F818
 	public void SetUpdataHeroFlag()
 	{
-		throw null;
+		_updatehero = 1;
 	}
 
 	// RVA 0xD5F824
@@ -1651,37 +1653,68 @@ public class Player
 	// RVA 0xD5F850
 	public void AddTotalBreakNum(int num)
 	{
-		throw null;
+		_totalbreaknum = _totalbreaknum + num;
 	}
 
 	// RVA 0xD5F860
 	public int GetTotalBreakNum()
 	{
-		throw null;
+		return _totalbreaknum;
 	}
 
 	// RVA 0xD5F868
 	public int GetTotalUpdateNum()
 	{
-		throw null;
+		int total = 0;
+		foreach (KeyValuePair<int, List<int>> kv in _playerUpgradeList)
+		{
+			total = kv.Value.Count + total;
+		}
+		return total;
 	}
 
 	// RVA 0xD5F9D8
 	public int GetTotalPlaceNum()
 	{
-		throw null;
+		int total = 0;
+		foreach (KeyValuePair<int, List<int>> kv in _playerBuildList)
+		{
+			total = kv.Value.Count + total;
+		}
+		return total;
 	}
 
 	// RVA 0xD5FB48
 	public void AddRecycleNum(int num)
 	{
-		throw null;
+		_userecycle = _userecycle + num;
 	}
 
 	// RVA 0xD5FB58
 	public Dictionary<MsgFormat.eStatID, int> GetStatData()
 	{
-		throw null;
+		Dictionary<MsgFormat.eStatID, int> d = new Dictionary<MsgFormat.eStatID, int>();
+		int pc = _predictionCount - 1;
+		d[(MsgFormat.eStatID)1] = pc & ~(pc >> 31);
+		d[(MsgFormat.eStatID)2] = _troopskill;
+		d[(MsgFormat.eStatID)3] = _engulfkill;
+		d[(MsgFormat.eStatID)4] = _updatehero;
+		d[(MsgFormat.eStatID)5] = _totalkill;
+		d[(MsgFormat.eStatID)6] = _goldblood;
+		d[(MsgFormat.eStatID)7] = _helpbuidling;
+		d[(MsgFormat.eStatID)8] = _totalbreaknum;
+		d[(MsgFormat.eStatID)9] = _hammerCount;
+		d[(MsgFormat.eStatID)0xb] = _speedupslowCount;
+		d[(MsgFormat.eStatID)10] = _chargetroopsCount;
+		d[(MsgFormat.eStatID)0xc] = _hasReplace;
+		d[(MsgFormat.eStatID)0xf] = GetTotalUpdateNum();
+		d[(MsgFormat.eStatID)0xe] = GetTotalPlaceNum();
+		d[(MsgFormat.eStatID)0xd] = _userecycle;
+		d[(MsgFormat.eStatID)0x10] = _chargeCount;
+		d[(MsgFormat.eStatID)0x11] = _troopCount;
+		d[(MsgFormat.eStatID)0x12] = _boomCount;
+		d[(MsgFormat.eStatID)0x13] = _helpBuildingNum;
+		return d;
 	}
 
 	// RVA 0xD5FE94
@@ -1930,13 +1963,85 @@ public class Player
 	// RVA 0xD60280
 	public int GetplaceIndex(int buildingID)
 	{
-		throw null;
+		if (buildingID == 0)
+		{
+			return -1;
+		}
+		DataBuilding building = DataBaseConfig<BuildingDataConfig>.Instance.GetData(buildingID);
+		if (_myGold < building.GoldCost)
+		{
+			return -1;
+		}
+		DataUnit unit = DataBaseConfig<UnitConfig>.Instance.GetData(building.UnitGo);
+		List<int> indexList = IndexListClose;
+		if (unit.WeaponType == 2)
+		{
+			indexList = IndexListLong;
+		}
+		// PORT-CHECK: the enumerator Current calls were lost in the decompile; read as foreach key in indexList -> PlaceIndexDef[key] list of placement indices
+		foreach (int key in indexList)
+		{
+			if (PlaceIndexDef.ContainsKey(key))
+			{
+				foreach (int placementIndex in PlaceIndexDef[key])
+				{
+					Actor placed = _battle.AddStructureWithID(placementIndex, _playeID, buildingID);
+					if (placed != null)
+					{
+						return placementIndex;
+					}
+				}
+			}
+		}
+		int fallback = 0;
+		while (true)
+		{
+			Actor placed2 = _battle.AddStructureWithID(fallback, _playeID, buildingID);
+			if (placed2 != null)
+			{
+				break;
+			}
+			bool over = 0x18 < fallback;
+			fallback = fallback + 1;
+			if (over)
+			{
+				return -1;
+			}
+		}
+		return fallback;
 	}
 
 	// RVA 0xD606CC
 	public bool UpgradeBuilding(int index, int buildingID)
 	{
-		throw null;
+		DataBuilding building = DataBaseConfig<BuildingDataConfig>.Instance.GetData(buildingID);
+		if (building == null)
+		{
+			DYLog.Warn("UpgradeBuilding ID err:" + buildingID);
+		}
+		else if ((0x9c3 < (uint)(_productivity - 1000) || building.IfHero != 1) && building.Upgrade != null)
+		{
+			int[] upgrade = building.Upgrade;
+			int upgradeIndex = building.AiBuliding;
+			if (upgrade.Length <= upgradeIndex)
+			{
+				upgradeIndex = 0;
+			}
+			int id = upgrade[upgradeIndex];
+			if (id != 0)
+			{
+				DataBuilding upgraded = DataBaseConfig<BuildingDataConfig>.Instance.GetData(id);
+				if (upgraded != null)
+				{
+					if (_myGold < upgraded.GoldCost)
+					{
+						return false;
+					}
+					_battle.UpgradeStructure(index, upgradeIndex, _playeID);
+				}
+			}
+		}
+		return true;
 	}
 
 	// RVA 0xD5BB64
@@ -1959,19 +2064,168 @@ public class Player
 	// RVA 0xD60860
 	public int GetAIReplaceBuildingID()
 	{
-		throw null;
+		Dictionary<int, int> counts = new Dictionary<int, int>();
+		// PORT-CHECK: loop condition lost in the decompile (Count is evaluated each pass); read as i <= _placeBuildingList.Count (keys are 1..4)
+		for (int i = 1; i <= _placeBuildingList.Count; i++)
+		{
+			counts.Add(i, 0);
+		}
+		foreach (KeyValuePair<int, Actor> bkv in _buildings)
+		{
+			int unitID = bkv.Value.GetComponent<CreatorComponent>(ComponentType.CreatorComponent).BuildUnitID;
+			foreach (KeyValuePair<int, List<int>> pkv in _placeBuildingList)
+			{
+				if (pkv.Value.Contains((unitID % 1000) / 100))
+				{
+					int cur = counts[pkv.Key];
+					counts[pkv.Key] = cur + 1;
+				}
+			}
+		}
+		int bestKey = 1;
+		int bestVal = 99;
+		foreach (KeyValuePair<int, int> ckv in counts)
+		{
+			if (ckv.Value < bestVal)
+			{
+				bestKey = ckv.Key;
+				bestVal = ckv.Value;
+			}
+			else if (ckv.Value == bestVal)
+			{
+				if (ckv.Key < bestKey)
+				{
+					bestKey = ckv.Key;
+					bestVal = ckv.Value;
+				}
+			}
+		}
+		int pick = _battle.random.Range(0, _placeBuildingList[bestKey].Count - 1);
+		int cardNo = _placeBuildingList[bestKey][pick];
+		return _currentBuildingCards[cardNo - 1];
 	}
 
 	// RVA 0xD60F88
 	public void AIPrediction()
 	{
-		throw null;
+		if (_battle.random.Range(0, 100) < 0x1f)
+		{
+			SkillBase skill = null;
+			// PORT-CHECK: dictionary read at field offset 0x20 of SkillComponent = UnitAllSkills; vtable slot 6 of PridictionSkill = Excute(params object[]); args array = { playerID, null, 0 }
+			if (_generalSkillActor.GetComponent<SkillComponent>(ComponentType.SkillComponent).UnitAllSkills.TryGetValue(0xaae6e, out skill))
+			{
+				PridictionSkill ps = (PridictionSkill)skill;
+				if (ps.RemindCount < 1)
+				{
+					return;
+				}
+				object[] args = new object[3];
+				args[0] = _playeID;
+				args[2] = 0;
+				ps.Excute(args);
+			}
+		}
 	}
 
 	// RVA 0xD61218
 	public void AIReplaceBuilding()
 	{
-		throw null;
+		if (_IsDummy_k__BackingField)
+		{
+			return;
+		}
+		if (!_AIReplace)
+		{
+			return;
+		}
+		if (!_battle.useAIReplace)
+		{
+			return;
+		}
+		// original test: (~(_IsAI + 3u) & 3) != 0 -> return, i.e. returns when _IsAI is true
+		if (_IsAI)
+		{
+			return;
+		}
+		if (999 < _productivity)
+		{
+			if (_BuildHeroNum_k__BackingField < _battle.HeroNum)
+			{
+				if (_currentBuildingCards.Count > 7)
+				{
+					int slot = _battle.random.Range(7, _currentBuildingCards.Count);
+					int cardID = _currentBuildingCards[slot];
+					if (cardID == 0)
+					{
+						cardID = _currentBuildingCards[7];
+					}
+					DataBaseConfig<BuildingDataConfig>.Instance.GetData(cardID);
+					int place = GetplaceIndex(cardID);
+					if (place < 0)
+					{
+						return;
+					}
+					if (!UpgradeBuilding(place, cardID))
+					{
+						return;
+					}
+				}
+			}
+			if (0xdab < _productivity)
+			{
+				if (_battle.HeroNum <= _BuildHeroNum_k__BackingField && _updatehero == 0)
+				{
+					// PORT-CHECK: UpgradeBuilding may touch _buildings while it is enumerated (Mono Dictionary version check differs from .NET 10 on overwrite)
+					foreach (KeyValuePair<int, Actor> hkv in _buildings)
+					{
+						int heroUnitID = hkv.Value.GetComponent<CreatorComponent>(ComponentType.CreatorComponent).BuildUnitID;
+						DataBuilding hdata = DataBaseConfig<BuildingDataConfig>.Instance.GetData(heroUnitID);
+						if (hdata == null || hdata.IfHero != 1)
+						{
+							continue;
+						}
+						if (!UpgradeBuilding(hkv.Key, heroUnitID))
+						{
+							return;
+						}
+					}
+				}
+			}
+		}
+		foreach (KeyValuePair<int, Actor> bkv in _buildings)
+		{
+			int buildUnitID = bkv.Value.GetComponent<CreatorComponent>(ComponentType.CreatorComponent).BuildUnitID;
+			if (799 < buildUnitID % 1000)
+			{
+				continue;
+			}
+			if (!UpgradeBuilding(bkv.Key, buildUnitID))
+			{
+				return;
+			}
+		}
+		AIPrediction();
+		int tries = 0;
+		while (true)
+		{
+			int newID = GetAIReplaceBuildingID();
+			DataBaseConfig<BuildingDataConfig>.Instance.GetData(newID);
+			int newPlace = GetplaceIndex(newID);
+			if (newPlace < 0)
+			{
+				return;
+			}
+			bool upgradedOk = UpgradeBuilding(newPlace, newID);
+			if (3 < tries)
+			{
+				return;
+			}
+			tries = tries + 1;
+			if (!upgradedOk)
+			{
+				return;
+			}
+		}
 	}
 
 	// RVA 0xD5F7C4
@@ -1986,31 +2240,56 @@ public class Player
 	// RVA 0xD6188C
 	public void ResetIdleFlag()
 	{
-		throw null;
+		_idleFlag = false;
 	}
 
 	// RVA 0xD61894
 	public void RefreshIdleCount()
 	{
-		throw null;
+		int count;
+		if (!_idleFlag && !_IsDummy_k__BackingField)
+		{
+			count = _idleCount + 1;
+			_idleCount = count;
+			_allIdleCount = _allIdleCount + 1;
+		}
+		else
+		{
+			count = 0;
+			_idleCount = 0;
+		}
+		if (_idleMaxCount < count)
+		{
+			_idleMaxCount = count;
+		}
+		if (AIPlaceIdleCount <= count && !_AIReplace)
+		{
+			if (_battle.CheckOpenAIReplace())
+			{
+				_AIReplace = true;
+				_hasReplace = 1;
+				_battle.NotifyAIReplace(_playeID, true);
+			}
+		}
+		_idleFlag = false;
 	}
 
 	// RVA 0xD61968
 	public int NotifyAIReplaceFlag()
 	{
-		throw null;
+		return _idleCount == AIPlaceIdleCount ? 1 : 0;
 	}
 
 	// RVA 0xD6197C
 	public int GetIdleCount()
 	{
-		throw null;
+		return _idleMaxCount;
 	}
 
 	// RVA 0xD61984
 	public int GetAllIdleCount()
 	{
-		throw null;
+		return _allIdleCount;
 	}
 
 	// RVA 0xD6198C
@@ -2051,5 +2330,10 @@ public class Player
 	{
 		_userecycle = _userecycle + 1;
 	}
+	// @@end
+
+	// @@new Player: // backing field of the auto-property FocusActor (the skeleton declares only the property)
+	// backing field of the auto-property FocusActor (the skeleton declares only the property)
+	private Actor _FocusActor_k__BackingField;
 	// @@end
 }

@@ -33,7 +33,7 @@ public class SkillData : IExtensible
 		// RVA 0xD960B0
 		get
 		{
-			throw null;
+			return _cool_time;
 		}
 		// RVA 0xD960B8
 		set
@@ -47,7 +47,7 @@ public class SkillData : IExtensible
 		// RVA 0xD960C0
 		get
 		{
-			throw null;
+			return _args;
 		}
 		// RVA 0xD960C8
 		set

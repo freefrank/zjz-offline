@@ -48,7 +48,24 @@ public class NoTargetedProjectile : Projectile
 	// RVA 0xD53B78
 	protected void InitMovement(Actor caster)
 	{
-		throw null;
+		// uses the _caster field (the caster parameter is not read), same code as the tail of InitProjectile
+		_movement = new LinearMovement();
+		Vector3 pos = _caster.Transform.Position;
+		Vector3 heading = _caster.Transform.Heading;
+		heading = heading * (float)_config.fireRange;
+		Vector3 dest = pos + heading;
+		int range = _config.fireRange;
+		float speed = _config.speed;
+		Vector3 initPos = _caster.Transform.Position;
+		_movement.Set(new MovementArg(dest, (float)range, speed, 0f, initPos));
+		MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+		ev.eventType = 0x14;
+		ev.id = _actor.ActorID;
+		ev.pos = new MsgDef.Vector3();
+		ev.pos.vX = _caster.Transform.Position.X;
+		ev.pos.vY = _caster.Transform.Position.Y;
+		ev.pos.vZ = _caster.Transform.Position.Z;
+		_actor.Battle.SyncSystem.PushBattleEvent(ev);
 	}
 
 	// RVA 0xD54074
