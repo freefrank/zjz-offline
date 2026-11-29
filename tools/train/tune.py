@@ -48,6 +48,19 @@ SPACE = {
 KEYS = sorted(SPACE)
 
 
+def shipped_params(level):
+    """Params currently in Offline/BotParams.lua for this level ({} if none)."""
+    if not os.path.exists(PARAMS_LUA):
+        return {}
+    text = open(PARAMS_LUA, encoding="utf-8").read()
+    cur = json.loads(text.split("--[[json" + chr(10), 1)[1].split(chr(10) + "]]", 1)[0])
+    return cur.get(str(level), {})
+
+
+def defaults():
+    return {k: SPACE[k][0] for k in KEYS}
+
+
 def to_unit(params):
     return [(params.get(k, SPACE[k][0]) - SPACE[k][1]) / (SPACE[k][2] - SPACE[k][1]) for k in KEYS]
 
@@ -64,7 +77,8 @@ def from_unit(u):
 def matches_for(cand, args, seeds, tag):
     """Candidate vs baseline on each seed; vs rule baseline both sides are played."""
     ms = []
-    base = {"level": args.level, "params": args.baseline_params}
+    # the game merges BotParams overrides first; candidates always send every key
+    base = {"level": args.baseline_level, "params": args.baseline_params}
     me = {"level": args.level, "params": cand}
     for s in seeds:
         common = {"cfg": args.cfg, "seed": s, "maxFrames": args.max_frames}
@@ -142,11 +156,25 @@ def main():
     ap.add_argument("--max-frames", type=int, default=12000)
     ap.add_argument("--timeout", type=int, default=6 * 3600)
     ap.add_argument("--serial")
-    ap.add_argument("--eval", help="evaluate a params JSON file instead of tuning")
+    ap.add_argument("--eval", help="evaluate a params JSON file instead of tuning "
+                    "('shipped' = Offline/BotParams.lua, 'defaults' = Bot.PARAMS defaults)")
+    ap.add_argument("--baseline-level", type=int, help="opponent level for rule matches (default: --level)")
+    ap.add_argument("--baseline", default="shipped",
+                    help="opponent params: 'shipped' (BotParams.lua), 'defaults', or a JSON file")
     ap.add_argument("--apply", action="store_true", help="write the result into Offline/BotParams.lua")
     ap.add_argument("--rng", type=int, default=1)
     args = ap.parse_args()
-    args.baseline_params = {}
+    args.baseline_level = args.baseline_level or args.level
+
+    def load_params(spec, level):
+        if spec == "shipped":
+            return {}            # the game applies BotParams.lua itself
+        if spec == "defaults":
+            return defaults()
+        return json.load(open(spec, encoding="utf-8"))
+
+    # baseline: what the game ships now, so re-tuning can't regress the shipped bot
+    args.baseline_params = load_params(args.baseline, args.baseline_level)
     rnd = random.Random(args.rng)
     dev = Device(args.serial)
     os.makedirs(RUNS, exist_ok=True)
@@ -156,16 +184,17 @@ def main():
     log.write(json.dumps({"t": "args", **{k: v for k, v in vars(args).items()}}) + "\n")
 
     if args.eval:
-        params = json.load(open(args.eval, encoding="utf-8"))
+        params = load_params(args.eval, args.level)
         seeds = [rnd.randrange(1, 2_000_000_000) for _ in range(args.seeds)]
         means, scores = evaluate(dev, [params], args, seeds, log)
         k, n = sum(scores[0]), len(scores[0])
         print(f"win rate {means[0]:.3f} over {n} games, 95% CI {wilson(k, n)}")
-        if args.apply:
+        if args.apply and args.eval not in ("shipped",):
             write_params_lua(args.level, params)
         return
 
-    mean = to_unit({})
+    # start from the shipped params (falls back to defaults for missing keys)
+    mean = to_unit(shipped_params(args.level))
     sigma = [args.sigma] * len(KEYS)
     best = (None, -1)
     for g in range(args.gens):

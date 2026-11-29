@@ -147,7 +147,12 @@ function Mods.PatchText(text, patch)
                 replaced[k] = false
             else
                 local rec = J.decode(string.sub(text, spans[k].s, spans[k].e))
-                replaced[k] = J.encode(J.merge(rec, pv))
+                local p2 = pv
+                if type(pv) == "table" and pv["$extends"] ~= nil then
+                    p2 = {}
+                    for kk, vv in pairs(pv) do if kk ~= "$extends" then p2[kk] = vv end end
+                end
+                replaced[k] = J.encode(J.merge(rec, p2))
             end
         elseif pv ~= cjsonNull then
             added[#added + 1] = k
@@ -169,15 +174,50 @@ function Mods.PatchText(text, patch)
     for _, k in ipairs(added) do
         if not first then out[#out + 1] = "," end
         first = false
-        out[#out + 1] = cjson.encode(k) .. ":" .. J.encode(J.toTyped(patch[k]))
+        local pv = patch[k]
+        local base = type(pv) == "table" and pv["$extends"]
+        local rec
+        if base and spans[tostring(base)] then
+            -- "$extends": 复制已有记录（保留原文里的数组/数字写法），再合并其余字段
+            local sp = spans[tostring(base)]
+            local p2 = {}
+            for kk, vv in pairs(pv) do if kk ~= "$extends" then p2[kk] = vv end end
+            rec = J.merge(J.decode(string.sub(text, sp.s, sp.e)), p2)
+        else
+            if base then error("$extends: no record " .. tostring(base)) end
+            rec = J.toTyped(pv)
+        end
+        out[#out + 1] = cjson.encode(k) .. ":" .. J.encode(rec)
     end
     out[#out + 1] = string.sub(text, closeAt)
     return table.concat(out)
 end
 
+local function deepCopy(v)
+    if type(v) ~= "table" then return v end
+    local o = {}
+    for k, x in pairs(v) do o[k] = deepCopy(x) end
+    return o
+end
+
 -- Lua 端原地合并（cjson 解码出来的普通表）
-local function luaMerge(t, patch)
+local function luaMerge(t, patch, top)
     for k, pv in pairs(patch) do
+        -- 新记录 "$extends"：先复制基础记录
+        if top and type(pv) == "table" and pv["$extends"] then
+            local b = t[tostring(pv["$extends"])] or t[tonumber(pv["$extends"])]
+            local key = (t[tostring(k)] ~= nil or type(next(t)) == "string") and tostring(k) or (tonumber(k) or k)
+            if t[key] == nil and b then
+                t[key] = deepCopy(b)
+                local p2 = {}
+                for kk, vv in pairs(pv) do if kk ~= "$extends" then p2[kk] = vv end end
+                luaMerge(t[key], p2)
+            end
+            pv = nil
+        end
+        if pv == nil then
+            -- 已处理
+        else
         local key = k
         if t[key] == nil and tonumber(k) and t[tonumber(k)] ~= nil then key = tonumber(k) end
         if pv == cjson.null then
@@ -186,6 +226,7 @@ local function luaMerge(t, patch)
             luaMerge(t[key], pv)
         else
             t[key] = pv
+        end
         end
     end
 end
@@ -234,7 +275,7 @@ function Mods.Apply(mods)
                 if not okc then error(errc) end
             end
             if info and info.lua and battleData.configs[info.lua] then
-                for _, p in ipairs(perFile[file]) do luaMerge(battleData.configs[info.lua], p) end
+                for _, p in ipairs(perFile[file]) do luaMerge(battleData.configs[info.lua], p, true) end
             end
             Mods.applied[#Mods.applied + 1] = file
         end)
