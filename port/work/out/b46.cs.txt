@@ -1,0 +1,438 @@
+//@@ 0x10F7D74
+_fsm.Owner.ChgActorState((ActorState)7);
+_attackComponent = _fsm.Owner.GetComponent<AttackComponent>(ComponentType.AttackComponent);
+_attriComponent = _fsm.Owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+//@@ 0x10F7E5C
+if ((int)_attriComponent.Get((AttriType)0x4b) == 1)
+{
+	return;
+}
+if ((int)_attriComponent.Get((AttriType)0x3c) == 1)
+{
+	return;
+}
+if ((int)_attriComponent.Get((AttriType)0x35) == 1)
+{
+	return;
+}
+if ((int)_attriComponent.Get((AttriType)0x46) == 1)
+{
+	return;
+}
+System.Type nextType = null;
+if (_fsm.Owner.MyBattleLine != 2)
+{
+	if ((int)_attriComponent.Get((AttriType)0x3f) != 4)
+	{
+		IArea area = _fsm.Owner.Player.Target.TeleportArea;
+		Vector3 selfPos = _fsm.Owner.Transform.Position;
+		if (area.IsInArea(selfPos))
+		{
+			_fsm.Owner.OnActorBreakout();
+			nextType = typeof(IdleState);
+		}
+	}
+}
+if (nextType == null)
+{
+	Actor target = _attackComponent.Target;
+	// PORT-CHECK: LAB_011f81f8 (target found by CanSenseTarget) is not printed by the decompiler; read as joining the in-range branch below
+	if (target == null || target.Dead)
+	{
+		target = _attackComponent.CanSenseTarget(null);
+	}
+	if (target != null)
+	{
+		if (_attackComponent.IsInAttackRange(target))
+		{
+			if (_attackComponent.CanAttack(target))
+			{
+				_attackComponent.SetTarget(target);
+				_fsm.SetActiveState(typeof(AttackState));
+			}
+			// inlined TransformComponent.LookAt(target.Transform)
+			_fsm.Owner.Transform.LookAt(target.Transform);
+			return;
+		}
+	}
+	if (_attriComponent.Get((AttriType)0x11) == 0f)
+	{
+		return;
+	}
+	nextType = typeof(MoveState);
+}
+FSMState state;
+if (_fsm.StateDict.TryGetValue(nextType, out state))
+{
+	_fsm.SetActiveState(state);
+}
+//@@ 0x10F83BC
+_transitions = new List<FSMTransition>();
+//@@ 0xDA8DDC
+_castCount = _castCount + 1;
+FrostGhost(_owner, _skillTargetList, _data);
+//@@ 0xDA8DF4
+DYLog.Log("悄悄的带走你的攻击速度，还能增加我的攻击速度。");
+owner.GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, skillData.BuffId[0], 0f);
+// the second AddBuff is inlined in the original (identical to BuffComponent.AddBuff)
+BuffComponent targetBuff = targets[0].GetComponent<BuffComponent>(ComponentType.BuffComponent);
+targetBuff.AddBuff(owner, skillData.BuffId[1], 0f);
+//@@ 0xDA8F78
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0x10F4EC8
+_castCount = _castCount + 1;
+GoAlong(_owner, _skillTargetList);
+//@@ 0x10F4EDC
+float special = _data.SpecialValue;
+AttriComponent attri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+uint attriType = (uint)_data.ChangeAttriId[0];
+int mod = (int)special + 1;
+float value = _data.ChangeAttriNum[0];
+// PORT-CHECK: decompiler shows castCount == (castCount / mod) * mod, i.e. castCount % mod == 0 (zero divisor handled by exception path)
+if (_castCount % mod == 0)
+{
+	value = -(value * _data.SpecialValue);
+}
+// the rest is AttriComponent.Add inlined (identical body)
+attri.Add((AttriType)attriType, value);
+//@@ 0x10F5058
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0x1132C40
+_castCount = _castCount + 1;
+StartFall(_owner, _skillTargetList, _data);
+//@@ 0x1132C58
+_003C_003Ec__DisplayClass1_0 closure = new _003C_003Ec__DisplayClass1_0();
+closure.targets = targets;
+closure.owner = owner;
+closure.skillData = skillData;
+DYLog.Log("流星一颗颗");
+int count = closure.targets.Count;
+Actor actor = closure.owner;
+int totalCount = closure.targets.Count;
+OnTime task = new OnTime(closure._003CStartFall_003Eb__0);
+// PORT-CHECK: original inlines TimerSystem.AddTimer (new Timer(1f / (float)count, totalCount, timeSinceStart, task, actor) + _timerList.Add); private fields, so go through AddTimer
+actor.Battle.TimerSystem.AddTimer(1.0f / (float)count, totalCount, task, actor);
+//@@ NEW BattleManager/StartFallSkill.cs | StartFallSkill
+private sealed class _003C_003Ec__DisplayClass1_0
+{
+	public List<Actor> targets;
+
+	public Actor owner;
+
+	public DataSkill skillData;
+
+	// RVA 0x1132DFC (.ctor)
+	public _003C_003Ec__DisplayClass1_0()
+	{
+	}
+
+	// RVA 0x1132E04
+	public void _003CStartFall_003Eb__0()
+	{
+		if (targets.Count < 1)
+		{
+			return;
+		}
+		Actor first = targets[0];
+		if (!first.Dead)
+		{
+			if (owner.MyBattleLine == first.MyBattleLine)
+			{
+				Battle battle = owner.Battle;
+				Vector3 pos = owner.Transform.Position;
+				Player player = owner.Player;
+				Projectile bullet = battle.AddBullet(pos, player, skillData.BulletID, owner.MyBattleLine, null);
+				owner.OnActorCreateBulletEvent(bullet.ActorID, bullet.Config.id, (float)owner.ActorID, (float)first.ActorID);
+				bullet.InitProjectile(owner, first, (eDamageType)skillData.BulletType);
+			}
+		}
+		// inlined List<Actor>.RemoveAt(0)
+		targets.RemoveAt(0);
+	}
+}
+//@@ 0xD4E758
+_myNeighbours.Clear();
+getNeighbour(_myNeighbours, _allies, 100.0f);
+return _myNeighbours;
+//@@ 0xD4FD64
+_enemyNeighbours.Clear();
+getNeighbour(_enemyNeighbours, _targets, 100.0f);
+return _enemyNeighbours;
+//@@ 0xD523F8
+// PORT-CHECK: loop exit was dropped by the decompiler; read as for (index = 0; index < candidates.Count; index++)
+for (int index = 0; index < candidates.Count; index++)
+{
+	Actor candidate = candidates[index];
+	if (_actor != candidate)
+	{
+		if (!candidate.Dead)
+		{
+			if (candidate.ActorType != ActorType.OpenFOW)
+			{
+				Vector3 pos = candidate.Transform.Position;
+				Vector3 myPos = _actor.Transform.Position;
+				Vector3 diff = pos - myPos;
+				// PORT-CHECK: rt_da6824(&diff, 0) read as Vector3.Length() (compared against rangeSqr, as in the pseudo-C)
+				float dist = diff.Length();
+				if (dist <= rangeSqr)
+				{
+					neighbours.Add(candidate);
+				}
+			}
+		}
+	}
+}
+//@@ 0xD52634
+return _targets;
+//@@ 0xD5263C
+return _allies;
+//@@ 0xD52644
+base.Init();
+_targets = _actor.GetBattleLineActors(_actor.Player.EnemyGroup);
+_allies = _actor.GetBattleLineActors(_actor.Player.MyGroup);
+_actor.ActorChangeBattleLineEvent += new ActorChangeBattleLineEventHandler(actorChangeBattleLine);
+// PORT-CHECK: handler method of the second delegate is not visible in the pseudo-C; actorChangeBattleLine is the only candidate
+_actor.ActorChangeOwnerEvent += new ActorChangeOwnerEventHandler(actorChangeBattleLine);
+//@@ 0xD527C4
+_targets = _actor.GetBattleLineActors(_actor.Player.EnemyGroup);
+_allies = _actor.GetBattleLineActors(_actor.Player.MyGroup);
+//@@ 0xD52880
+_myNeighbours = new List<Actor>();
+_enemyNeighbours = new List<Actor>();
+_targets = new List<Actor>();
+_allies = new List<Actor>();
+//@@ 0xD337DC
+_castCount = _castCount + 1;
+BladeMaster(_owner, _skillTargetList);
+//@@ 0xD337F0
+DYLog.Log("剑圣分身");
+Vector3 pos = owner.Transform.Position;
+Battle battle = owner.Battle;
+Player player = owner.Player;
+Actor summon = battle.AddActor(ActorType.Creature, pos, player, _data.SummonID[0], owner.MyBattleLine, CreateActorType.Normal);
+AttriComponent summonAttri = summon.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+// PORT-CHECK: loop exit was dropped by the decompiler; read as i < ChangeAttriId.Length (max_length was loaded in the body)
+for (int i = 0; i < _data.ChangeAttriId.Length; i++)
+{
+	summonAttri.Set((AttriType)_data.ChangeAttriId[i], _data.ChangeAttriNum[i]);
+}
+if (_data.SummonSkill[0] != 0)
+{
+	summon.GetComponent<SkillComponent>(ComponentType.SkillComponent).AddSkills(_data.SummonSkill);
+}
+MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+ev.eventType = 0x2b;
+ev.id = summon.ActorID;
+summon.Battle.SyncSystem.PushBattleEvent(ev);
+ev = new MsgDef.SyncEvent();
+ev.eventType = 0x34;
+ev.id = summon.ActorID;
+// inlined: _frameEvents.events.Add(ev)
+summon.Battle.SyncSystem.GetBattleEvents().events.Add(ev);
+//@@ 0xD33C7C
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0x1131514
+_castCount = _castCount + 1;
+SoulAttack(_owner, _skillTargetList, _data);
+//@@ 0x113152C
+_003C_003Ec__DisplayClass1_0 c0 = new _003C_003Ec__DisplayClass1_0();
+c0.owner = owner;
+c0.skillData = skillData;
+c0.owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set((AttriType)0x28, 1.0f);
+DYLog.Log("biu biu biu,6连发。");
+// PORT-CHECK: loop condition was dropped by the decompiler; read as index < targets.Count (get_Count is called every iteration)
+for (int index = 0; index < targets.Count; index++)
+{
+	_003C_003Ec__DisplayClass1_1 c1 = new _003C_003Ec__DisplayClass1_1();
+	c1.CS_0024_003C_003E8__locals1 = c0;
+	c1.atarget = targets[index];
+	Actor timerOwner = c1.CS_0024_003C_003E8__locals1.owner;
+	OnTime task = new OnTime(c1._003CSoulAttack_003Eb__0);
+	timerOwner.AddTimer((float)index * 0.15f, 1, task);
+}
+//@@ NEW BattleManager/SoulAttackSkill.cs | SoulAttackSkill
+private sealed class _003C_003Ec__DisplayClass1_0
+{
+	public Actor owner;
+
+	public DataSkill skillData;
+
+	// RVA 0x1131744 (.ctor)
+	public _003C_003Ec__DisplayClass1_0()
+	{
+	}
+}
+
+private sealed class _003C_003Ec__DisplayClass1_1
+{
+	public Actor atarget;
+
+	public _003C_003Ec__DisplayClass1_0 CS_0024_003C_003E8__locals1;
+
+	// RVA 0x113174C (.ctor)
+	public _003C_003Ec__DisplayClass1_1()
+	{
+	}
+
+	// RVA 0x1131754
+	public void _003CSoulAttack_003Eb__0()
+	{
+		if (atarget.Dead)
+		{
+			return;
+		}
+		Battle battle = CS_0024_003C_003E8__locals1.owner.Battle;
+		Vector3 pos = CS_0024_003C_003E8__locals1.owner.Transform.Position;
+		Player player = CS_0024_003C_003E8__locals1.owner.Player;
+		Projectile bullet = battle.AddBullet(pos, player, CS_0024_003C_003E8__locals1.skillData.BulletID, CS_0024_003C_003E8__locals1.owner.MyBattleLine, null);
+		CS_0024_003C_003E8__locals1.owner.OnActorCreateBulletEvent(bullet.ActorID, bullet.Config.id, (float)CS_0024_003C_003E8__locals1.owner.ActorID, (float)atarget.ActorID);
+		// PORT-CHECK: decompiler output after the null-check of CS$<>8__locals1 is garbled (TargetedProjectile ctor text); read as the InitProjectile virtual call
+		bullet.InitProjectile(CS_0024_003C_003E8__locals1.owner, atarget, (eDamageType)CS_0024_003C_003E8__locals1.skillData.BulletType);
+	}
+}
+//@@ 0x1132710
+_castCount = _castCount + 1;
+Spectre(_owner, _skillTargetList);
+//@@ 0x1132724
+AttriComponent targetAttri = targets[0].GetComponent<AttriComponent>(ComponentType.AttriComponent);
+if ((int)targetAttri.Get((AttriType)0x3f) == 0)
+{
+	float summonID = targetAttri.Get((AttriType)0x1c);
+	DYLog.Log("想死？没那么容易，活过来为我战斗吧！！！" + Compat.F2S(summonID));
+	Vector3 pos = targets[0].Transform.Position;
+	targets[0].OnActorAfterDeadEvent(owner);
+	targets[0].OnActorBuryEvent(owner);
+	Battle battle = owner.Battle;
+	Player player = owner.Player;
+	Actor revived = battle.AddActor(ActorType.Creature, pos, player, (int)summonID, owner.MyBattleLine, CreateActorType.Normal);
+	AttriComponent revivedAttri = revived.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	// PORT-CHECK: loop exit was dropped by the decompiler; read as i < ChangeAttriId.Length
+	for (int i = 0; i < _data.ChangeAttriId.Length; i++)
+	{
+		revivedAttri.Set((AttriType)_data.ChangeAttriId[i], _data.ChangeAttriNum[i]);
+	}
+	MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+	ev.eventType = 0x2b;
+	ev.id = revived.ActorID;
+	revived.Battle.SyncSystem.PushBattleEvent(ev);
+	ev = new MsgDef.SyncEvent();
+	ev.eventType = 0x34;
+	ev.id = revived.ActorID;
+	revived.Battle.SyncSystem.PushBattleEvent(ev);
+}
+//@@ 0xD4BAF0
+_castCount = _castCount + 1;
+Missile(_owner, _skillTargetList, _data);
+//@@ 0xD4BB08
+_003C_003Ec__DisplayClass1_0 c0 = new _003C_003Ec__DisplayClass1_0();
+c0.owner = owner;
+c0.skillData = skillData;
+DYLog.Log("NNNN连发。");
+// PORT-CHECK: loop condition was dropped by the decompiler; read as index < targets.Count (get_Count is called every iteration)
+for (int index = 0; index < targets.Count; index++)
+{
+	_003C_003Ec__DisplayClass1_1 c1 = new _003C_003Ec__DisplayClass1_1();
+	c1.CS_0024_003C_003E8__locals1 = c0;
+	c1.atarget = targets[index];
+	Actor timerOwner = c1.CS_0024_003C_003E8__locals1.owner;
+	OnTime task = new OnTime(c1._003CMissile_003Eb__0);
+	timerOwner.AddTimer((float)index * 0.15f, 1, task);
+}
+//@@ 0xD4BCE8
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ NEW BattleManager/MissileSkill.cs | MissileSkill
+private sealed class _003C_003Ec__DisplayClass1_0
+{
+	public Actor owner;
+
+	public DataSkill skillData;
+
+	// RVA 0xD4BCC8 (.ctor)
+	public _003C_003Ec__DisplayClass1_0()
+	{
+	}
+}
+
+private sealed class _003C_003Ec__DisplayClass1_1
+{
+	public Actor atarget;
+
+	public _003C_003Ec__DisplayClass1_0 CS_0024_003C_003E8__locals1;
+
+	// RVA 0xD4BCD0 (.ctor)
+	public _003C_003Ec__DisplayClass1_1()
+	{
+	}
+
+	// RVA 0xD4BCF0
+	public void _003CMissile_003Eb__0()
+	{
+		if (atarget.Dead)
+		{
+			return;
+		}
+		Battle battle = CS_0024_003C_003E8__locals1.owner.Battle;
+		Vector3 pos = CS_0024_003C_003E8__locals1.owner.Transform.Position;
+		Player player = CS_0024_003C_003E8__locals1.owner.Player;
+		Projectile bullet = battle.AddBullet(pos, player, CS_0024_003C_003E8__locals1.skillData.BulletID, CS_0024_003C_003E8__locals1.owner.MyBattleLine, null);
+		CS_0024_003C_003E8__locals1.owner.OnActorCreateBulletEvent(bullet.ActorID, bullet.Config.id, (float)CS_0024_003C_003E8__locals1.owner.ActorID, (float)atarget.ActorID);
+		bullet.InitProjectile(CS_0024_003C_003E8__locals1.owner, atarget, (eDamageType)CS_0024_003C_003E8__locals1.skillData.BulletType);
+	}
+}
+//@@ 0x1134FBC
+_castCount = _castCount + 1;
+SwordRain(_skillTargetList, _data);
+//@@ 0x1134FD4
+DYLog.Log("剑雨");
+// the AttackComponent.Target getter result is dropped by the original
+Actor unusedTarget = _owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).Target;
+if (!targets[0].Dead)
+{
+	targets[0].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(_owner, skillData.BuffId[0], 0f);
+}
+Battle battle = _owner.Battle;
+Vector3 pos = _owner.Transform.Position;
+Player player = _owner.Player;
+// note: BulletID / BulletType are read from the _data field here, not from the skillData parameter
+Projectile bullet = battle.AddBullet(pos, player, _data.BulletID, _owner.MyBattleLine, null);
+_owner.OnActorCreateBulletEvent(bullet.ActorID, bullet.Config.id, (float)_owner.ActorID, (float)targets[0].ActorID);
+bullet.InitProjectile(_owner, targets[0], (eDamageType)_data.BulletType);
+//@@ 0xD63EE4
+_castCount = _castCount + 1;
+QiGong(_owner, _skillTargetList);
+//@@ 0xD63EF8
+DYLog.Log("气功");
+float perTarget = _data.AHarmValue;
+float quotient = perTarget / (float)targets.Count;
+float harm;
+if (_data.SpecialValue <= quotient)
+{
+	harm = _data.AHarmValue / (float)targets.Count;
+}
+else
+{
+	harm = _data.SpecialValue;
+}
+// PORT-CHECK: loop condition was dropped by the decompiler; read as index < targets.Count (get_Count is called every iteration)
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor target = targets[index];
+	DamageSource source = new DamageSource(owner, 1.0f, (eDamageType)2);
+	source.A3_addtionAtkValue = harm;
+	source.A4_addtionAtkType = (eAttackType)_data.AHarmType;
+	source.A1_baseAtkValue = 0f;
+	source.EffectID = _data.EffectTarget;
+	target.OnActorUnderAttackEvent(source);
+}
+//@@ 0xD64174
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;

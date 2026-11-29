@@ -1,0 +1,630 @@
+//@@ 0xD44898
+List<Actor> allies = owner.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent).Allies;
+List<Actor> tempList = new List<Actor>();
+List<Actor> sortedList = new List<Actor>();
+Actor best = null;
+for (int index = 0; index < allies.Count; index++)
+{
+	Actor target = allies[index];
+	if (con.IsSelfOut && target.ActorID == owner.ActorID)
+	{
+		continue;
+	}
+	if (!CheckCanAddBuff(target, con))
+	{
+		continue;
+	}
+	if (!CheckRejectBuff(target, con))
+	{
+		continue;
+	}
+	if (!CheckKickBuff(target, con))
+	{
+		continue;
+	}
+	if (target.Dead)
+	{
+		continue;
+	}
+	if (!checkCanAtkSpell(target, owner, con))
+	{
+		continue;
+	}
+	if (con.IsCheck && !CheckAttri(target, con.AttriID, con.CheckCon, con.AttriValue))
+	{
+		continue;
+	}
+	procRangeCenter(ref tempList, owner, target, con, args);
+	if (con.PriorityAttri[0] == 0xC9 && tempList.Contains(target))
+	{
+		if (best == null)
+		{
+			best = target;
+		}
+		else
+		{
+			AttriComponent ca = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+			float c1 = ca.GetRawData(AttriType.minAtk);
+			float c2 = ca.GetRawData(AttriType.minAtk);
+			float c3 = ca.GetRawData(AttriType.atkSpeed);
+			AttriComponent ba = best.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+			float b1 = ba.GetRawData(AttriType.minAtk);
+			float b2 = ba.GetRawData(AttriType.minAtk);
+			float b3 = ba.GetRawData(AttriType.atkSpeed);
+			float candValue = (c2 + c1) / c3;
+			float bestValue = (b2 + b1) / b3;
+			if (candValue > bestValue)
+			{
+				best = target;
+			}
+		}
+	}
+	else if (con.PriorityAttri[0] == 0xCA && tempList.Contains(target))
+	{
+		if (best == null)
+		{
+			best = target;
+		}
+		else
+		{
+			AttriComponent ca = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+			float candValue = ca.GetRawData(AttriType.minAtk) + ca.GetRawData(AttriType.maxAtk);
+			AttriComponent ba = best.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+			float bestValue = ba.GetRawData(AttriType.minAtk) + ba.GetRawData(AttriType.maxAtk);
+			if (candValue > bestValue)
+			{
+				best = target;
+			}
+		}
+	}
+	else if (con.PriorityAttri[0] == 0xCB && tempList.Contains(target))
+	{
+		if (best == null)
+		{
+			best = target;
+		}
+		else
+		{
+			float candValue = target.GetComponent<AttriComponent>(ComponentType.AttriComponent).GetRawData(AttriType.maxHp);
+			float bestValue = best.GetComponent<AttriComponent>(ComponentType.AttriComponent).GetRawData(AttriType.maxHp);
+			if (candValue > bestValue)
+			{
+				best = target;
+			}
+		}
+	}
+	else if (con.PriorityAttri[0] == 0xCC && tempList.Contains(target))
+	{
+		if (best == null)
+		{
+			best = target;
+		}
+		else
+		{
+			AttriComponent ca = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+			float cMax = ca.Get(AttriType.maxHp);
+			float cCur = ca.Get(AttriType.curHp);
+			AttriComponent ba = best.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+			float bMax = ba.Get(AttriType.maxHp);
+			float bCur = ba.Get(AttriType.curHp);
+			float bestValue = bMax - bCur;
+			float candValue = cMax - cCur;
+			if (candValue > bestValue)
+			{
+				best = target;
+			}
+		}
+	}
+	else if (con.PriorityAttri[0] == 0xCD && tempList.Contains(target))
+	{
+		// keeps sortedList ordered by missing hp (maxHp - curHp), largest first, at most TargetNum entries
+		if (sortedList.Count == 0)
+		{
+			sortedList.Add(target);
+		}
+		else
+		{
+			for (int i = 0; i < sortedList.Count; i++)
+			{
+				Actor sortedActor = sortedList[i];
+				AttriComponent sa = sortedActor.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+				float sMax = sa.Get(AttriType.maxHp);
+				float sCur = sa.Get(AttriType.curHp);
+				AttriComponent ta = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+				float tMax = ta.Get(AttriType.maxHp);
+				float tCur = ta.Get(AttriType.curHp);
+				float tMissing = tMax - tCur;
+				float sMissing = sMax - sCur;
+				if (sMissing < tMissing)
+				{
+					sortedList.Insert(i, target);
+					if (sortedList.Count > con.TargetNum)
+					{
+						sortedList.RemoveAt(sortedList.Count - 1);
+					}
+					break;
+				}
+				if (i == sortedList.Count - 1 && sortedList.Count < con.TargetNum)
+				{
+					sortedList.Add(target);
+					break;
+				}
+			}
+		}
+	}
+	else if (con.PriorityAttri[0] == 0xCE && tempList.Contains(target))
+	{
+		if (best == null)
+		{
+			best = target;
+		}
+		else
+		{
+			float candValue = target.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get(AttriType.curHPRate);
+			float bestValue = best.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get(AttriType.curHPRate);
+			if (!(bestValue <= candValue))
+			{
+				best = target;
+			}
+		}
+	}
+	else if (tempList.Contains(target))
+	{
+		procPriority(ref rtnList, ref tempList, target, con);
+	}
+}
+if (best != null)
+{
+	rtnList.Add(best);
+}
+else if (sortedList.Count != 0)
+{
+	for (int i = 0; i < sortedList.Count; i++)
+	{
+		rtnList.Add(sortedList[i]);
+	}
+}
+else
+{
+	chooseTargetByNum(ref rtnList, ref tempList, owner, con);
+}
+//@@ 0xD45B94
+while (rtnList.Count < maxnum)
+{
+	if (tempList.Count == 0)
+	{
+		return;
+	}
+	int idx = owner.Battle.random.Range(0, tempList.Count);
+	Actor picked = tempList[idx];
+	rtnList.Add(picked);
+}
+//@@ 0xD5C270
+for (int index = 0; index < runeList.Count; index++)
+{
+	int runeId = runeList[index];
+	DataRune data = RuneConfig.Instance.GetData(runeId);
+	for (int j = 0; j < data.AddID.Length; j++)
+	{
+		int addId = data.AddID[j];
+		float addNum = data.AddNum[j];
+		bool dbg = _battle.IsDebug;
+		float v = addNum * 50f;
+		if (!dbg)
+		{
+			v = addNum;
+		}
+		if (!_myRuneLevel.ContainsKey(addId))
+		{
+			_myRuneLevel.Add(addId, 0f);
+		}
+		_myRuneLevel[addId] = v + _myRuneLevel[addId];
+	}
+}
+//@@ 0xD5C908
+for (int index = 0; index < MagicList.Count; index++)
+{
+	_myMagic.Add(MagicList[index], true);
+}
+//@@ 0xD5CB20
+_currentBuildingCards.Clear();
+for (int slot = 1; slot < 0xb; slot++)
+{
+	int cardId;
+	if (list.ContainsKey(slot.ToString()))
+	{
+		cardId = int.Parse(list[slot.ToString()]);
+	}
+	else
+	{
+		cardId = 0;
+	}
+	_currentBuildingCards.Add(cardId);
+}
+System.Text.StringBuilder sb = new System.Text.StringBuilder();
+for (int index = 0; index < _currentBuildingCards.Count; index++)
+{
+	int shown;
+	if (_currentBuildingCards[index] == 0)
+	{
+		shown = 0;
+	}
+	else
+	{
+		shown = DataBaseConfig<BuildingDataConfig>.Instance.GetData(_currentBuildingCards[index]).ID;
+	}
+	sb.AppendFormat("{0},", (object)shown);
+}
+string rtn = sb.ToString();
+_currentRtnString = rtn;
+_predictionCount = _predictionCount + 1;
+if (!_AIReplace)
+{
+	_idleFlag = true;
+}
+return rtn;
+//@@ 0xD5CE04
+GetRandomCards();
+System.Text.StringBuilder sb = new System.Text.StringBuilder();
+for (int index = 0; index < _currentBuildingCards.Count; index++)
+{
+	int shown;
+	if (_currentBuildingCards[index] == 0)
+	{
+		shown = 0;
+	}
+	else
+	{
+		shown = DataBaseConfig<BuildingDataConfig>.Instance.GetData(_currentBuildingCards[index]).ID;
+	}
+	sb.AppendFormat("{0},", (object)shown);
+}
+string rtn = sb.ToString();
+_currentRtnString = rtn;
+_predictionCount = _predictionCount + 1;
+if (!_AIReplace)
+{
+	_idleFlag = true;
+}
+return rtn;
+//@@ 0xD5E80C
+if (_candidateBuild.Count < 1)
+{
+	initBulidDic();
+}
+List<int> pool = new List<int>();
+pool.Add(1);
+pool.Add(2);
+pool.Add(3);
+pool.Add(4);
+pool.Add(5);
+pool.Add(6);
+pool.Add(7);
+List<int> picked = new List<int>();
+int pickNum = 2;
+if (0x1c < _totalBuildingID.Count)
+{
+	pickNum = 5;
+}
+int pi = 0;
+do
+{
+	int r = _battle.random.Range(1, pool.Count + 1);
+	int c = pool[r - 1];
+	picked.Add(c);
+	pool.RemoveAt(r - 1);
+	pi++;
+} while (pi < pickNum);
+List<int> result = new List<int>();
+foreach (KeyValuePair<int, List<int>> kv in _candidateBuild)
+{
+	int idx;
+	if (_currentBuildingCards.Count >= 1 && picked.Contains(kv.Key))
+	{
+		int card = kv.Value[_battle.random.Range(0, kv.Value.Count)];
+		while (true)
+		{
+			int oldCard = _currentBuildingCards[kv.Key - 1];
+			if (card != oldCard)
+			{
+				break;
+			}
+			if (kv.Value.Count < 2)
+			{
+				break;
+			}
+			card = kv.Value[_battle.random.Range(0, kv.Value.Count)];
+		}
+		result.Add(card);
+		continue;
+	}
+	if (kv.Value.Count > 0)
+	{
+		idx = _battle.random.Range(0, kv.Value.Count);
+		result.Add(kv.Value[idx]);
+	}
+	else
+	{
+		result.Add(0);
+		idx = 0;
+	}
+	if (kv.Key != 8)
+	{
+		continue;
+	}
+	if (kv.Value.Count <= 1)
+	{
+		result.Add(0);
+		result.Add(0);
+		continue;
+	}
+	bool againstCurrent = false;
+	if (kv.Value.Count >= 3)
+	{
+		againstCurrent = _currentBuildingCards.Contains(kv.Value[idx]);
+	}
+	if (againstCurrent)
+	{
+		int i2 = _battle.random.Range(0, kv.Value.Count);
+		for (int n = 0; n < 100; n++)
+		{
+			if (!_currentBuildingCards.Contains(kv.Value[i2]))
+			{
+				break;
+			}
+			i2 = _battle.random.Range(0, kv.Value.Count);
+		}
+		result.Add(kv.Value[i2]);
+	}
+	else
+	{
+		int i2 = _battle.random.Range(0, kv.Value.Count);
+		for (int n = 0; n < 100; n++)
+		{
+			if (!result.Contains(kv.Value[i2]))
+			{
+				break;
+			}
+			i2 = _battle.random.Range(0, kv.Value.Count);
+		}
+		result.Add(kv.Value[i2]);
+	}
+	if (_heroNum < 9)
+	{
+		result.Add(0);
+	}
+	else
+	{
+		int i3 = _battle.random.Range(0, kv.Value.Count);
+		for (int n = 0; n < 100; n++)
+		{
+			if (!result.Contains(kv.Value[i3]))
+			{
+				break;
+			}
+			i3 = _battle.random.Range(0, kv.Value.Count);
+		}
+		result.Add(kv.Value[i3]);
+	}
+}
+if (BuildHeroNum < _battle.HeroNum)
+{
+	if (0 < BuildHeroNum)
+	{
+		int hi = 8;
+		int hk;
+		do
+		{
+			result[hi] = 0;
+			hk = hi - 7;
+			hi++;
+		} while (hk < BuildHeroNum);
+	}
+}
+else
+{
+	result[7] = 0;
+	result[8] = 0;
+	result[9] = 0;
+}
+_currentBuildingCards = result;
+//@@ 0xD60060
+if (_candidateBuild.Count < 1)
+{
+	for (int k = 1; k != 9; k++)
+	{
+		_candidateBuild.Add(k, new List<int>());
+	}
+}
+for (int i = 0; i < _totalBuildingID.Count; i++)
+{
+	DataBuilding cfg = BuildingDataConfig.Instance.GetData(_totalBuildingID[i]);
+	_candidateBuild[cfg.PoBulid].Add(cfg.ID);
+}
+_heroNum = _candidateBuild[8].Count;
+//@@ 0xD60280
+if (buildingID == 0)
+{
+	return -1;
+}
+DataBuilding building = DataBaseConfig<BuildingDataConfig>.Instance.GetData(buildingID);
+if (_myGold < building.GoldCost)
+{
+	return -1;
+}
+DataUnit unit = DataBaseConfig<UnitConfig>.Instance.GetData(building.UnitGo);
+List<int> indexList = IndexListClose;
+if (unit.WeaponType == 2)
+{
+	indexList = IndexListLong;
+}
+foreach (int key in indexList)
+{
+	if (PlaceIndexDef.ContainsKey(key))
+	{
+		foreach (int placementIndex in PlaceIndexDef[key])
+		{
+			Actor placed = _battle.AddStructureWithID(placementIndex, _playeID, buildingID);
+			if (placed != null)
+			{
+				return placementIndex;
+			}
+		}
+	}
+}
+int fallback = 0;
+while (true)
+{
+	Actor placed2 = _battle.AddStructureWithID(fallback, _playeID, buildingID);
+	if (placed2 != null)
+	{
+		break;
+	}
+	bool over = 0x18 < fallback;
+	fallback = fallback + 1;
+	if (over)
+	{
+		return -1;
+	}
+}
+return fallback;
+//@@ 0xD60860
+Dictionary<int, int> counts = new Dictionary<int, int>();
+for (int i = 1; i <= _placeBuildingList.Count; i++)
+{
+	counts.Add(i, 0);
+}
+foreach (KeyValuePair<int, Actor> bkv in _buildings)
+{
+	int unitID = bkv.Value.GetComponent<CreatorComponent>(ComponentType.CreatorComponent).BuildUnitID;
+	foreach (KeyValuePair<int, List<int>> pkv in _placeBuildingList)
+	{
+		if (pkv.Value.Contains((unitID % 1000) / 100))
+		{
+			int cur = counts[pkv.Key];
+			counts[pkv.Key] = cur + 1;
+		}
+	}
+}
+int bestKey = 1;
+int bestVal = 99;
+foreach (KeyValuePair<int, int> ckv in counts)
+{
+	if (ckv.Value < bestVal)
+	{
+		bestKey = ckv.Key;
+		bestVal = ckv.Value;
+	}
+	else if (ckv.Value == bestVal)
+	{
+		if (ckv.Key < bestKey)
+		{
+			bestKey = ckv.Key;
+			bestVal = ckv.Value;
+		}
+	}
+}
+int pick = _battle.random.Range(0, _placeBuildingList[bestKey].Count - 1);
+int cardNo = _placeBuildingList[bestKey][pick];
+return _currentBuildingCards[cardNo - 1];
+//@@ 0xD61218
+if (_IsDummy_k__BackingField)
+{
+	return;
+}
+if (!_AIReplace)
+{
+	return;
+}
+if (!_battle.useAIReplace)
+{
+	return;
+}
+// original test: (~(_IsAI + 3u) & 3) != 0 -> return, i.e. returns when _IsAI is true
+if (_IsAI)
+{
+	return;
+}
+if (999 < _productivity)
+{
+	if (_BuildHeroNum_k__BackingField < _battle.HeroNum)
+	{
+		if (_currentBuildingCards.Count > 7)
+		{
+			int slot = _battle.random.Range(7, _currentBuildingCards.Count);
+			int cardID = _currentBuildingCards[slot];
+			if (cardID == 0)
+			{
+				cardID = _currentBuildingCards[7];
+			}
+			DataBaseConfig<BuildingDataConfig>.Instance.GetData(cardID);
+			int place = GetplaceIndex(cardID);
+			if (place < 0)
+			{
+				return;
+			}
+			if (!UpgradeBuilding(place, cardID))
+			{
+				return;
+			}
+		}
+	}
+	if (0xdab < _productivity)
+	{
+		if (_battle.HeroNum <= _BuildHeroNum_k__BackingField && _updatehero == 0)
+		{
+			// PORT-CHECK: UpgradeBuilding may touch _buildings while it is enumerated (Mono Dictionary version check differs from .NET 10 on overwrite)
+			foreach (KeyValuePair<int, Actor> hkv in _buildings)
+			{
+				int heroUnitID = hkv.Value.GetComponent<CreatorComponent>(ComponentType.CreatorComponent).BuildUnitID;
+				DataBuilding hdata = DataBaseConfig<BuildingDataConfig>.Instance.GetData(heroUnitID);
+				if (hdata == null || hdata.IfHero != 1)
+				{
+					continue;
+				}
+				if (!UpgradeBuilding(hkv.Key, heroUnitID))
+				{
+					return;
+				}
+			}
+		}
+	}
+}
+foreach (KeyValuePair<int, Actor> bkv in _buildings)
+{
+	int buildUnitID = bkv.Value.GetComponent<CreatorComponent>(ComponentType.CreatorComponent).BuildUnitID;
+	if (799 < buildUnitID % 1000)
+	{
+		continue;
+	}
+	if (!UpgradeBuilding(bkv.Key, buildUnitID))
+	{
+		return;
+	}
+}
+AIPrediction();
+int tries = 0;
+while (true)
+{
+	int newID = GetAIReplaceBuildingID();
+	if (newID < 1)
+	{
+		break;
+	}
+	DataBaseConfig<BuildingDataConfig>.Instance.GetData(newID);
+	int newPlace = GetplaceIndex(newID);
+	if (newPlace < 0)
+	{
+		return;
+	}
+	bool upgradedOk = UpgradeBuilding(newPlace, newID);
+	if (3 < tries)
+	{
+		return;
+	}
+	tries = tries + 1;
+	if (!upgradedOk)
+	{
+		return;
+	}
+}

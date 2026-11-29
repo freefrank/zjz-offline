@@ -27,7 +27,7 @@ RES_VERSION = "1.0.0.26102301"
 
 RELEASE = "--release" in sys.argv
 # dev / training modules left out of release builds
-DEV_ONLY = {"DevConsole.lua", "Eval.lua", "Sim.lua", "Train.lua"}
+DEV_ONLY = {"DevConsole.lua", "Eval.lua", "Sim.lua", "Train.lua", "Oracle.lua"}
 
 sys.path.insert(0, os.path.dirname(__file__))
 from patch_metadata import patch as patch_metadata  # noqa: E402

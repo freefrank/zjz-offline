@@ -1,0 +1,284 @@
+//@@ 0xDAFF04
+// the pseudo-C has ZaiE() inlined here (same body, owner = _owner, targets = _skillTargetList)
+List<Actor> targets = _skillTargetList;
+Actor owner = _owner;
+_castCount = _castCount + 1;
+ZaiE(owner, targets);
+//@@ 0xDAFF18
+DYLog.Log("灾厄杀人回血");
+// PORT-CHECK: loop exit test was lost by the decompiler; assumed i < targets.Count
+for (int i = 0; i < targets.Count; i++)
+{
+	Actor t = targets[i];
+	if (t != owner)
+	{
+		AttriComponent tAttri = t.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		float harm = _data.AHarmValue;
+		tAttri.RecoverHp(-harm, false);
+	}
+}
+AttriComponent attri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float special = _data.SpecialValue;
+if (special == 0.0f)
+{
+	return;
+}
+// AttriComponent._actor is the actor that owns the component, i.e. owner
+if (owner.Dead)
+{
+	return;
+}
+float shield = attri.Get((AttriType)0x7f);
+if (shield == 0.0f)
+{
+	float maxHp = attri.Get((AttriType)2);
+	float curHp = attri.Get((AttriType)1);
+	float healReduce = attri.Get((AttriType)0xa1);
+	float heal = MonoMath.Max((1.0f - healReduce / 100.0f) * special, 0.0f);
+	float newHp = MathHelper.Min(curHp + heal, maxHp);
+	attri.Set((AttriType)1, newHp);
+	attri.Set((AttriType)0x65, (newHp / maxHp) * 100.0f);
+	attri.ShareHp(newHp, owner);
+	float shareId = attri.Get((AttriType)0x5d);
+	if ((int)shareId != 0)
+	{
+		Actor shareActor = owner.Battle.GetActor((int)shareId);
+		if (shareActor != null && !shareActor.Dead)
+		{
+			float delta = MonoMath.Max(newHp - curHp, 0.0f);
+			shareActor.GetComponent<AttriComponent>(ComponentType.AttriComponent).RecoverHp(delta, true);
+		}
+	}
+	if (owner.ActorType != ActorType.GodOfWar)
+	{
+		return;
+	}
+	MsgDef.SyncEvent hpEv = new MsgDef.SyncEvent();
+	hpEv.eventType = 0x31;
+	hpEv.id = owner.Player.ID % 2 + 1;
+	float hpNow = attri.Get((AttriType)1);
+	hpEv.iArg1 = (int)hpNow;
+	hpEv.fArg2 = maxHp;
+	// inlined List.Add on the frame event list of the sync system
+	owner.Battle.SyncSystem.GetBattleEvents().events.Add(hpEv);
+	return;
+}
+float hpBefore = attri.Get((AttriType)1);
+if (special < hpBefore)
+{
+	attri.Set((AttriType)1, hpBefore - special);
+	float maxHp2 = attri.Get((AttriType)2);
+	// the pseudo-C writes _attriData[0x65] directly and raises OnActorAttriChgEventHandler when it changed: that is AttriComponent.Set
+	attri.Set((AttriType)0x65, ((hpBefore - special) / maxHp2) * 100.0f);
+	return;
+}
+attri.Set((AttriType)1, 0.0f);
+attri.Set((AttriType)0x65, 0.0f);
+owner.OnActorDeadEvent(owner, true);
+attri.Set((AttriType)0x7f, 0.0f);
+Actor killer = owner.Player.Target.GeneralSkillActor;
+Actor dead = owner;
+Player rewardPlayer;
+int gold;
+bool reinforce;
+// PORT-CHECK: AttriComponent._myData is private; read through DataComponent.GetData() (AttriComponent.Init assigns _myData from it)
+DataUnit myData = owner.GetComponent<DataComponent>(ComponentType.DataComponent).GetData();
+if (owner.Battle.GameMode == (eGameMode)2)
+{
+	gold = myData.KillGold;
+	float extra = attri.Get((AttriType)0x51);
+	gold = gold + (int)extra;
+	if (gold < 0)
+	{
+		gold = gold + 1;
+	}
+	gold = gold >> 1;
+	killer.Player.KillReward(gold, killer, dead, false, false);
+	int killerId = killer.Player.ID;
+	rewardPlayer = killer.Battle.GetPlayer((killerId + 2) % 4);
+	reinforce = true;
+}
+else
+{
+	rewardPlayer = killer.Player;
+	gold = myData.KillGold;
+	float extra = attri.Get((AttriType)0x51);
+	gold = gold + (int)extra;
+	reinforce = false;
+}
+int goldRate = rewardPlayer.Battle.BattleData.KillGoldRate;
+int roll = killer.Battle.random.Range(0, 99);
+float runeChance = rewardPlayer.MyRuneDic.GetValue(0xd, 0.0f);
+gold = goldRate * gold << ((float)roll < runeChance ? 1 : 0);
+rewardPlayer.ChangeMyGold(gold, (eGoldChange)1);
+MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+ev.eventType = 0x21;
+ev.id = dead.ActorID;
+int argPlayer;
+if (reinforce)
+{
+	if (killer == null)
+	{
+		argPlayer = -1;
+	}
+	else
+	{
+		argPlayer = Battle.getReinforcementPlayerID(killer.Player.ID);
+	}
+}
+else if (killer == null)
+{
+	argPlayer = -1;
+}
+else
+{
+	argPlayer = killer.Player.ID;
+}
+ev.iArg1 = argPlayer;
+ev.fArg2 = (float)gold;
+ev.pos = new MsgDef.Vector3();
+ev.pos.vX = dead.Transform.Position.X;
+ev.pos.vZ = dead.Transform.Position.Z;
+rewardPlayer.Battle.SyncSystem.PushBattleEvent(ev);
+// PORT-CHECK: the original increments Player._totalkill inline (private field); uses the internal helper declared by batch b08
+rewardPlayer.IncTotalKillFromAttri();
+//@@ 0xDB00AC
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0xDA7910
+// PORT-CHECK: the skeleton declares ": base(default(int))" but the original forwards bulletID (TargetedProjectile..ctor(bulletID)); the base initializer must be ": base(bulletID)"
+_harmedActorIDs = new List<int>();
+//@@ 0xDA7994
+if (_needMove)
+{
+	if (_currentTarget != null)
+	{
+		int targetLine = _currentTarget.MyBattleLine;
+		int casterLine = _caster.MyBattleLine;
+		if (targetLine == casterLine)
+		{
+			Vector3 tp = _currentTarget.Transform.Position;
+			float impactY = _impactY;
+			Vector3 up = Vector3.Up;
+			_nextPosition.X = tp.X + impactY * up.X;
+			_nextPosition.Y = tp.Y + impactY * up.Y;
+			_nextPosition.Z = tp.Z + impactY * up.Z;
+		}
+	}
+	_movement.SetDestination(_nextPosition);
+	// PORT-CHECK: Y/Z of the Step() result are lost in the decompile (struct returned in s0-s2); same shape as TargetedProjectile.Update, which stores the whole result through set_Position
+	Transform.Position = _movement.Step(deltaTime);
+	List<Actor> hit = CheckTarget();
+	if (0 < hit.Count)
+	{
+		// PORT-CHECK: loop exit test was lost by the decompiler; assumed index < hit.Count
+		for (int index = 0; index < hit.Count; index++)
+		{
+			Actor a = hit[index];
+			if (!_harmedActorIDs.Contains(a.ActorID))
+			{
+				_harmedActorIDs.Add(a.ActorID);
+				OnHitTarget(a);
+			}
+		}
+	}
+	Vector3 diff = Transform.Position - _nextPosition;
+	float dist = diff.Length();
+	if (dist <= 0.001f)
+	{
+		_needMove = false;
+		OnHitTarget(_currentTarget);
+	}
+}
+//@@ 0xDA7E54
+List<Actor> found = new List<Actor>();
+ChooseTarget.ChooseTargetHandler handler = ChooseTarget.ChooseDic[(eTargetType)4];
+Actor owner = _actor;
+float range = _config.collisionRadius;
+handler(ref found, owner, 5, range);
+return found;
+//@@ 0xDA7F68
+if (_currentTarget == target)
+{
+	Destroy();
+}
+else
+{
+	_damageSource.A3_addtionAtkValue = _config.TouchHarmValue;
+}
+// the pseudo-C invokes the ActorUnderAttackEvent delegate list of target inline (Actor.OnActorUnderAttackEvent does the same)
+target.OnActorUnderAttackEvent(_damageSource);
+//@@ 0x10FA3A8
+// the pseudo-C has MadOrcaCrit() inlined here (targets = _skillTargetList, skillData = _data)
+List<Actor> targets = _skillTargetList;
+DataSkill skillData = _data;
+_castCount = _castCount + 1;
+MadOrcaCrit(targets, skillData);
+//@@ 0x10FA3C0
+_003C_003Ec__DisplayClass1_0 closure = new _003C_003Ec__DisplayClass1_0();
+closure.__4__this = this;
+closure.skillData = skillData;
+if (targets.Count == 0)
+{
+	return;
+}
+BuffComponent buffComp = _owner.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+Actor first = targets[0];
+buffComp.AddBuff(first, closure.skillData.BuffId[0], 0.0f);
+SkillComponent skillComp = _owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+skillComp.RemoveASkill((int)closure.skillData.SpecialValue);
+Actor timerOwner = _owner;
+// PORT-CHECK: the OnTime constructor arguments are dropped by the decompiler; the delegate is the closure method b__0 (the only other member of the closure)
+OnTime task = new OnTime(closure._003CMadOrcaCrit_003Eb__0);
+// inlined TimerSystem.AddTimer(3.0f, 1, task, owner)
+timerOwner.Battle.TimerSystem.AddTimer(3.0f, 1, task, timerOwner);
+//@@ 0x10FA608
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ NEW BattleManager/MadOrcaCritSkill.cs | MadOrcaCritSkill
+// compiler-generated closure of MadOrcaCrit (RVAs 0x10FA600 ctor, 0x10FA610 b__0)
+private sealed class _003C_003Ec__DisplayClass1_0
+{
+	public MadOrcaCritSkill __4__this;
+
+	public DataSkill skillData;
+
+	// RVA 0x10FA600
+	public _003C_003Ec__DisplayClass1_0()
+	{
+	}
+
+	// RVA 0x10FA610
+	public void _003CMadOrcaCrit_003Eb__0()
+	{
+		// PORT-CHECK: the pseudo-C has SkillComponent.AddSkills(new int[] { (int)skillData.SpecialValue }) inlined (array of one element, same body as AddSkills 0x1126528); calls it instead of repeating the body
+		SkillComponent skillComp = __4__this._owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+		int[] ids = new int[1];
+		ids[0] = (int)skillData.SpecialValue;
+		skillComp.AddSkills(ids);
+	}
+}
+//@@ 0x10EDDE4
+// the pseudo-C has CtrlSummon() inlined here (owner = _owner, targets = _skillTargetList)
+List<Actor> targets = _skillTargetList;
+Actor owner = _owner;
+_castCount = _castCount + 1;
+CtrlSummon(owner, targets, _data);
+//@@ 0x10EDDF8
+Battle battle = owner.Battle;
+Actor target = targets[0];
+battle.ChangeGroup(owner, target);
+targets[0].GetComponent<AIComponent>(ComponentType.AIComponent).FSM.SetActiveState(typeof(IdleState));
+Actor evActor = targets[0];
+int actorId = targets[0].ActorID;
+// PORT-CHECK: uses this._data (not the skillData parameter), as the pseudo-C does
+int effectId = _data.EffectTarget;
+Vector3 pos = targets[0].Transform.Position;
+// the pseudo-C invokes the multicast delegate of evActor inline with (pos, 0, actorId, effectId): Actor.OnActorCreateEffectEvent(actorID, effectID, pos, arg2 = 0f)
+evActor.OnActorCreateEffectEvent(actorId, effectId, pos, 0.0f);
+//@@ 0x10EE108
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;

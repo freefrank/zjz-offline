@@ -1,0 +1,641 @@
+//@@ 0x238C424
+int total = _totalBuildingID.Count;
+float placed = (float)_placedCount;
+float roll = Battle.random.Range(0f, 1f);
+if (1f - placed / (placed + 1f) <= roll)
+{
+	for (int i = 0; i < _placedBuildingIndex.Count; i++)
+	{
+		int index = _placedBuildingIndex[i];
+		Actor building;
+		if (Buildings.TryGetValue(index, out building))
+		{
+			int unitID = building.GetComponent<CreatorComponent>(ComponentType.CreatorComponent).BuildUnitID;
+			DataBuilding data = DataBaseConfig<BuildingDataConfig>.Instance.GetData(unitID);
+			if (data.Upgrade != null)
+			{
+				int upgradeIndex = Battle.random.Range(0, data.Upgrade.Length);
+				int upgradeID = data.Upgrade[upgradeIndex];
+				if (upgradeID != 0)
+				{
+					DataBuilding upgradeData = DataBaseConfig<BuildingDataConfig>.Instance.GetData(upgradeID);
+					if (upgradeData != null && upgradeData.GoldCost <= MyGold)
+					{
+						Battle.UpgradeStructure(index, upgradeIndex, ID);
+						return;
+					}
+				}
+			}
+		}
+	}
+	return;
+}
+int tries = -1;
+while (true)
+{
+	int placeIndex = Battle.random.Range(0, 0x1a);
+	if (!_placedBuilding.ContainsKey(placeIndex))
+	{
+		int buildID = _totalBuildingID[Battle.random.Range(0, total)];
+		if (placeBuilding(buildID, placeIndex))
+		{
+			return;
+		}
+	}
+	tries = tries + 1;
+	if (8 < tries)
+	{
+		return;
+	}
+}
+//@@ 0x238C840
+List<int> area = null;
+if (_buildingWaitForUpdate == 0)
+{
+	if (_currentStrategy.Length <= _strategyIndex)
+	{
+		_isAllStrategyOver = true;
+		return;
+	}
+	area = new List<int>();
+	if (!PlaceIndexDef.TryGetValue(_strategyArea[_strategyIndex], out area))
+	{
+		return;
+	}
+	int areaPick = Battle.random.Range(0, area.Count);
+	int placeIndex = area[areaPick];
+	int buildID = _currentStrategy[_strategyIndex] * 10 + 600000;
+	_currentUpdateList.Clear();
+	_currentUpdateList.Add(buildID);
+	int depth = 0;
+	while (true)
+	{
+		DataBuilding cur = DataBaseConfig<BuildingDataConfig>.Instance.GetData(buildID);
+		if (4 < depth || cur.FrontBuliding == 0)
+		{
+			break;
+		}
+		cur = DataBaseConfig<BuildingDataConfig>.Instance.GetData(buildID);
+		buildID = cur.FrontBuliding;
+		_currentUpdateList.Add(buildID);
+		depth = depth + 1;
+	}
+	if (!placeBuilding(buildID, placeIndex))
+	{
+		return;
+	}
+	int wait;
+	if (_currentUpdateList.Count < 2)
+	{
+		wait = 0;
+	}
+	else
+	{
+		wait = _currentUpdateList[_currentUpdateList.Count - 1];
+	}
+	_buildingWaitForUpdate = wait;
+	_currentUpdateList.RemoveAt(_currentUpdateList.Count - 1);
+	_buildingIndex = placeIndex;
+	_strategyIndex = _strategyIndex + 1;
+	// shared tail of the decompiled code: RemoveAt(list, iVar4) with iVar4 = the random pick, list = the placement-area list
+	area.RemoveAt(areaPick);
+}
+else
+{
+	int placeIndex = _buildingIndex;
+	DataBuilding waitData = DataBaseConfig<BuildingDataConfig>.Instance.GetData(_buildingWaitForUpdate);
+	int lastID = _currentUpdateList[_currentUpdateList.Count - 1];
+	int u = 0;
+	int upgradeIndex = 0;
+	while (u < waitData.Upgrade.Length)
+	{
+		int found = u;
+		if (waitData.Upgrade[u] != lastID)
+		{
+			found = upgradeIndex;
+		}
+		u = u + 1;
+		upgradeIndex = found;
+	}
+	DataBuilding lastData = DataBaseConfig<BuildingDataConfig>.Instance.GetData(lastID);
+	if (lastData == null)
+	{
+		_buildingWaitForUpdate = 0;
+		return;
+	}
+	if (MyGold < lastData.GoldCost)
+	{
+		return;
+	}
+	Battle.UpgradeStructure(placeIndex, upgradeIndex, ID);
+	int remain = _currentUpdateList.Count;
+	_buildingWaitForUpdate = 1 < remain ? lastID : 0;
+	_currentUpdateList.RemoveAt(_currentUpdateList.Count - 1);
+}
+//@@ 0x10EF7A8
+_003C_003Ec__DisplayClass3_0 closure = new _003C_003Ec__DisplayClass3_0();
+for (int index = 0; index < targets.Count; index++)
+{
+	BuffComponent buff = targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent);
+	buff.AddBuff(_owner, skillData.BuffId[0], 0f);
+}
+AttackComponent attack = _owner.GetComponent<AttackComponent>(ComponentType.AttackComponent);
+closure.curtarget = attack.Target;
+BuffComponent targetBuff = closure.curtarget.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+targetBuff.AddBuff(_owner, skillData.BuffId[0], 0f);
+closure.ownerID = _owner.ActorID;
+List<Actor> value = new List<Actor>();
+foreach (Actor linked in _skillTargetList)
+{
+	value.Add(linked);
+}
+closure.curtarget.GetComponent<AttriComponent>(ComponentType.AttriComponent).linkActors.Add(closure.ownerID, value);
+closure.curtarget.GetComponent<AttriComponent>(ComponentType.AttriComponent).linkPercent = skillData.SpecialValue;
+float duration = DataBaseConfig<BuffConfig>.Instance.GetData(skillData.BuffId[0]).BuffDuration;
+closure.curtarget.AddTimer(duration, 1, new OnTime(closure._003CDeadlyLink_003Eb__0));
+if (!targets[0].Dead)
+{
+	if (targets.Count > 1)
+	{
+		Actor caster = targets[0];
+		targets.RemoveAt(0);
+		Actor target = targets[0];
+		targets.RemoveAt(0);
+		Battle battle = caster.Battle;
+		Vector3 pos = caster.Transform.Position;
+		Player player = caster.Player;
+		int bulletID = _data.BulletID;
+		int battleLine = caster.MyBattleLine;
+		Projectile bullet = battle.AddBullet(pos, player, bulletID, battleLine, targets);
+		int bulletActorID = bullet.ActorID;
+		int configID = bullet.Config.id;
+		caster.OnActorCreateBulletEvent(bulletActorID, configID, (float)caster.ActorID, (float)target.ActorID);
+		bullet.InitProjectile(caster, target, (eDamageType)_data.BulletType);
+	}
+}
+//@@ 0x10EFFF4
+_skillTargetList.Clear();
+Actor curTarget = _owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).Target;
+List<Actor> neighbours = _owner.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent).Targets;
+for (int n = 0; n < _targetCfg.TargetNum; n++)
+{
+	Actor best = null;
+	for (int index = 0; index < neighbours.Count; index++)
+	{
+		_003C_003Ec__DisplayClass1_0 closure = new _003C_003Ec__DisplayClass1_0();
+		closure.aCandidate = neighbours[index];
+		if (curTarget != closure.aCandidate)
+		{
+			if (!closure.aCandidate.Dead)
+			{
+				if (checkCanAtkSpell(closure.aCandidate, _targetCfg))
+				{
+					if (_skillTargetList.Exists(new System.Predicate<Actor>(closure._003CGetTarget_003Eb__0)))
+					{
+					}
+					else
+					{
+						Vector3 pos = closure.aCandidate.Transform.Position;
+						Vector3 ownerPos = _owner.Transform.Position;
+						Vector3 diff = pos - ownerPos;
+						// rt_da6824 is Vector3.LengthSquared (0xAB79B0 tail-branches to 0xDA6824), compared directly against CheckRange
+						float dist = diff.LengthSquared();
+						if (dist < _targetCfg.CheckRange)
+						{
+							if (best == null)
+							{
+								best = closure.aCandidate;
+							}
+							else
+							{
+								AttriComponent candAttri = closure.aCandidate.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+								float candMin = candAttri.GetRawData(AttriType.minAtk);
+								float candMax = candAttri.GetRawData(AttriType.maxAtk);
+								AttriComponent bestAttri = best.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+								float bestMin = bestAttri.GetRawData(AttriType.minAtk);
+								float bestMax = bestAttri.GetRawData(AttriType.maxAtk);
+								if (bestMin + bestMax < candMin + candMax)
+								{
+									best = closure.aCandidate;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	if (best != null)
+	{
+		_skillTargetList.Add(best);
+	}
+}
+//@@ 0xD58660
+PathNode node = _opened.Dequeue();
+if (_pathRequest.DesSpace <= 0f)
+{
+	if (node.X == _targetPoint.X && node.Y == _targetPoint.Y)
+	{
+		return node;
+	}
+}
+else
+{
+	Vector3 value1 = _targetPos;
+	Vector3 diff = value1 - _searchMap.GetGridPosition(node.X, node.Y);
+	if (diff.LengthSquared() <= _disSquared)
+	{
+		return node;
+	}
+}
+addToClose(node);
+node.Closed = true;
+Array.Clear(_neighbours, 0, _neighbours.Length);
+getPathNodeNeighbour(node, ref _neighbours);
+for (int i = 0; i < _neighbours.Length; i++)
+{
+	PathNode n = _neighbours[i];
+	if (n != null && n.Closed == false)
+	{
+		if (n.Opened == false)
+		{
+			n.G = 0xFFFFFFFFu;
+			n.parent = null;
+		}
+		updateVertex(node, n, i);
+	}
+}
+return null;
+//@@ 0xD58E9C
+int cx = checkNode.X;
+int cy = checkNode.Y;
+HashSet<Actor> seen = new HashSet<Actor>();
+List<Actor> holding = _searchMap.GetGridNodeWithCheck(cx, cy).HoldingActors;
+for (int i = 0; i < holding.Count; i++)
+{
+	Actor a = holding[i];
+	if (a.ActorID != _pathRequest.ActorID)
+	{
+		neighbourActors.Add(a);
+		seen.Add(a);
+	}
+}
+if (start <= end)
+{
+	do
+	{
+		int bit = 1 << (start & 0x1f);
+		if ((flag & bit) == 0)
+		{
+			int ox = _neighbourOffset[start].X;
+			int oy = _neighbourOffset[start].Y;
+			GridNode gn = _searchMap.GetGridNodeWithCheck(cx + ox, cy + oy);
+			if (gn != null)
+			{
+				if (gn.Blocked)
+				{
+					flag = flag | bit;
+					if (start < _blockNeighbour.Length)
+					{
+						int[] arr = _blockNeighbour[start];
+						for (int j = 0; j < arr.Length; j++)
+						{
+							flag = 1 << (arr[j] & 0x1f) | flag;
+						}
+					}
+				}
+				else
+				{
+					List<Actor> hold2 = gn.HoldingActors;
+					for (int k = 0; k < hold2.Count; k++)
+					{
+						Actor a2 = hold2[k];
+						if (a2.ActorID != _pathRequest.ActorID)
+						{
+							if (seen.Add(a2))
+							{
+								neighbourActors.Add(a2);
+							}
+						}
+					}
+				}
+			}
+		}
+		start = start + 1;
+	} while (start <= end);
+}
+//@@ 0xD5930C
+if (checkNode.IsOnGrid)
+{
+	int cx = checkNode.X;
+	int cy = checkNode.Y;
+	Vector3 origin = _searchMap.GetGridPosition(cx, cy);
+	float radius = _pathRequest.Radius;
+	for (int i = 0; i < neighbourActors.Count; i++)
+	{
+		Actor a = neighbourActors[i];
+		Vector3 apos = a.Transform.Position;
+		float arad = a.Transform.Radius;
+		Vector3 rel = apos - origin;
+		checkNodeOnGridInternal(rel, radius + arad, ref flag);
+	}
+	for (; start <= end; start = start + 1)
+	{
+		if ((flag & (1 << (start & 0x1f))) == 0)
+		{
+			int nx = cx + _neighbourOffset[start].X;
+			int ny = cy + _neighbourOffset[start].Y;
+			if (_searchMap.GetGridNodeWithCheck(nx, ny) != null)
+			{
+				neighbours[start] = getPathNode(nx, ny);
+			}
+		}
+	}
+	return;
+}
+{
+	int cx = checkNode.X;
+	int cy = checkNode.Y;
+	_searchMap.GetGridPosition(cx, cy);
+	if (start <= end)
+	{
+		float radius = _pathRequest.Radius;
+		do
+		{
+			if ((1 << (start & 0x1f) & flag) == 0)
+			{
+				int nx = cx + _neighbourOffset[start].X;
+				int ny = cy + _neighbourOffset[start].Y;
+				if (_searchMap.GetGridNodeWithCheck(nx, ny) != null)
+				{
+					Vector3 dir = Vector3.Zero;
+					Vector3 nodePos = checkNode.Position;
+					dir = _searchMap.GetGridPosition(nx, ny) - nodePos;
+					float dist = dir.Length();
+					dir.Normalize();
+					bool blocked = false;
+					for (int index = 0; index < neighbourActors.Count; index++)
+					{
+						Actor a = neighbourActors[index];
+						Vector3 rel = a.Transform.Position - nodePos;
+						float arad = a.Transform.Radius;
+						float sum = radius + (dist + arad);
+						if (rel.LengthSquared() < sum * sum)
+						{
+							float dot = Vector3.Dot(dir, rel);
+							Vector3 perp = rel - dot * dir;
+							float perpLen = perp.Length();
+							if ((0f < dot && dot < sum) && perpLen < radius + arad)
+							{
+								blocked = true;
+								break;
+							}
+						}
+					}
+					if (!blocked)
+					{
+						neighbours[start] = getPathNode(nx, ny);
+					}
+				}
+			}
+			start = start + 1;
+		} while (start <= end);
+	}
+}
+//@@ 0xD593CC
+int cx = checkNode.X;
+int cy = checkNode.Y;
+Vector3 origin = _searchMap.GetGridPosition(cx, cy);
+float radius = _pathRequest.Radius;
+for (int i = 0; i < neighbourActors.Count; i++)
+{
+	Actor a = neighbourActors[i];
+	Vector3 apos = a.Transform.Position;
+	float arad = a.Transform.Radius;
+	Vector3 rel = apos - origin;
+	checkNodeOnGridInternal(rel, radius + arad, ref flag);
+}
+for (; start <= end; start = start + 1)
+{
+	if ((flag & (1 << (start & 0x1f))) == 0)
+	{
+		int nx = cx + _neighbourOffset[start].X;
+		int ny = cy + _neighbourOffset[start].Y;
+		if (_searchMap.GetGridNodeWithCheck(nx, ny) != null)
+		{
+			neighbours[start] = getPathNode(nx, ny);
+		}
+	}
+}
+//@@ 0xD59740
+int cx = checkNode.X;
+int cy = checkNode.Y;
+_searchMap.GetGridPosition(cx, cy);
+if (start <= end)
+{
+	float radius = _pathRequest.Radius;
+	do
+	{
+		if ((1 << (start & 0x1f) & flag) == 0)
+		{
+			int nx = cx + _neighbourOffset[start].X;
+			int ny = cy + _neighbourOffset[start].Y;
+			if (_searchMap.GetGridNodeWithCheck(nx, ny) != null)
+			{
+				Vector3 dir = Vector3.Zero;
+				Vector3 nodePos = checkNode.Position;
+				dir = _searchMap.GetGridPosition(nx, ny) - nodePos;
+				float dist = dir.Length();
+				dir.Normalize();
+				bool blocked = false;
+				for (int index = 0; index < neighbourActors.Count; index++)
+				{
+					Actor a = neighbourActors[index];
+					Vector3 rel = a.Transform.Position - nodePos;
+					float arad = a.Transform.Radius;
+					float sum = radius + (dist + arad);
+					if (rel.LengthSquared() < sum * sum)
+					{
+						float dot = Vector3.Dot(dir, rel);
+						Vector3 perp = rel - dot * dir;
+						float perpLen = perp.Length();
+						if ((0f < dot && dot < sum) && perpLen < radius + arad)
+						{
+							blocked = true;
+							break;
+						}
+					}
+				}
+				if (!blocked)
+				{
+					neighbours[start] = getPathNode(nx, ny);
+				}
+			}
+		}
+		start = start + 1;
+	} while (start <= end);
+}
+//@@ 0x1126528
+for (int i = 0; i < skillIds.Length; i++)
+{
+	int id = skillIds[i];
+	if (id == 0)
+	{
+		continue;
+	}
+	if (UnitAllSkills.ContainsKey(skillIds[i]))
+	{
+		continue;
+	}
+	DataUnit unitData = _actor.GetComponent<DataComponent>(ComponentType.DataComponent).GetData();
+	if (unitData.ID == 1000)
+	{
+		SkillBase skill = SkillFactory.CreateGeneralSkill(skillIds[i]);
+		skill.SkillLevel = 1;
+		skill.Init(skillIds[i], _actor);
+		if (skill._triggerCondition.TriggerType == 8)
+		{
+			// the original stores into slot 9 (not 8) although the test is TriggerType == 8
+			_skillArray[9] += skill.CheckCondition;
+		}
+		UnitAllSkills.Add(skillIds[i], skill);
+		if (skill._data.IsPassive)
+		{
+			Player player = _actor.Player;
+			player.PassiveSkillID.Add(skill._data.Id, 0);
+			List<int> skillList = new List<int>();
+			if (_actor.Battle.PlayerSkillInfo.TryGetValue(_actor.Player.ID, out skillList))
+			{
+				skillList.Add(skill._data.Id);
+				_actor.Battle.SyncPlayerSkillInfo();
+			}
+			if (skill._data.RealTime)
+			{
+				Battle battle = _actor.Battle;
+				List<Actor> lineActors = battle.GetBattleLineActors(_actor.Player.PlayerBattleLine, _actor.Player.MyGroup);
+				for (int j = 0; j < lineActors.Count; j++)
+				{
+					Actor a = lineActors[j];
+					a.GetComponent<SkillComponent>(ComponentType.SkillComponent).AddPassiveSkills(skill._data.Id);
+				}
+			}
+		}
+	}
+	else
+	{
+		SkillBase skill = SkillFactory.CreateSkill(skillIds[i]);
+		if (skill == null)
+		{
+			DYLog.Error(string.Concat("SkillFactory not has skill ID:     ", (object)skillIds[i]));
+			return;
+		}
+		skill.Init(skillIds[i], _actor);
+		_skillArray[skill._triggerCondition.TriggerType] += skill.CheckCondition;
+		if (id == 0x340F1)
+		{
+			_skillArray[1] += skill.CheckCondition;
+		}
+		UnitAllSkills.Add(skillIds[i], skill);
+	}
+}
+//@@ 0x112E8D0
+SkillBase skill = null;
+if (!UnitAllSkills.TryGetValue(skillID, out skill))
+{
+	return false;
+}
+GeneralSkill general = null;
+ResouceLackType lack = ResouceLackType.LackCastCount;
+if (skill != null)
+{
+	general = (GeneralSkill)skill;
+	int oldID = skill._data.Id;
+	int nextID = skill._data.NextSkillID;
+	if (nextID != 0)
+	{
+		DataSkill nextData = DataBaseConfig<SkillConfig>.Instance.GetData(nextID);
+		int cost = nextData.CastGold;
+		float discount = _actor.Player.MyRuneDic.GetValue(0x1B, 0f);
+		if (discount != 0f)
+		{
+			cost = (int)((discount / -100f + 1f) * (float)cost);
+		}
+		discount = _actor.Player.NewMyRune.GetValue(0x15, 0f);
+		cost = (int)((discount / -100f + 1f) * (float)cost);
+		if (cost <= _actor.Player.MyGold)
+		{
+			skill.Init(nextID, _actor);
+			if (skill._data.IsPassive)
+			{
+				Dictionary<int, int> passiveDic = _actor.Player.PassiveSkillID;
+				passiveDic.Remove(oldID);
+				passiveDic = _actor.Player.PassiveSkillID;
+				passiveDic.Add(skill._data.Id, 0);
+				List<int> skillList = new List<int>();
+				if (_actor.Battle.PlayerSkillInfo.TryGetValue(_actor.Player.ID, out skillList))
+				{
+					skillList.Remove(oldID);
+					skillList.Add(skill._data.Id);
+					_actor.Battle.SyncPlayerSkillInfo();
+				}
+				if (skill._data.IsAllGroup)
+				{
+					_actor.Battle.UpgradeGroupSkill(oldID, skill._data.Id, _actor.Player.ID, skill._data.RealTime);
+				}
+				if (skill._data.RealTime)
+				{
+					List<Actor> lineActors = _actor.Battle.GetBattleLineActors(_actor.Player.PlayerBattleLine, _actor.Player.MyGroup);
+					for (int i = 0; i < lineActors.Count; i++)
+					{
+						Actor a = lineActors[i];
+						a.GetComponent<SkillComponent>(ComponentType.SkillComponent).RemoveASkill(oldID);
+						a.GetComponent<SkillComponent>(ComponentType.SkillComponent).AddPassiveSkills(skill._data.Id);
+					}
+				}
+			}
+			skill.SkillLevel = skill.SkillLevel + 1;
+			_actor.Player.ChangeMyGold(-cost, (eGoldChange)0xD);
+			Player p = _actor.Player;
+			p.MyProductivity = p.MyProductivity + cost;
+			p = _actor.Player;
+			p.SkillProductivity = p.SkillProductivity + cost;
+			if (skill._data.NextSkillID == 0)
+			{
+				maxLevel = 1;
+				return true;
+			}
+			return true;
+		}
+		lack = ResouceLackType.LackGold;
+	}
+	else
+	{
+		lack = ResouceLackType.LackCastCount;
+	}
+}
+general.SendShowLackTips(lack);
+return false;
+//@@ 0xBF0AA4
+DYLog.Log("怒不可遏");
+AttriComponent ownerAttri = _owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+for (int i = 0; i < targets.Count; i++)
+{
+	Actor target = targets[i];
+	DamageSource ds = new DamageSource(_owner, 1.0f, (eDamageType)2);
+	ds.A3_addtionAtkValue = skillData.AHarmValue;
+	ds.A4_addtionAtkType = (eAttackType)skillData.AHarmType;
+	ds.A1_baseAtkValue = 0.0f;
+	ds.EffectID = skillData.EffectTarget;
+	target.OnActorUnderAttackEvent(ds);
+	if ((int)ownerAttri.Get((AttriType)0x57) == 3 || (int)ownerAttri.Get((AttriType)0x58) != 0)
+	{
+		ownerAttri.Set((AttriType)0x57, 0.0f);
+		for (int k = 0; k < skillData.BuffId.Length; k++)
+		{
+			BuffComponent buffComp = target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+			buffComp.AddBuff(_owner, skillData.BuffId[k], 0.0f);
+		}
+	}
+}
+// after the loop the pseudo-C shows AttriComponent.RecoverHp(hp, isJiban) (RVA 0xBEFA7C) inlined with hp = SpecialValue and isJiban = false (the linked-actor branch has no isJiban test); written as the call (RecoverHp with isJiban = false: the inlined copy has no isJiban test, checked line by line)
+ownerAttri.RecoverHp(skillData.SpecialValue, false);

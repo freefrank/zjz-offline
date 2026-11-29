@@ -1,0 +1,720 @@
+//@@ 0x1138BD0
+_data = GetConfig<Dictionary<int, DataTarget>>(Config.PATH.TARGET_CONFIG);
+//@@ 0x1138C54
+// PORT-CHECK: original = BinaryFormatter serialize/deserialize round trip of _data (deep copy); Utils.DeepCopy is the skeleton helper for it (its body is still `throw null` in the skeleton)
+return Utils.DeepCopy(_data);
+//@@ 0x1138CA4
+_data = new Dictionary<int, DataTarget>();
+// the original then runs the (empty) DataBaseConfig base constructor; Init() is not called here
+//@@ 0x1130D1C
+_data = GetConfig<Dictionary<int, DataSkill>>(Config.PATH.SKILL_CONFIG);
+//@@ 0x1130DA0
+// PORT-CHECK: original = BinaryFormatter serialize/deserialize round trip of _data (deep copy); Utils.DeepCopy is the skeleton helper for it (its body is still `throw null` in the skeleton)
+return Utils.DeepCopy(_data);
+//@@ 0x1130DF0
+_data = new Dictionary<int, DataSkill>();
+// the original then runs the (empty) DataBaseConfig base constructor; Init() is not called here
+//@@ 0x1127544
+_data = GetConfig<Dictionary<int, DataRune>>(Config.PATH.RUNE_CONFIG);
+//@@ 0x11275C8
+// PORT-CHECK: original = BinaryFormatter serialize/deserialize round trip of _data (deep copy); Utils.DeepCopy is the skeleton helper for it (its body is still `throw null` in the skeleton)
+return Utils.DeepCopy(_data);
+//@@ 0x1127718
+_data = new Dictionary<int, DataRune>();
+// the original then runs the (empty) DataBaseConfig base constructor; Init() is not called here
+//@@ 0xD39D0C
+_data = GetConfig<Dictionary<int, DataBuff>>(Config.PATH.BUFF_CONFIG);
+//@@ 0xD39D90
+// PORT-CHECK: original = BinaryFormatter serialize/deserialize round trip of _data (deep copy); Utils.DeepCopy is the skeleton helper for it (its body is still `throw null` in the skeleton)
+return Utils.DeepCopy(_data);
+//@@ 0xD39DE0
+_data = new Dictionary<int, DataBuff>();
+// the original then runs the (empty) DataBaseConfig base constructor; Init() is not called here
+//@@ 0xD56544
+_data = GetConfig<Dictionary<int, PVEData>>(Config.PATH.PVE_Config);
+//@@ 0xD565C8
+// PORT-CHECK: original = BinaryFormatter serialize/deserialize round trip of _data (deep copy); Utils.DeepCopy is the skeleton helper for it (its body is still `throw null` in the skeleton)
+return Utils.DeepCopy(_data);
+//@@ 0xD5672C
+_data = new Dictionary<int, PVEData>();
+// the original then runs the (empty) DataBaseConfig base constructor; Init() is not called here
+//@@ 0x11280BC
+_data = GetConfig<Dictionary<int, STData>>(Config.PATH.ST_Config);
+//@@ 0x1128140
+// PORT-CHECK: original = BinaryFormatter serialize/deserialize round trip of _data (deep copy); Utils.DeepCopy is the skeleton helper for it (its body is still `throw null` in the skeleton)
+return Utils.DeepCopy(_data);
+//@@ 0x11282A4
+_data = new Dictionary<int, STData>();
+// the original then runs the (empty) DataBaseConfig base constructor; Init() is not called here
+//@@ 0xDAF7D4
+return _data;
+//@@ 0xDAF860
+return _data[id];
+//@@ 0xDAF974
+_data = new Dictionary<int, DataWarBoss>();
+//@@ 0x10FA954
+return _data[id];
+//@@ 0x10FAA4C
+_data = new Dictionary<int, DataMagic>();
+//@@ 0x10F696C
+return _data[id];
+//@@ 0x10F6A64
+_data = new Dictionary<int, HeadConfig>();
+//@@ 0x10FA0A0
+_arg = arg;
+// rt_d4cf70 / rt_d4cf84 / rt_d4cf94 (disassembled): unboxed MovementArg getters Dest (+0x00), Speed (+0x10), InitPos (+0x18)
+_targetPos = arg.Dest;
+_speed = arg.Speed;
+Vector3 v1 = _arg.Dest;
+Vector3 v2 = _arg.InitPos;
+float dist = Vector3.Distance(v1, v2);
+_duration = dist / _speed;
+Vector3 init = _arg.InitPos;
+_currentPos = init;
+_initPos = init;
+//@@ 0x10FA1D8
+_currentPos.X = currentPos.X;
+_currentPos.Y = currentPos.Y;
+_currentPos.Z = currentPos.Z;
+//@@ 0x10FA1E4
+Vector3 pos = Vector3.MoveTowards(_currentPos, _targetPos, _speed * deltaTime);
+_currentPos.X = pos.X;
+_currentPos.Y = pos.Y;
+_currentPos.Z = pos.Z;
+return pos;
+//@@ 0x10FA2B0
+Vector3 pos = Vector3.MoveTowards(_initPos, _targetPos, _speed * passTime);
+_currentPos.X = pos.X;
+_currentPos.Y = pos.Y;
+_currentPos.Z = pos.Z;
+return pos;
+//@@ 0x10FC91C
+return (value2 - value1) * amount1 + value1 + (value3 - value1) * amount2;
+//@@ 0x10FC938
+// FP-ORDER from the pseudo-C
+return (((((value2 + value2) + ((value3 - value1) * amount)) + (((((value1 + value1) + (value2 * -5.0f)) + (value3 * 4.0f)) - value4) * (amount * amount))) + (((((value2 * 3.0f) - value1) - (value3 * 3.0f)) + value4) * (amount * (amount * amount)))) * 0.5f);
+//@@ 0x10FB99C
+float max2 = max;
+if (value <= max2)
+{
+	max2 = value;
+}
+float min2 = min;
+if (min2 <= max2)
+{
+	min2 = max2;
+}
+return min2;
+//@@ 0x10FC9C4
+return MathF.Abs(value1 - value2);
+//@@ 0x10FCA38
+if (amount != 0.0f)
+{
+	if (amount == 1.0f)
+	{
+		value1 = value2;
+	}
+	else
+	{
+		// FP-ORDER from the pseudo-C
+		value1 = (((tangent1 * amount) + ((((((value1 + value1) - (value2 + value2)) + tangent2) + tangent1) * ((amount * amount) * amount)) + ((amount * amount) * ((((value2 * 3.0f) - (value1 * 3.0f)) - (tangent1 + tangent1)) - tangent2)))) + value1);
+	}
+}
+return value1;
+//@@ 0x10FCAC0
+return (value2 - value1) * amount + value1;
+//@@ 0x10FCCB0
+if (1.0f < amount)
+{
+	amount = 1.0f;
+}
+if (amount != 0.0f)
+{
+	if (amount == 1.0f)
+	{
+		value1 = value2;
+	}
+	else
+	{
+		// FP-ORDER from the pseudo-C
+		value1 = (((amount * 0.0f) + ((((((value1 + value1) - (value2 + value2)) + 0.0f) + 0.0f) * ((amount * amount) * amount)) + ((amount * amount) * ((((value2 * 3.0f) - (value1 * 3.0f)) - 0.0f) - 0.0f)))) + value1);
+	}
+}
+return value1;
+//@@ 0x10FCCD4
+return radians * 57.29578f;
+//@@ 0x10FCCEC
+return degrees * 0.017453292f;
+//@@ 0x10FCD04
+// PORT-CHECK: Math.IEEERemainder here is .NET's; the original ran Mono's/IL2CPP's implementation (results should match: remainder is exact)
+double dVar3 = Math.IEEERemainder((double)angle, 6.2831854820251465);
+float fVar1 = (float)dVar3;
+float fVar2;
+if (fVar1 <= -3.1415927f)
+{
+	fVar2 = fVar1 + 6.2831855f;
+}
+else
+{
+	fVar2 = fVar1 + -6.2831855f;
+	if (fVar1 <= 3.1415927f)
+	{
+		fVar2 = fVar1;
+	}
+}
+return fVar2;
+//@@ 0x10FCDC0
+if (value < 1)
+{
+	return false;
+}
+return (((uint)value - 1U) & (uint)value) == 0U;
+//@@ 0x10FCDDC
+return MathF.Sqrt(num);
+//@@ NEW BattleManager/TransformComponent.cs | TransformComponent
+private Vector3 _SmoothHeading_k__BackingField;
+//@@ 0xDA8028
+return _siding;
+//@@ 0xDA8048
+return _SmoothHeading_k__BackingField;
+//@@ 0xDA8054
+_SmoothHeading_k__BackingField.X = value.X;
+_SmoothHeading_k__BackingField.Y = value.Y;
+_SmoothHeading_k__BackingField.Z = value.Z;
+//@@ 0xDA8068
+if (_isDirty)
+{
+	float fVar12 = _position.X;
+	float fVar13 = _position.Y;
+	float fVar14 = _position.Z;
+	float fVar7 = fVar12;
+	float fVar6 = fVar13;
+	float fVar5 = fVar14;
+	float fVar8 = _heading.Y;
+	float fVar9 = _heading.Z;
+	float fVar4 = _heading.X;
+	float fVar10 = _siding.X;
+	float fVar11 = _siding.Y;
+	float fVar15 = _siding.Z;
+	// rt_d4b174..rt_d4b1b4 (disassembled) are the nine C2DMatrix setters _11.._33 (str s0,[x0,#0..0x20]); the first value (heading.X) is lost in the decompile, taken from the inverse-rotation pattern (_22 = heading.X, _12 = heading.Z, _21 = -heading.Z)
+	// PORT-CHECK: _11 = heading.X is inferred, not visible in the pseudo-C
+	_worldToLocal._11 = fVar4;
+	_worldToLocal._12 = _heading.Z;
+	// FP-ORDER from the pseudo-C
+	_worldToLocal._13 = ((-(fVar13 * fVar8) - (fVar12 * fVar4)) - (fVar14 * fVar9));
+	_worldToLocal._21 = -_heading.Z;
+	_worldToLocal._22 = _heading.X;
+	_worldToLocal._23 = ((-(fVar6 * fVar11) - (fVar7 * fVar10)) - (fVar5 * fVar15));
+	_worldToLocal._31 = 0f;
+	_worldToLocal._32 = 0f;
+	_worldToLocal._33 = 1.0f;
+}
+return _worldToLocal;
+//@@ 0xD35DB0
+_candicates.Clear();
+DYLog.Log(string.Concat("当前治疗弹射数为 ", (object)_hitCount));
+ChooseTarget.ChooseDic[eTargetType.RangeAlly](ref _candicates, _actor, 0, _config.TargRange);
+System.Comparison<Actor> comparison = _003C_003Ec._003C_003E9__5_0;
+if (comparison == null)
+{
+	comparison = new System.Comparison<Actor>(_003C_003Ec._003C_003E9._003CFindNeastTarget_003Eb__5_0);
+	_003C_003Ec._003C_003E9__5_0 = comparison;
+}
+Compat.Sort(_candicates, comparison);
+for (int i = 0; ; i++)
+{
+	if (_candicates.Count <= i)
+	{
+		Arrived();
+		return;
+	}
+	Actor cand = _candicates[i];
+	if (_actor != cand)
+	{
+		if (!_hitedActors.Contains(cand))
+		{
+			_caster.OnActorBulletChgTargetEvent(_actor.ActorID, cand.ActorID);
+			FireToTarget(cand, _caster);
+			return;
+		}
+	}
+}
+//@@ 0xD95C4C
+return _event_type;
+//@@ 0xD92FAC
+_event_type = value;
+//@@ 0xD95C54
+return _id;
+//@@ 0xD92FBC
+_id = value;
+//@@ 0xD95C5C
+return _flag;
+//@@ 0xD92FB4
+_flag = value;
+//@@ 0xD95C64
+return _pos;
+//@@ 0xD92FC4
+_pos = value;
+//@@ 0xD95C6C
+return _fight_id;
+//@@ 0xD95C74
+_fight_id = value;
+//@@ 0xD95C7C
+return _group;
+//@@ 0xD95C84
+_group = value;
+//@@ 0xD95C8C
+return _client_id;
+//@@ 0xD95C94
+_client_id = value;
+//@@ 0xD95C9C
+return _uid;
+//@@ 0xD95CA4
+_uid = value;
+//@@ 0xD95CAC
+return _frameCount;
+//@@ 0xD95CB4
+_frameCount = value;
+//@@ 0xD92FA4
+// empty constructor
+//@@ 0xD95CBC
+if (extensionObject == null && createIfMissing)
+{
+	extensionObject = new BufferExtension();
+}
+return extensionObject;
+//@@ NEW MsgDef/FightEvent.cs | FightEvent
+// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+private sealed class BufferExtension : IExtension
+{
+}
+//@@ NEW BattleManager/PathNode.cs | PathNode
+private int _X_k__BackingField;
+private int _Y_k__BackingField;
+private bool _Opened_k__BackingField;
+private bool _Closed_k__BackingField;
+private Vector3 _Position_k__BackingField;
+private bool _IsOnGrid_k__BackingField;
+//@@ 0xD58DBC
+return g;
+//@@ 0xD58AB8
+g = value;
+//@@ 0xD58E34
+return h;
+//@@ 0xD585C0
+h = value;
+//@@ 0xD58E3C
+return h + g;
+//@@ 0xD588E8
+return _X_k__BackingField;
+//@@ 0xD580A0
+_X_k__BackingField = value;
+//@@ 0xD588F0
+return _Y_k__BackingField;
+//@@ 0xD580A8
+_Y_k__BackingField = value;
+//@@ 0xD58C24
+return _Opened_k__BackingField;
+//@@ 0xD58AAC
+_Opened_k__BackingField = value;
+//@@ 0xD58C1C
+return _Closed_k__BackingField;
+//@@ 0xD5853C
+_Closed_k__BackingField = value;
+//@@ 0xD59C58
+return _Position_k__BackingField;
+//@@ 0xD584A4
+_Position_k__BackingField.X = value.X;
+_Position_k__BackingField.Y = value.Y;
+_Position_k__BackingField.Z = value.Z;
+//@@ 0xD593C4
+return _IsOnGrid_k__BackingField;
+//@@ 0xD580B0
+_IsOnGrid_k__BackingField = value;
+//@@ 0xD58098
+// empty constructor
+//@@ NEW BattleManager/MovementArg.cs | MovementArg
+// unboxed layout: Dest +0x00, Dis +0x0C, Speed +0x10, Height +0x14, InitPos +0x18
+private Vector3 _Dest_k__BackingField;
+private float _Dis_k__BackingField;
+private float _Speed_k__BackingField;
+private float _Height_k__BackingField;
+private Vector3 _InitPos_k__BackingField;
+//@@ 0xAB6B84
+return _Dest_k__BackingField;
+//@@ 0xAB6B90
+_Dest_k__BackingField = value;
+//@@ 0xAB6B9C
+return _Dis_k__BackingField;
+//@@ 0xAB6BA4
+_Dis_k__BackingField = value;
+//@@ 0xAB6BAC
+return _Speed_k__BackingField;
+//@@ 0xAB6BB4
+_Speed_k__BackingField = value;
+//@@ 0xAB6BBC
+return _Height_k__BackingField;
+//@@ 0xAB6BC4
+_Height_k__BackingField = value;
+//@@ 0xAB6BCC
+return _InitPos_k__BackingField;
+//@@ 0xAB6BD8
+_InitPos_k__BackingField = value;
+//@@ 0xAB6B64
+_Dest_k__BackingField = dir;
+_Dis_k__BackingField = dis;
+_Speed_k__BackingField = speed;
+_Height_k__BackingField = height;
+_InitPos_k__BackingField = initPos;
+//@@ 0xD4B3B0
+// rt_da9d1c = Vector2(x, y) constructor, rt_da5bb8 = Vector3(x, y, z) constructor (both verified by disassembly)
+float fVar2 = heading.X;
+Vector2 local = new Vector2(point.X, point.Z);
+// FP-ORDER from the pseudo-C
+return new Vector3(agentPosition.X + ((fVar2 * local.X) - (heading.Z * local.Y)), 0f, agentPosition.Z + ((heading.Z * local.X) + (fVar2 * local.Y)));
+//@@ 0xD4B440
+Vector3 neg1 = -agentPosition;
+float fVar2 = Vector3.Dot(neg1, heading);
+Vector3 neg2 = -agentPosition;
+float fVar3 = Vector3.Dot(neg2, siding);
+Vector2 local = new Vector2(point.X, point.Z);
+// FP-ORDER from the pseudo-C
+return new Vector3(fVar2 + ((heading.X * local.X) + (heading.Z * local.Y)), 0f, fVar3 + ((heading.X * local.Y) - (heading.Z * local.X)));
+//@@ 0xD4B59C
+float fVar2 = heading.X;
+Vector2 local = new Vector2(dir.X, dir.Z);
+return new Vector3(fVar2 * local.X - heading.Z * local.Y, 0f, heading.Z * local.X + fVar2 * local.Y);
+//@@ 0xD967C0
+return _uid;
+//@@ 0xD967C8
+_uid = value;
+//@@ 0xD967D0
+return _order;
+//@@ 0xD967D8
+_order = value;
+//@@ 0xD967E8
+_king_id = value;
+//@@ 0xD96810
+_is_ai_mode = value;
+//@@ 0xD96820
+_ai_strategy = value;
+//@@ 0xD96830
+_ai_gold_level = value;
+//@@ 0xD96840
+_diamond_num = value;
+//@@ 0xD96850
+_war_coin_num = value;
+//@@ 0xD96860
+_rune_list = value;
+//@@ 0xD96870
+_free_card_data = value;
+//@@ 0xD96708
+_talent_list = new List<int>();
+_skill_list = new List<int>();
+_building_list = new List<int>();
+_rune_list = "";
+_free_card_data = "";
+//@@ 0xD95BE4
+return _fight_id;
+//@@ 0xD95BEC
+_fight_id = value;
+//@@ 0xD95BF4
+return _winner;
+//@@ 0xD95BFC
+_winner = value;
+//@@ 0xD95C04
+return _duration;
+//@@ 0xD95C0C
+_duration = value;
+//@@ 0xD95C1C
+return _inputData;
+//@@ 0xD95C24
+_inputData = value;
+//@@ 0xD95C2C
+return _outputData;
+//@@ 0xD95C34
+_outputData = value;
+//@@ 0xD95C14
+return _FightDataList;
+//@@ 0xD95B74
+_FightDataList = new List<FightStatData>();
+//@@ 0xD95C3C
+if (extensionObject == null && createIfMissing)
+{
+	extensionObject = new BufferExtension();
+}
+return extensionObject;
+//@@ NEW MsgDef/EndFight.cs | EndFight
+// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+private sealed class BufferExtension : IExtension
+{
+}
+//@@ 0xD96158
+return _position;
+//@@ 0xD96168
+return _heading;
+//@@ 0xD96178
+return _waypoint;
+//@@ 0xD96188
+return _hp;
+//@@ 0xD96198
+return _maxHP;
+//@@ 0xD961A8
+return _speed;
+//@@ 0xD961B8
+return _actorState;
+//@@ 0xD961C8
+return _moveState;
+//@@ 0xD961D8
+return _actorID;
+//@@ 0xD961E8
+return _typeID;
+//@@ 0xD961F8
+return _group;
+//@@ 0xD96208
+return _battleLine;
+//@@ 0xD96218
+return _atkSpeedRate;
+//@@ 0xD96228
+return _hide;
+//@@ 0xD96238
+return _defNum;
+//@@ 0xD96248
+return _atkRate;
+//@@ 0xD96258
+return _maxAtk;
+//@@ 0xD96268
+return _defNumRate;
+//@@ 0x10FB294
+return _grids;
+//@@ 0x10FB29C
+_grids = value;
+//@@ 0x10FB938
+return new List<Actor>();
+//@@ 0x10FBA98
+return _grids[x, y].HoldingActors.Count;
+//@@ 0x10FBC18
+bool blocked = false;
+if (-1 < x && x < _width && -1 < y && y < _height)
+{
+	GridNode node = _grids[x, y];
+	blocked = node.Blocked;
+}
+return blocked;
+//@@ 0x10FBA68
+if (x < 0 || _width <= x || _height <= y)
+{
+	return false;
+}
+return y >= 0;
+//@@ 0xD96418
+return _fight_id;
+//@@ 0xD96420
+_fight_id = value;
+//@@ 0xD96428
+return _group;
+//@@ 0xD96430
+_group = value;
+//@@ 0xD95258
+return _data;
+//@@ 0xD96438
+_data = value;
+//@@ 0xD96440
+return _uid;
+//@@ 0xD96448
+_uid = value;
+//@@ 0xD96450
+return _client_id;
+//@@ 0xD96458
+_client_id = value;
+//@@ 0xD96410
+// empty constructor
+//@@ 0xD96460
+if (extensionObject == null && createIfMissing)
+{
+	extensionObject = new BufferExtension();
+}
+return extensionObject;
+//@@ NEW MsgDef/SyncBattleStateData.cs | SyncBattleStateData
+// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+private sealed class BufferExtension : IExtension
+{
+}
+//@@ 0xD96040
+return _fight_id;
+//@@ 0xD96048
+_fight_id = value;
+//@@ 0xD96050
+return _fight_seed;
+//@@ 0xD96058
+_fight_seed = value;
+//@@ 0xD96068
+return _fight_type;
+//@@ 0xD96070
+_fight_type = value;
+//@@ 0xD96078
+return _play_mode;
+//@@ 0xD96080
+_play_mode = value;
+//@@ 0xD96060
+return _user_list;
+//@@ 0xD95FD0
+_user_list = new List<UserData>();
+//@@ 0xD96088
+if (extensionObject == null && createIfMissing)
+{
+	extensionObject = new BufferExtension();
+}
+return extensionObject;
+//@@ NEW MsgDef/NewFight.cs | NewFight
+// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+private sealed class BufferExtension : IExtension
+{
+}
+//@@ NEW BattleManager/SyncProjectileState.cs | SyncProjectileState
+private Vector3 _Position_k__BackingField;
+private Vector3 _Heading_k__BackingField;
+private ProjectileType _ProjectileType_k__BackingField;
+private ActorState _State_k__BackingField;
+//@@ 0x1138AF4
+return _Position_k__BackingField;
+//@@ 0x1138B00
+_Position_k__BackingField.X = value.X;
+_Position_k__BackingField.Y = value.Y;
+_Position_k__BackingField.Z = value.Z;
+//@@ 0x1138B0C
+return _Heading_k__BackingField;
+//@@ 0x1138B18
+_Heading_k__BackingField.X = value.X;
+_Heading_k__BackingField.Y = value.Y;
+_Heading_k__BackingField.Z = value.Z;
+//@@ 0x1138B24
+return _ProjectileType_k__BackingField;
+//@@ 0x1138B2C
+_ProjectileType_k__BackingField = value;
+//@@ 0x1138B34
+return _State_k__BackingField;
+//@@ 0x1138B3C
+_State_k__BackingField = value;
+//@@ 0x1138B44
+// empty constructor
+//@@ NEW BattleManager/GridNode.cs | GridNode
+private short _Cost_k__BackingField;
+private short _X_k__BackingField;
+private short _Y_k__BackingField;
+private Vector3 _Position_k__BackingField;
+//@@ 0x10F5E64
+return _Cost_k__BackingField;
+//@@ 0x10F5E6C
+_Cost_k__BackingField = value;
+//@@ 0x10F5E74
+return _X_k__BackingField;
+//@@ 0x10F5E7C
+_X_k__BackingField = value;
+//@@ 0x10F5E84
+return _Y_k__BackingField;
+//@@ 0x10F5E8C
+_Y_k__BackingField = value;
+//@@ 0x10F5E94
+return _Position_k__BackingField;
+//@@ 0x10F5EA0
+_Position_k__BackingField.X = value.X;
+_Position_k__BackingField.Y = value.Y;
+_Position_k__BackingField.Z = value.Z;
+//@@ 0x10F5F44
+unchecked
+{
+	ushort uVar2 = (ushort)_gridStates;
+	ushort uVar1 = (ushort)(uVar2 | 2);
+	if (!value)
+	{
+		uVar1 = (ushort)(uVar2 & 0xfffd);
+	}
+	_gridStates = (short)uVar1;
+}
+//@@ 0x10F5F6C
+_holdingActors = value;
+//@@ 0xD96688
+return _fight_id;
+//@@ 0xD96690
+_fight_id = value;
+//@@ 0xD94DC8
+return _data;
+//@@ 0xD96698
+_data = value;
+//@@ 0xD966A0
+return _client_list;
+//@@ 0xD96618
+_client_list = new List<int>();
+//@@ 0xD966A8
+if (extensionObject == null && createIfMissing)
+{
+	extensionObject = new BufferExtension();
+}
+return extensionObject;
+//@@ NEW MsgDef/SyncFrameEventData.cs | SyncFrameEventData
+// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+private sealed class BufferExtension : IExtension
+{
+}
+//@@ 0xACAD3C
+return _origin;
+//@@ 0xACAD48
+return _dir;
+//@@ 0xACAD54
+return _inverDir;
+//@@ 0xACAD60
+return _sign;
+//@@ 0xACAD68
+_origin = origin;
+_dir = dir;
+_inverDir = new Vector3(1.0f / dir.X, 1.0f / dir.Y, 1.0f / dir.Z);
+_sign = new int[3];
+_sign[0] = (_inverDir.X < 0.0f) ? 1 : 0;
+_sign[1] = (_inverDir.Y < 0.0f) ? 1 : 0;
+_sign[2] = (_inverDir.Z < 0.0f) ? 1 : 0;
+//@@ 0x10F18F4
+return _transitions;
+//@@ 0x10F1948
+_transitions = value;
+//@@ 0x10F186C
+_transitions.Add(transition);
+// transition._fsm = _fsm (protected in FSMTransition; direct-store helper declared below)
+transition.R11SetFsmDirect(_fsm);
+//@@ NEW BattleManager/FSMTransition.cs | FSMTransition
+// r11: lets FSMState.AddTransition store _fsm like the original (same as SetFSM)
+internal void R11SetFsmDirect(FiniteStateMachine fsm)
+{
+	_fsm = fsm;
+}
+//@@ 0x10F1940
+_fsm = fsm;
+//@@ 0x10F1950
+_transitions = new List<FSMTransition>();
+//@@ 0x10F564C
+// the pseudo-C inlines the AttriComponent() field setup (_attriData/_rawData float[0xA3], _tmpAtriList, _dmgResult, linkActors, SisterActors); the implicit base constructor does exactly that
+//@@ 0xD95B0C
+return _fight_id;
+//@@ 0xD95B14
+_fight_id = value;
+//@@ 0xD95B1C
+return _group;
+//@@ 0xD95B24
+_group = value;
+//@@ 0xD95B2C
+return _uid;
+//@@ 0xD95B34
+_uid = value;
+//@@ 0xD95B04
+// empty constructor
+//@@ 0xD95B3C
+if (extensionObject == null && createIfMissing)
+{
+	extensionObject = new BufferExtension();
+}
+return extensionObject;
+//@@ NEW MsgDef/BattleStateReq.cs | BattleStateReq
+// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+private sealed class BufferExtension : IExtension
+{
+}

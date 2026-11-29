@@ -1,0 +1,777 @@
+//@@ 0xDAB234
+return one;
+//@@ 0xDAB2A0
+return unitX;
+//@@ 0xDAB30C
+return unitY;
+//@@ 0xDAB378
+return unitZ;
+//@@ 0xDAB3E4
+return down;
+//@@ 0xDAB450
+return right;
+//@@ 0xDAB4BC
+return left;
+//@@ 0xDAB528
+return forward;
+//@@ 0xDAB594
+return backward;
+//@@ 0xAB794C
+X = x;
+Y = y;
+Z = z;
+//@@ 0xAB7958
+X = vector3.vX;
+Y = vector3.vY;
+Z = vector3.vZ;
+//@@ 0xAB7960
+var m = new MsgDef.Vector3();
+m.vX = X;
+m.vY = Y;
+m.vZ = Z;
+return m;
+//@@ 0xAB7968
+X = value;
+Y = value;
+Z = value;
+//@@ 0xAB7974
+X = value.X;
+Y = value.Y;
+Z = z;
+//@@ 0xDAB790
+Vector3 r;
+r.X = value1.X + value2.X;
+r.Y = value1.Y + value2.Y;
+r.Z = value1.Z + value2.Z;
+return r;
+//@@ 0xDAB7A0
+result.X = value1.X + value2.X;
+result.Y = value1.Y + value2.Y;
+result.Z = value1.Z + value2.Z;
+//@@ 0xDAB7D4
+// PORT-CHECK: the pseudo-C shows garbled stack arguments for amount1/amount2 (HFA struct args spill); read as (amount1, amount2) like the ref overload
+Vector3 r;
+r.X = MathHelper.Barycentric(value1.X, value2.X, value3.X, amount1, amount2);
+r.Y = MathHelper.Barycentric(value1.Y, value2.Y, value3.Y, amount1, amount2);
+r.Z = MathHelper.Barycentric(value1.Z, value2.Z, value3.Z, amount1, amount2);
+return r;
+//@@ 0xDAB88C
+float x = MathHelper.Barycentric(value1.X, value2.X, value3.X, amount1, amount2);
+float y = MathHelper.Barycentric(value1.Y, value2.Y, value3.Y, amount1, amount2);
+float z = MathHelper.Barycentric(value1.Z, value2.Z, value3.Z, amount1, amount2);
+result.X = x;
+result.Y = y;
+result.Z = z;
+//@@ 0xDAB944
+Vector3 r;
+r.X = MathHelper.CatmullRom(value1.X, value2.X, value3.X, value4.X, amount);
+r.Y = MathHelper.CatmullRom(value1.Y, value2.Y, value3.Y, value4.Y, amount);
+r.Z = MathHelper.CatmullRom(value1.Z, value2.Z, value3.Z, value4.Z, amount);
+return r;
+//@@ 0xDAB9F8
+float x = MathHelper.CatmullRom(value1.X, value2.X, value3.X, value4.X, amount);
+float y = MathHelper.CatmullRom(value1.Y, value2.Y, value3.Y, value4.Y, amount);
+float z = MathHelper.CatmullRom(value1.Z, value2.Z, value3.Z, value4.Z, amount);
+result.X = x;
+result.Y = y;
+result.Z = z;
+//@@ 0xDABAB8
+Vector3 r;
+r.X = MathHelper.Clamp(value1.X, min.X, max.X);
+r.Y = MathHelper.Clamp(value1.Y, min.Y, max.Y);
+r.Z = MathHelper.Clamp(value1.Z, min.Z, max.Z);
+return r;
+//@@ 0xDABB48
+float x = MathHelper.Clamp(value1.X, min.X, max.X);
+float y = MathHelper.Clamp(value1.Y, min.Y, max.Y);
+float z = MathHelper.Clamp(value1.Z, min.Z, max.Z);
+result.X = x;
+result.Y = y;
+result.Z = z;
+//@@ 0xDABBD4
+Vector3 r;
+r.X = vector1.Y * vector2.Z - vector1.Z * vector2.Y;
+r.Y = -(vector1.X * vector2.Z - vector1.Z * vector2.X);
+r.Z = vector1.X * vector2.Y - vector1.Y * vector2.X;
+return r;
+//@@ 0xDABC88
+float y1 = vector1.Y;
+float z1 = vector1.Z;
+float y2 = vector2.Y;
+float z2 = vector2.Z;
+float x1 = vector1.X;
+float x2 = vector2.X;
+result.X = y1 * z2 - y2 * z1;
+result.Y = -(z2 * x1 - z1 * x2);
+result.Z = y2 * x1 - y1 * x2;
+//@@ 0xDABEDC
+float dx = value1.X - value2.X;
+float dy = value1.Y - value2.Y;
+float dz = value1.Z - value2.Z;
+// association from FP-ORDER: dz*dz + (dx*dx + dy*dy)
+return dz * dz + (dx * dx + dy * dy);
+//@@ 0xDABDC0
+float dx = value1.X - value2.X;
+float dy = value1.Y - value2.Y;
+float dz = value1.Z - value2.Z;
+result = dx * dx + dy * dy + dz * dz;
+//@@ 0xDABF88
+Vector3 r;
+r.X = value1.X / value2.X;
+r.Y = value1.Y / value2.Y;
+r.Z = value1.Z / value2.Z;
+return r;
+//@@ 0xDABF98
+float inv = 1f / value2;
+Vector3 r;
+r.X = value1.X * inv;
+r.Y = value1.Y * inv;
+r.Z = value1.Z * inv;
+return r;
+//@@ 0xDABFB0
+float inv = 1f / divisor;
+result.X = inv * value1.X;
+result.Y = inv * value1.Y;
+result.Z = inv * value1.Z;
+//@@ 0xDABFE0
+result.X = value1.X / value2.X;
+result.Y = value1.Y / value2.Y;
+result.Z = value1.Z / value2.Z;
+//@@ 0xAB7990
+return (int)(X + Y + Z);
+//@@ 0xDAC200
+Hermite(ref value1, ref tangent1, ref value2, ref tangent2, amount, out Vector3 r);
+return r;
+//@@ 0xDAC2CC
+result.X = MathHelper.Hermite(value1.X, tangent1.X, value2.X, tangent2.X, amount);
+result.Y = MathHelper.Hermite(value1.Y, tangent1.Y, value2.Y, tangent2.Y, amount);
+result.Z = MathHelper.Hermite(value1.Z, tangent1.Z, value2.Z, tangent2.Z, amount);
+//@@ 0xAB79A8
+// Length = sqrt of the squared distance to the static zero vector (RVA 0xDA8B08 helper)
+float dx = X - zero.X;
+float dy = Y - zero.Y;
+float dz = Z - zero.Z;
+return MathF.Sqrt(dx * dx + dy * dy + dz * dz);
+//@@ 0xAB79B0
+float dx = X - zero.X;
+float dy = Y - zero.Y;
+float dz = Z - zero.Z;
+return dx * dx + dy * dy + dz * dz;
+//@@ 0xDAC378
+Vector3 r;
+r.X = MathHelper.Lerp(value1.X, value2.X, amount);
+r.Y = MathHelper.Lerp(value1.Y, value2.Y, amount);
+r.Z = MathHelper.Lerp(value1.Z, value2.Z, amount);
+return r;
+//@@ 0xDAC400
+float x = MathHelper.Lerp(value1.X, value2.X, amount);
+float y = MathHelper.Lerp(value1.Y, value2.Y, amount);
+float z = MathHelper.Lerp(value1.Z, value2.Z, amount);
+result.X = x;
+result.Y = y;
+result.Z = z;
+//@@ 0xDAC498
+Vector3 r;
+r.X = MathHelper.Max(value1.X, value2.X);
+r.Y = MathHelper.Max(value1.Y, value2.Y);
+r.Z = MathHelper.Max(value1.Z, value2.Z);
+return r;
+//@@ 0xDAC510
+float x = MathHelper.Max(value1.X, value2.X);
+float y = MathHelper.Max(value1.Y, value2.Y);
+float z = MathHelper.Max(value1.Z, value2.Z);
+result.X = x;
+result.Y = y;
+result.Z = z;
+//@@ 0xDAC58C
+Vector3 r;
+r.X = MathHelper.Min(value1.X, value2.X);
+r.Y = MathHelper.Min(value1.Y, value2.Y);
+r.Z = MathHelper.Min(value1.Z, value2.Z);
+return r;
+//@@ 0xDAC604
+float x = MathHelper.Min(value1.X, value2.X);
+float y = MathHelper.Min(value1.Y, value2.Y);
+float z = MathHelper.Min(value1.Z, value2.Z);
+result.X = x;
+result.Y = y;
+result.Z = z;
+//@@ 0xDAC680
+float tz = target.Z;
+float ty = target.Y;
+float tx = target.X;
+float dx = tx - current.X;
+float dy = ty - current.Y;
+float dz = tz - current.Z;
+Vector3 diff;
+diff.X = dx;
+diff.Y = dy;
+diff.Z = dz;
+// PORT-CHECK: rt_da8b08(&diff) read as Vector3.Length() (same helper as other batches)
+float len = diff.Length();
+if (maxDistanceDelta < len && len != 0f)
+{
+	float inv = 1f / len;
+	tx = current.X + inv * dx * maxDistanceDelta;
+	ty = current.Y + inv * dy * maxDistanceDelta;
+	tz = current.Z + inv * dz * maxDistanceDelta;
+}
+Vector3 r;
+r.X = tx;
+r.Y = ty;
+r.Z = tz;
+return r;
+//@@ 0xDAC7E4
+Vector3 r;
+r.X = value1.X * value2.X;
+r.Y = value1.Y * value2.Y;
+r.Z = value1.Z * value2.Z;
+return r;
+//@@ 0xDAC7F4
+Vector3 r;
+r.X = value1.X * scaleFactor;
+r.Y = value1.Y * scaleFactor;
+r.Z = value1.Z * scaleFactor;
+return r;
+//@@ 0xDAC804
+result.X = value1.X * scaleFactor;
+result.Y = value1.Y * scaleFactor;
+result.Z = value1.Z * scaleFactor;
+//@@ 0xDAC82C
+result.X = value1.X * value2.X;
+result.Y = value1.Y * value2.Y;
+result.Z = value1.Z * value2.Z;
+//@@ 0xDAC860
+Vector3 r;
+r.X = -value.X;
+r.Y = -value.Y;
+r.Z = -value.Z;
+return r;
+//@@ 0xDAC870
+float y = value.Y;
+float z = value.Z;
+result.X = -value.X;
+result.Y = -y;
+result.Z = -z;
+//@@ 0xDAC9D4
+float nz = normal.Z;
+float ny = normal.Y;
+// association from FP-ORDER: vz*nz + (vx*nx + vy*ny)
+float d = vector.Z * nz + (vector.X * normal.X + vector.Y * ny);
+Vector3 r;
+r.X = vector.X + normal.X * -2f * d;
+r.Y = vector.Y - (ny + ny) * d;
+r.Z = vector.Z - (nz + nz) * d;
+return r;
+//@@ 0xDACA14
+float vx = vector.X;
+float nx = normal.X;
+float d = vx * nx + vector.Y * normal.Y + vector.Z * normal.Z;
+result.X = vx + nx * -2f * d;
+float ny = normal.Y;
+result.Y = vector.Y - d * (ny + ny);
+float nz = normal.Z;
+result.Z = vector.Z - d * (nz + nz);
+//@@ 0xDACA80
+Vector3 r;
+r.X = MathHelper.SmoothStep(value1.X, value2.X, amount);
+r.Y = MathHelper.SmoothStep(value1.Y, value2.Y, amount);
+r.Z = MathHelper.SmoothStep(value1.Z, value2.Z, amount);
+return r;
+//@@ 0xDACB08
+float x = MathHelper.SmoothStep(value1.X, value2.X, amount);
+float y = MathHelper.SmoothStep(value1.Y, value2.Y, amount);
+float z = MathHelper.SmoothStep(value1.Z, value2.Z, amount);
+result.X = x;
+result.Y = y;
+result.Z = z;
+//@@ 0xDACBA0
+Vector3 r;
+r.X = value1.X - value2.X;
+r.Y = value1.Y - value2.Y;
+r.Z = value1.Z - value2.Z;
+return r;
+//@@ 0xDACBB0
+result.X = value1.X - value2.X;
+result.Y = value1.Y - value2.Y;
+result.Z = value1.Z - value2.Z;
+//@@ 0xDACD98
+Transform(ref position, ref matrix, out position);
+return position;
+//@@ 0xDACE20
+float px = position.X;
+float py = position.Y;
+float pz = position.Z;
+float m11 = matrix.M11;
+float m12 = matrix.M12;
+float m13 = matrix.M13;
+float m21 = matrix.M21;
+float m22 = matrix.M22;
+float m23 = matrix.M23;
+float m31 = matrix.M31;
+float m32 = matrix.M32;
+float m33 = matrix.M33;
+float m41 = matrix.M41;
+float m42 = matrix.M42;
+float m43 = matrix.M43;
+// association from FP-ORDER: m4x + (((px*m1x) + (py*m2x)) + (pz*m3x))
+result.X = m41 + (px * m11 + py * m21 + pz * m31);
+result.Y = m42 + (px * m12 + py * m22 + pz * m32);
+result.Z = m43 + (px * m13 + py * m23 + pz * m33);
+//@@ 0xDACE9C
+// PORT-CHECK: the loop exit is truncated in the decompile; assumed i < sourceArray.Length (XNA Vector3.Transform(Vector3[], ref Matrix, Vector3[]))
+for (int i = 0; i < sourceArray.Length; i++)
+{
+	float m11 = matrix.M11;
+	float m12 = matrix.M12;
+	float m21 = matrix.M21;
+	float m22 = matrix.M22;
+	float m13 = matrix.M13;
+	float m23 = matrix.M23;
+	float px = sourceArray[i].X;
+	float py = sourceArray[i].Y;
+	float m31 = matrix.M31;
+	float m32 = matrix.M32;
+	float m33 = matrix.M33;
+	float pz = sourceArray[i].Z;
+	float m41 = matrix.M41;
+	float m42 = matrix.M42;
+	float m43 = matrix.M43;
+	destinationArray[i].X = m41 + (px * m11 + py * m21 + pz * m31);
+	destinationArray[i].Y = m42 + (px * m12 + py * m22 + pz * m32);
+	destinationArray[i].Z = m43 + (px * m13 + py * m23 + pz * m33);
+}
+//@@ 0xDACFD4
+Transform(ref vec, ref quat, out Vector3 r);
+return r;
+//@@ 0xDAD068
+// PORT-CHECK: rt_1123750(&m, quat, 0) read as Matrix.CreateFromQuaternion(ref quat, out m) (its result is a 4x4 matrix whose M11..M43 are read below)
+Matrix m;
+Matrix.CreateFromQuaternion(ref quat, out m);
+float vx = vec.X;
+float vy = vec.Y;
+float vz = vec.Z;
+// association from FP-ORDER: m4x + (((m1x*vx) + (m2x*vy)) + (m3x*vz))
+result.X = m.M41 + (m.M11 * vx + m.M21 * vy + m.M31 * vz);
+result.Y = m.M42 + (m.M12 * vx + m.M22 * vy + m.M32 * vz);
+result.Z = m.M43 + (m.M13 * vx + m.M23 * vy + m.M33 * vz);
+//@@ 0xDAD198
+float nx = normal.X;
+float ny = normal.Y;
+float nz = normal.Z;
+Vector3 r;
+r.X = nx * matrix.M11 + ny * matrix.M21 + nz * matrix.M31;
+r.Y = nx * matrix.M12 + ny * matrix.M22 + nz * matrix.M32;
+r.Z = nx * matrix.M13 + ny * matrix.M23 + nz * matrix.M33;
+return r;
+//@@ 0xDAD268
+float nx = normal.X;
+float ny = normal.Y;
+float m12 = matrix.M12;
+float m22 = matrix.M22;
+float m13 = matrix.M13;
+float m23 = matrix.M23;
+float nz = normal.Z;
+float m32 = matrix.M32;
+float m33 = matrix.M33;
+result.X = nx * matrix.M11 + ny * matrix.M21 + nz * matrix.M31;
+result.Y = nx * m12 + ny * m22 + nz * m32;
+result.Z = nx * m13 + ny * m23 + nz * m33;
+//@@ 0xDAC110
+if (value1.X == value2.X)
+{
+	return value1.Y == value2.Y && value1.Z == value2.Z;
+}
+return false;
+//@@ 0xDAD2D0
+return value1.X != value2.X || (value1.Z != value2.Z || value1.Y != value2.Y);
+//@@ 0xDA9B7C
+return zeroVector;
+//@@ 0xDA9BE4
+return unitVector;
+//@@ 0xDA9C4C
+return unitXVector;
+//@@ 0xDA9CB4
+return unitYVector;
+//@@ 0xAB78A8
+X = x;
+Y = y;
+//@@ 0xAB78B0
+X = value;
+Y = value;
+//@@ 0xDA9D2C
+Vector2 r;
+r.X = value1.X + value2.X;
+r.Y = value1.Y + value2.Y;
+return r;
+//@@ 0xDA9D38
+result.X = value1.X + value2.X;
+result.Y = value1.Y + value2.Y;
+//@@ 0xDA9D5C
+Vector2 r;
+r.X = MathHelper.Barycentric(value1.X, value2.X, value3.X, amount1, amount2);
+r.Y = MathHelper.Barycentric(value1.Y, value2.Y, value3.Y, amount1, amount2);
+return r;
+//@@ 0xDA9DD8
+float x = MathHelper.Barycentric(value1.X, value2.X, value3.X, amount1, amount2);
+float y = MathHelper.Barycentric(value1.Y, value2.Y, value3.Y, amount1, amount2);
+result.X = x;
+result.Y = y;
+//@@ 0xDA9E68
+Vector2 r;
+r.X = MathHelper.CatmullRom(value1.X, value2.X, value3.X, value4.X, amount);
+r.Y = MathHelper.CatmullRom(value1.Y, value2.Y, value3.Y, value4.Y, amount);
+return r;
+//@@ 0xDA9EE4
+float x = MathHelper.CatmullRom(value1.X, value2.X, value3.X, value4.X, amount);
+float y = MathHelper.CatmullRom(value1.Y, value2.Y, value3.Y, value4.Y, amount);
+result.X = x;
+result.Y = y;
+//@@ 0xDA9F74
+Vector2 r;
+r.X = MathHelper.Clamp(value1.X, min.X, max.X);
+r.Y = MathHelper.Clamp(value1.Y, min.Y, max.Y);
+return r;
+//@@ 0xDA9FD0
+float x = MathHelper.Clamp(value1.X, min.X, max.X);
+float y = MathHelper.Clamp(value1.Y, min.Y, max.Y);
+result.X = x;
+result.Y = y;
+//@@ 0xDAA03C
+float dy = value1.Y - value2.Y;
+float dx = value1.X - value2.X;
+return MathF.Sqrt(dx * dx + dy * dy);
+//@@ 0xDAA0F0
+float dx = value1.X - value2.X;
+float dy = value1.Y - value2.Y;
+result = MathF.Sqrt(dx * dx + dy * dy);
+//@@ 0xDAA19C
+float dy = value1.Y - value2.Y;
+float dx = value1.X - value2.X;
+return dx * dx + dy * dy;
+//@@ 0xDAA1B4
+float dx = value1.X - value2.X;
+float dy = value1.Y - value2.Y;
+result = dx * dx + dy * dy;
+//@@ 0xDAA1D8
+Vector2 r;
+r.X = value1.X / value2.X;
+r.Y = value1.Y / value2.Y;
+return r;
+//@@ 0xDAA1E4
+result.X = value1.X / value2.X;
+result.Y = value1.Y / value2.Y;
+//@@ 0xDAA208
+Vector2 r;
+r.X = value1.X * (1f / divider);
+r.Y = value1.Y * (1f / divider);
+return r;
+//@@ 0xDAA21C
+result.X = 1f / divider * value1.X;
+result.Y = 1f / divider * value1.Y;
+//@@ 0xDAA240
+return value1.X * value2.X + value1.Y * value2.Y;
+//@@ 0xDAA250
+result = value1.X * value2.X + value1.Y * value2.Y;
+//@@ 0xDAA318
+float d = vector.X * normal.X + vector.Y * normal.Y;
+d = d + d;
+Vector2 r;
+r.X = vector.X - normal.X * d;
+r.Y = vector.Y - normal.Y * d;
+return r;
+//@@ 0xDAA33C
+float vx = vector.X;
+float nx = normal.X;
+float d = vx * nx + vector.Y * normal.Y;
+d = d + d;
+result.X = vx - nx * d;
+result.Y = vector.Y - normal.Y * d;
+//@@ 0xDAA3B0
+Vector2 r;
+r.X = MathHelper.Hermite(value1.X, tangent1.X, value2.X, tangent2.X, amount);
+r.Y = MathHelper.Hermite(value1.Y, tangent1.Y, value2.Y, tangent2.Y, amount);
+return r;
+//@@ 0xDAA494
+result.X = MathHelper.Hermite(value1.X, tangent1.X, value2.X, tangent2.X, amount);
+result.Y = MathHelper.Hermite(value1.Y, tangent1.Y, value2.Y, tangent2.Y, amount);
+//@@ 0xAB78E4
+// PORT-CHECK: rt_155a8d8 read as float.GetHashCode() on X and Y; written as the raw bit pattern (referencesource/Mono behaviour) because .NET 10 normalises NaN and -0
+return BitConverter.SingleToInt32Bits(X) + BitConverter.SingleToInt32Bits(Y);
+//@@ 0xAB7920
+return MathF.Sqrt(X * X + Y * Y);
+//@@ 0xAB7928
+return X * X + Y * Y;
+//@@ 0xDAA5CC
+Vector2 r;
+r.X = MathHelper.Lerp(value1.X, value2.X, amount);
+r.Y = MathHelper.Lerp(value1.Y, value2.Y, amount);
+return r;
+//@@ 0xDAA628
+float x = MathHelper.Lerp(value1.X, value2.X, amount);
+float y = MathHelper.Lerp(value1.Y, value2.Y, amount);
+result.X = x;
+result.Y = y;
+//@@ 0xDAA698
+// the pseudo-C inlines the comparison (a <= b ? b : a), not MonoMath.Max
+Vector2 r;
+r.X = value1.X <= value2.X ? value2.X : value1.X;
+r.Y = value1.Y <= value2.Y ? value2.Y : value1.Y;
+return r;
+//@@ 0xDAA6AC
+result.X = value1.X <= value2.X ? value2.X : value1.X;
+result.Y = value1.Y <= value2.Y ? value2.Y : value1.Y;
+//@@ 0xDAA6E0
+Vector2 r;
+r.X = value2.X <= value1.X ? value2.X : value1.X;
+r.Y = value2.Y <= value1.Y ? value2.Y : value1.Y;
+return r;
+//@@ 0xDAA6F4
+result.X = value2.X <= value1.X ? value2.X : value1.X;
+result.Y = value2.Y <= value1.Y ? value2.Y : value1.Y;
+//@@ 0xDAA728
+Vector2 r;
+r.X = value1.X * value2.X;
+r.Y = value1.Y * value2.Y;
+return r;
+//@@ 0xDAA734
+Vector2 r;
+r.X = value1.X * scaleFactor;
+r.Y = value1.Y * scaleFactor;
+return r;
+//@@ 0xDAA740
+result.X = value1.X * scaleFactor;
+result.Y = value1.Y * scaleFactor;
+//@@ 0xDAA75C
+result.X = value1.X * value2.X;
+result.Y = value1.Y * value2.Y;
+//@@ 0xDAA780
+Vector2 r;
+r.X = -value.X;
+r.Y = -value.Y;
+return r;
+//@@ 0xDAA78C
+result.X = -value.X;
+result.Y = -value.Y;
+//@@ 0xAB793C
+float x = X;
+float y = Y;
+float len = MathF.Sqrt(x * x + y * y);
+float y0 = Y;
+X = X * (1f / len);
+Y = 1f / len * y0;
+//@@ 0xDAA84C
+float vx = value.X;
+float vy = value.Y;
+float len = MathF.Sqrt(vx * vx + vy * vy);
+Vector2 r;
+r.X = vx * (1f / len);
+r.Y = vy * (1f / len);
+return r;
+//@@ 0xDAA8E8
+float vx = value.X;
+float vy = value.Y;
+float len = MathF.Sqrt(vx * vx + vy * vy);
+result.X = value.X * (1f / len);
+result.Y = 1f / len * value.Y;
+//@@ 0xDAA9A0
+Vector2 r;
+r.X = MathHelper.SmoothStep(value1.X, value2.X, amount);
+r.Y = MathHelper.SmoothStep(value1.Y, value2.Y, amount);
+return r;
+//@@ 0xDAA9FC
+float x = MathHelper.SmoothStep(value1.X, value2.X, amount);
+float y = MathHelper.SmoothStep(value1.Y, value2.Y, amount);
+result.X = x;
+result.Y = y;
+//@@ 0xDAAA6C
+Vector2 r;
+r.X = value1.X - value2.X;
+r.Y = value1.Y - value2.Y;
+return r;
+//@@ 0xDAAA78
+result.X = value1.X - value2.X;
+result.Y = value1.Y - value2.Y;
+//@@ 0xDAAA9C
+Vector2 r;
+// association from FP-ORDER: m4x + ((px*m1x) + (py*m2x))
+r.X = matrix.M41 + (position.X * matrix.M11 + position.Y * matrix.M21);
+r.Y = matrix.M42 + (position.X * matrix.M12 + position.Y * matrix.M22);
+return r;
+//@@ 0xDAAB38
+float px = position.X;
+float py = position.Y;
+float m12 = matrix.M12;
+float m22 = matrix.M22;
+float m42 = matrix.M42;
+result.X = matrix.M41 + (px * matrix.M11 + py * matrix.M21);
+result.Y = m42 + (px * m12 + py * m22);
+//@@ 0xDAAB70
+Transform(ref position, ref quat, out position);
+return position;
+//@@ 0xDAABF4
+Quaternion v = new Quaternion(position.X, position.Y, 0f, 0f);
+Quaternion inv;
+Quaternion.Inverse(ref quat, out inv);
+Quaternion t;
+Quaternion.Multiply(ref quat, ref v, out t);
+Quaternion.Multiply(ref t, ref inv, out v);
+result.X = v.X;
+result.Y = v.Y;
+//@@ 0xDAACD0
+for (int i = 0; i < sourceArray.Length; i++)
+{
+	float px = sourceArray[i].X;
+	float py = sourceArray[i].Y;
+	float m11 = matrix.M11;
+	float m12 = matrix.M12;
+	float m21 = matrix.M21;
+	float m22 = matrix.M22;
+	float m41 = matrix.M41;
+	float m42 = matrix.M42;
+	destinationArray[i].X = m41 + (px * m11 + py * m21);
+	destinationArray[i].Y = m42 + (px * m12 + py * m22);
+}
+//@@ 0xDAAD64
+for (int n = 0; n < length; n++)
+{
+	float px = sourceArray[sourceIndex].X;
+	float py = sourceArray[sourceIndex].Y;
+	float m11 = matrix.M11;
+	float m12 = matrix.M12;
+	float m21 = matrix.M21;
+	float m22 = matrix.M22;
+	float m41 = matrix.M41;
+	float m42 = matrix.M42;
+	destinationArray[destinationIndex].X = m41 + (px * m11 + py * m21);
+	destinationArray[destinationIndex].Y = m42 + (px * m12 + py * m22);
+	destinationIndex++;
+	sourceIndex++;
+}
+//@@ 0xDAAE88
+Vector2 r;
+r.X = normal.X * matrix.M11 + normal.Y * matrix.M21;
+r.Y = normal.X * matrix.M12 + normal.Y * matrix.M22;
+return r;
+//@@ 0xDAAF18
+float nx = normal.X;
+float ny = normal.Y;
+float m12 = matrix.M12;
+float m22 = matrix.M22;
+result.X = nx * matrix.M11 + ny * matrix.M21;
+result.Y = nx * m12 + ny * m22;
+//@@ 0xDAB0B4
+Vector2 r;
+r.X = -value.X;
+r.Y = -value.Y;
+return r;
+//@@ 0xDAB0C0
+return value1.X == value2.X && value1.Y == value2.Y;
+//@@ 0xDAB0D8
+return value1.Y != value2.Y || value1.X != value2.X;
+//@@ 0xDAB0F0
+Vector2 r;
+r.X = value1.X + value2.X;
+r.Y = value1.Y + value2.Y;
+return r;
+//@@ 0xDAB0FC
+Vector2 r;
+r.X = value1.X - value2.X;
+r.Y = value1.Y - value2.Y;
+return r;
+//@@ 0xDAB108
+Vector2 r;
+r.X = value1.X * value2.X;
+r.Y = value1.Y * value2.Y;
+return r;
+//@@ 0xDAB114
+Vector2 r;
+r.X = value.X * scaleFactor;
+r.Y = value.Y * scaleFactor;
+return r;
+//@@ 0xDAB120
+Vector2 r;
+r.Y = value.Y * scaleFactor;
+r.X = value.X * scaleFactor;
+return r;
+//@@ 0xDAB130
+Vector2 r;
+r.X = value1.X / value2.X;
+r.Y = value1.Y / value2.Y;
+return r;
+//@@ 0xDAB13C
+Vector2 r;
+r.X = value1.X * (1f / divider);
+r.Y = value1.Y * (1f / divider);
+return r;
+//@@ 0xD48028
+onBattleRound();
+// PORT-CHECK: the OnTime delegate target is not visible in the decompile (OnTime ctor shows no target); onCheckRoundEnd assumed (the only private method of this class that otherwise has no caller and tests round end)
+_timerSystem.AddTimer((float)_checkRoundInterval, _totalBattleRound, new OnTime(onCheckRoundEnd), null);
+//@@ 0xD48F84
+base.onBattleRound();
+_battlestate = 0;
+// PORT-CHECK: the OnTime delegate target is not visible in the decompile; onAIRefreshBuild assumed (the AI-refresh interval timer; the method is otherwise never referenced)
+_timerSystem.AddTimer((float)_aiRefreshInterval, 1, new OnTime(onAIRefreshBuild), null);
+// same loop as OnPridictionRoundEnd
+foreach (KeyValuePair<int, Player> pkv in _allPlayers)
+{
+	Player ply = pkv.Value;
+	SkillComponent skillComp = ply.GeneralSkillActor.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+	foreach (KeyValuePair<int, SkillBase> skv in skillComp.UnitAllSkills)
+	{
+		if (skv.Key == 0xaae72)
+		{
+			((UnionPridictionSkill)skv.Value).AddRound();
+		}
+	}
+}
+//@@ 0xD497F0
+if (_currentRound >= _battleData.FinalRound)
+{
+	_battleEnd = true;
+	_winner = 1;
+	SyncEvent ev = new SyncEvent();
+	ev.eventType = 0x1c;
+	ev.id = _winner % 2 + 1;
+	_battleSyncSystem.PushBattleEvent(ev);
+}
+return _battleEnd;
+//@@ 0xD49A5C
+int winner = Winner;
+int result = 3;
+if (playerID % 2 == winner - 1)
+{
+	result = 1;
+}
+return result;
+//@@ 0xD49AA0
+return;
+//@@ 0xD49AA4
+return;
+//@@ 0xD49AA8
+// PORT-CHECK: not ported. The original upgrades the PVE strength-tower level on pveData (PVEDataCache.m_STLevel/m_STPoint/m_Gold, STConfig.GetData(level).UpgradeCost/UpgradeType). PVEDataCache is a client-only empty shim here, so this is a no-op.
+return;
+//@@ 0xD49AD8
+return;
+//@@ 0xD49ADC
+base.UseSkill(skillID, playerID, pos, flag);
+Player ply;
+bool found = _allPlayers.TryGetValue(playerID, out ply);
+// the rest of the original only reads BuyPrediction / DiamondNum / WarCoinNum / BuyPredictionCast and discards the values (no effect)
+if (flag == 1 && skillID == 0xaae72 && found)
+{
+	int bp = ply.BuyPrediction;
+	if (bp < 3)
+	{
+		int diamond = ply.DiamondNum;
+		int warCoin = ply.WarCoinNum;
+		int[] cast = BuyPredictionCast;
+		int bp2 = ply.BuyPrediction;
+	}
+}
+//@@ 0xD49C74
+// the inlined Battle() field initialisation of the pseudo-C is done by the Battle() base constructor
+_checkRoundInterval = 10;
+_aiMaxPoint = 100;
+_aiRefreshInterval = 5;

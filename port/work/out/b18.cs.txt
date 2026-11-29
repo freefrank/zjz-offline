@@ -1,0 +1,67 @@
+//@@ 0xD51A20
+float detectLen = _speed / _maxSpeed;
+Vector3 zero0 = Vector3.Zero;
+detectLen = detectLen + detectLen + 2.0f;
+TransformComponent myTrans = _actor.Transform;
+float bestDist = float.PositiveInfinity;
+MovementComponent closest = null;
+float localZ = zero0.Z;
+float localX = zero0.X;
+foreach (Actor other in neighbours)
+{
+	if (_actor != other)
+	{
+		TransformComponent otherTrans = other.Transform;
+		MovementComponent otherMove = other.GetComponent<MovementComponent>(ComponentType.MovementComponent);
+		Vector3 diff = otherTrans.Position - myTrans.Position;
+		float distSq = diff.LengthSquared();
+		if (distSq <= detectLen * detectLen)
+		{
+			Vector3 local = Matrix2D.Transformation.PointToLocalSpace(otherTrans.Position, myTrans.Heading, myTrans.Siding, myTrans.Position);
+			float lz = local.Z;
+			float lx = local.X;
+			if (0.0f < lx)
+			{
+				float expanded = otherMove.Transform.Radius + _boundingRaduis;
+				if (MathHelper.Abs(lz) < expanded)
+				{
+					float sq = MathHelper.Sqrt(expanded * expanded - lz * lz);
+					float ip = lx + sq;
+					if (0.0f <= lx - sq)
+					{
+						ip = lx - sq;
+					}
+					if (ip < bestDist)
+					{
+						closest = otherMove;
+						bestDist = ip;
+						localZ = lz;
+						localX = lx;
+					}
+				}
+			}
+		}
+	}
+}
+if (closest == null)
+{
+	return Vector3.Zero;
+}
+Vector3 force = Vector3.Zero;
+float r1 = closest.Transform.Radius;
+float r2 = closest.Transform.Radius;
+Vector3 heading = myTrans.Heading;
+Vector3 siding = myTrans.Siding;
+force.X = (r2 - localX) * 0.2f;
+force.Z = (((detectLen - localX) / detectLen) + 1.0f) * (r1 - localZ);
+return Matrix2D.Transformation.DirToWorldSpace(force, heading, siding);
+//@@ 0xD51FC0
+_slowingDistance = 2.0f;
+_smoothCapacity = 10;
+_tH = 0.5f;
+_maxStuckedCount = 5;
+_mass = 1.0f;
+_boundingRaduis = 0.12f;
+_maxSpeed = 2.0f;
+_maxSteeringForce = 50.0f;
+_excludedActors = new List<int>();

@@ -1,0 +1,813 @@
+//@@ 0xDAD484
+return zeroVector;
+//@@ 0xDAD4F0
+return unitVector;
+//@@ 0xDAD55C
+return unitXVector;
+//@@ 0xDAD5C8
+return unitYVector;
+//@@ 0xDAD634
+return unitZVector;
+//@@ 0xDAD6A0
+return unitWVector;
+//@@ 0xAB79C8
+// PORT-CHECK: Ghidra shows the constructor garbled (this/params mixed up); written as the plain field assignment
+X = x;
+Y = y;
+Z = z;
+W = w;
+//@@ 0xAB79D4
+// PORT-CHECK: Ghidra shows the constructor garbled (this/params mixed up); written as the plain field assignment
+X = value.X;
+Y = value.Y;
+Z = z;
+W = w;
+//@@ 0xAB79E0
+// PORT-CHECK: Ghidra shows the constructor garbled (this/params mixed up); written as the plain field assignment
+X = value.X;
+Y = value.Y;
+Z = value.Z;
+W = w;
+//@@ 0xAB79EC
+// PORT-CHECK: Ghidra shows the constructor garbled (this/params mixed up); written as the plain field assignment
+X = value;
+Y = value;
+Z = value;
+W = value;
+//@@ 0xDAD73C
+Vector4 r;
+r.W = value1.W + value2.W;
+r.X = value1.X + value2.X;
+r.Y = value1.Y + value2.Y;
+r.Z = value1.Z + value2.Z;
+return r;
+//@@ 0xDAD750
+result.W = value1.W + value2.W;
+result.X = value1.X + value2.X;
+result.Y = value1.Y + value2.Y;
+result.Z = value1.Z + value2.Z;
+//@@ 0xDAD794
+Vector4 r;
+r.X = MathHelper.Barycentric(value1.X, value2.X, value3.X, amount1, amount2);
+r.Y = MathHelper.Barycentric(value1.Y, value2.Y, value3.Y, amount1, amount2);
+r.Z = MathHelper.Barycentric(value1.Z, value2.Z, value3.Z, amount1, amount2);
+r.W = MathHelper.Barycentric(value1.W, value2.W, value3.W, amount1, amount2);
+return r;
+//@@ 0xDAD878
+float x = MathHelper.Barycentric(value1.X, value2.X, value3.X, amount1, amount2);
+float y = MathHelper.Barycentric(value1.Y, value2.Y, value3.Y, amount1, amount2);
+float z = MathHelper.Barycentric(value1.Z, value2.Z, value3.Z, amount1, amount2);
+float w = MathHelper.Barycentric(value1.W, value2.W, value3.W, amount1, amount2);
+result.X = x;
+result.Y = y;
+result.Z = z;
+result.W = w;
+//@@ 0xDAD95C
+Vector4 r;
+r.X = MathHelper.CatmullRom(value1.X, value2.X, value3.X, value4.X, amount);
+r.Y = MathHelper.CatmullRom(value1.Y, value2.Y, value3.Y, value4.Y, amount);
+r.Z = MathHelper.CatmullRom(value1.Z, value2.Z, value3.Z, value4.Z, amount);
+r.W = MathHelper.CatmullRom(value1.W, value2.W, value3.W, value4.W, amount);
+return r;
+//@@ 0xDADA3C
+float x = MathHelper.CatmullRom(value1.X, value2.X, value3.X, value4.X, amount);
+float y = MathHelper.CatmullRom(value1.Y, value2.Y, value3.Y, value4.Y, amount);
+float z = MathHelper.CatmullRom(value1.Z, value2.Z, value3.Z, value4.Z, amount);
+float w = MathHelper.CatmullRom(value1.W, value2.W, value3.W, value4.W, amount);
+result.X = x;
+result.Y = y;
+result.Z = z;
+result.W = w;
+//@@ 0xDADB20
+Vector4 r;
+r.X = MathHelper.Clamp(value1.X, min.X, max.X);
+r.Y = MathHelper.Clamp(value1.Y, min.Y, max.Y);
+r.Z = MathHelper.Clamp(value1.Z, min.Z, max.Z);
+r.W = MathHelper.Clamp(value1.W, min.W, max.W);
+return r;
+//@@ 0xDADBD4
+float x = MathHelper.Clamp(value1.X, min.X, max.X);
+float y = MathHelper.Clamp(value1.Y, min.Y, max.Y);
+float z = MathHelper.Clamp(value1.Z, min.Z, max.Z);
+float w = MathHelper.Clamp(value1.W, min.W, max.W);
+result.X = x;
+result.Y = y;
+result.Z = z;
+result.W = w;
+//@@ 0xDADC84
+return MathF.Sqrt(DistanceSquared(value1, value2));
+//@@ 0xDADE5C
+Vector4 a = value1;
+Vector4 b = value2;
+result = MathF.Sqrt(DistanceSquared(a, b));
+//@@ 0xDADD94
+float dw = value1.W - value2.W;
+float dx = value1.X - value2.X;
+float dy = value1.Y - value2.Y;
+float dz = value1.Z - value2.Z;
+// association from FP-ORDER: z*z + (y*y + (w*w + x*x))
+return dz * dz + (dy * dy + (dw * dw + dx * dx));
+//@@ 0xDADF5C
+float dw = value1.W - value2.W;
+float dx = value1.X - value2.X;
+float dy = value1.Y - value2.Y;
+float dz = value1.Z - value2.Z;
+result = dw * dw + dx * dx + dy * dy + dz * dz;
+//@@ 0xDADFA0
+Vector4 r;
+r.W = value1.W / value2.W;
+r.X = value1.X / value2.X;
+r.Y = value1.Y / value2.Y;
+r.Z = value1.Z / value2.Z;
+return r;
+//@@ 0xDADFB4
+float inv = 1f / divider;
+Vector4 r;
+r.W = value1.W * inv;
+r.X = value1.X * inv;
+r.Y = value1.Y * inv;
+r.Z = value1.Z * inv;
+return r;
+//@@ 0xDADFD0
+float inv = 1f / divider;
+result.W = inv * value1.W;
+result.X = inv * value1.X;
+result.Y = inv * value1.Y;
+result.Z = inv * value1.Z;
+//@@ 0xDAE00C
+result.W = value1.W / value2.W;
+result.X = value1.X / value2.X;
+result.Y = value1.Y / value2.Y;
+result.Z = value1.Z / value2.Z;
+//@@ 0xDAE050
+// association from FP-ORDER: w*w + (z*z + (x*x + y*y))
+return vector1.W * vector2.W + (vector1.Z * vector2.Z + (vector1.X * vector2.X + vector1.Y * vector2.Y));
+//@@ 0xDAE070
+result = vector1.X * vector2.X + vector1.Y * vector2.Y + vector1.Z * vector2.Z + vector1.W * vector2.W;
+//@@ 0xDAE188
+if (value1.W == value2.W && value1.X == value2.X)
+{
+	return value1.Y == value2.Y && value1.Z == value2.Z;
+}
+return false;
+//@@ 0xAB7A3C
+// association from FP-ORDER: Y + ((W + X) + Y)
+return (int)(Y + ((W + X) + Y));
+//@@ 0xDAE210
+Vector4 r;
+Hermite(ref value1, ref tangent1, ref value2, ref tangent2, amount, out r);
+return r;
+//@@ 0xDAE2D8
+float w = MathHelper.Hermite(value1.W, tangent1.W, value2.W, tangent2.W, amount);
+result.W = w;
+float x = MathHelper.Hermite(value1.X, tangent1.X, value2.X, tangent2.X, amount);
+result.X = x;
+float y = MathHelper.Hermite(value1.Y, tangent1.Y, value2.Y, tangent2.Y, amount);
+result.Y = y;
+float z = MathHelper.Hermite(value1.Z, tangent1.Z, value2.Z, tangent2.Z, amount);
+result.Z = z;
+//@@ 0xAB7A58
+// the original subtracts the static zeroVector component-wise
+float dw = W - zeroVector.W;
+float dx = X - zeroVector.X;
+float dy = Y - zeroVector.Y;
+float dz = Z - zeroVector.Z;
+return MathF.Sqrt(dw * dw + dx * dx + dy * dy + dz * dz);
+//@@ 0xAB7A60
+float dw = W - zeroVector.W;
+float dx = X - zeroVector.X;
+float dy = Y - zeroVector.Y;
+float dz = Z - zeroVector.Z;
+return dw * dw + dx * dx + dy * dy + dz * dz;
+//@@ 0xDAE534
+Vector4 r;
+r.X = MathHelper.Lerp(value1.X, value2.X, amount);
+r.Y = MathHelper.Lerp(value1.Y, value2.Y, amount);
+r.Z = MathHelper.Lerp(value1.Z, value2.Z, amount);
+r.W = MathHelper.Lerp(value1.W, value2.W, amount);
+return r;
+//@@ 0xDAE5E8
+float x = MathHelper.Lerp(value1.X, value2.X, amount);
+float y = MathHelper.Lerp(value1.Y, value2.Y, amount);
+float z = MathHelper.Lerp(value1.Z, value2.Z, amount);
+float w = MathHelper.Lerp(value1.W, value2.W, amount);
+result.X = x;
+result.Y = y;
+result.Z = z;
+result.W = w;
+//@@ 0xDAE69C
+Vector4 r;
+r.X = MathHelper.Max(value1.X, value2.X);
+r.Y = MathHelper.Max(value1.Y, value2.Y);
+r.Z = MathHelper.Max(value1.Z, value2.Z);
+r.W = MathHelper.Max(value1.W, value2.W);
+return r;
+//@@ 0xDAE73C
+float x = MathHelper.Max(value1.X, value2.X);
+float y = MathHelper.Max(value1.Y, value2.Y);
+float z = MathHelper.Max(value1.Z, value2.Z);
+float w = MathHelper.Max(value1.W, value2.W);
+result.X = x;
+result.Y = y;
+result.Z = z;
+result.W = w;
+//@@ 0xDAE7D8
+Vector4 r;
+r.X = MathHelper.Min(value1.X, value2.X);
+r.Y = MathHelper.Min(value1.Y, value2.Y);
+r.Z = MathHelper.Min(value1.Z, value2.Z);
+r.W = MathHelper.Min(value1.W, value2.W);
+return r;
+//@@ 0xDAE878
+float x = MathHelper.Min(value1.X, value2.X);
+float y = MathHelper.Min(value1.Y, value2.Y);
+float z = MathHelper.Min(value1.Z, value2.Z);
+float w = MathHelper.Min(value1.W, value2.W);
+result.X = x;
+result.Y = y;
+result.Z = z;
+result.W = w;
+//@@ 0xDAE914
+Vector4 r;
+r.W = value1.W * value2.W;
+r.X = value1.X * value2.X;
+r.Y = value1.Y * value2.Y;
+r.Z = value1.Z * value2.Z;
+return r;
+//@@ 0xDAE928
+Vector4 r;
+r.W = value1.W * scaleFactor;
+r.X = value1.X * scaleFactor;
+r.Y = value1.Y * scaleFactor;
+r.Z = value1.Z * scaleFactor;
+return r;
+//@@ 0xDAE93C
+result.W = value1.W * scaleFactor;
+result.X = value1.X * scaleFactor;
+result.Y = value1.Y * scaleFactor;
+result.Z = value1.Z * scaleFactor;
+//@@ 0xDAE970
+result.W = value1.W * value2.W;
+result.X = value1.X * value2.X;
+result.Y = value1.Y * value2.Y;
+result.Z = value1.Z * value2.Z;
+//@@ 0xDAE9B4
+Vector4 r;
+r.X = -value.X;
+r.Y = -value.Y;
+r.Z = -value.Z;
+r.W = -value.W;
+return r;
+//@@ 0xDAE9C8
+float y = value.Y;
+float z = value.Z;
+float w = value.W;
+result.X = -value.X;
+result.Y = -y;
+result.Z = -z;
+result.W = -w;
+//@@ 0xAB7A68
+float dw = W - zeroVector.W;
+float dx = X - zeroVector.X;
+float dy = Y - zeroVector.Y;
+float dz = Z - zeroVector.Z;
+float lenSq = dw * dw + dx * dx + dy * dy + dz * dz;
+float inv = 1f / MathF.Sqrt(lenSq);
+W = W * inv;
+X = inv * X;
+Y = inv * Y;
+Z = inv * Z;
+//@@ 0xDAEB78
+Vector4 v = vector;
+Normalize(ref v, out v);
+return v;
+//@@ 0xDAEA54
+float dw = vector.W - zeroVector.W;
+float dx = vector.X - zeroVector.X;
+float dy = vector.Y - zeroVector.Y;
+float dz = vector.Z - zeroVector.Z;
+float lenSq = dw * dw + dx * dx + dy * dy + dz * dz;
+float inv = 1f / MathF.Sqrt(lenSq);
+result.W = vector.W * inv;
+result.X = inv * vector.X;
+result.Y = inv * vector.Y;
+result.Z = inv * vector.Z;
+//@@ 0xDAEBF8
+Vector4 r;
+r.X = MathHelper.SmoothStep(value1.X, value2.X, amount);
+r.Y = MathHelper.SmoothStep(value1.Y, value2.Y, amount);
+r.Z = MathHelper.SmoothStep(value1.Z, value2.Z, amount);
+r.W = MathHelper.SmoothStep(value1.W, value2.W, amount);
+return r;
+//@@ 0xDAECAC
+float x = MathHelper.SmoothStep(value1.X, value2.X, amount);
+float y = MathHelper.SmoothStep(value1.Y, value2.Y, amount);
+float z = MathHelper.SmoothStep(value1.Z, value2.Z, amount);
+float w = MathHelper.SmoothStep(value1.W, value2.W, amount);
+result.X = x;
+result.Y = y;
+result.Z = z;
+result.W = w;
+//@@ 0xDAED60
+Vector4 r;
+r.W = value1.W - value2.W;
+r.X = value1.X - value2.X;
+r.Y = value1.Y - value2.Y;
+r.Z = value1.Z - value2.Z;
+return r;
+//@@ 0xDAED74
+result.W = value1.W - value2.W;
+result.X = value1.X - value2.X;
+result.Y = value1.Y - value2.Y;
+result.Z = value1.Z - value2.Z;
+//@@ 0xDAEDB8
+Vector2 p = position;
+Matrix m = matrix;
+Vector4 r = default(Vector4);
+Transform(ref p, ref m, out r);
+return r;
+//@@ 0xDAEE40
+float px = position.X;
+float py = position.Y;
+// association from FP-ORDER: M4x + ((px * M1x) + (py * M2x))
+result.X = matrix.M41 + (px * matrix.M11 + py * matrix.M21);
+result.Y = matrix.M42 + (px * matrix.M12 + py * matrix.M22);
+result.Z = matrix.M43 + (px * matrix.M13 + py * matrix.M23);
+result.W = matrix.M44 + (px * matrix.M14 + py * matrix.M24);
+//@@ 0xDAEEA8
+Vector3 p = position;
+Matrix m = matrix;
+Vector4 r = default(Vector4);
+Transform(ref p, ref m, out r);
+return r;
+//@@ 0xDAEF34
+float px = position.X;
+float py = position.Y;
+float pz = position.Z;
+// association from FP-ORDER: M4x + (((px * M1x) + (py * M2x)) + (pz * M3x))
+result.X = matrix.M41 + ((px * matrix.M11 + py * matrix.M21) + pz * matrix.M31);
+result.Y = matrix.M42 + ((px * matrix.M12 + py * matrix.M22) + pz * matrix.M32);
+result.Z = matrix.M43 + ((px * matrix.M13 + py * matrix.M23) + pz * matrix.M33);
+result.W = matrix.M44 + ((px * matrix.M14 + py * matrix.M24) + pz * matrix.M34);
+//@@ 0xDAEFC8
+Vector4 v = vector;
+Matrix m = matrix;
+Transform(ref v, ref m, out v);
+return v;
+//@@ 0xDAF050
+float vx = vector.X;
+float vy = vector.Y;
+float vz = vector.Z;
+float vw = vector.W;
+// no FP-ORDER block: left-to-right as in the pseudo-C
+float rx = vx * matrix.M11 + vy * matrix.M21 + vz * matrix.M31 + vw * matrix.M41;
+float ry = vx * matrix.M12 + vy * matrix.M22 + vz * matrix.M32 + vw * matrix.M42;
+float rz = vx * matrix.M13 + vy * matrix.M23 + vz * matrix.M33 + vw * matrix.M43;
+float rw = vx * matrix.M14 + vy * matrix.M24 + vz * matrix.M34 + vw * matrix.M44;
+result.X = rx;
+result.Y = ry;
+result.Z = rz;
+result.W = rw;
+//@@ 0xDAF2FC
+Vector4 r;
+r.X = -value.X;
+r.Y = -value.Y;
+r.Z = -value.Z;
+r.W = -value.W;
+return r;
+//@@ 0xDAF310
+if (value1.W == value2.W && value1.X == value2.X)
+{
+	return value1.Z != value2.Z || value1.Y != value2.Y;
+}
+return true;
+//@@ 0xDAF3D8
+Vector4 r;
+r.W = value1.W + value2.W;
+r.X = value1.X + value2.X;
+r.Y = value1.Y + value2.Y;
+r.Z = value1.Z + value2.Z;
+return r;
+//@@ 0xDAF3EC
+Vector4 r;
+r.W = value1.W - value2.W;
+r.X = value1.X - value2.X;
+r.Y = value1.Y - value2.Y;
+r.Z = value1.Z - value2.Z;
+return r;
+//@@ 0xDAF400
+Vector4 r;
+r.W = value1.W * value2.W;
+r.X = value1.X * value2.X;
+r.Y = value1.Y * value2.Y;
+r.Z = value1.Z * value2.Z;
+return r;
+//@@ 0xDAF414
+Vector4 r;
+r.W = value1.W * scaleFactor;
+r.X = value1.X * scaleFactor;
+r.Y = value1.Y * scaleFactor;
+r.Z = value1.Z * scaleFactor;
+return r;
+//@@ 0xDAF428
+Vector4 r;
+r.Y = value1.Y * scaleFactor;
+r.Z = value1.Z * scaleFactor;
+r.X = value1.X * scaleFactor;
+r.W = value1.W * scaleFactor;
+return r;
+//@@ 0xDAF444
+Vector4 r;
+r.W = value1.W / value2.W;
+r.X = value1.X / value2.X;
+r.Y = value1.Y / value2.Y;
+r.Z = value1.Z / value2.Z;
+return r;
+//@@ 0xDAF458
+float inv = 1f / divider;
+Vector4 r;
+r.W = value1.W * inv;
+r.X = value1.X * inv;
+r.Y = value1.Y * inv;
+r.Z = value1.Z * inv;
+return r;
+//@@ 0xD3D8C4
+DYLog.Log(string.Concat("释放被动技能", skillData.Name));
+// PORT-CHECK: loop exit tests were stripped from the cleaned pseudo-C; taken from the raw decompile (index < targets.Count, j < ChangeAttriId.Length)
+for (int index = 0; index < targets.Count; index++)
+{
+	for (int j = 0; j < skillData.ChangeAttriId.Length; j++)
+	{
+		AttriComponent attri = targets[index].GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		attri.Add((AttriType)skillData.ChangeAttriId[j], skillData.ChangeAttriNum[j]);
+	}
+}
+//@@ 0xD3DA90
+if (owner == null)
+{
+	return;
+}
+DYLog.Log(string.Concat("释放Harm技能", skillData.Name));
+float value = skillData.AHarmValue;
+if ((int)owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)0x3f) == 4)
+{
+	float runeA = owner.Player.MyRuneDic.GetValue<int, float>(0x15, 0f);
+	float runeB = owner.Player.NewMyRune.GetValue<int, float>(0x19, 0f);
+	value = value * (runeA / 100f + 1f) * (runeB / 100f + 1f);
+}
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor target = targets[index];
+	if (target != null && !target.Dead)
+	{
+		DamageSource ds = new DamageSource(owner, 1f, (eDamageType)2);
+		ds.A3_addtionAtkValue = value;
+		ds.A4_addtionAtkType = (eAttackType)skillData.AHarmType;
+		ds.A1_baseAtkValue = 0f;
+		ds.Damagetype = (eDamageType)2;
+		if (skillData.BuffId[0] != 0)
+		{
+			for (int j = 0; j < skillData.BuffId.Length; j++)
+			{
+				BuffComponent buff = target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+				buff.AddBuff(owner, skillData.BuffId[j], 0f);
+			}
+		}
+		if ((int)skillData.SpecialValue == 0x4ee)
+		{
+			if (index == 0)
+			{
+				Actor atkTarget = owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).Target;
+				if (atkTarget != null)
+				{
+					atkTarget.OnActorCreateEffectEvent(atkTarget.ActorID, skillData.EffectTarget, atkTarget.Transform.Position, 0f);
+				}
+			}
+		}
+		else
+		{
+			ds.EffectID = skillData.EffectTarget;
+		}
+		target.OnActorUnderAttackEvent(ds);
+	}
+}
+//@@ 0xD3DF3C
+DYLog.Log(string.Concat("释放治疗技能", skillData.Name));
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor target = targets[index];
+	AttriComponent attri = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	float amount;
+	if (skillData.ChangeAttriId[0] < 100)
+	{
+		amount = skillData.ChangeAttriNum[0];
+	}
+	else
+	{
+		amount = attri.Get((AttriType)2);
+		amount = amount * skillData.ChangeAttriNum[0] * 0.01f;
+	}
+	attri.RecoverHp(amount, false);
+	if (skillData.EffectTarget != 0)
+	{
+		target.OnActorCreateEffectEvent(target.ActorID, skillData.EffectTarget, target.Transform.Position, 0f);
+	}
+}
+//@@ 0xD3E1E8
+DYLog.Log(string.Concat("释放ChangeAtr技能", skillData.Name));
+for (int index = 0; index < targets.Count; index++)
+{
+	AttriComponent attri = targets[index].GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	attri.AddTmpAttris(skillData.ChangeAttriId, skillData.ChangeAttriNum);
+	if (skillData.BuffId[0] != 0)
+	{
+		for (int j = 0; j < skillData.BuffId.Length; j++)
+		{
+			BuffComponent buff = targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent);
+			buff.AddBuff(owner, skillData.BuffId[j], 0f);
+		}
+	}
+}
+//@@ 0xD3E410
+if (owner == null)
+{
+	return;
+}
+DYLog.Log(string.Concat("施放召唤技能 ", skillData.Name));
+// PORT-CHECK: loop exit tests were stripped from the cleaned pseudo-C; taken from the raw decompile
+if ((int)owner.ActorType == 3)
+{
+	// ActorType 3 = GeneralSkillActor: summon at the position passed in args[1]
+	for (int i = 0; i < skillData.SummonCount[0]; i++)
+	{
+		Battle battle = owner.Battle;
+		int summonType = skillData.SummonType;
+		object posObj = args[1];
+		Player player = owner.Player;
+		int dataID = skillData.SummonID[0];
+		int line = owner.MyBattleLine;
+		// PORT-CHECK: args[1] is unboxed as Vector3 (InvalidCast / IndexOutOfRange as in the original)
+		Actor summoned = battle.AddActor((ActorType)summonType, (Vector3)posObj, player, dataID, line, (CreateActorType)0);
+		if (summoned == null)
+		{
+			return;
+		}
+		if (skillData.SummonSkill[0] != 0)
+		{
+			summoned.GetComponent<SkillComponent>(ComponentType.SkillComponent).AddSkills(skillData.SummonSkill);
+		}
+		AttriComponent attri = summoned.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		attri.Set((AttriType)0x36, skillData.SummonPosition[0]);
+		if (skillData.ChangeAttriId[0] != 0)
+		{
+			for (int j = 0; j < skillData.ChangeAttriId.Length; j++)
+			{
+				attri = summoned.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+				attri.Add((AttriType)skillData.ChangeAttriId[j], skillData.ChangeAttriNum[j]);
+			}
+		}
+		if (skillData.EffectMe != 0)
+		{
+			summoned.OnActorCreateEffectEvent(summoned.ActorID, skillData.EffectMe, summoned.Transform.Position, 0f);
+		}
+	}
+}
+else
+{
+	for (int u = 0; u < skillData.SummonID.Length; u++)
+	{
+		for (int i = 0; i < skillData.SummonCount[u]; i++)
+		{
+			float summonPos = skillData.SummonPosition[u];
+			Vector3 pos = owner.Transform.Position;
+			Battle battle;
+			Player player;
+			int dataID;
+			int line;
+			int summonType;
+			if (summonPos == 0f)
+			{
+				battle = owner.Battle;
+				player = owner.Player;
+				dataID = skillData.SummonID[u];
+				line = owner.MyBattleLine;
+				summonType = 0;
+			}
+			else
+			{
+				Vector3 heading = owner.Transform.Heading;
+				summonPos = skillData.SummonPosition[u];
+				heading = heading * summonPos;
+				pos = pos + heading;
+				battle = owner.Battle;
+				summonType = skillData.SummonType;
+				player = owner.Player;
+				dataID = skillData.SummonID[u];
+				line = owner.MyBattleLine;
+			}
+			Actor summoned = battle.AddActor((ActorType)summonType, pos, player, dataID, line, (CreateActorType)0);
+			if (skillData.SummonSkill[0] != 0)
+			{
+				summoned.GetComponent<SkillComponent>(ComponentType.SkillComponent).AddSkills(skillData.SummonSkill);
+			}
+		}
+		if (skillData.EffectMe != 0)
+		{
+			owner.OnActorCreateEffectEvent(owner.ActorID, skillData.EffectMe, owner.Transform.Position, 0f);
+		}
+	}
+}
+//@@ 0xD3EC40
+DYLog.Log(string.Concat("施放buff技能 ", skillData.Name));
+for (int index = 0; index < targets.Count; index++)
+{
+	for (int j = 0; j < skillData.BuffId.Length; j++)
+	{
+		BuffComponent buff = targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent);
+		buff.AddBuff(caster, skillData.BuffId[j], 0f);
+	}
+}
+//@@ 0xD3EDD4
+for (int index = 0; index < targets.Count; index++)
+{
+	for (int j = 0; j < skillData.BuffId.Length; j++)
+	{
+		BuffComponent buff = targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent);
+		buff.AddAureoleBuff(caster, skillData.BuffId[j], skillData.TargetRange, 0f);
+	}
+}
+//@@ 0xD3EF58
+DYLog.Log(string.Concat("施放子弹技能 ", skillData.Name));
+for (int index = 0; index < targets.Count; index++)
+{
+	for (int j = 0; j < skillData.BuffId.Length; j++)
+	{
+		if (skillData.BuffId[j] != 0)
+		{
+			BuffComponent buff = targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent);
+			buff.AddBuff(owner, skillData.BuffId[j], 0f);
+		}
+	}
+	Battle battle = owner.Battle;
+	Vector3 pos = owner.Transform.Position;
+	Player player = owner.Player;
+	int bulletID = skillData.BulletID;
+	int line = owner.MyBattleLine;
+	Projectile proj = battle.AddBullet(pos, player, bulletID, line, null);
+	int projActorID = proj.ActorID;
+	int configID = proj.Config.id;
+	int ownerID = owner.ActorID;
+	int targetID = targets[index].ActorID;
+	owner.OnActorCreateBulletEvent(projActorID, configID, (float)ownerID, (float)targetID);
+	Actor bulletTarget = targets[index];
+	proj.InitProjectile(owner, bulletTarget, (eDamageType)skillData.BulletType);
+}
+//@@ 0xD3F344
+DYLog.Log(string.Concat("释放范围溅射伤害", skillData.Name));
+Actor attackTarget = owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).Target;
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor target = targets[index];
+	for (int j = 0; j < skillData.BuffId.Length; j++)
+	{
+		if (skillData.BuffId[j] != 0)
+		{
+			BuffComponent buff = target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+			buff.AddBuff(owner, skillData.BuffId[j], 0f);
+		}
+	}
+	Vector3 a = attackTarget.Transform.Position;
+	Vector3 b = target.Transform.Position;
+	Vector3 diff = a - b;
+	// PORT-CHECK: rt_da6824(&diff) is Vector3.LengthSquared (see GroundFissureSkill), so the area thresholds are compared against squared distance
+	float dist = diff.LengthSquared();
+	DamageSource ds = new DamageSource(owner, 1f, (eDamageType)2);
+	if (dist != 0f)
+	{
+		float fareal = skillData.Fareal;
+		if (fareal < dist)
+		{
+			// PORT-CHECK: Q/H branches share one tail (A3 = A1 * factor; A4 = A2; A1 = 0) in the binary (goto LAB_00e3f688)
+			bool apply = false;
+			float fact = 0f;
+			if (dist <= fareal || skillData.Harea < dist)
+			{
+				if (dist <= skillData.Qarea)
+				{
+					apply = true;
+					fact = skillData.Qfact;
+				}
+			}
+			else
+			{
+				apply = true;
+				fact = skillData.Hfact;
+			}
+			if (apply)
+			{
+				ds.A3_addtionAtkValue = ds.A1_baseAtkValue * fact;
+				ds.A4_addtionAtkType = ds.A2_baseAtkType;
+				ds.A1_baseAtkValue = 0f;
+			}
+		}
+		if (dist <= skillData.AHarmRange)
+		{
+			ds.A4_addtionAtkType = (eAttackType)skillData.AHarmType;
+			float cur = ds.A3_addtionAtkValue;
+			ds.A3_addtionAtkValue = skillData.AHarmValue + cur;
+		}
+		ds.EffectID = skillData.EffectTarget;
+		target.OnActorUnderAttackEvent(ds);
+	}
+}
+//@@ 0xD3F874
+DYLog.Log(string.Concat("释放范围附加伤害", skillData.Name));
+for (int index = 0; index < targets.Count; index++)
+{
+	for (int j = 0; j < skillData.BuffId.Length; j++)
+	{
+		if (skillData.BuffId[j] != 0)
+		{
+			BuffComponent buff = targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent);
+			buff.AddBuff(owner, skillData.BuffId[j], 0f);
+		}
+	}
+	DamageSource ds = new DamageSource(owner, 1f, (eDamageType)2);
+	ds.A1_baseAtkValue = 0f;
+	Actor cur = targets[index];
+	Actor atkTarget = owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).Target;
+	float addValue;
+	if (atkTarget == cur && skillData.SpecialValue != 0f)
+	{
+		addValue = skillData.AHarmValue;
+		addValue = addValue + skillData.SpecialValue;
+	}
+	else
+	{
+		addValue = skillData.AHarmValue;
+	}
+	ds.A3_addtionAtkValue = addValue;
+	ds.A4_addtionAtkType = (eAttackType)skillData.AHarmType;
+	ds.CritRate = 0f;
+	ds.EffectID = skillData.EffectTarget;
+	targets[index].OnActorUnderAttackEvent(ds);
+}
+//@@ 0xD3FBFC
+AttriComponent attri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+SkillComponent skillComp = owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+SkillBase skillBase;
+if (!skillComp.UnitAllSkills.TryGetValue(skillData.Id, out skillBase))
+{
+	return;
+}
+int state = skillBase.SpacialValue;
+if (state == -1)
+{
+	if (skillData.StatusChange[1] != -1)
+	{
+		attri.Add((AttriType)skillData.ChangeAttriId[0], skillData.ChangeAttriNum[0]);
+	}
+}
+else
+{
+	float cur = attri.Get((AttriType)0x65);
+	if (state == 0 && cur < (float)skillData.StatusChange[0])
+	{
+		if (skillData.StatusChange[1] != -1)
+		{
+			attri.Add((AttriType)skillData.ChangeAttriId[0], -skillData.ChangeAttriNum[0]);
+		}
+		if (skillData.StatusChange[1] != 1)
+		{
+			attri.Add((AttriType)skillData.ChangeAttriId[1], skillData.ChangeAttriNum[1]);
+		}
+		if ((int)skillData.SpecialValue != 0)
+		{
+			owner.OnActorCreateEffectEvent(owner.ActorID, (int)skillData.SpecialValue, owner.Transform.Position, 0f);
+		}
+		skillBase.SpacialValue = 1;
+		return;
+	}
+	cur = attri.Get((AttriType)0x65);
+	if (state != 1)
+	{
+		return;
+	}
+	if (cur < (float)skillData.StatusChange[0])
+	{
+		return;
+	}
+	if (skillData.StatusChange[1] != -1)
+	{
+		attri.Add((AttriType)skillData.ChangeAttriId[0], skillData.ChangeAttriNum[0]);
+	}
+	if (skillData.StatusChange[1] != 1)
+	{
+		attri.Add((AttriType)skillData.ChangeAttriId[1], -skillData.ChangeAttriNum[1]);
+	}
+	if ((int)skillData.SpecialValue != 0)
+	{
+		owner.OnActorCreateEffectEvent(owner.ActorID, (int)skillData.SpecialValue, owner.Transform.Position, 0f);
+	}
+}
+skillBase.SpacialValue = 0;

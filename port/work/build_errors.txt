@@ -1,0 +1,2 @@
+C:\Users\freefrank\ownCloud\Git\zjz\port\BattleCore\BattleManager\UnitConfig.cs(25,35): error CS0161: “UnitConfig.GetAllData()”: 并非所有的代码路径都返回值 [C:\Users\freefrank\ownCloud\Git\zjz\port\BattleCore\BattleCore.csproj]
+C:\Users\freefrank\ownCloud\Git\zjz\port\BattleCore\BattleManager\UnitConfig.cs(34,3): error CS0127: 由于“UnitConfig.ReloadData()”返回 void，返回关键字后面不得有对象表达式 [C:\Users\freefrank\ownCloud\Git\zjz\port\BattleCore\BattleCore.csproj]

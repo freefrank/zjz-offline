@@ -1,0 +1,180 @@
+//@@ 0x2392BC8
+if (_dead)
+{
+	return;
+}
+if ((int)GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)0x52) == 0)
+{
+	if (m_ActorDeadEvent != null)
+	{
+		m_ActorDeadEvent(source);
+	}
+	if (m_ActorAfterDeadEvent != null && isOnActorAfterDeadEvent)
+	{
+		m_ActorAfterDeadEvent(source);
+	}
+	_dead = true;
+	_currentState = (ActorState)8;
+	Destroy();
+	return;
+}
+OnActorBuryEvent(source);
+if (m_ActorAfterDeadEvent != null)
+{
+	m_ActorAfterDeadEvent(source);
+}
+//@@ 0x2392CE0
+_currentState = (ActorState)10;
+m_ActorChangeStateEvent((ActorState)10);
+_dead = true;
+GetComponent<AttriComponent>(ComponentType.AttriComponent).ShareHp(0f, source);
+if (m_ActorSpecailDeadEvent != null)
+{
+	m_ActorSpecailDeadEvent(source);
+}
+Destroy();
+//@@ 0x2392DB4
+if (m_ActorAfterDeadEvent != null)
+{
+	m_ActorAfterDeadEvent(source);
+}
+//@@ 0x2392DC8
+if (m_ActorMovementEvent == null || _dead || _pause)
+{
+	return;
+}
+m_ActorMovementEvent(des, dis);
+//@@ 0x2392DF0
+if (m_ActorStopMoveEvent != null)
+{
+	m_ActorStopMoveEvent();
+}
+//@@ 0x2392E04
+Point pt = default(Point);
+if (m_ActorBeforeBreakoutEvent != null)
+{
+	m_ActorBeforeBreakoutEvent();
+}
+int roll = _battle.random.Range(0, 99);
+Player enemy = _battle.GetPlayer((int)_player.EnemyGroup + _battleLine * 2 - 1);
+float runeA = enemy.NewMyRune.GetValue<int, float>(0x22, 0f);
+float runeB = enemy.MyRuneDic.GetValue<int, float>(5, 0f);
+if ((float)roll < runeA + runeB)
+{
+	DataBattle battleData = _player.Battle.BattleData;
+	int gold = GetComponent<DataComponent>(ComponentType.DataComponent).GetData().KillGold;
+	gold = gold * battleData.BreakGoldRate * 2;
+	enemy.ChangeMyGold(gold, (eGoldChange)0x11);
+	Actor skillActor = enemy.GeneralSkillActor;
+	int enemyId = enemy.ID;
+	if (skillActor.m_ActorRobGoldEvent != null)
+	{
+		skillActor.m_ActorRobGoldEvent(gold, 3, enemyId);
+	}
+}
+{
+	Vector3 effPos = _transform.Position;
+	if (m_ActorCreateEffectEvent != null)
+	{
+		m_ActorCreateEffectEvent(_actorID, 0x645f1, effPos, 0f);
+	}
+}
+if (!_battle.SpecialBreakout())
+{
+	pt = default(Point);
+	int myGroup = (int)_player.MyGroup;
+	int px;
+	int py;
+	if (myGroup == 1)
+	{
+		py = _battle.MapHeight;
+		if (py < 0)
+		{
+			py = py + 1;
+		}
+		px = 0;
+	}
+	else
+	{
+		int w = _battle.MapWidth;
+		py = _battle.MapHeight;
+		if (py < 0)
+		{
+			py = py + 1;
+		}
+		px = w - 1;
+	}
+	pt = new Point(px, py >> 1);
+	_battle.ActorChangeBattleLine(this, 2);
+	ChangeBattleLine(2, pt);
+}
+else
+{
+	_battle.ActorChangeBattleLine(this, 0);
+}
+if (m_ActorBreakoutEvent != null)
+{
+	m_ActorBreakoutEvent();
+}
+{
+	Vector3 effPos2 = _transform.Position;
+	if (m_ActorCreateEffectEvent != null)
+	{
+		m_ActorCreateEffectEvent(_actorID, 0x645f1, effPos2, 0f);
+	}
+}
+//@@ 0x2393240
+_battleLine = battleLine;
+Map map = GetBattleMap();
+Point validPt = default(Point);
+// MyGroup getter result is dropped by the original
+GroupDef unusedGroup = _player.MyGroup;
+Vector3 gridPos = map.GetGridPosition(newGridPoint.X, newGridPoint.Y);
+if (map.GetUnitValidPosition(gridPos, ref validPt))
+{
+	gridPos = map.GetGridPosition(validPt.X, validPt.Y);
+	_transform.Position = gridPos;
+	map.SetGridHoldStatus(validPt.X, validPt.Y, this, true);
+	if (m_ActorChgPositionEvent != null)
+	{
+		m_ActorChgPositionEvent(gridPos);
+	}
+}
+if (m_ActorChangeBattleLineEvent != null)
+{
+	m_ActorChangeBattleLineEvent();
+}
+//@@ 0x239340C
+if (m_ActorAppearEvent != null)
+{
+	m_ActorAppearEvent();
+}
+//@@ 0x2393420
+if (m_ActorKillEvent != null)
+{
+	m_ActorKillEvent(deader);
+}
+//@@ 0x2393454
+if (m_ActorChgPositionEvent != null)
+{
+	m_ActorChgPositionEvent(realpos);
+}
+//@@ 0x2393468
+if (m_ActorShowCriNumEvent != null)
+{
+	m_ActorShowCriNumEvent(critNum, pos);
+}
+//@@ 0x239347C
+if (m_ActorShowDragonEvent != null)
+{
+	m_ActorShowDragonEvent(num, pos, flat);
+}
+//@@ 0x2393490
+_battleLine = battleLine;
+//@@ 0x2393498
+Map map;
+if (!_battle.GetBattleMaps().TryGetValue(_battleLine, out map))
+{
+	map = null;
+}
+return map;

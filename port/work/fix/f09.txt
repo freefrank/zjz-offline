@@ -1,0 +1,377 @@
+######## RVA 0xD4C77C  skeleton BattleManager/MoveState.cs  pseudo-C data/re/clean/BattleManager.MoveState.c  current translation in port/work/out/b37.cs.txt
+--- before-fix
++++ after-fix
+@@ -102,8 +102,19 @@
+                          ((BattleManager_FSMState_o *)__this);
+       iVar3 = BattleManager_Actor__get_MyBattleLine(pBVar4);
++      if (iVar2 != iVar3) goto LAB_00e4cb30;
++      pBVar4 = (__this->fields)._senseTarget;
+       iVar2 = BattleManager_Actor__get_ActorType(pBVar4);
++      if (iVar2 == 5) goto LAB_00e4cb30;
++      pBVar14 = (__this->fields)._attackComponent;
++      pBVar4 = (__this->fields)._senseTarget;
+       bVar1 = BattleManager_AttackComponent__isValidTarget(pBVar14,pBVar4);
++      if (!bVar1) goto LAB_00e4cb30;
++      if ((__this->fields)._needChange == false) goto LAB_00e4cb80;
++      pBVar14 = (__this->fields)._attackComponent;
++      pBVar17 = (__this->fields)._moveComponent;
+       pSVar15 = (pBVar17->fields)._excludedActors;
+       pBVar4 = BattleManager_AttackComponent__CanSenseTarget(pBVar14,pSVar15);
++      if (pBVar4 == (BattleManager_Actor_o *)0x0) goto LAB_00e4cb80;
++      pBVar5 = BattleManager_Actor__get_Transform(pBVar4);
+       BVar25 = BattleManager_TransformComponent__get_Position(pBVar5);
+       pBVar16 = (__this->fields)._senseTarget;
+@@ -114,4 +125,10 @@
+       uStack_70 = BVar25.fields._0_8_;
+       fVar19 = (float)rt_da6824(&uStack_70,0);
++      if (fVar19 < 1.0) goto LAB_00e4cb80;
++      (__this->fields)._senseTarget = pBVar4;
++      (__this->fields)._needChange = false;
++LAB_00e4cb8c:
++      ppBVar18 = &(__this->fields)._attackComponent;
++      pBVar14 = *ppBVar18;
+       bVar1 = BattleManager_AttackComponent__IsInAttackRange(pBVar14,pBVar4);
+       if (bVar1) {
+@@ -153,4 +170,6 @@
+     __this_01 = (__this->fields)._attriComponent;
+     fVar19 = BattleManager_AttriComponent__Get(__this_01,0x3f);
++    if ((int)fVar19 == 4) goto LAB_00e4c964;
++    pBVar12 = (__this->fields)._targetPlayer;
+     pBVar13 = (pBVar12->fields)._teleportArea;
+     pBVar4 = BattleManager_FSMState__get_Owner((BattleManager_FSMState_o *)__this)
+@@ -177,4 +196,7 @@
+     uVar9 = (**ppIVar6)(CONCAT44(extraout_var,BVar25.fields.X),CONCAT44(uVar21,BVar25.fields.Y),
+                         CONCAT44(uVar22,BVar25.fields.Z),pBVar13,(MethodInfo *)ppIVar6[1]);
++    if ((uVar9 & 1) == 0) goto LAB_00e4c964;
++    pBVar4 = BattleManager_FSMState__get_Owner((BattleManager_FSMState_o *)__this)
++    ;
+     BattleManager_Actor__OnActorBreakout(pBVar4);
+     __this_00 = (__this->fields).super._fsm;
+
+######## RVA 0xD4C7A4  skeleton BattleManager/MoveState.cs  pseudo-C data/re/clean/BattleManager.MoveState.c  current translation in port/work/out/b37.cs.txt
+--- before-fix
++++ after-fix
+@@ -101,8 +101,19 @@
+                          ((BattleManager_FSMState_o *)__this);
+       iVar3 = BattleManager_Actor__get_MyBattleLine(pBVar4);
++      if (iVar2 != iVar3) goto LAB_00e4cb30;
++      pBVar4 = (__this->fields)._senseTarget;
+       iVar2 = BattleManager_Actor__get_ActorType(pBVar4);
++      if (iVar2 == 5) goto LAB_00e4cb30;
++      pBVar14 = (__this->fields)._attackComponent;
++      pBVar4 = (__this->fields)._senseTarget;
+       bVar1 = BattleManager_AttackComponent__isValidTarget(pBVar14,pBVar4);
++      if (!bVar1) goto LAB_00e4cb30;
++      if ((__this->fields)._needChange == false) goto LAB_00e4cb80;
++      pBVar14 = (__this->fields)._attackComponent;
++      pBVar17 = (__this->fields)._moveComponent;
+       pSVar15 = (pBVar17->fields)._excludedActors;
+       pBVar4 = BattleManager_AttackComponent__CanSenseTarget(pBVar14,pSVar15);
++      if (pBVar4 == (BattleManager_Actor_o *)0x0) goto LAB_00e4cb80;
++      pBVar5 = BattleManager_Actor__get_Transform(pBVar4);
+       BVar25 = BattleManager_TransformComponent__get_Position(pBVar5);
+       pBVar16 = (__this->fields)._senseTarget;
+@@ -113,4 +124,10 @@
+       uStack_70 = BVar25.fields._0_8_;
+       fVar19 = (float)rt_da6824(&uStack_70,0);
++      if (fVar19 < 1.0) goto LAB_00e4cb80;
++      (__this->fields)._senseTarget = pBVar4;
++      (__this->fields)._needChange = false;
++LAB_00e4cb8c:
++      ppBVar18 = &(__this->fields)._attackComponent;
++      pBVar14 = *ppBVar18;
+       bVar1 = BattleManager_AttackComponent__IsInAttackRange(pBVar14,pBVar4);
+       if (bVar1) {
+@@ -152,4 +169,6 @@
+     __this_01 = (__this->fields)._attriComponent;
+     fVar19 = BattleManager_AttriComponent__Get(__this_01,0x3f);
++    if ((int)fVar19 == 4) goto LAB_00e4c964;
++    pBVar12 = (__this->fields)._targetPlayer;
+     pBVar13 = (pBVar12->fields)._teleportArea;
+     pBVar4 = BattleManager_FSMState__get_Owner((BattleManager_FSMState_o *)__this)
+@@ -176,4 +195,7 @@
+     uVar9 = (**ppIVar6)(CONCAT44(extraout_var,BVar25.fields.X),CONCAT44(uVar21,BVar25.fields.Y),
+                         CONCAT44(uVar22,BVar25.fields.Z),pBVar13,(MethodInfo *)ppIVar6[1]);
++    if ((uVar9 & 1) == 0) goto LAB_00e4c964;
++    pBVar4 = BattleManager_FSMState__get_Owner((BattleManager_FSMState_o *)__this)
++    ;
+     BattleManager_Actor__OnActorBreakout(pBVar4);
+     __this_00 = (__this->fields).super._fsm;
+
+######## RVA 0xD476DC  skeleton BattleManager/ClanTaskBattle.cs  pseudo-C data/re/clean/BattleManager.ClanTaskBattle.c  current translation in port/work/out/b27.cs.txt
+--- before-fix
++++ after-fix
+@@ -95,4 +95,6 @@
+     iVar3 = System_Collections_Generic_List<RegexOptions>__get_Count
+                       (pSVar5,_MI_Method_System_Collections_Generic_List<BattleLine>_get_Count__);
++    if (iVar3 <= iVar11) break;
++    pSVar13 = (System_Collections_Generic_List_Int32Enum__o *)(__this->fields).super._battleLines;
+     iVar3 = System_Collections_Generic_List<Int32Enum>__get_Item
+                       (pSVar13,iVar11,
+@@ -215,4 +217,5 @@
+     iVar3 = System_Collections_Generic_List<RegexOptions>__get_Count
+                       (pSVar5,_MI_Method_System_Collections_Generic_List<BattleLine>_get_Count__);
++    if (iVar3 <= iVar11) break;
+     value1 = (BattleManager_Battle_TypeInfo->static_fields->mapStartPos).fields;
+     fStack_98 = 0.0;
+
+######## RVA 0xD4E7D8  skeleton BattleManager/MovementComponent.cs  pseudo-C data/re/clean/BattleManager.MovementComponent.c  current translation in port/work/out/b17.cs.txt
+--- before-fix
++++ after-fix
+@@ -46,4 +46,5 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)neighbours,
+                        _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++    if (iVar3 <= index) break;
+     __this_00 = (BattleManager_Actor_o *)
+                 System_Collections_Generic_List<WeakReference>__get_Item
+@@ -80,4 +81,7 @@
+         uVar1._1_1_ = (BattleManager_Vector3_TypeInfo->_2).bitflags2;
+         if (iVar2 < iVar3) {
++          if (((uVar1 >> 9 & 1) != 0) && ((BattleManager_Vector3_TypeInfo->_2).cctor_finished == 0))
++          {
++          }
+           BVar8 = BattleManager_Vector3__get_Forward();
+           fStack_a8 = BVar8.fields.Z;
+@@ -86,4 +90,7 @@
+         }
+         else {
++          if (((uVar1 >> 9 & 1) != 0) && ((BattleManager_Vector3_TypeInfo->_2).cctor_finished == 0))
++          {
++          }
+           BVar8 = BattleManager_Vector3__get_Forward();
+           BVar8 = BattleManager_Vector3__op_UnaryNegation(BVar8);
+
+######## RVA 0xD4EF14  skeleton BattleManager/MovementComponent.cs  pseudo-C data/re/clean/BattleManager.MovementComponent.c  current translation in port/work/out/b17.cs.txt
+--- before-fix
++++ after-fix
+@@ -37,4 +37,7 @@
+                       (pSVar3,_MI_Method_System_Collections_Generic_List<Vector3>_get_Count__);
+     pSVar3 = (__this->fields)._historyHeading;
++    if (iVar1 <= iVar2) break;
++    BVar6 = System_Collections_Generic_List<Vector3>__get_Item
++                      (pSVar3,iVar2,_MI_Method_System_Collections_Generic_List<Vector3>_get_Item__);
+     value1.fields.Y = BVar6.fields.Y;
+     value1.fields.X = fVar4;
+
+######## RVA 0xD4F10C  skeleton BattleManager/MovementComponent.cs  pseudo-C data/re/clean/BattleManager.MovementComponent.c  current translation in port/work/out/b17.cs.txt
+--- before-fix
++++ after-fix
+@@ -32,4 +32,7 @@
+       iVar2 = System_Collections_Generic_List<Vector3>__get_Count
+                         (pSVar4,_MI_Method_System_Collections_Generic_List<Vector3>_get_Count__);
++      if (iVar2 <= index) break;
++      pSVar4 = (__this->fields)._waypoints;
++      __this_00 = (__this->fields)._map;
+       BVar5 = System_Collections_Generic_List<Vector3>__get_Item
+                         (pSVar4,index_00,
+
+######## RVA 0xD500C8  skeleton BattleManager/MovementComponent.cs  pseudo-C data/re/clean/BattleManager.MovementComponent.c  current translation in port/work/out/b17.cs.txt
+--- before-fix
++++ after-fix
+@@ -45,4 +45,9 @@
+       uVar1 = rt_198f598(&pSStack_80,
+                          _MI_Method_System_Collections_Generic_List_Enumerator<Vector3>_MoveNext__);
++      if ((uVar1 & 1) == 0) goto LAB_00e501e0;
++      p.fields.X = rt_198f6e0(&pSStack_80,
++                              _MI_Method_System_Collections_Generic_List_Enumerator<Vector3>_get_Current__
++                             );
++      __this_01 = (__this->fields)._map;
+       p.fields.Y = SUB84(p.fields._4_8_,0);
+       p.fields.Z = (float)in_d2;
+
+######## RVA 0xD502FC  skeleton BattleManager/MovementComponent.cs  pseudo-C data/re/clean/BattleManager.MovementComponent.c  current translation in port/work/out/b17.cs.txt
+--- before-fix
++++ after-fix
+@@ -56,4 +56,5 @@
+       iVar1 = System_Collections_Generic_List<Vector3>__get_Count
+                         (waypoints,_MI_Method_System_Collections_Generic_List<Vector3>_get_Count__);
++      if (iVar1 <= iVar3) break;
+       BVar6 = System_Collections_Generic_List<Vector3>__get_Item
+                         (waypoints,iVar3,
+
+######## RVA 0x10F0938  skeleton BattleManager/DivisionSkill.cs  pseudo-C data/re/clean/BattleManager.DivisionSkill.c  current translation in port/work/out/b41.cs.txt
+--- before-fix
++++ after-fix
+@@ -112,4 +112,5 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)__this_00,
+                        _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++    if (iVar6 <= index) break;
+     pSVar10 = System_Collections_Generic_List<WeakReference>__get_Item
+                         ((System_Collections_Generic_List_WeakReference__o *)__this_00,index,
+
+######## RVA 0x10F0950  skeleton BattleManager/DivisionSkill.cs  pseudo-C data/re/clean/BattleManager.DivisionSkill.c  current translation in port/work/out/b41.cs.txt
+--- before-fix
++++ after-fix
+@@ -108,4 +108,5 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)targets,
+                        _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++    if (iVar6 <= index) break;
+     pSVar10 = System_Collections_Generic_List<WeakReference>__get_Item
+                         ((System_Collections_Generic_List_WeakReference__o *)targets,index,
+
+######## RVA 0xD38030  skeleton BattleManager/BuffAureoleAddSkill.cs  pseudo-C data/re/clean/BattleManager.BuffAureoleAddSkill.c  current translation in port/work/out/b39.cs.txt
+--- before-fix
++++ after-fix
+@@ -61,4 +61,5 @@
+   uVar25 = 0;
+   while( true ) {
++    if ((int)*(uint *)(lVar6 + 0x18) <= (int)uVar25) break;
+     piVar23 = (int32_t *)(lVar6 + (long)(int)uVar25 * 4 + 0x20);
+     iVar22 = *piVar23;
+@@ -190,4 +191,5 @@
+                                   ((System_Collections_Generic_List_lfAniSpeed__o *)__this_03,
+                                    _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++                if (iVar4 <= iVar22) break;
+                 pBVar16 = (BattleManager_Actor_o *)
+                           System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0xD36FC0  skeleton BattleManager/BuffAddSkill.cs  pseudo-C data/re/clean/BattleManager.BuffAddSkill.c  current translation in port/work/out/b39.cs.txt
+--- before-fix
++++ after-fix
+@@ -60,4 +60,5 @@
+   uVar25 = 0;
+   while( true ) {
++    if ((int)*(uint *)(lVar6 + 0x18) <= (int)uVar25) break;
+     piVar23 = (int32_t *)(lVar6 + (long)(int)uVar25 * 4 + 0x20);
+     iVar22 = *piVar23;
+@@ -189,4 +190,5 @@
+                                   ((System_Collections_Generic_List_lfAniSpeed__o *)__this_03,
+                                    _MI_Method_System_Collections_Generic_List<Actor>_get_Count__);
++                if (iVar4 <= iVar22) break;
+                 pBVar16 = (BattleManager_Actor_o *)
+                           System_Collections_Generic_List<WeakReference>__get_Item
+
+######## RVA 0xD55030  skeleton BattleManager/OgreMultiHarmSkill.cs  pseudo-C data/re/clean/BattleManager.OgreMultiHarmSkill.c  current translation in port/work/out/b41.cs.txt
+--- before-fix
++++ after-fix
+@@ -103,4 +103,5 @@
+         pIVar8 = pIVar13->klass;
+         pvVar11 = (pIVar8->_1).typeDefinition;
++        if (*(int *)((long)pvVar11 + 0x18) <= (int)uVar9) break;
+         pIVar8 = __this_01[1].klass;
+         pBVar7 = (BattleManager_BuffComponent_o *)
+@@ -161,4 +162,5 @@
+         pIVar8 = pIVar13->klass;
+         pvVar11 = (pIVar8->_1).typeDefinition;
++        if (*(int *)((long)pvVar11 + 0x18) <= (int)uVar14) break;
+         pIVar8 = __this_01[1].klass;
+         pBVar7 = (BattleManager_BuffComponent_o *)
+
+######## RVA 0xD55048  skeleton BattleManager/OgreMultiHarmSkill.cs  pseudo-C data/re/clean/BattleManager.OgreMultiHarmSkill.c  current translation in port/work/out/b41.cs.txt
+--- before-fix
++++ after-fix
+@@ -99,4 +99,5 @@
+         pIVar3 = pIVar13->klass;
+         pvVar11 = (pIVar3->_1).typeDefinition;
++        if (*(int *)((long)pvVar11 + 0x18) <= (int)uVar9) break;
+         pIVar3 = __this_00[1].klass;
+         pBVar8 = (BattleManager_BuffComponent_o *)
+@@ -157,4 +158,5 @@
+         pIVar3 = pIVar13->klass;
+         pvVar11 = (pIVar3->_1).typeDefinition;
++        if (*(int *)((long)pvVar11 + 0x18) <= (int)uVar14) break;
+         pIVar3 = __this_00[1].klass;
+         pBVar8 = (BattleManager_BuffComponent_o *)
+
+######## RVA 0xD63B20  skeleton BattleManager/PurifySkill.cs  pseudo-C data/re/clean/BattleManager.PurifySkill.c  current translation in port/work/out/b42.cs.txt
+--- before-fix
++++ after-fix
+@@ -54,4 +54,7 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)__this_02,
+                        _MI_Method_System_Collections_Generic_List<BuffBase>_get_Count__);
++    if (iVar2 <= iVar15) break;
++    pSVar4 = BattleManager_DataBaseConfig<SystemSoundConfig>__get_Instance
++                       (_MI_Method_BattleManager_DataBaseConfig<BuffConfig>_get_Instance__);
+     pBVar6 = (BattleManager_BuffBase_o *)
+              System_Collections_Generic_List<WeakReference>__get_Item
+@@ -139,4 +142,6 @@
+                         ((System_Collections_Generic_List_lfAniSpeed__o *)pIVar16,
+                          _MI_Method_System_Collections_Generic_List<BuffBase>_get_Count__);
++      if (iVar2 <= iVar15) break;
++      pIVar16 = pIVar10[2].klass;
+       pSVar7 = System_Collections_Generic_List<WeakReference>__get_Item
+                          ((System_Collections_Generic_List_WeakReference__o *)pIVar16,iVar15,
+
+######## RVA 0xD63B38  skeleton BattleManager/PurifySkill.cs  pseudo-C data/re/clean/BattleManager.PurifySkill.c  current translation in port/work/out/b42.cs.txt
+--- before-fix
++++ after-fix
+@@ -49,4 +49,7 @@
+                       ((System_Collections_Generic_List_lfAniSpeed__o *)__this_01,
+                        _MI_Method_System_Collections_Generic_List<BuffBase>_get_Count__);
++    if (iVar2 <= iVar14) break;
++    pSVar4 = BattleManager_DataBaseConfig<SystemSoundConfig>__get_Instance
++                       (_MI_Method_BattleManager_DataBaseConfig<BuffConfig>_get_Instance__);
+     pBVar6 = (BattleManager_BuffBase_o *)
+              System_Collections_Generic_List<WeakReference>__get_Item
+@@ -134,4 +137,6 @@
+                         ((System_Collections_Generic_List_lfAniSpeed__o *)pIVar15,
+                          _MI_Method_System_Collections_Generic_List<BuffBase>_get_Count__);
++      if (iVar2 <= iVar14) break;
++      pIVar15 = pIVar10[2].klass;
+       pSVar7 = System_Collections_Generic_List<WeakReference>__get_Item
+                          ((System_Collections_Generic_List_WeakReference__o *)pIVar15,iVar14,
+
+######## RVA 0xDB0588  skeleton BattleManager/ZipHelper.cs  pseudo-C data/re/clean/BattleManager.ZipHelper.c  current translation in port/work/out/r10.cs.txt
+--- before-fix
++++ after-fix
+@@ -101,4 +101,5 @@
+ LAB_00eb0858:
+     uVar16 = (*(code *)*puVar8)(plVar7,puVar8[1]);
++    if ((uVar16 & 1) == 0) break;
+     lVar14 = *plVar7;
+     if ((ulong)*(ushort *)(lVar14 + 0x11e) != 0) {
+
+######## RVA 0xDB0D68  skeleton BattleManager/ZipHelper.cs  pseudo-C data/re/clean/BattleManager.ZipHelper.c  current translation in port/work/out/b45.cs.txt
+--- before-fix
++++ after-fix
+@@ -59,4 +59,5 @@
+     }
+     uVar1 = (uint)pSVar4->max_length;
++    if ((int)uVar1 <= (int)uVar9) break;
+     __this_03 = pSVar4->m_Items[(int)uVar9];
+     uVar5 = (*(__this_03->klass->vtable)._7_get_FullName.methodPtr)
+
+######## RVA 0xDB0EB8  skeleton BattleManager/ZipHelper.cs  pseudo-C data/re/clean/BattleManager.ZipHelper.c  current translation in port/work/out/b45.cs.txt
+--- before-fix
++++ after-fix
+@@ -20,4 +20,5 @@
+   while( true ) {
+     uVar1 = (uint)pSVar2->max_length;
++    if ((int)uVar1 <= (int)uVar5) break;
+     __this = pSVar2->m_Items[(int)uVar5];
+     uVar3 = (*(__this->klass->vtable)._7_get_FullName.methodPtr)
+
+######## RVA 0xDB1004  skeleton BattleManager/ZipHelper.cs  pseudo-C data/re/clean/BattleManager.ZipHelper.c  current translation in port/work/out/b45.cs.txt
+--- before-fix
++++ after-fix
+@@ -22,4 +22,5 @@
+   while( true ) {
+     uVar5 = (uint)dirs->max_length;
++    if ((int)uVar5 <= (int)uVar4) break;
+     __this = dirs->m_Items[(int)uVar4];
+     method_00 = (MethodInfo *)0x0;
+@@ -28,4 +29,5 @@
+     while( true ) {
+       uVar1 = (uint)pSVar3->max_length;
++      if ((int)uVar1 <= (int)uVar5) break;
+       __this_00 = pSVar3->m_Items[(int)uVar5];
+       uVar2 = (*(__this_00->klass->vtable)._7_get_FullName.methodPtr)
+
+######## RVA 0xD383B4  skeleton BattleManager/BuffBase.cs  pseudo-C data/re/clean/BattleManager.BuffBase.c  current translation in port/work/out/b30.cs.txt
+--- before-fix
++++ after-fix
+@@ -63,4 +63,6 @@
+       iVar1 = pSVar14->m_Items[(int)uVar17];
+       if (bVar2 == false) {
++        if (iVar1 != 0x7a) goto LAB_00e38594;
++        pBVar12 = (__this->fields)._caster;
+         pBVar5 = BattleManager_Actor__get_Player(pBVar12);
+         pSVar6 = BattleManager_Player__get_NewMyRune(pBVar5);
+@@ -162,4 +164,6 @@
+       iVar1 = *(int *)(lVar16 + lVar20 * 4 + 0x20);
+       if (cVar3 == '\0') {
++        if (iVar1 != 0x7a) goto LAB_00e38998;
++        pBVar12 = *(BattleManager_Actor_o **)(lVar7 + 0x28);
+         pBVar5 = BattleManager_Actor__get_Player(pBVar12);
+         pSVar6 = BattleManager_Player__get_NewMyRune(pBVar5);
+

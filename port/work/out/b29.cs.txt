@@ -1,0 +1,496 @@
+//@@ 0x10EDC50
+float fx = MonoMath.Max(_minX, MonoMath.Min(_maxX, p.X));
+float fz = MonoMath.Max(_minZ, MonoMath.Min(_maxZ, p.Z));
+Vector3 clamped = new Vector3(fx, p.Y, fz);
+Vector3 local = clamped - _downLeft;
+Point result;
+result.Y = (int)(local.Z / _gridSize);
+result.X = (int)(local.X / _gridSize);
+return result;
+//@@ 0x10EDD3C
+return _grids[x, y].Position;
+//@@ 0x10F42A8
+if (_downLeft.X <= p.X && _downLeft.Z <= p.Z && p.X <= _upRight.X && p.Z <= _upRight.Z)
+{
+	return true;
+}
+return false;
+//@@ 0x10F42E8
+return _width;
+//@@ 0x10F42F0
+return _height;
+//@@ 0x10F9B08
+float cx = MonoMath.Min(_upRight.X, MonoMath.Max(_downLeft.X, p.X));
+float cz = MonoMath.Min(_upRight.Z, MonoMath.Max(_downLeft.Z, p.Z));
+Vector3 clampedPos = new Vector3(cx, p.Y, cz);
+Point gridPt = GetGridByPosition(clampedPos);
+GridNode start = GetGridNode(gridPt.X, gridPt.Y);
+GridNode found = breadthFirstSearch(start);
+if (found != null)
+{
+	res = new Point((int)found.X, (int)found.Y);
+}
+return found != null;
+//@@ 0x10FAEA4
+_gridSize = 0.1f;
+_blocks = new List<MapBlock>();
+_neighbourOffset = new Point[8];
+_neighbourOffset[0] = new Point(0, -1);
+_neighbourOffset[1] = new Point(1, 0);
+_neighbourOffset[2] = new Point(0, 1);
+_neighbourOffset[3] = new Point(-1, 0);
+_neighbourOffset[4] = new Point(-1, -1);
+_neighbourOffset[5] = new Point(1, -1);
+_neighbourOffset[6] = new Point(1, 1);
+_neighbourOffset[7] = new Point(-1, 1);
+_cachedHashset = new HashSet<Actor>();
+_width = width;
+_height = height;
+_gridSize = size;
+_downLeft = pos;
+Vector3 extent = new Vector3((float)width * size, 0f, (float)height * size);
+_upRight = pos + extent;
+float halfCell = _gridSize * 0.5f;
+Vector3 half = new Vector3(halfCell, 0f, halfCell);
+_gridPosOffset = _downLeft + half;
+_minX = _downLeft.X;
+_minZ = _downLeft.Z;
+_maxX = _upRight.X + -0.01f;
+_maxZ = _upRight.Z + -0.01f;
+//@@ 0x10FB2A4
+return _downLeft;
+//@@ 0x10FB2B0
+return _gridSize;
+//@@ 0x10FB2B8
+return _blocks;
+//@@ 0x10FB2C0
+return _downLeft;
+//@@ 0x10FB2CC
+return _upRight;
+//@@ 0x10FB2D8
+_grids = new GridNode[_width, _height];
+for (short gy = 0; gy < _height; gy++)
+{
+	for (short gx = 0; gx < _width; gx++)
+	{
+		GridNode node = new GridNode();
+		node.Cost = 1;
+		node.X = gx;
+		node.Blocked = false;
+		node.Y = gy;
+		float cell = _gridSize;
+		Vector3 offs = _gridPosOffset;
+		Vector3 delta = new Vector3(cell * (float)gx, 0f, cell * (float)gy);
+		node.Position = offs + delta;
+		_grids[gx, gy] = node;
+	}
+}
+float halfSize = _gridSize * 0.5f;
+_gridHalfSize = new Vector3(halfSize, 0f, halfSize);
+//@@ 0x10FB584
+return _grids[x, y];
+//@@ 0x10FB610
+Queue<GridNode> queue = new Queue<GridNode>();
+if (!IsGridWalkable((int)node.X, (int)node.Y))
+{
+	bool[,] visited = new bool[_width, _height];
+	queue.Enqueue(node);
+	visited[node.X, node.Y] = true;
+	// PORT-CHECK: loop condition lost in pseudo-C (Ghidra shows while(true) with Count/Dequeue); read as while (queue.Count > 0)
+	while (queue.Count > 0)
+	{
+		GridNode current = queue.Dequeue();
+		GridNode[] neighbours = getNeighbours(current);
+		for (int i = 0; i < neighbours.Length; i++)
+		{
+			GridNode item = neighbours[i];
+			if (item != null)
+			{
+				if (!visited[item.X, item.Y])
+				{
+					if (IsGridWalkable((int)item.X, (int)item.Y))
+					{
+						return item;
+					}
+					queue.Enqueue(item);
+					visited[item.X, item.Y] = true;
+				}
+			}
+		}
+	}
+	node = null;
+}
+return node;
+//@@ 0x10FB9B0
+GridNode found = null;
+if (x > -1 && x < _width && y > -1 && y < _height)
+{
+	found = _grids[x, y];
+}
+return found;
+//@@ 0x10FBB34
+bool walkable = false;
+if (x > -1 && x < _width && y > -1 && y < _height)
+{
+	GridNode gn = _grids[x, y];
+	if (!gn.Blocked)
+	{
+		walkable = gn.HoldingCount < 1;
+	}
+	else
+	{
+		walkable = false;
+	}
+}
+return walkable;
+//@@ 0x10FBCE4
+if (x > -1 && x < _width && y > -1 && y < _height)
+{
+	if (0.0f < actor.Transform.Radius)
+	{
+		List<Actor> holding = _grids[x, y].HoldingActors;
+		if (status)
+		{
+			foreach (Actor a in holding)
+			{
+				if (a == actor)
+				{
+					return;
+				}
+			}
+			holding.Add(actor);
+			return;
+		}
+		int index = holding.Count;
+		while (true)
+		{
+			index--;
+			if (index < 0)
+			{
+				return;
+			}
+			if (holding[index] == actor)
+			{
+				break;
+			}
+		}
+		holding.RemoveAt(index);
+	}
+}
+//@@ 0x10FBF8C
+int xEnd = area.X + area.Width;
+for (int cx = area.X; cx < xEnd; cx++)
+{
+	for (int cy = area.Y; cy < area.Y + area.Height; cy++)
+	{
+		SetGridBlockStatus(cx, cy, false);
+	}
+}
+for (int bi = _blocks.Count - 1; bi >= 0; bi--)
+{
+	if (_blocks[bi].area == area)
+	{
+		_blocks.RemoveAt(bi);
+		return;
+	}
+}
+//@@ 0x10FC130
+_grids[x, y].Blocked = status;
+//@@ 0x10FC1F0
+int xEnd = area.X + area.Width;
+int y0 = area.Y;
+int h = area.Height;
+for (int cx = area.X; cx < xEnd; cx++)
+{
+	for (int cy = y0; cy < h + y0; cy++)
+	{
+		SetGridBlockStatus(cx, cy, true);
+	}
+}
+AABB box = new AABB();
+Vector3 lo = GetGridPosition(area.X, y0) - _gridHalfSize;
+box.Bounds[0] = lo;
+Vector3 hi = GetGridPosition(xEnd - 1, y0 + h - 1) + _gridHalfSize;
+box.Bounds[1] = hi;
+_blocks.Add(new MapBlock(box, area));
+return box;
+//@@ 0x10FC4A4
+List<Actor> result = new List<Actor>();
+_cachedHashset.Clear();
+Point g1 = GetGridByPosition(pos1);
+Point g2 = GetGridByPosition(pos2);
+int lowX = g1.X;
+int highX = g2.X;
+if (!(g1.X <= g2.X))
+{
+	lowX = g2.X;
+	highX = g1.X;
+}
+int lowY = g1.Y;
+int highY = g2.Y;
+if (!(g1.Y <= g2.Y))
+{
+	lowY = g2.Y;
+	highY = g1.Y;
+}
+int xs = lowX - (0 < lowX ? 1 : 0);
+if (highX < _width - 1)
+{
+	highX = highX + 1;
+}
+if (highY < _height - 1)
+{
+	highY = highY + 1;
+}
+for (int gx = xs; gx <= highX; gx++)
+{
+	int ys = lowY - (0 < lowY ? 1 : 0);
+	for (int gy = ys; gy <= highY; gy++)
+	{
+		GridNode gn = _grids[gx, gy];
+		// PORT-CHECK: inner loop bound lost in pseudo-C (Count is fetched each iteration, then get_Item(i)); read as i < holdingActors.Count
+		for (int i = 0; i < gn.HoldingActors.Count; i++)
+		{
+			Actor item = gn.HoldingActors[i];
+			if (_cachedHashset.Add(item))
+			{
+				result.Add(item);
+			}
+		}
+	}
+}
+return result;
+//@@ 0x10FC798
+GridNode[] result = new GridNode[_neighbourOffset.Length];
+// PORT-CHECK: loop bound lost in pseudo-C; read as i < _neighbourOffset.Length
+for (int i = 0; i < _neighbourOffset.Length; i++)
+{
+	Point off = _neighbourOffset[i];
+	GridNode nb = GetGridNodeWithCheck(off.X + (int)node.X, (int)node.Y + off.Y);
+	result[i] = nb;
+}
+return result;
+//@@ 0xD3ACE8
+// PORT-CHECK: Ghidra shows AttriComponent.TakenDamage (RVA 0xBF6190) inlined here (same call sequence and strings as that method); written as the call. The null-config / petrify-buff code at the top of the pseudo-C is a mis-decoded neighbouring function and is ignored.
+float maxHp = _ownerAttriComponent.Get((AttriType)2);
+int harmType = _config.HarmType;
+float harmValue = _config.HarmValue;
+DamageSource source = new DamageSource(_caster, 0.0f, maxHp * harmValue, harmType, (eDamageType)2);
+_ownerAttriComponent.TakenDamage(source);
+//@@ 0xBEF1B0
+_castCount++;
+// PORT-CHECK: Excute inlines AddFriendHp (RVA 0xBEF1C8) with the same body; written as the call (owner arg is unused by AddFriendHp)
+AddFriendHp(_owner, _skillTargetList, _data);
+//@@ 0xBEF1C8
+DYLog.Log("兽王帮小伙伴回复。");
+if (targets[0] == null)
+{
+	return;
+}
+Actor self = targets[0];
+if (self.Dead)
+{
+	return;
+}
+AttriComponent attri = self.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float hp = skillData.AHarmValue;
+if (hp == 0.0f)
+{
+	return;
+}
+// PORT-CHECK: original reads attri._actor (protected field of ActorComponent); it is the same actor as targets[0], used here
+if (self.Dead)
+{
+	return;
+}
+float fVar26 = attri.Get((AttriType)0x7f);
+if (fVar26 == 0.0f)
+{
+	fVar26 = attri.Get((AttriType)2);
+	float fVar27 = attri.Get((AttriType)1);
+	float fVar28 = attri.Get((AttriType)0xa1);
+	hp = MonoMath.Max((1.0f - fVar28 / 100.0f) * hp, 0.0f);
+	hp = MathHelper.Min(fVar27 + hp, fVar26);
+	attri.Set((AttriType)1, hp);
+	attri.Set((AttriType)0x65, (hp / fVar26) * 100.0f);
+	attri.ShareHp(hp, self);
+	fVar28 = attri.Get((AttriType)0x5d);
+	if ((int)fVar28 != 0)
+	{
+		Actor linked = self.Battle.GetActor((int)fVar28);
+		if (linked != null && !linked.Dead)
+		{
+			hp = MonoMath.Max(hp - fVar27, 0.0f);
+			linked.GetComponent<AttriComponent>(ComponentType.AttriComponent).RecoverHp(hp, true);
+		}
+	}
+	if (self.ActorType != (ActorType)5)
+	{
+		return;
+	}
+	MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+	ev.eventType = 0x31;
+	ev.id = self.Player.ID % 2 + 1;
+	float curHp = attri.Get((AttriType)1);
+	ev.iArg1 = (int)curHp;
+	ev.fArg2 = fVar26;
+	self.Battle.SyncSystem.GetBattleEvents().events.Add(ev);
+	return;
+}
+fVar26 = attri.Get((AttriType)1);
+if (hp < fVar26)
+{
+	// the original inlines AttriComponent.Set(0x65, ...) here (read old, write, read new, fire OnActorAttriChgEventHandler if changed)
+	attri.Set((AttriType)1, fVar26 - hp);
+	float maxHpV = attri.Get((AttriType)2);
+	attri.Set((AttriType)0x65, ((fVar26 - hp) / maxHpV) * 100.0f);
+	return;
+}
+attri.Set((AttriType)1, 0.0f);
+attri.Set((AttriType)0x65, 0.0f);
+self.OnActorDeadEvent(self, true);
+attri.Set((AttriType)0x7f, 0.0f);
+Actor killer = self.Player.Target.GeneralSkillActor;
+Actor deadActor = self;
+Player rewardPlayer;
+int gold;
+bool crowded;
+if (self.Battle.GameMode == eGameMode.Crowded)
+{
+	gold = attri.KillGoldOfMyDataAddFriendHp();
+	float kg = attri.Get((AttriType)0x51);
+	gold = gold + (int)kg;
+	if (gold < 0)
+	{
+		gold = gold + 1;
+	}
+	gold = gold >> 1;
+	killer.Player.KillReward(gold, killer, deadActor, false, false);
+	int pid = killer.Player.ID;
+	rewardPlayer = killer.Battle.GetPlayer((pid + 2) % 4);
+	crowded = true;
+}
+else
+{
+	rewardPlayer = killer.Player;
+	gold = attri.KillGoldOfMyDataAddFriendHp();
+	float kg = attri.Get((AttriType)0x51);
+	gold = gold + (int)kg;
+	crowded = false;
+}
+int killGoldRate = rewardPlayer.Battle.BattleData.KillGoldRate;
+int rnd = killer.Battle.random.Range(0, 99);
+float runeChance = rewardPlayer.MyRuneDic.GetValue(0xd, 0.0f);
+gold = (killGoldRate * gold) << (((float)rnd < runeChance) ? 1 : 0);
+rewardPlayer.ChangeMyGold(gold, eGoldChange.KillUnit);
+MsgDef.SyncEvent kev = new MsgDef.SyncEvent();
+kev.eventType = 0x21;
+kev.id = deadActor.ActorID;
+int arg1;
+if (crowded)
+{
+	if (killer == null)
+	{
+		arg1 = -1;
+	}
+	else
+	{
+		arg1 = Battle.getReinforcementPlayerID(killer.Player.ID);
+	}
+}
+else if (killer == null)
+{
+	arg1 = -1;
+}
+else
+{
+	arg1 = killer.Player.ID;
+}
+kev.iArg1 = arg1;
+kev.fArg2 = (float)gold;
+kev.pos = new MsgDef.Vector3();
+Vector3 deadPos = deadActor.Transform.Position;
+kev.pos.vX = deadPos.X;
+deadPos = deadActor.Transform.Position;
+kev.pos.vZ = deadPos.Z;
+rewardPlayer.Battle.SyncSystem.PushBattleEvent(kev);
+// PORT-CHECK: original does _totalkill = _totalkill + 1 on the private Player field; uses the helper added to Player by b08's NEW (IncTotalKillFromAttri)
+rewardPlayer.IncTotalKillFromAttri();
+//@@ NEW BattleManager/AttriComponent.cs | AttriComponent
+internal int KillGoldOfMyDataAddFriendHp()
+{
+	return _myData.KillGold;
+}
+//@@ 0xBEF310
+_skillTargetList.Clear();
+SkillComponent skillComp = _owner.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+SkillBase entry;
+// PORT-CHECK: the pseudo-C reads a Dictionary<int, X> at SkillComponent+0x40 and an X.List<Actor> at X+0x10; read as UnitAllSkills / SkillBase.FriendList (first-declared fields)
+if (skillComp.UnitAllSkills.TryGetValue((int)_data.SpecialValue, out entry))
+{
+	Actor best = null;
+	int bestMissing = 0;
+	// PORT-CHECK: loop bound lost in pseudo-C; read as index < FriendList.Count
+	for (int index = 0; index < entry.FriendList.Count; index++)
+	{
+		if (entry.FriendList[index] != null)
+		{
+			if (!entry.FriendList[index].Dead)
+			{
+				Actor cand = entry.FriendList[index];
+				AttriComponent ca = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+				float cur = ca.Get((AttriType)1);
+				float max = ca.Get((AttriType)2);
+				if (CheckAttri(entry.FriendList[index], _data.AttriId, _data.CheckCon, _data.AttriValue) && bestMissing <= (int)(max - cur))
+				{
+					best = entry.FriendList[index];
+					bestMissing = (int)(max - cur);
+				}
+			}
+		}
+	}
+	if (best != null)
+	{
+		_skillTargetList.Add(best);
+	}
+}
+//@@ 0xBEF778
+AttriComponent attri = aCandidate.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+for (int i = 0; i < attribute.Length; i++)
+{
+	switch (checkCon[i])
+	{
+		case 0:
+			if (attri.Get((AttriType)attribute[i]) != checkNum[i])
+			{
+				return false;
+			}
+			break;
+		case 1:
+			if (attri.Get((AttriType)attribute[i]) <= checkNum[i])
+			{
+				return false;
+			}
+			break;
+		case 2:
+			if (attri.Get((AttriType)attribute[i]) == checkNum[i])
+			{
+				return false;
+			}
+			break;
+		case -1:
+			if (checkNum[i] <= attri.Get((AttriType)attribute[i]))
+			{
+				return false;
+			}
+			break;
+		default:
+			return false;
+	}
+}
+return true;
+//@@ 0xBEFE34
+// base SkillBase() constructor body is inlined in the pseudo-C (FriendList, _skillTargetList capacity 0x20, _spacialValue = -1)
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;

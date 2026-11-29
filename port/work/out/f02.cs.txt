@@ -1,0 +1,757 @@
+//@@ 0xBF6140
+_actor.OnActorBeforeHurtEvent(source);
+DamageSource src = source;
+int normalHarm = 0;
+int addHarm = 0;
+eDamageResult dmgResult = (eDamageResult)0;
+Actor atker = _actor;
+if (!_actor.Dead && Get((AttriType)0x33) <= 0f && Get((AttriType)0x3d) <= 0f && 0f < Get((AttriType)1))
+{
+	if ((int)source.Damagetype == 4)
+	{
+		Set((AttriType)1, 0f);
+		Set((AttriType)0x65, 0f);
+		atker = source.Atker;
+		Player killerPlayer = atker.Player;
+		DataUnit selfD = _myData;
+		int killGold = selfD.KillGold;
+		float killBonus = Get((AttriType)0x51);
+		killerPlayer.KillReward(killGold + (int)killBonus, source.Atker, _actor, true, false);
+		if (source.EffectID != 0)
+		{
+			Actor me = _actor;
+			int meId = me.ActorID;
+			int effId = source.EffectID;
+			Vector3 mePos = _actor.Transform.Position;
+			me.OnActorCreateEffectEvent(meId, effId, mePos, 0f);
+		}
+		_actor.OnActorDeadEvent(source.Atker, false);
+		ShareHp(0f, source.Atker);
+	}
+	else
+	{
+		atker = source.Atker;
+		CheckDamnedBlood(atker);
+		DataUnit selfData = UnitConfig.Instance.GetData((int)Get((AttriType)0x1c));
+		AttriComponent atkAttr = atker.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		DataUnit atkData = UnitConfig.Instance.GetData((int)atkAttr.Get((AttriType)0x1c));
+		normalHarm = 0;
+		addHarm = 0;
+		dmgResult = (eDamageResult)0;
+		if (atkAttr.Get((AttriType)10) == 1f)
+		{
+			if ((int)source.Damagetype == 1)
+			{
+				if (0f < atkAttr.Get((AttriType)0x3c))
+				{
+					return;
+				}
+				if (0f < atkAttr.Get((AttriType)0x4b))
+				{
+					return;
+				}
+			}
+		}
+		if ((int)source.Damagetype != 2)
+		{
+			atkAttr.Add((AttriType)0x28, 1f);
+		}
+		if ((int)Get((AttriType)0x1c) == 0x606 || (int)Get((AttriType)0x1c) == 0x60a)
+		{
+			if ((int)source.Damagetype != 2)
+			{
+				if (source.Atker != null)
+				{
+					if (source.Atker.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)10) == 2f)
+					{
+						if (source.Atker.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)0x34) < 1f)
+						{
+							DamageSource reflect = new DamageSource(_actor, 1f, 15f, 7, (eDamageType)2);
+							reflect.A1_baseAtkValue = 0f;
+							atkAttr.TakenDamage(reflect);
+							DYLog.Log("战龙护甲，龟派的反弹");
+						}
+					}
+				}
+			}
+		}
+		if (source.HitRate < 1f && 0f < Get((AttriType)0x15))
+		{
+			if ((int)source.Damagetype != 2)
+			{
+				int roll = source.Atker.Battle.random.Range(0, 100);
+				if (roll < (int)Get((AttriType)0x15))
+				{
+					dmgResult = (eDamageResult)3;
+					DataUnit dodgeData = UnitConfig.Instance.GetData(atker.DataID);
+					Vector3 dodgePos = atker.Transform.Position;
+					// PORT-CHECK: rt_da5bb8(0, CosY, 0, &v) read as the Vector3(x, y, z) constructor
+					Vector3 dodgeOff = new Vector3(0f, dodgeData.CosY, 0f);
+					dodgePos = dodgePos + dodgeOff;
+					_actor.OnActorShowDodgeFontEvent(dodgePos);
+					return;
+				}
+			}
+		}
+		source.ShiledReduce = 0f;
+		source.ShiledReduceAddtion = 0f;
+		float shieldV = Get((AttriType)0x4a);
+		if (0f < shieldV)
+		{
+			MagicShield(ref src, shieldV);
+		}
+		shieldV = Get((AttriType)0x3a);
+		if (0f < shieldV)
+		{
+			ManaShield(ref src, shieldV);
+		}
+		shieldV = Get((AttriType)0x3b);
+		if (0f < shieldV)
+		{
+			GnomeManaShield(ref src, shieldV);
+		}
+		shieldV = Get((AttriType)0x49);
+		if (0f < shieldV)
+		{
+			OracleShield(ref src, shieldV);
+		}
+		if (atkData.IfHero == 1)
+		{
+			if (source.CritRate <= 0f)
+			{
+				int critRoll = atker.Battle.random.Range(0, 100);
+				float critRune = atker.Player.NewMyRune.GetValue(6, 0f);
+				if ((float)critRoll < critRune)
+				{
+					source.CritRate = 1f;
+					source.CritValue = 2f;
+				}
+			}
+		}
+		int harm = Caculate.CaculateHarm(source, this, ref dmgResult, ref normalHarm, ref addHarm);
+		if (0f < Get((AttriType)0x4f))
+		{
+			if (Get((AttriType)0x4f) < (float)harm)
+			{
+				float reducePct = Get((AttriType)0x50);
+				int selfId = _actor.ActorID;
+				harm = (int)((reducePct / -100f + 1f) * (float)harm);
+				Vector3 selfPos = _actor.Transform.Position;
+				_actor.OnActorCreateEffectEvent(selfId, 0x65d62, selfPos, 0f);
+			}
+		}
+		SubTmpDefAttris();
+		if (src.EffectID != 0)
+		{
+			int selfId2 = _actor.ActorID;
+			int effId2 = src.EffectID;
+			Vector3 selfPos2 = _actor.Transform.Position;
+			_actor.OnActorCreateEffectEvent(selfId2, effId2, selfPos2, 0f);
+		}
+		float steal = atkAttr.Get((AttriType)0x70);
+		steal = steal * 0.01f;
+		if (0f < steal)
+		{
+			if ((int)_actor.ActorType != 5)
+			{
+				if ((int)src.Damagetype != 2)
+				{
+					float stealAmt = steal * (float)normalHarm;
+					DYLog.Log("生命偷取 " + Compat.F2S(stealAmt));
+					atkAttr.RecoverHp(steal * (float)normalHarm, false);
+					atkAttr.Add((AttriType)0x9f, steal * (float)normalHarm);
+					int atkId = atker.ActorID;
+					Vector3 atkPos = atker.Transform.Position;
+					atker.OnActorCreateEffectEvent(atkId, 0x61a82, atkPos, 0f);
+				}
+			}
+		}
+		steal = atkAttr.Get((AttriType)0x77);
+		steal = steal * 0.01f;
+		if (0f < steal)
+		{
+			if ((int)_actor.ActorType != 5 && 0 < addHarm)
+			{
+				float stealAmt2 = steal * (float)addHarm;
+				DYLog.Log("生命偷取 " + Compat.F2S(stealAmt2));
+				atkAttr.RecoverHp(steal * (float)addHarm, false);
+				atkAttr.Add((AttriType)0x9f, steal * (float)addHarm);
+				int atkId2 = atker.ActorID;
+				Vector3 atkPos2 = atker.Transform.Position;
+				atker.OnActorCreateEffectEvent(atkId2, 0x61a82, atkPos2, 0f);
+			}
+		}
+		if ((int)atkAttr.Get((AttriType)0x3f) == 5)
+		{
+			if ((int)_actor.ActorType == 5)
+			{
+				harm = (int)((double)harm * 0.5);
+			}
+		}
+		if ((int)Get((AttriType)0x48) != 0)
+		{
+			harm = SoulLink(harm);
+		}
+		if ((int)Get((AttriType)0x7b) != 0)
+		{
+			if (atkAttr.Get((AttriType)10) == 2f)
+			{
+				if ((int)src.Damagetype != 2)
+				{
+					if ((int)atker.ActorType != 5)
+					{
+						harm = (int)((Get((AttriType)0x7b) / -100f + 1f) * (float)harm);
+					}
+				}
+			}
+		}
+		DataComponent atkDataComp = atker.GetComponent<DataComponent>(ComponentType.DataComponent);
+		atkData = atkDataComp.GetData();
+		Dictionary<int, float> defRune = _actor.Player.NewMyRune;
+		float defTypeRune = 0f;
+		uint defIdx = (uint)(selfData.DefType - 1);
+		if (defIdx < 4u)
+		{
+			// PORT-CHECK: rune key table read from libil2cpp.so data at 0x25f285c (16, 17, 18, 15)
+			int[] defRuneKeys = new int[] { 16, 17, 18, 15 };
+			defTypeRune = defRune.GetValue(defRuneKeys[(int)defIdx], 0f);
+		}
+		float runeA = atker.Player.NewMyRune.GetValue(0x1b, 0f);
+		float selfPct = Get((AttriType)0x65);
+		runeA = runeA + 0f;
+		if (40f <= selfPct)
+		{
+			runeA = 0f;
+		}
+		float runeB = atker.Player.NewMyRune.GetValue(0x1c, 0f);
+		IArea halfArea = _actor.Player.HalfArea;
+		Vector3 atkPos3 = atker.Transform.Position;
+		bool atkInArea = halfArea.IsInArea(atkPos3);
+		runeB = runeA + runeB;
+		if (!atkInArea)
+		{
+			runeB = runeA;
+		}
+		float runeC = _actor.Player.NewMyRune.GetValue(0x1e, 0f);
+		IArea halfArea2 = _actor.Player.HalfArea;
+		Vector3 selfPos3 = _actor.Transform.Position;
+		bool selfInArea = halfArea2.IsInArea(selfPos3);
+		runeC = defTypeRune + 0f + runeC;
+		if (!selfInArea)
+		{
+			runeC = defTypeRune + 0f;
+		}
+		float runeD = atker.Player.NewMyRune.GetValue(0x1a, 0f);
+		float flag78 = Get((AttriType)0x78);
+		runeD = runeB + runeD;
+		if (flag78 <= 0f)
+		{
+			runeD = runeB;
+		}
+		float runeE = atker.Player.NewMyRune.GetValue(0x1d, 0f);
+		float flag79 = Get((AttriType)0x79);
+		if (0f < flag79)
+		{
+			if ((int)atkAttr.Get((AttriType)0x1c) != 1000)
+			{
+				if ((int)atkAttr.Get((AttriType)0x1c) != 0x3ee)
+				{
+					runeD = runeD + runeE;
+				}
+			}
+		}
+		float skillBonus = 0f;
+		if ((int)src.Damagetype == 2)
+		{
+			skillBonus = atkAttr.Get((AttriType)0x5b);
+		}
+		DamageResult dr = _dmgResult;
+		eDamageResult drCode = dmgResult;
+		// FP-ORDER: (((1.0f - (fVar35 * 0.01f)) * (((fVar34 * 0.01f) + 1.0f) * (float)iVar2)) * ((fVar36 * 0.01f) + 1.0f))
+		int finalDmg = (int)(((1f - (runeC * 0.01f)) * (((runeD * 0.01f) + 1f) * (float)harm)) * ((skillBonus * 0.01f) + 1f));
+		dr.Set(drCode, (float)finalDmg, _actor, 0);
+		linkActor(finalDmg, atker);
+		int dmg = SisterActor(finalDmg);
+		if (0f < Get((AttriType)0x5e) && Get((AttriType)0x5f) <= (float)dmg)
+		{
+			int fsv = (int)Get((AttriType)0x5e);
+			dmg = ForceShield(dmg, fsv);
+		}
+		float curHp = Add((AttriType)1, (float)(-dmg));
+		float maxHp = Get((AttriType)2);
+		Set((AttriType)0x65, (curHp / maxHp) * 100f);
+		ShareHp(curHp, src.Atker);
+		curHp = Get((AttriType)1);
+		float flag4b = Get((AttriType)0x4b);
+		if ((int)flag4b != 0)
+		{
+			Set((AttriType)0x4b, 0f);
+			BuffComponent buffComp = _actor.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+			List<BuffBase> buffList = buffComp.BuffList;
+			for (int i = 0; i < buffList.Count; i++)
+			{
+				DataBuff buffCfg = BuffConfig.Instance.GetData(buffList[i].ID);
+				for (int j = 0; j < buffCfg.AddAttri.Length; j++)
+				{
+					if (buffCfg.AddAttri[j] == 0x4b)
+					{
+						// vtable slot 7 of BuffBase = OnBuffVanish
+						buffList[i].OnBuffVanish();
+					}
+				}
+			}
+		}
+		Add((AttriType)0x56, 1f);
+		if ((int)src.Damagetype != 2)
+		{
+			Add((AttriType)0x29, 1f);
+			src.Atker.OnActorAfterApplyDamageEvent(_dmgResult);
+			if (0f < Get((AttriType)0x1a))
+			{
+				if (atkAttr.Get((AttriType)10) == 1f)
+				{
+					DamageSource thorns = new DamageSource(_actor, 1f, (float)normalHarm, 7, (eDamageType)2);
+					thorns.A1_baseAtkValue = 0f;
+					float thornPct = Get((AttriType)0x1a);
+					thorns.A3_addtionAtkValue = thornPct * (float)dmg * 0.01f;
+					thorns.A4_addtionAtkType = (eAttackType)7;
+					atkAttr.TakenDamage(thorns);
+					DYLog.Log("弹弹弹，弹死你 " + Compat.F2S(thorns.A3_addtionAtkValue));
+				}
+			}
+		}
+		_actor.OnActorAfterHurtEvent(src.Atker, dmg);
+		if ((int)_actor.ActorType == 5)
+		{
+			MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+			ev.eventType = 0x31;
+			ev.id = _actor.Player.ID % 2 + 1;
+			ev.iArg1 = (int)Get((AttriType)1);
+			ev.fArg2 = -Get((AttriType)2);
+			_actor.Battle.SyncSystem.PushBattleEvent(ev);
+			src.Atker.Player.AddGoldBlood(dmg);
+		}
+		if (curHp <= 0f)
+		{
+			ActorDead(atker);
+		}
+	}
+}
+//@@ 0xBF6190
+DamageSource src = source;
+int normalHarm = 0;
+int addHarm = 0;
+eDamageResult dmgResult = (eDamageResult)0;
+Actor atker = _actor;
+if (!_actor.Dead && Get((AttriType)0x33) <= 0f && Get((AttriType)0x3d) <= 0f && 0f < Get((AttriType)1))
+{
+	if ((int)source.Damagetype == 4)
+	{
+		Set((AttriType)1, 0f);
+		Set((AttriType)0x65, 0f);
+		atker = source.Atker;
+		Player killerPlayer = atker.Player;
+		DataUnit selfD = _myData;
+		int killGold = selfD.KillGold;
+		float killBonus = Get((AttriType)0x51);
+		killerPlayer.KillReward(killGold + (int)killBonus, source.Atker, _actor, true, false);
+		if (source.EffectID != 0)
+		{
+			Actor me = _actor;
+			int meId = me.ActorID;
+			int effId = source.EffectID;
+			Vector3 mePos = _actor.Transform.Position;
+			me.OnActorCreateEffectEvent(meId, effId, mePos, 0f);
+		}
+		_actor.OnActorDeadEvent(source.Atker, false);
+		ShareHp(0f, source.Atker);
+	}
+	else
+	{
+		atker = source.Atker;
+		CheckDamnedBlood(atker);
+		DataUnit selfData = UnitConfig.Instance.GetData((int)Get((AttriType)0x1c));
+		AttriComponent atkAttr = atker.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		DataUnit atkData = UnitConfig.Instance.GetData((int)atkAttr.Get((AttriType)0x1c));
+		normalHarm = 0;
+		addHarm = 0;
+		dmgResult = (eDamageResult)0;
+		if (atkAttr.Get((AttriType)10) == 1f)
+		{
+			if ((int)source.Damagetype == 1)
+			{
+				if (0f < atkAttr.Get((AttriType)0x3c))
+				{
+					return;
+				}
+				if (0f < atkAttr.Get((AttriType)0x4b))
+				{
+					return;
+				}
+			}
+		}
+		if ((int)source.Damagetype != 2)
+		{
+			atkAttr.Add((AttriType)0x28, 1f);
+		}
+		if ((int)Get((AttriType)0x1c) == 0x606 || (int)Get((AttriType)0x1c) == 0x60a)
+		{
+			if ((int)source.Damagetype != 2)
+			{
+				if (source.Atker != null)
+				{
+					if (source.Atker.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)10) == 2f)
+					{
+						if (source.Atker.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)0x34) < 1f)
+						{
+							DamageSource reflect = new DamageSource(_actor, 1f, 15f, 7, (eDamageType)2);
+							reflect.A1_baseAtkValue = 0f;
+							atkAttr.TakenDamage(reflect);
+							DYLog.Log("战龙护甲，龟派的反弹");
+						}
+					}
+				}
+			}
+		}
+		if (source.HitRate < 1f && 0f < Get((AttriType)0x15))
+		{
+			if ((int)source.Damagetype != 2)
+			{
+				int roll = source.Atker.Battle.random.Range(0, 100);
+				if (roll < (int)Get((AttriType)0x15))
+				{
+					dmgResult = (eDamageResult)3;
+					DataUnit dodgeData = UnitConfig.Instance.GetData(atker.DataID);
+					Vector3 dodgePos = atker.Transform.Position;
+					// PORT-CHECK: rt_da5bb8(0, CosY, 0, &v) read as the Vector3(x, y, z) constructor
+					Vector3 dodgeOff = new Vector3(0f, dodgeData.CosY, 0f);
+					dodgePos = dodgePos + dodgeOff;
+					_actor.OnActorShowDodgeFontEvent(dodgePos);
+					return;
+				}
+			}
+		}
+		source.ShiledReduce = 0f;
+		source.ShiledReduceAddtion = 0f;
+		float shieldV = Get((AttriType)0x4a);
+		if (0f < shieldV)
+		{
+			MagicShield(ref src, shieldV);
+		}
+		shieldV = Get((AttriType)0x3a);
+		if (0f < shieldV)
+		{
+			ManaShield(ref src, shieldV);
+		}
+		shieldV = Get((AttriType)0x3b);
+		if (0f < shieldV)
+		{
+			GnomeManaShield(ref src, shieldV);
+		}
+		shieldV = Get((AttriType)0x49);
+		if (0f < shieldV)
+		{
+			OracleShield(ref src, shieldV);
+		}
+		if (atkData.IfHero == 1)
+		{
+			if (source.CritRate <= 0f)
+			{
+				int critRoll = atker.Battle.random.Range(0, 100);
+				float critRune = atker.Player.NewMyRune.GetValue(6, 0f);
+				if ((float)critRoll < critRune)
+				{
+					source.CritRate = 1f;
+					source.CritValue = 2f;
+				}
+			}
+		}
+		int harm = Caculate.CaculateHarm(source, this, ref dmgResult, ref normalHarm, ref addHarm);
+		if (0f < Get((AttriType)0x4f))
+		{
+			if (Get((AttriType)0x4f) < (float)harm)
+			{
+				float reducePct = Get((AttriType)0x50);
+				int selfId = _actor.ActorID;
+				harm = (int)((reducePct / -100f + 1f) * (float)harm);
+				Vector3 selfPos = _actor.Transform.Position;
+				_actor.OnActorCreateEffectEvent(selfId, 0x65d62, selfPos, 0f);
+			}
+		}
+		SubTmpDefAttris();
+		if (src.EffectID != 0)
+		{
+			int selfId2 = _actor.ActorID;
+			int effId2 = src.EffectID;
+			Vector3 selfPos2 = _actor.Transform.Position;
+			_actor.OnActorCreateEffectEvent(selfId2, effId2, selfPos2, 0f);
+		}
+		float steal = atkAttr.Get((AttriType)0x70);
+		steal = steal * 0.01f;
+		if (0f < steal)
+		{
+			if ((int)_actor.ActorType != 5)
+			{
+				if ((int)src.Damagetype != 2)
+				{
+					float stealAmt = steal * (float)normalHarm;
+					DYLog.Log("生命偷取 " + Compat.F2S(stealAmt));
+					atkAttr.RecoverHp(steal * (float)normalHarm, false);
+					atkAttr.Add((AttriType)0x9f, steal * (float)normalHarm);
+					int atkId = atker.ActorID;
+					Vector3 atkPos = atker.Transform.Position;
+					atker.OnActorCreateEffectEvent(atkId, 0x61a82, atkPos, 0f);
+				}
+			}
+		}
+		steal = atkAttr.Get((AttriType)0x77);
+		steal = steal * 0.01f;
+		if (0f < steal)
+		{
+			if ((int)_actor.ActorType != 5 && 0 < addHarm)
+			{
+				float stealAmt2 = steal * (float)addHarm;
+				DYLog.Log("生命偷取 " + Compat.F2S(stealAmt2));
+				atkAttr.RecoverHp(steal * (float)addHarm, false);
+				atkAttr.Add((AttriType)0x9f, steal * (float)addHarm);
+				int atkId2 = atker.ActorID;
+				Vector3 atkPos2 = atker.Transform.Position;
+				atker.OnActorCreateEffectEvent(atkId2, 0x61a82, atkPos2, 0f);
+			}
+		}
+		if ((int)atkAttr.Get((AttriType)0x3f) == 5)
+		{
+			if ((int)_actor.ActorType == 5)
+			{
+				harm = (int)((double)harm * 0.5);
+			}
+		}
+		if ((int)Get((AttriType)0x48) != 0)
+		{
+			harm = SoulLink(harm);
+		}
+		if ((int)Get((AttriType)0x7b) != 0)
+		{
+			if (atkAttr.Get((AttriType)10) == 2f)
+			{
+				if ((int)src.Damagetype != 2)
+				{
+					if ((int)atker.ActorType != 5)
+					{
+						harm = (int)((Get((AttriType)0x7b) / -100f + 1f) * (float)harm);
+					}
+				}
+			}
+		}
+		DataComponent atkDataComp = atker.GetComponent<DataComponent>(ComponentType.DataComponent);
+		atkData = atkDataComp.GetData();
+		Dictionary<int, float> defRune = _actor.Player.NewMyRune;
+		float defTypeRune = 0f;
+		uint defIdx = (uint)(selfData.DefType - 1);
+		if (defIdx < 4u)
+		{
+			// PORT-CHECK: rune key table read from libil2cpp.so data at 0x25f285c (16, 17, 18, 15)
+			int[] defRuneKeys = new int[] { 16, 17, 18, 15 };
+			defTypeRune = defRune.GetValue(defRuneKeys[(int)defIdx], 0f);
+		}
+		float runeA = atker.Player.NewMyRune.GetValue(0x1b, 0f);
+		float selfPct = Get((AttriType)0x65);
+		runeA = runeA + 0f;
+		if (40f <= selfPct)
+		{
+			runeA = 0f;
+		}
+		float runeB = atker.Player.NewMyRune.GetValue(0x1c, 0f);
+		IArea halfArea = _actor.Player.HalfArea;
+		Vector3 atkPos3 = atker.Transform.Position;
+		bool atkInArea = halfArea.IsInArea(atkPos3);
+		runeB = runeA + runeB;
+		if (!atkInArea)
+		{
+			runeB = runeA;
+		}
+		float runeC = _actor.Player.NewMyRune.GetValue(0x1e, 0f);
+		IArea halfArea2 = _actor.Player.HalfArea;
+		Vector3 selfPos3 = _actor.Transform.Position;
+		bool selfInArea = halfArea2.IsInArea(selfPos3);
+		runeC = defTypeRune + 0f + runeC;
+		if (!selfInArea)
+		{
+			runeC = defTypeRune + 0f;
+		}
+		float runeD = atker.Player.NewMyRune.GetValue(0x1a, 0f);
+		float flag78 = Get((AttriType)0x78);
+		runeD = runeB + runeD;
+		if (flag78 <= 0f)
+		{
+			runeD = runeB;
+		}
+		float runeE = atker.Player.NewMyRune.GetValue(0x1d, 0f);
+		float flag79 = Get((AttriType)0x79);
+		if (0f < flag79)
+		{
+			if ((int)atkAttr.Get((AttriType)0x1c) != 1000)
+			{
+				if ((int)atkAttr.Get((AttriType)0x1c) != 0x3ee)
+				{
+					runeD = runeD + runeE;
+				}
+			}
+		}
+		float skillBonus = 0f;
+		if ((int)src.Damagetype == 2)
+		{
+			skillBonus = atkAttr.Get((AttriType)0x5b);
+		}
+		DamageResult dr = _dmgResult;
+		eDamageResult drCode = dmgResult;
+		// FP-ORDER: (((1.0f - (fVar35 * 0.01f)) * (((fVar34 * 0.01f) + 1.0f) * (float)iVar2)) * ((fVar36 * 0.01f) + 1.0f))
+		int finalDmg = (int)(((1f - (runeC * 0.01f)) * (((runeD * 0.01f) + 1f) * (float)harm)) * ((skillBonus * 0.01f) + 1f));
+		dr.Set(drCode, (float)finalDmg, _actor, 0);
+		linkActor(finalDmg, atker);
+		int dmg = SisterActor(finalDmg);
+		if (0f < Get((AttriType)0x5e) && Get((AttriType)0x5f) <= (float)dmg)
+		{
+			int fsv = (int)Get((AttriType)0x5e);
+			dmg = ForceShield(dmg, fsv);
+		}
+		float curHp = Add((AttriType)1, (float)(-dmg));
+		float maxHp = Get((AttriType)2);
+		Set((AttriType)0x65, (curHp / maxHp) * 100f);
+		ShareHp(curHp, src.Atker);
+		curHp = Get((AttriType)1);
+		float flag4b = Get((AttriType)0x4b);
+		if ((int)flag4b != 0)
+		{
+			Set((AttriType)0x4b, 0f);
+			BuffComponent buffComp = _actor.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+			List<BuffBase> buffList = buffComp.BuffList;
+			for (int i = 0; i < buffList.Count; i++)
+			{
+				DataBuff buffCfg = BuffConfig.Instance.GetData(buffList[i].ID);
+				for (int j = 0; j < buffCfg.AddAttri.Length; j++)
+				{
+					if (buffCfg.AddAttri[j] == 0x4b)
+					{
+						// vtable slot 7 of BuffBase = OnBuffVanish
+						buffList[i].OnBuffVanish();
+					}
+				}
+			}
+		}
+		Add((AttriType)0x56, 1f);
+		if ((int)src.Damagetype != 2)
+		{
+			Add((AttriType)0x29, 1f);
+			src.Atker.OnActorAfterApplyDamageEvent(_dmgResult);
+			if (0f < Get((AttriType)0x1a))
+			{
+				if (atkAttr.Get((AttriType)10) == 1f)
+				{
+					DamageSource thorns = new DamageSource(_actor, 1f, (float)normalHarm, 7, (eDamageType)2);
+					thorns.A1_baseAtkValue = 0f;
+					float thornPct = Get((AttriType)0x1a);
+					thorns.A3_addtionAtkValue = thornPct * (float)dmg * 0.01f;
+					thorns.A4_addtionAtkType = (eAttackType)7;
+					atkAttr.TakenDamage(thorns);
+					DYLog.Log("弹弹弹，弹死你 " + Compat.F2S(thorns.A3_addtionAtkValue));
+				}
+			}
+		}
+		_actor.OnActorAfterHurtEvent(src.Atker, dmg);
+		if ((int)_actor.ActorType == 5)
+		{
+			MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+			ev.eventType = 0x31;
+			ev.id = _actor.Player.ID % 2 + 1;
+			ev.iArg1 = (int)Get((AttriType)1);
+			ev.fArg2 = -Get((AttriType)2);
+			_actor.Battle.SyncSystem.PushBattleEvent(ev);
+			src.Atker.Player.AddGoldBlood(dmg);
+		}
+		if (curHp <= 0f)
+		{
+			ActorDead(atker);
+		}
+	}
+}
+//@@ 0xBF88CC
+NeighbourComponent neighbour = _actor.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent);
+List<Actor> allies = neighbour.Allies;
+List<Actor> linked = new List<Actor>();
+// rt_da6824 is Vector3.LengthSquared (0xAB79B0 tail-branches to 0xDA6824); 49 = 7^2
+for (int i = 0; i < allies.Count; i++)
+{
+	Actor ally = allies[i];
+	if (ally.ActorID != _actor.ActorID)
+	{
+		Vector3 diff = ally.Transform.Position - _actor.Transform.Position;
+		float dist = diff.LengthSquared();
+		AttriComponent allyAttr = ally.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		if (dist < 49f)
+		{
+			if ((int)allyAttr.Get((AttriType)0x48) != 0)
+			{
+				if (200 < (int)allyAttr.Get((AttriType)1))
+				{
+					linked.Add(ally);
+				}
+			}
+		}
+	}
+}
+if (linked.Count != 0)
+{
+	int share = (int)(((double)damage * 0.4) / (double)linked.Count);
+	float shareF = (float)share;
+	for (int k = 0; k < linked.Count; k++)
+	{
+		Actor la = linked[k];
+		AttriComponent laAttr = la.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		float hp;
+		if (laAttr.Get((AttriType)1) <= shareF)
+		{
+			hp = laAttr.Set((AttriType)1, 1f);
+		}
+		else
+		{
+			hp = laAttr.Add((AttriType)1, (float)(-share));
+		}
+		float maxHp = laAttr.Get((AttriType)2);
+		laAttr.Set((AttriType)0x65, (hp / maxHp) * 100f);
+		laAttr.ShareHp(hp, _actor);
+	}
+	damage = (int)((double)damage * 0.6);
+}
+return damage;
+//@@ 0xBF9440
+if (linkActors.Count != 0)
+{
+	foreach (KeyValuePair<int, List<Actor>> kv in linkActors)
+	{
+		if (from.ActorID == kv.Key)
+		{
+			float pct = linkPercent;
+			for (int i = 0; i < kv.Value.Count; i++)
+			{
+				Actor target = kv.Value[i];
+				if (target != null)
+				{
+					if (!target.Dead)
+					{
+						AttriComponent tAttr = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+						tAttr.Get((AttriType)1);
+						float targetHp = tAttr.Add((AttriType)1, (float)(-(int)((pct * (float)dmg) / 100f)));
+						if (targetHp <= 0f)
+						{
+							tAttr.ActorDead(from);
+						}
+						float tMax = tAttr.Get((AttriType)2);
+						tAttr.Set((AttriType)0x65, (targetHp / tMax) * 100f);
+						tAttr.ShareHp(targetHp, from);
+					}
+				}
+			}
+		}
+	}
+}

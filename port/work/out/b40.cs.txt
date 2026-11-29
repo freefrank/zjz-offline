@@ -1,0 +1,486 @@
+//@@ 0xD3B54C
+float addValue = atker.A3_addtionAtkValue - atker.ShiledReduceAddtion;
+eAttackType addType = atker.A4_addtionAtkType;
+float crit;
+if (atker.CritRate <= 0.0f)
+{
+	crit = 1.0f;
+}
+else
+{
+	crit = atker.CritValue;
+}
+float baseAtk = atker.A1_baseAtkValue;
+float shiledReduce = atker.ShiledReduce;
+float normalReduce = atker.NormalReduce;
+crit = crit * ((baseAtk - shiledReduce) * normalReduce);
+if (0.0f < atker.CritRate)
+{
+	DataUnit unitData = UnitConfig.Instance.GetData(atker.Atker.DataID);
+	Vector3 critPos = atker.Atker.Transform.Position;
+	Vector3 critOffset = new Vector3(0.0f, unitData.CosY, 0.0f);
+	critPos = critPos + critOffset;
+	atker.Atker.OnActorShowCriNumEvent((int)crit, critPos);
+}
+float normalHarm = CalculateNomarl(atker.A2_baseAtkType, crit, defer);
+normalHarmValue = (int)normalHarm;
+if ((int)normalHarm < 0)
+{
+	// DYLog.Error(string.Format(...)): boxed float formatting goes through Compat.F2S
+	DYLog.Error(string.Format("{0}对{1}造成{2}普通伤害", atker.Atker.DataID, Compat.F2S(defer.Get((AttriType)0x1c)), Compat.F2S(normalHarm)));
+}
+float addHarm;
+if ((int)addType == 0 || addValue == 0.0f)
+{
+	addHarmValue = 0;
+	addHarm = 0.0f;
+}
+else
+{
+	addHarm = CalculateAddition(addType, addValue, defer, atker);
+	addHarmValue = (int)addHarm;
+	if (addHarm < 0.0f)
+	{
+		DYLog.Error(string.Format("{0}对{1}造成{2}附加伤害", atker.Atker.DataID, Compat.F2S(defer.Get((AttriType)0x1c)), Compat.F2S(addHarm)));
+	}
+}
+float mul = defer.Get((AttriType)0x37);
+return System.Math.Max((int)mul * (int)(normalHarm + addHarm), 0);
+//@@ 0xD3BB40
+float armorTypeF = defer.Get((AttriType)0x13);
+float fVar10 = defer.Get((AttriType)((int)DeHarm[atkType] + 100));
+AttriType deHarmType = DeHarm[atkType];
+float fVar11 = defer.Get(deHarmType);
+float fVar12 = defer.Get((AttriType)0x8b);
+uint uVar4 = (uint)armorTypeF;
+float fVar9 = defer.Get((AttriType)0x8c);
+float fVar17 = Coefficient[(int)atkType, (int)uVar4];
+AttriType forceArmor = ForceArmorID[(int)uVar4];
+float fVar13 = defer.Get(forceArmor);
+float fVar14 = defer.Get((AttriType)0x12);
+if ((int)atkType < 7)
+{
+	if (0.0f <= fVar14)
+	{
+		fVar14 = 1.0f - (fVar14 * 0.06f) / (fVar14 * 0.06f + 1.0f);
+	}
+	else
+	{
+		double dVar16 = System.Math.Pow(0.94, (double)-fVar14);
+		fVar14 = (float)(2.0 - dVar16);
+	}
+}
+else
+{
+	fVar14 = 1.0f;
+}
+float fVar15 = defer.Get((AttriType)0x27);
+fVar14 = fVar14 * ((fVar17 - fVar13) * ((1.0f - fVar12 * 0.01f) * ((fVar9 * 0.01f + 1.0f) * ((((1.0f - fVar10 * 0.01f) * rawHarm) - fVar11) - fVar15))));
+fVar9 = defer.Get((AttriType)0x7c);
+if (fVar9 == 0.0f)
+{
+	fVar9 = fVar14;
+}
+else
+{
+	fVar9 = 0.0f;
+	if ((int)atkType == 3)
+	{
+		fVar9 = defer.Get((AttriType)0x7c);
+		fVar9 = fVar14 * (fVar9 / 100.0f);
+	}
+}
+if (fVar9 <= 0.0f)
+{
+	fVar9 = 0.0f;
+}
+return fVar9;
+//@@ 0xD3BF4C
+float armorTypeF = defer.Get((AttriType)0x13);
+bool bVar1;
+if ((int)atker.Atker.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)0x1c) == 0x3ee)
+{
+	bVar1 = true;
+}
+else
+{
+	bVar1 = (int)atker.Atker.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)0x1c) == 1000;
+}
+float fVar13 = defer.Get((AttriType)((int)DeHarm[atkType] + 0x6f));
+float fStack_94 = defer.Get((AttriType)((int)DeHarm[atkType] + 0xb));
+float fVar14 = defer.Get((AttriType)0x8b);
+if (!bVar1)
+{
+	float fVar15a = defer.Get((AttriType)0x96);
+	fVar14 = fVar14 + fVar15a;
+}
+float fVar15 = defer.Get((AttriType)0x8c);
+uint uVar7 = (uint)armorTypeF;
+float fVar12 = Coefficient[(int)atkType, (int)uVar7];
+AttriType forceArmor = ForceArmorID[(int)uVar7];
+float fVar16 = defer.Get(forceArmor);
+float fVar17 = defer.Get((AttriType)0x12);
+float fVar19 = 1.0f;
+if ((int)atkType < 7)
+{
+	if (0.0f <= fVar17)
+	{
+		fVar19 = 1.0f - (fVar17 * 0.06f) / (fVar17 * 0.06f + 1.0f);
+	}
+	else
+	{
+		double dVar18 = System.Math.Pow(0.94, (double)-fVar17);
+		fVar19 = (float)(2.0 - dVar18);
+	}
+}
+fVar19 = (((1.0f - fVar14 * 0.01f) * ((((1.0f - fVar13 * 0.01f) * rawHarm) - fStack_94) * (fVar15 * 0.01f + 1.0f))) * (fVar12 - fVar16)) * fVar19;
+fVar12 = defer.Get((AttriType)0x7c);
+if (fVar12 == 0.0f)
+{
+	fVar12 = fVar19;
+}
+else
+{
+	fVar12 = 0.0f;
+	if ((int)atkType == 3)
+	{
+		fVar12 = defer.Get((AttriType)0x7c);
+		fVar12 = fVar19 * (fVar12 / 100.0f);
+	}
+}
+if (fVar12 <= 0.0f)
+{
+	fVar12 = 0.0f;
+}
+return fVar12;
+//@@ NEW BattleManager/Caculate.cs | Caculate
+// .cctor 0xD3C440. Coefficient / ForceArmorID data = RuntimeHelpers.InitializeArray blobs read from global-metadata.dat
+// (<PrivateImplementationDetails> 00DB6F1B... = 252 bytes = 9x7 floats, 4DA38D9A... = 28 bytes = 7 ints).
+static Caculate()
+{
+	DeHarm = new Dictionary<eAttackType, AttriType>();
+	DeHarm.Add((eAttackType)0, (AttriType)0);
+	DeHarm.Add((eAttackType)1, (AttriType)0x1f);
+	DeHarm.Add((eAttackType)2, (AttriType)0x20);
+	DeHarm.Add((eAttackType)4, (AttriType)0x21);
+	DeHarm.Add((eAttackType)6, (AttriType)0x24);
+	DeHarm.Add((eAttackType)3, (AttriType)0x22);
+	DeHarm.Add((eAttackType)8, (AttriType)0x26);
+	DeHarm.Add((eAttackType)5, (AttriType)0x23);
+	DeHarm.Add((eAttackType)7, (AttriType)0x25);
+	Coefficient = new float[9, 7]
+	{
+		{ 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
+		{ 0.0f, 0.9f, 1.3f, 0.8f, 0.9f, 1.0f, 0.85f },
+		{ 0.0f, 0.8f, 1.0f, 1.3f, 0.8f, 1.0f, 0.85f },
+		{ 0.0f, 1.3f, 0.8f, 1.1f, 0.7f, 1.0f, 0.85f },
+		{ 0.0f, 0.9f, 0.9f, 0.8f, 1.3f, 1.0f, 0.85f },
+		{ 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f },
+		{ 0.0f, 1.1f, 1.1f, 1.1f, 1.1f, 1.1f, 1.1f },
+		{ 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.85f },
+		{ 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }
+	};
+	ForceArmorID = new AttriType[7] { (AttriType)0, (AttriType)67, (AttriType)66, (AttriType)65, (AttriType)68, (AttriType)0, (AttriType)0 };
+}
+//@@ SIG Priority_Queue/FastPriorityQueue.cs | public FastPriorityQueue(int maxNodes)
+_numNodes = 0;
+_nodes = new T[maxNodes + 1];
+//@@ SIG Priority_Queue/FastPriorityQueue.cs | public int Count
+get
+{
+	return _numNodes;
+}
+//@@ SIG Priority_Queue/FastPriorityQueue.cs | public int MaxSize
+get
+{
+	return _nodes.Length - 1;
+}
+//@@ SIG Priority_Queue/FastPriorityQueue.cs | public void Clear()
+Array.Clear(_nodes, 1, _numNodes);
+_numNodes = 0;
+//@@ SIG Priority_Queue/FastPriorityQueue.cs | public bool Contains(T node)
+return _nodes[node.QueueIndex] == node;
+//@@ SIG Priority_Queue/FastPriorityQueue.cs | public void Enqueue(T node, float priority)
+node.Priority = priority;
+_numNodes = _numNodes + 1;
+_nodes[_numNodes] = node;
+node.QueueIndex = _numNodes;
+CascadeUp(_nodes[_numNodes]);
+//@@ SIG Priority_Queue/FastPriorityQueue.cs | private void Swap(T node1, T node2)
+_nodes[node1.QueueIndex] = node2;
+_nodes[node2.QueueIndex] = node1;
+int queueIndex = node1.QueueIndex;
+node1.QueueIndex = node2.QueueIndex;
+node2.QueueIndex = queueIndex;
+//@@ SIG Priority_Queue/FastPriorityQueue.cs | private void CascadeUp(T node)
+while (true)
+{
+	int idx = node.QueueIndex;
+	if (idx < 2)
+	{
+		return;
+	}
+	T parentNode = _nodes[idx / 2];
+	if (HasHigherPriority(parentNode, node))
+	{
+		return;
+	}
+	Swap(node, parentNode);
+}
+//@@ SIG Priority_Queue/FastPriorityQueue.cs | private void CascadeDown(T node)
+int finalQueueIndex = node.QueueIndex;
+while (true)
+{
+	T newParent = node;
+	int childLeftIndex = 2 * finalQueueIndex;
+	if (childLeftIndex > _numNodes)
+	{
+		node.QueueIndex = finalQueueIndex;
+		_nodes[finalQueueIndex] = node;
+		return;
+	}
+	T childLeft = _nodes[childLeftIndex];
+	if (HasHigherPriority(childLeft, newParent))
+	{
+		newParent = childLeft;
+	}
+	int childRightIndex = childLeftIndex + 1;
+	if (childRightIndex <= _numNodes)
+	{
+		T childRight = _nodes[childRightIndex];
+		if (HasHigherPriority(childRight, newParent))
+		{
+			newParent = childRight;
+		}
+	}
+	if (newParent != node)
+	{
+		_nodes[finalQueueIndex] = newParent;
+		int temp = newParent.QueueIndex;
+		newParent.QueueIndex = finalQueueIndex;
+		finalQueueIndex = temp;
+	}
+	else
+	{
+		node.QueueIndex = finalQueueIndex;
+		_nodes[finalQueueIndex] = node;
+		return;
+	}
+}
+//@@ SIG Priority_Queue/FastPriorityQueue.cs | private bool HasHigherPriority(T higher, T lower)
+return higher.Priority < lower.Priority;
+//@@ SIG Priority_Queue/FastPriorityQueue.cs | public T Dequeue()
+T returnMe = _nodes[1];
+Remove(returnMe);
+return returnMe;
+//@@ SIG Priority_Queue/FastPriorityQueue.cs | public void Resize(int maxNodes)
+T[] newArray = new T[maxNodes + 1];
+int highestIndexToCopy = Math.Min(maxNodes, _numNodes);
+for (int i = 1; i <= highestIndexToCopy; i++)
+{
+	newArray[i] = _nodes[i];
+}
+_nodes = newArray;
+//@@ SIG Priority_Queue/FastPriorityQueue.cs | public T First
+get
+{
+	return _nodes[1];
+}
+//@@ SIG Priority_Queue/FastPriorityQueue.cs | public void UpdatePriority(T node, float priority)
+node.Priority = priority;
+OnNodeUpdated(node);
+//@@ SIG Priority_Queue/FastPriorityQueue.cs | private void OnNodeUpdated(T node)
+int queueIndex = node.QueueIndex;
+if (queueIndex < 2 || !HasHigherPriority(node, _nodes[queueIndex / 2]))
+{
+	CascadeDown(node);
+}
+else
+{
+	CascadeUp(node);
+}
+//@@ SIG Priority_Queue/FastPriorityQueue.cs | public void Remove(T node)
+int queueIndex = node.QueueIndex;
+if (queueIndex == _numNodes)
+{
+	_nodes[queueIndex] = null;
+	_numNodes = _numNodes - 1;
+	return;
+}
+T formerLastNode = _nodes[_numNodes];
+Swap(node, formerLastNode);
+_nodes[_numNodes] = null;
+_numNodes = _numNodes - 1;
+OnNodeUpdated(formerLastNode);
+//@@ SIG Priority_Queue/FastPriorityQueue.cs | public IEnumerator<T> GetEnumerator()
+// compiler-generated iterator <GetEnumerator>d__21 (RVA 0x2022438 creates it)
+for (int i = 1; i <= _numNodes; i++)
+{
+	yield return _nodes[i];
+}
+//@@ SIG Priority_Queue/FastPriorityQueue.cs | IEnumerator System.Collections.IEnumerable.GetEnumerator()
+return GetEnumerator();
+//@@ SIG Priority_Queue/FastPriorityQueue.cs | public bool IsValidQueue()
+for (int i = 1; i < _nodes.Length; i++)
+{
+	if (_nodes[i] != null)
+	{
+		int childLeftIndex = 2 * i;
+		if (childLeftIndex < _nodes.Length && _nodes[childLeftIndex] != null && HasHigherPriority(_nodes[childLeftIndex], _nodes[i]))
+		{
+			return false;
+		}
+		int childRightIndex = childLeftIndex + 1;
+		if (childRightIndex < _nodes.Length && _nodes[childRightIndex] != null && HasHigherPriority(_nodes[childRightIndex], _nodes[i]))
+		{
+			return false;
+		}
+	}
+}
+return true;
+//@@ 0x10F9458
+_castCount = _castCount + 1;
+// the decompile falls through into Jump (0x10F946C) here
+Jump(_owner, _skillTargetList, _data);
+//@@ 0x10F946C
+// PORT-CHECK: Jump ignores its skillData parameter; the pseudo-C reads base._data and base._owner (fields) for BuffId / AddBuff caster
+_003C_003Ec__DisplayClass1_0 c0 = new _003C_003Ec__DisplayClass1_0();
+c0.owner = owner;
+c0.gridPoint = default(Point);
+Actor target = targets[0];
+if (target != null)
+{
+	if (target.MyBattleLine == c0.owner.MyBattleLine)
+	{
+		_003C_003Ec__DisplayClass1_1 c1 = new _003C_003Ec__DisplayClass1_1();
+		c1.CS_0024_003C_003E8__locals1 = c0;
+		c1.map = c0.owner.GetBattleMap();
+		Vector3 p0 = target.Transform.Position;
+		Vector3 p1 = target.Transform.Position;
+		Vector3 p2 = target.Transform.Position;
+		c1.pos = new Vector3(p0.X, p1.Y, p2.Z);
+		for (int i = 0; i < _data.BuffId.Length; i++)
+		{
+			c0.owner.GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(_owner, _data.BuffId[i], 0.0f);
+		}
+		float interval = BuffConfig.Instance.GetData(_data.BuffId[0]).BuffDuration;
+		c0.owner.AddTimer(interval, 1, new OnTime(c1._003CJump_003Eb__0));
+	}
+}
+//@@ 0x10F989C
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ NEW BattleManager/JumpSkill.cs | JumpSkill
+// compiler-generated closures of Jump (RVAs 0x10F988C ctor DisplayClass1_0, 0x10F9894 ctor DisplayClass1_1, 0x10F98A4 DisplayClass1_1.<Jump>b__0)
+// PORT-CHECK: skeleton has no closure classes; field names/order assumed from the pseudo-C layout (c0: owner, gridPoint, realPos; c1: map, pos, CS$<>8__locals1)
+private sealed class _003C_003Ec__DisplayClass1_0
+{
+	public Actor owner;
+
+	public Point gridPoint;
+
+	public Vector3 realPos;
+
+	public _003C_003Ec__DisplayClass1_0()
+	{
+	}
+}
+
+private sealed class _003C_003Ec__DisplayClass1_1
+{
+	public Map map;
+
+	public Vector3 pos;
+
+	public _003C_003Ec__DisplayClass1_0 CS_0024_003C_003E8__locals1;
+
+	public _003C_003Ec__DisplayClass1_1()
+	{
+	}
+
+	public void _003CJump_003Eb__0()
+	{
+		if (CS_0024_003C_003E8__locals1.owner == null)
+		{
+			return;
+		}
+		if (CS_0024_003C_003E8__locals1.owner.Dead)
+		{
+			return;
+		}
+		if (!map.GetUnitValidPosition(pos, ref CS_0024_003C_003E8__locals1.gridPoint))
+		{
+			return;
+		}
+		CS_0024_003C_003E8__locals1.realPos = map.GetGridPosition(CS_0024_003C_003E8__locals1.gridPoint.X, CS_0024_003C_003E8__locals1.gridPoint.Y);
+		CS_0024_003C_003E8__locals1.owner.Transform.Position = CS_0024_003C_003E8__locals1.realPos;
+		CS_0024_003C_003E8__locals1.owner.OnActorChgPositionEvent(CS_0024_003C_003E8__locals1.realPos);
+		// the pseudo-C inlines MovementComponent.FreshOccupyGrid() here
+		CS_0024_003C_003E8__locals1.owner.GetComponent<MovementComponent>(ComponentType.MovementComponent).FreshOccupyGrid();
+	}
+}
+//@@ 0xDA6048
+if (_triggerCondition.MaxCastCount != -1)
+{
+	if (_triggerCondition.MaxCastCount <= _castCount)
+	{
+		return false;
+	}
+}
+GetTarget(args);
+if (_skillTargetList.Count > 0 && checkCouldCast())
+{
+	AttriComponent attri = _owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	float charge = attri.Get((AttriType)0x56);
+	if (_data.SpecialValue + -1.0f < charge)
+	{
+		DYLog.Log(string.Concat("雷霆充能 层数叠满 晕眩 ", _data.Name));
+		readyCast();
+		attri.Set((AttriType)0x56, 0.0f);
+		return true;
+	}
+}
+return false;
+//@@ 0xDA6200
+_castCount = _castCount + 1;
+ChooseSkillType.ChooseSkillTypeHandler skillHandler = ChooseSkillType.ChooseSkillDic[(eSkillType)2];
+skillHandler(_owner, _skillTargetList, _data, args);
+//@@ 0xDA62DC
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ 0xBF075C
+_attriComponent = _actor.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+//@@ 0xBF07C8
+_attriComponent.Add((AttriType)0x36, -deltaTime);
+if (0.0001f < _attriComponent.Get((AttriType)0x36))
+{
+	return;
+}
+if ((int)_attriComponent.Get((AttriType)0x3d) == 1)
+{
+	// the pseudo-C inlines Actor.OnActorBuryEvent(actor) here
+	_actor.OnActorBuryEvent(_actor);
+	return;
+}
+_attriComponent.ShareHp(0.0f, _actor);
+// PORT-CHECK: the pseudo-C inlines _actor.OnActorDeadEvent(_actor, true) (Dead check, Get(0x52)==0 dead path, else bury + after-dead event); the call is used because those members are private in Actor
+_actor.OnActorDeadEvent(_actor, true);
+//@@ 0xDA5DCC
+_skillTargetList.Clear();
+if (_triggerCondition.TriggerType != 4)
+{
+	return;
+}
+DamageSource damageSource = args[1] as DamageSource;
+if ((int)damageSource.Damagetype != 1)
+{
+	if ((int)damageSource.Damagetype != 3)
+	{
+		return;
+	}
+}
+base.GetTarget(args);
+//@@ 0xDA5F64
+_castCount = _castCount + 1;
+ChooseSkillType.ChooseSkillTypeHandler skillHandler = ChooseSkillType.ChooseSkillDic[(eSkillType)2];
+skillHandler(_owner, _skillTargetList, _data, args);
+//@@ 0xDA6040
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)

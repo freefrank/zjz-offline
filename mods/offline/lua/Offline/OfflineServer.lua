@@ -280,6 +280,7 @@ function this.Install()
     pcall(require, "Offline/Eval")
     pcall(require, "Offline/Sim")          -- 开发用：无画面模拟 / 训练（正式包不带）
     pcall(require, "Offline/Train")
+    pcall(require, "Offline/Oracle")       -- 开发用：给 PC 端移植版出标准答案
     log("installed")
 end
 

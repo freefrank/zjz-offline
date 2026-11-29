@@ -1,0 +1,64 @@
+//@@ 0x2392A64
+ActorCreateBulletEventHandler h = m_ActorCreateBulletEvent;
+if (h == null)
+{
+	return;
+}
+h(actorID, dataID, atkerID, deferID);
+//@@ 0x2392A78
+DYLog.Log("子弹目标切换 ");
+ActorBulletChgTargetEventHandler h = m_ActorBulletChgTargetEvent;
+if (h == null)
+{
+	return;
+}
+h(bulletGuid, defID);
+//@@ 0x2392B00
+ActorBuffChgEventHandler h = m_ActorBuffChgEvent;
+if (h == null)
+{
+	return;
+}
+h(actorID, effectID, v);
+//@@ 0x2392B14
+ActorBecomeFocusHandler h = m_ActorBecomeFocusEvent;
+if (h == null)
+{
+	return;
+}
+h(source);
+//@@ 0x2392B3C
+ActorAttriChgEventHandler h = m_ActorAttriChgEvent;
+if (h == null)
+{
+	return;
+}
+h(attriType, resultValue);
+//@@ 0x2392B78
+ActorAfterApplyDamageEventHandler h = m_ActorAfterApplyDamageEvent;
+if (h == null)
+{
+	return;
+}
+h(source);
+//@@ 0x2392B8C
+ActorUnderAttackEventHandler h = m_ActorUnderAttackEvent;
+if (h == null)
+{
+	return;
+}
+h(source);
+//@@ 0x2392BA0
+ActorBeforeHurtEventHandler h = m_ActorBeforeHurtEvent;
+if (h == null)
+{
+	return;
+}
+h(source);
+//@@ 0x2392BB4
+ActorAfterHurtEventHandler h = m_ActorAfterHurtEvent;
+if (h == null)
+{
+	return;
+}
+h(source, damage);

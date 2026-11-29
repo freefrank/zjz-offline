@@ -1,0 +1,200 @@
+//@@ 0xD567AC
+Actor atker = _owner;
+_castCount = _castCount + 1;
+PandaFor(atker, _skillTargetList);
+//@@ 0xD567C0
+DYLog.Log("点石成金");
+if (targets[0] == null)
+{
+	return;
+}
+AttriComponent targetAttri = targets[0].GetComponent<AttriComponent>(ComponentType.AttriComponent);
+DamageSource src = new DamageSource(owner, 1.0f, (eDamageType)4);
+src.EffectID = _data.EffectTarget;
+targetAttri.TakenDamage(src);
+float rob = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)0x4c);
+int killGold = targets[0].GetComponent<DataComponent>(ComponentType.DataComponent).GetData().KillGold;
+owner.Battle.PandaTriSkill((int)rob, killGold, owner, targets[0]);
+// PORT-CHECK: the original inlines the delegate invoke of owner.ActorRobGoldEvent (args killGold, 2, (int)rob); assumed equal to OnActorRobGoldEvent
+owner.OnActorRobGoldEvent(killGold, 2, (int)rob);
+//@@ 0xD56A68
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0x1126EFC
+Actor owner = _owner;
+DataSkill skillData = _data;
+_castCount = _castCount + 1;
+Revive(owner, _skillTargetList, skillData);
+//@@ 0x1126F14
+DYLog.Log("领主让单位重生一次。");
+Vector3 pos = owner.Transform.Position;
+Actor revived = owner.Battle.AddActor((ActorType)0, pos, owner.Player, owner.DataID, owner.MyBattleLine, (CreateActorType)0);
+AttriComponent attri = revived.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float v = skillData.SummonPosition[0];
+attri.Set((AttriType)0x36, v);
+float maxHp = attri.Get((AttriType)2);
+attri.Set((AttriType)2, maxHp * skillData.SpecialValue);
+// the pseudo-C feeds the maxHp read BEFORE the multiplication into curHp
+attri.Set((AttriType)1, skillData.SpecialValue * maxHp);
+if (skillData.EffectMe == 0)
+{
+	return;
+}
+int ownerID = owner.ActorID;
+int effectMe = skillData.EffectMe;
+Vector3 epos = owner.Transform.Position;
+owner.OnActorCreateEffectEvent(ownerID, effectMe, epos, 0f);
+//@@ 0xD53040
+List<Actor> targets = _skillTargetList;
+Actor owner = _owner;
+DataSkill skillData = _data;
+_castCount = _castCount + 1;
+NinjaMark(owner, targets, skillData);
+//@@ 0xD53058
+_003C_003Ec__DisplayClass1_0 c0 = new _003C_003Ec__DisplayClass1_0();
+c0.owner = owner;
+c0.__4__this = this;
+DYLog.Log("忍者标记。");
+if (targets[0] == null)
+{
+	return;
+}
+_003C_003Ec__DisplayClass1_1 c1 = new _003C_003Ec__DisplayClass1_1();
+c1.CS_0024_003C_003E8__locals1 = c0;
+c1.aTarget = targets[0];
+MarkActor = c1.aTarget;
+if (skillData.BuffId[0] != 0)
+{
+	c1.aTarget.GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(c1.CS_0024_003C_003E8__locals1.owner, skillData.BuffId[0], 0.0f);
+}
+float interval = DataBaseConfig<BuffConfig>.Instance.GetData(skillData.BuffId[0]).BuffDuration;
+Actor markActor = c1.aTarget;
+OnTime task = new OnTime(c1._003CNinjaMark_003Eb__0);
+// PORT-CHECK: the pseudo-C inlines TimerSystem.AddTimer; Battle taken from the marked actor (vtable[6].methodPtr misread of Actor._battle)
+markActor.Battle.TimerSystem.AddTimer(interval, 1, task, markActor);
+//@@ 0xD5333C
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ NEW BattleManager/NinjaMarkSkill.cs | NinjaMarkSkill
+// compiler-generated closures of NinjaMark (RVAs 0xD5332C / 0xD53334 ctors, 0xD53344 b__0)
+private sealed class _003C_003Ec__DisplayClass1_0
+{
+	public Actor owner;
+
+	public NinjaMarkSkill __4__this;
+
+	public _003C_003Ec__DisplayClass1_0()
+	{
+	}
+}
+
+private sealed class _003C_003Ec__DisplayClass1_1
+{
+	public Actor aTarget;
+
+	public _003C_003Ec__DisplayClass1_0 CS_0024_003C_003E8__locals1;
+
+	public _003C_003Ec__DisplayClass1_1()
+	{
+	}
+
+	public void _003CNinjaMark_003Eb__0()
+	{
+		if (aTarget == null)
+		{
+			return;
+		}
+		_003C_003Ec__DisplayClass1_0 l = CS_0024_003C_003E8__locals1;
+		DamageSource src = new DamageSource(l.owner, 0.0f, l.__4__this._data.AHarmValue, l.__4__this._data.AHarmType, (eDamageType)2);
+		src.A1_baseAtkValue = 0.0f;
+		aTarget.OnActorUnderAttackEvent(src);
+		if (CS_0024_003C_003E8__locals1.__4__this._data.EffectTarget == 0)
+		{
+			return;
+		}
+		int id = aTarget.ActorID;
+		int effectID = CS_0024_003C_003E8__locals1.__4__this._data.EffectTarget;
+		Vector3 pos = aTarget.Transform.Position;
+		aTarget.OnActorCreateEffectEvent(id, effectID, pos, 0f);
+	}
+}
+//@@ 0x1128324
+List<Actor> targets = _skillTargetList;
+Actor owner = _owner;
+DataSkill skillData = _data;
+_castCount = _castCount + 1;
+Sister(owner, targets, skillData);
+//@@ 0x112833C
+DYLog.Log("妹妹链接");
+if (targets[0] == null)
+{
+	return;
+}
+if (targets[0].Dead)
+{
+	return;
+}
+targets[0].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, skillData.BuffId[0], 0.0f);
+targets[0].GetComponent<AttriComponent>(ComponentType.AttriComponent).RecoverHp(-skillData.AHarmValue, false);
+AttriComponent ownerAttri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+Link(owner, targets[0], skillData);
+Actor linked = owner.Battle.GetActor((int)ownerAttri.Get((AttriType)0xa2));
+if (linked == null)
+{
+	return;
+}
+if (linked.Dead)
+{
+	return;
+}
+// the original inlines Link(linked, targets[0], skillData) here
+Link(linked, targets[0], skillData);
+//@@ 0x1128610
+_003C_003Ec__DisplayClass2_0 c = new _003C_003Ec__DisplayClass2_0();
+c.target = target;
+c.attri = act.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+if (c.attri.SisterActors.Count >= 2)
+{
+	int removeIdx;
+	if (c.attri.SisterActors[0] == null || c.attri.SisterActors[0].Dead)
+	{
+		removeIdx = 0;
+	}
+	else
+	{
+		if (c.attri.SisterActors[1] != null && !c.attri.SisterActors[1].Dead)
+		{
+			return;
+		}
+		removeIdx = 1;
+	}
+	c.attri.SisterActors.RemoveAt(removeIdx);
+}
+c.attri.SisterActors.Add(c.target);
+c.attri.SisterPercent = skillData.SpecialValue;
+float duration = DataBaseConfig<BuffConfig>.Instance.GetData(skillData.BuffId[0]).BuffDuration;
+OnTime task = new OnTime(c._003CLink_003Eb__0);
+act.Battle.TimerSystem.AddTimer(duration, 1, task, act);
+//@@ 0x11289A8
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ NEW BattleManager/SisterSkill.cs | SisterSkill
+// compiler-generated closure of Link (RVAs 0x11289A0 ctor, 0x11289AC b__0)
+private sealed class _003C_003Ec__DisplayClass2_0
+{
+	public AttriComponent attri;
+
+	public Actor target;
+
+	public _003C_003Ec__DisplayClass2_0()
+	{
+	}
+
+	public void _003CLink_003Eb__0()
+	{
+		attri.SisterActors.Remove(target);
+	}
+}

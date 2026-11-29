@@ -1,0 +1,143 @@
+//@@ 0xD45988
+List<Actor> temp = null;
+NeighbourComponent nc = owner.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent);
+List<Actor> targets = nc.Targets;
+temp = new List<Actor>();
+for (int i = 0; i < targets.Count; i++)
+{
+	Actor target = targets[i];
+	if (!target.Dead)
+	{
+		if (checkCanAtkSpell(target, owner, con))
+		{
+			procRangeCenter(ref temp, owner, target, con, args);
+		}
+	}
+}
+int num = (con == null) ? 0 : con.TargetNum; // PORT-CHECK: null con path reads a bogus static; con is never null in practice
+chooseRepeatTargetByNum(ref rtnList, ref temp, owner, num, false);
+//@@ 0xD45B94
+// PORT-CHECK: loop condition recovered from disassembly: while (rtnList.Count < maxnum) { if (tempList.Count == 0) return; ... }
+while (rtnList.Count < maxnum)
+{
+	if (tempList.Count == 0)
+	{
+		return;
+	}
+	int idx = owner.Battle.random.Range(0, tempList.Count);
+	Actor picked = tempList[idx];
+	rtnList.Add(picked);
+}
+//@@ 0xD45D08
+List<Actor> temp = null;
+Battle battle = owner.Battle;
+int line = owner.Player.PlayerBattleLine;
+GroupDef group = owner.Player.MyGroup;
+List<Actor> actors = battle.GetBattleLineActors(line, group);
+temp = new List<Actor>();
+for (int i = 0; i < actors.Count; i++)
+{
+	Actor a = actors[i];
+	if (a.Dead)
+	{
+		continue;
+	}
+	if (!checkCanAtkSpell(a, owner, con))
+	{
+		continue;
+	}
+	if (con.IsCheck)
+	{
+		if (!CheckAttri(a, con.AttriID, con.CheckCon, con.AttriValue))
+		{
+			continue;
+		}
+	}
+	IArea baseArea = owner.Player.BaseArea;
+	Vector3 pos = a.Transform.Position;
+	if (baseArea.IsInArea(pos))
+	{
+		temp.Add(a);
+	}
+}
+chooseTargetByNum(ref rtnList, ref temp, owner, con);
+//@@ NEW BattleManager/ChooseTarget.cs | ChooseTarget
+// RVA 0xD460E0 (.cctor)
+static ChooseTarget()
+{
+	Dictionary<eTargetType, ChooseTargetHandler> dic = new Dictionary<eTargetType, ChooseTargetHandler>();
+	dic.Add(eTargetType.CurTarget, new ChooseTargetHandler(getCurTarget));
+	dic.Add(eTargetType.Self, new ChooseTargetHandler(getSelfTarget));
+	dic.Add(eTargetType.RangeAlly, new ChooseTargetHandler(getRangeAlly));
+	dic.Add(eTargetType.RangeEnemy, new ChooseTargetHandler(getRangeEnemy));
+	dic.Add(eTargetType.TargetRangeEnemy, new ChooseTargetHandler(getTargetRangeEnemy));
+	dic.Add(eTargetType.GetAll, new ChooseTargetHandler(getAll));
+	ChooseDic = dic;
+	Dictionary<eTargetDetailType, ChooseDetailTargetHandler> ddic = new Dictionary<eTargetDetailType, ChooseDetailTargetHandler>();
+	ddic.Add(eTargetDetailType.CurTarget, new ChooseDetailTargetHandler(getCurTarget));
+	ddic.Add(eTargetDetailType.RangeEnemy, new ChooseDetailTargetHandler(getRangeEnemy));
+	ddic.Add(eTargetDetailType.Self, new ChooseDetailTargetHandler(getSelf));
+	ddic.Add(eTargetDetailType.RangeFriend, new ChooseDetailTargetHandler(getRangeFriend));
+	ddic.Add(eTargetDetailType.OneEnemyAndFriend, new ChooseDetailTargetHandler(getOneEnemyAndFriend));
+	ddic.Add(eTargetDetailType.RangeEnemyAndFriend, new ChooseDetailTargetHandler(getRangeEnemyAndFriend));
+	ddic.Add(eTargetDetailType.RepeatRangeEnemy, new ChooseDetailTargetHandler(getRepeatRangeEnemy));
+	ddic.Add(eTargetDetailType.InBaseArea, new ChooseDetailTargetHandler(getInBaseArea));
+	ddic.Add(eTargetDetailType.MarkActor, new ChooseDetailTargetHandler(getMarkActor));
+	ddic.Add(eTargetDetailType.Mastedr, new ChooseDetailTargetHandler(getMastedr));
+	ddic.Add(eTargetDetailType.EnemyRangeFriend, new ChooseDetailTargetHandler(getEnemyRangeFriend));
+	ChooseDetailDic = ddic;
+}
+//@@ NEW BattleManager/ChooseTarget.cs | ChooseTarget
+public sealed class _003C_003Ec__DisplayClass10_0
+{
+	public Actor owner;
+
+	// RVA 0xD41AD0 (.ctor)
+	public _003C_003Ec__DisplayClass10_0()
+	{
+	}
+
+	// RVA 0xD46658
+	public int _003CgetTargetRangeEnemy_003Eb__0(Actor a, Actor b)
+	{
+		float da = (a.Transform.Position - owner.Transform.Position).Length();
+		float db = (b.Transform.Position - owner.Transform.Position).Length();
+		return da.CompareTo(db);
+	}
+}
+//@@ NEW BattleManager/ChooseTarget.cs | ChooseTarget
+public sealed class _003C_003Ec__DisplayClass12_0
+{
+	public Actor owner;
+
+	// RVA 0xD421B0 (.ctor)
+	public _003C_003Ec__DisplayClass12_0()
+	{
+	}
+
+	// RVA 0xD46850
+	public int _003CgetRangeEnemy_003Eb__0(Actor a, Actor b)
+	{
+		float da = (a.Transform.Position - owner.Transform.Position).Length();
+		float db = (b.Transform.Position - owner.Transform.Position).Length();
+		return da.CompareTo(db);
+	}
+}
+//@@ NEW BattleManager/ChooseTarget.cs | ChooseTarget
+public sealed class _003C_003Ec__DisplayClass29_0
+{
+	public Actor owner;
+
+	// RVA 0xD460D8 (.ctor)
+	public _003C_003Ec__DisplayClass29_0()
+	{
+	}
+
+	// RVA 0xD46A48
+	public int _003CchooseTargetByNum_003Eb__0(Actor a, Actor b)
+	{
+		float da = (a.Transform.Position - owner.Transform.Position).Length();
+		float db = (b.Transform.Position - owner.Transform.Position).Length();
+		return da.CompareTo(db);
+	}
+}

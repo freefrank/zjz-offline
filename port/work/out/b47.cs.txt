@@ -1,0 +1,494 @@
+//@@ 0x10F5AAC
+_castCount = _castCount + 1;
+// the original inlines GreenDragon(_owner, _skillTargetList, _data)
+GreenDragon(_owner, _skillTargetList, _data);
+//@@ 0x10F5AC4
+Actor gdTarget = targets[0];
+AttriComponent gdAttri = gdTarget.GetComponent<AttriComponent>((ComponentType)7);
+if (gdAttri.Get((AttriType)0x3f) != 3f)
+{
+	DamageSource gdSource = new DamageSource(owner, 1f, (eDamageType)2);
+	float gdA = gdAttri.Get((AttriType)2);
+	float gdB = gdAttri.Get((AttriType)1);
+	float gdC = skillData.AHarmValue;
+	gdSource.A3_addtionAtkValue = (gdA - gdB) * gdC * 0.01f;
+	float gdLimit = skillData.SpecialValue;
+	if (gdLimit < gdSource.A3_addtionAtkValue)
+	{
+		gdSource.A3_addtionAtkValue = gdLimit;
+	}
+	gdSource.A4_addtionAtkType = (eAttackType)skillData.AHarmType;
+	gdSource.A1_baseAtkValue = 0f;
+	gdTarget.OnActorUnderAttackEvent(gdSource);
+	if (skillData.EffectTarget != 0)
+	{
+		int gdActorID = gdTarget.ActorID;
+		int gdEffect = skillData.EffectTarget;
+		Vector3 gdEffPos = gdTarget.Transform.Position;
+		gdTarget.OnActorCreateEffectEvent(gdActorID, gdEffect, gdEffPos, 0f);
+	}
+	Vector3 gdPos = owner.Transform.Position;
+	// PORT-CHECK: rt_da5bb8(0, 0x3f000000, 0, &v) read as the Vector3(x, y, z) constructor (0, 0.5f, 0)
+	Vector3 gdOff = new Vector3(0f, 0.5f, 0f);
+	gdPos = gdPos + gdOff;
+	float gdNum = gdSource.A3_addtionAtkValue;
+	owner.OnActorShowDragonEvent(gdNum, gdPos, 1f);
+}
+//@@ 0x10F5E5C
+// the original ctor inlines the SkillBase ctor (FriendList = new List<Actor>(); _skillTargetList = new List<Actor>(0x20); _spacialValue = -1), which the implicit base() call performs
+//@@ 0xDA8868
+base.checkCouldCast();
+return true;
+//@@ 0xDA8884
+_skillTargetList.Clear();
+NeighbourComponent tgNeighbour = _owner.GetComponent<NeighbourComponent>((ComponentType)1);
+List<Actor> tgList = tgNeighbour.Targets;
+for (int tgIndex = 0; tgIndex < tgList.Count; tgIndex++)
+{
+	Actor tgActor = tgList[tgIndex];
+	if (!tgActor.Dead)
+	{
+		Vector3 tgPos = tgActor.Transform.Position;
+		Vector3 tgArg = (Vector3)args[1];
+		Vector3 tgDiff = new Vector3(tgPos.X - tgArg.X, tgPos.Y - tgArg.Y, tgPos.Z - tgArg.Z);
+		// PORT-CHECK: rt_da8b08(&diff) read as Vector3.Length() (same helper as in Vector3.MoveTowards)
+		float tgDist = tgDiff.Length();
+		tgDist = tgDist - tgActor.Transform.Radius;
+		if (tgDist * tgDist <= _targetCfg.CheckRange)
+		{
+			_skillTargetList.Add(tgActor);
+		}
+	}
+}
+//@@ 0xDA8BE8
+_castCount = _castCount + 1;
+DYLog.Log("驻守!!!!");
+for (int trIndex = 0; trIndex < _skillTargetList.Count; trIndex++)
+{
+	Actor trTarget = _skillTargetList[trIndex];
+	AttriComponent trAttri = trTarget.GetComponent<AttriComponent>((ComponentType)7);
+	DamageSource trSource = new DamageSource(_owner, 1f, (eDamageType)4);
+	trSource.EffectID = _data.EffectTarget;
+	trAttri.TakenDamage(trSource);
+}
+// Player.AddTroopskill(n) adds n to _troopskill and 1 to _boomCount, exactly the two statements of the original
+_owner.Player.AddTroopskill(_skillTargetList.Count);
+//@@ 0xDA8C00
+DYLog.Log("驻守!!!!");
+for (int tsIndex = 0; tsIndex < targets.Count; tsIndex++)
+{
+	Actor tsTarget = targets[tsIndex];
+	AttriComponent tsAttri = tsTarget.GetComponent<AttriComponent>((ComponentType)7);
+	DamageSource tsSource = new DamageSource(owner, 1f, (eDamageType)4);
+	tsSource.EffectID = skillData.EffectTarget;
+	tsAttri.TakenDamage(tsSource);
+}
+owner.Player.AddTroopskill(targets.Count);
+//@@ 0xDA8DD4
+// the original ctor inlines the SkillBase ctor (FriendList = new List<Actor>(); _skillTargetList = new List<Actor>(0x20); _spacialValue = -1), which the implicit base() call performs
+//@@ 0xD36238
+base.Init(UserList, seed, ai, battleData, gameMode);
+AttriComponent boLeft = _leftGOW.GetComponent<AttriComponent>((ComponentType)7);
+if (boLeft != null)
+{
+	boLeft.Set((AttriType)0x33, 1f);
+}
+AttriComponent boRight = _rightGOW.GetComponent<AttriComponent>((ComponentType)7);
+if (boRight == null)
+{
+	return;
+}
+// the original open-codes AttriComponent.Set(0x33, 1f) here (store, re-read, OnActorAttriChgEventHandler when changed)
+boRight.Set((AttriType)0x33, 1f);
+//@@ 0xD36348
+return true;
+//@@ 0xD36350
+foreach (KeyValuePair<int, Player> boEntry in _allPlayers)
+{
+	Player boPlayer = boEntry.Value;
+	int boPoints = boPlayer.AllBreakOut;
+	int boNeed = int.Parse(ConstConfig.Instance.GetData("break_out_war_point").value);
+	if (boPoints < boNeed)
+	{
+		continue;
+	}
+	_battleEnd = true;
+	_winner = (int)boPlayer.MyGroup;
+	break;
+}
+if (!_battleEnd)
+{
+	return false;
+}
+MsgDef.SyncEvent boEvent = new MsgDef.SyncEvent();
+boEvent.eventType = 0x1c;
+boEvent.id = _winner % 2 + 1;
+_battleSyncSystem.PushBattleEvent(boEvent);
+return _battleEnd;
+//@@ 0xD367C8
+Player cbPlayer = actor.Player;
+int cbGroup = (int)cbPlayer.MyGroup;
+removeActorFormBattline(actor.MyBattleLine, cbGroup, actor);
+actor.OnActorBuryEvent(actor);
+DataComponent cbData = actor.GetComponent<DataComponent>((ComponentType)10);
+if (cbData.GetData().UnitSpType == 0)
+{
+	cbPlayer.AllBreakOut = cbPlayer.AllBreakOut + 1;
+}
+MsgDef.SyncEvent cbEvent = new MsgDef.SyncEvent();
+cbEvent.eventType = 0x58;
+cbEvent.id = cbPlayer.ID;
+cbEvent.iArg1 = cbPlayer.AllBreakOut;
+// open-coded List<SyncEvent>.Add on _battleSyncSystem._frameEvents.events
+_battleSyncSystem.GetBattleEvents().events.Add(cbEvent);
+//@@ 0xBEF0C4
+_castCount = _castCount + 1;
+// the original inlines AddAtcSpeed(_owner, _skillTargetList, _data)
+AddAtcSpeed(_owner, _skillTargetList, _data);
+//@@ 0xBEF0DC
+BuffComponent aaBuffComp = owner.GetComponent<BuffComponent>((ComponentType)6);
+uint aaId = (uint)skillData.BuffId[0];
+DataBuff aaConfig = BuffConfig.Instance.GetData((int)aaId);
+int aaCount = aaBuffComp.BuffCount.GetValue((int)aaId, 0);
+// PORT-CHECK: the original reads the BuffComponent's own _actor field (ActorComponent._actor, protected); it is the actor the component was fetched from, i.e. owner
+if ((int)owner.ActorType == 5)
+{
+	if (aaConfig.ActiveToGod == 0f)
+	{
+		return;
+	}
+}
+if (aaCount < aaConfig.MaxCount)
+{
+	int aaActorID = owner.ActorID;
+	DYLog.Log(aaActorID.ToString() + "添加buff: " + aaConfig.Name);
+	BuffBase aaBuff = BuffFactory.CreateBuff(owner, owner, aaConfig, 0f);
+	aaBuffComp.BuffList.Add(aaBuff);
+	aaBuffComp.BuffCount.AddOrReplace((int)aaId, aaCount + 1);
+}
+else if (aaConfig.NoRefresh == false)
+{
+	// PORT-CHECK: the loop condition was lost in the pseudo-C (while(true) with no exit); read as index < BuffList.Count. The original touches (WeakReference-typed) offsets +0x14 and +0x18 of BuffBase = _totalTimer and _id.
+	for (int aaIndex = 0; aaIndex < aaBuffComp.BuffList.Count; aaIndex++)
+	{
+		BuffBase aaItem = aaBuffComp.BuffList[aaIndex];
+		if ((uint)aaItem.ID == aaId)
+		{
+			aaItem._totalTimer = 0f;
+			if (0 < aaConfig.BuffAtkCount)
+			{
+				AttriComponent aaAttri = owner.GetComponent<AttriComponent>((ComponentType)7);
+				aaAttri.Set((AttriType)0x38, 0f);
+			}
+		}
+	}
+}
+//@@ 0xBEF1A8
+// the original ctor inlines the SkillBase ctor (FriendList = new List<Actor>(); _skillTargetList = new List<Actor>(0x20); _spacialValue = -1), which the implicit base() call performs
+//@@ 0xD4B614
+_castCount = _castCount + 1;
+// the original inlines Mirror(_owner, _skillTargetList, _data)
+Mirror(_owner, _skillTargetList, _data);
+//@@ 0xD4B62C
+DYLog.Log("施放恶魔分身技能 " + skillData.Name);
+// PORT-CHECK: loop conditions were lost in the pseudo-C; read as u < SummonID.Length and i < SummonCount[u]
+for (int miU = 0; miU < skillData.SummonID.Length; miU++)
+{
+	for (int miI = 0; miI < skillData.SummonCount[miU]; miI++)
+	{
+		Vector3 miPos = owner.Transform.Position;
+		int miRx = owner.Battle.random.Range(-1, 1);
+		int miRz = owner.Battle.random.Range(-1, 1);
+		// PORT-CHECK: rt_da5bb8(x, 0, z, &v) read as the Vector3(x, y, z) constructor
+		Vector3 miOff = new Vector3((float)miRx, 0f, (float)miRz);
+		miPos = miPos + miOff;
+		Actor miActor = owner.Battle.AddActor((ActorType)0, miPos, owner.Player, skillData.SummonID[miU], owner.MyBattleLine, (CreateActorType)0);
+		owner.OnActorCreateEffectEvent(miActor.ActorID, skillData.EffectMe, miPos, 0f);
+		AttriComponent miNew = miActor.GetComponent<AttriComponent>((ComponentType)7);
+		AttriComponent miSrc = owner.GetComponent<AttriComponent>((ComponentType)7);
+		miNew.Set((AttriType)1, miSrc.Get((AttriType)1));
+		miNew.Set((AttriType)7, miSrc.Get((AttriType)7) * 0.5f);
+		miNew.Set((AttriType)8, miSrc.Get((AttriType)8) * 0.5f);
+		miNew.Set((AttriType)0x37, 2f);
+	}
+}
+//@@ 0xD4BAE8
+// the original ctor inlines the SkillBase ctor (FriendList = new List<Actor>(); _skillTargetList = new List<Actor>(0x20); _spacialValue = -1), which the implicit base() call performs
+//@@ 0xDA5748
+_castCount = _castCount + 1;
+// the original inlines ThreeSelf(_owner, _skillTargetList, _data)
+ThreeSelf(_owner, _skillTargetList, _data);
+//@@ 0xDA5760
+DYLog.Log("分出3个净魂技能 " + skillData.Name);
+// PORT-CHECK: loop conditions were lost in the pseudo-C; read as u < SummonID.Length and i < SummonCount[u]
+for (int tsU = 0; tsU < skillData.SummonID.Length; tsU++)
+{
+	for (int tsI = 0; tsI < skillData.SummonCount[tsU]; tsI++)
+	{
+		Vector3 tsCur = owner.Transform.Position;
+		float tsX = tsCur.X;
+		float tsY = tsCur.Y;
+		float tsZ = tsCur.Z;
+		int tsRx = owner.Battle.random.Range(-1, 1);
+		int tsRz = owner.Battle.random.Range(-1, 1);
+		Vector3 tsPos = new Vector3(tsX + (float)tsRx, tsY + 0f, tsZ + (float)tsRz);
+		Actor tsActor = owner.Battle.AddActor((ActorType)0, tsPos, owner.Player, skillData.SummonID[tsU], owner.MyBattleLine, (CreateActorType)0);
+		AttriComponent tsNew = tsActor.GetComponent<AttriComponent>((ComponentType)7);
+		AttriComponent tsSrc = owner.GetComponent<AttriComponent>((ComponentType)7);
+		float tsHp = tsSrc.Get((AttriType)7);
+		tsNew.Set((AttriType)7, (tsHp * skillData.SpecialValue) / 100f);
+		float tsAtk = tsSrc.Get((AttriType)8);
+		tsNew.Set((AttriType)8, (tsAtk * skillData.SpecialValue) / 100f);
+		tsNew.Set((AttriType)skillData.ChangeAttriId[0], skillData.ChangeAttriNum[0]);
+	}
+}
+//@@ 0xDA5BD4
+// the original ctor inlines the SkillBase ctor (FriendList = new List<Actor>(); _skillTargetList = new List<Actor>(0x20); _spacialValue = -1), which the implicit base() call performs
+//@@ 0x10FAAC4
+_castCount = _castCount + 1;
+// the original inlines MagicStore(_owner, _skillTargetList)
+MagicStore(_owner, _skillTargetList);
+//@@ 0x10FAAD8
+Actor msFirst = targets[0];
+if (!msFirst.Dead)
+{
+	// PORT-CHECK: loop condition was lost in the pseudo-C; read as i < _data.SummonCount[0]
+	for (int msI = 0; msI < _data.SummonCount[0]; msI++)
+	{
+		Battle msBattle = owner.Battle;
+		int msType = _data.SummonType;
+		Vector3 msPos = targets[0].Transform.Position;
+		Player msPlayer = owner.Player;
+		int msDataID = _data.SummonID[0];
+		int msLine = owner.MyBattleLine;
+		Actor msActor = msBattle.AddActor((ActorType)msType, msPos, msPlayer, msDataID, msLine, (CreateActorType)0);
+		if (msActor == null)
+		{
+			return;
+		}
+		if (_data.SummonSkill[0] != 0)
+		{
+			SkillComponent msSkills = msActor.GetComponent<SkillComponent>((ComponentType)5);
+			msSkills.AddSkills(_data.SummonSkill);
+		}
+		AttriComponent msAttri = msActor.GetComponent<AttriComponent>((ComponentType)7);
+		msAttri.Set((AttriType)0x36, _data.SummonPosition[0]);
+		if ((int)_data.SpecialValue != 0)
+		{
+			int msActorID = msActor.ActorID;
+			float msEffect = _data.SpecialValue;
+			Vector3 msEffPos = msActor.Transform.Position;
+			msActor.OnActorCreateEffectEvent(msActorID, (int)msEffect, msEffPos, 0f);
+		}
+	}
+}
+//@@ 0x10FAE9C
+// the original ctor inlines the SkillBase ctor (FriendList = new List<Actor>(); _skillTargetList = new List<Actor>(0x20); _spacialValue = -1), which the implicit base() call performs
+//@@ 0x1123B10
+// PORT-CHECK: the skeleton declares ': base(default(int))' but the original calls TargetedProjectile..ctor(bulletID). The initializer must be ': base(bulletID)'.
+_config = ProjectileConfig.Instance.GetData(bulletID);
+_speed = _config.speed;
+candidates = new List<Actor>();
+//@@ 0x1123C70
+DYLog.Log("范围伤害击中敌人ID " + target.ActorID.ToString());
+float rhArea = _config.Qarea;
+ChooseTarget.ChooseTargetHandler rhChoose = ChooseTarget.ChooseDic[(eTargetType)5];
+Actor rhSelf = _actor;
+rhChoose(ref candidates, rhSelf, 99, rhArea);
+for (int rhIndex = 0; rhIndex < candidates.Count; rhIndex++)
+{
+	Actor rhCand = candidates[rhIndex];
+	if (_config.buffID[0] != 0)
+	{
+		BuffComponent rhBuff = rhCand.GetComponent<BuffComponent>((ComponentType)6);
+		// PORT-CHECK: loop condition lost in the pseudo-C (read as i < Config.buffID.Length); the caster argument of AddBuff is an unassigned variable in the pseudo-C, read as _caster by analogy with Projectile.OnHitTarget (0xD6233C)
+		for (int rhB = 0; rhB < Config.buffID.Length; rhB++)
+		{
+			rhBuff.AddBuff(_caster, Config.buffID[rhB], 0f);
+		}
+	}
+	Vector3 rhDiff = target.Transform.Position - rhCand.Transform.Position;
+	// PORT-CHECK: rt_da6824(&diff, 0) read as Vector3.Length(), as in the other batches
+	float rhDist = rhDiff.Length();
+	DamageSource rhOld = _damageSource;
+	Actor rhAtker = rhOld.Atker;
+	float rhReduce = rhOld.NormalReduce;
+	eDamageType rhType = _damageSource.Damagetype;
+	DamageSource rhSource = new DamageSource(rhAtker, rhReduce, rhType);
+	AttriComponent rhAttri = rhCand.GetComponent<AttriComponent>((ComponentType)7);
+	float rhArmor = rhAttri.Get((AttriType)0x34);
+	eAttackType rhBaseType = _damageSource.A2_baseAtkType;
+	if (rhArmor < 1f || (int)rhBaseType != 3)
+	{
+		if (rhDist != 0f)
+		{
+			// PORT-CHECK: both comparisons read the same field (Fareal, int) in the pseudo-C, so the inner test can never be true and the Qfact branch is dead; kept literally
+			if ((float)_config.Fareal < rhDist)
+			{
+				if (rhDist <= (float)_config.Fareal)
+				{
+					float rhV1 = rhSource.A1_baseAtkValue;
+					float rhF1 = _config.Qfact;
+					rhSource.A3_addtionAtkValue = rhV1 * rhF1;
+					rhSource.A4_addtionAtkType = rhSource.A2_baseAtkType;
+				}
+				else
+				{
+					float rhV2 = rhSource.A1_baseAtkValue;
+					float rhF2 = _config.Hfact;
+					rhSource.A3_addtionAtkValue = rhV2 * rhF2;
+					rhSource.A4_addtionAtkType = rhSource.A2_baseAtkType;
+				}
+				rhSource.A1_baseAtkValue = 0f;
+			}
+		}
+		if (rhDist <= _config.AHarmRange)
+		{
+			rhSource.A4_addtionAtkType = (eAttackType)_config.AHarmType;
+			float rhCur = rhSource.A3_addtionAtkValue;
+			float rhAdd = _config.AHarmValue;
+			rhSource.A3_addtionAtkValue = rhCur + rhAdd;
+		}
+		rhCand.OnActorUnderAttackEvent(rhSource);
+	}
+}
+Destroy();
+//@@ 0xD62A78
+_castCount = _castCount + 1;
+// the original inlines PullAir(_owner, _skillTargetList)
+PullAir(_owner, _skillTargetList);
+//@@ 0xD62A8C
+DYLog.Log("拉我作甚！！！");
+Point paPoint = default(Point);
+paPoint.X = 0;
+paPoint.Y = 0;
+Actor paTarget = targets[0];
+if (paTarget.MyBattleLine == owner.MyBattleLine)
+{
+	Map paMap = owner.GetBattleMap();
+	Vector3 paPos = owner.Transform.Position;
+	Vector3 paHeading = owner.Transform.Heading;
+	paHeading = paHeading * 0.5f;
+	paPos = paPos + paHeading;
+	if (paMap.GetUnitValidPosition(paPos, ref paPoint))
+	{
+		int paX = paPoint.X;
+		int paY = paPoint.Y;
+		Vector3 paGrid = paMap.GetGridPosition(paX, paY);
+		paTarget.Transform.Position = paGrid;
+		paTarget.OnActorChgPositionEvent(paGrid);
+	}
+	AttackComponent paAttack = paTarget.GetComponent<AttackComponent>((ComponentType)4);
+	paAttack.SetTarget(null);
+	AIComponent paAI = paTarget.GetComponent<AIComponent>((ComponentType)3);
+	paAI.FSM.SetActiveState(typeof(IdleState));
+	if (_data.EffectTarget != 0)
+	{
+		int paActorID = paTarget.ActorID;
+		int paEffect = _data.EffectTarget;
+		Vector3 paEffPos = paTarget.Transform.Position;
+		paTarget.OnActorCreateEffectEvent(paActorID, paEffect, paEffPos, 0f);
+	}
+}
+//@@ 0xD62EC8
+// the original ctor inlines the SkillBase ctor (FriendList = new List<Actor>(); _skillTargetList = new List<Actor>(0x20); _spacialValue = -1), which the implicit base() call performs
+//@@ 0x1133FFC
+_castCount = _castCount + 1;
+// the original inlines StrengthSkelet(_owner, _skillTargetList, _data)
+StrengthSkelet(_owner, _skillTargetList, _data);
+//@@ 0x1134014
+NeighbourComponent ssNeighbour = owner.GetComponent<NeighbourComponent>((ComponentType)1);
+List<Actor> ssAllies = ssNeighbour.Allies;
+int ssCount = 0;
+// PORT-CHECK: loop conditions were lost in the pseudo-C; read as index < Allies.Count and i < skillData.ChangeAttriId.Length
+for (int ssIndex = 0; ssIndex < ssAllies.Count; ssIndex++)
+{
+	Actor ssAlly = ssAllies[ssIndex];
+	if (0f < _triggerCondition.CheckRange && CheckInRange(ssAlly))
+	{
+		AttriComponent ssAllyAttri = ssAlly.GetComponent<AttriComponent>((ComponentType)7);
+		float ssMark = ssAllyAttri.Get((AttriType)0x1c);
+		if ((int)ssMark == 0x5ad)
+		{
+			ssCount = ssCount + 1;
+		}
+	}
+}
+if (3 < ssCount)
+{
+	ssCount = 4;
+}
+AttriComponent ssAttri = _owner.GetComponent<AttriComponent>((ComponentType)7);
+for (int ssI = 0; ssI < skillData.ChangeAttriId.Length; ssI++)
+{
+	int ssAttriId = skillData.ChangeAttriId[ssI];
+	float ssAttriNum = skillData.ChangeAttriNum[ssI];
+	ssAttri.Add((AttriType)ssAttriId, ssAttriNum * (float)ssCount);
+}
+MsgDef.SyncEvent ssEvent = new MsgDef.SyncEvent();
+ssEvent.eventType = 5;
+ssEvent.id = owner.ActorID;
+ssEvent.iArg1 = 0x36;
+ssEvent.fArg2 = ssAttri.Get((AttriType)0x36);
+_owner.Battle.SyncSystem.PushBattleEvent(ssEvent);
+float ssAfter = ssAttri.Get((AttriType)skillData.ChangeAttriId[0]);
+DYLog.Log("属性改变后:" + Compat.F2S(ssAfter));
+//@@ 0x238DAAC
+_castCount = _castCount + 1;
+// the original inlines Abyssgaze(_owner, _skillTargetList, _data)
+Abyssgaze(_owner, _skillTargetList, _data);
+//@@ 0x238DAC0
+DYLog.Log("深渊凝视");
+Vector3 abPos = targets[0].Transform.Position;
+// the original reads owner._battle, owner._player, owner._battleLine fields and _data (not the skillData argument)
+Actor abActor = owner.Battle.AddActor((ActorType)_data.SummonType, abPos, owner.Player, _data.SummonID[0], owner.MyBattleLine, (CreateActorType)0);
+if (_data.SummonSkill[0] != 0)
+{
+	SkillComponent abSkills = abActor.GetComponent<SkillComponent>((ComponentType)5);
+	abSkills.AddSkills(_data.SummonSkill);
+}
+if (_data.SpecialValue == 0f)
+{
+}
+else
+{
+	int abActorID = abActor.ActorID;
+	float abEffect = _data.SpecialValue;
+	Vector3 abEffPos = abActor.Transform.Position;
+	// PORT-CHECK: original invokes the ActorCreateEffectEvent delegate inline (null -> skip); assumed equal to OnActorCreateEffectEvent
+	abActor.OnActorCreateEffectEvent(abActorID, (int)abEffect, abEffPos, 0f);
+}
+AttriComponent abAttri = abActor.GetComponent<AttriComponent>((ComponentType)7);
+// the original open-codes AttriComponent.Set(0x36, SummonPosition[0]) (store, re-read, OnActorAttriChgEventHandler when changed)
+abAttri.Set((AttriType)0x36, _data.SummonPosition[0]);
+//@@ 0x238DDF4
+// the original ctor inlines the SkillBase ctor (FriendList = new List<Actor>(); _skillTargetList = new List<Actor>(0x20); _spacialValue = -1), which the implicit base() call performs
+//@@ 0x10F9100
+_castCount = _castCount + 1;
+// the original inlines Jiban(_owner, _skillTargetList)
+Jiban(_owner, _skillTargetList);
+//@@ 0x10F9114
+SkillBase jbSkill = null;
+Actor jbTarget = targets[0];
+jbTarget.GetComponent<AttriComponent>((ComponentType)7).Set((AttriType)0x53, (float)owner.ActorID);
+owner.GetComponent<AttriComponent>((ComponentType)7).Set((AttriType)0x5d, (float)jbTarget.ActorID);
+SkillComponent jbComp = jbTarget.GetComponent<SkillComponent>((ComponentType)5);
+int[] jbIds = new int[1];
+jbIds[0] = (int)_data.SpecialValue;
+jbComp.AddSkills(jbIds);
+jbSkill = null;
+SkillComponent jbComp2 = jbTarget.GetComponent<SkillComponent>((ComponentType)5);
+// pseudo-C reads SkillComponent offset 0x40 = UnitAllSkills; the store goes to SkillBase offset 0x14 = JibanSkillID
+if (jbComp2.UnitAllSkills.TryGetValue((int)_data.SpecialValue, out jbSkill))
+{
+	jbSkill.JibanSkillID = _data.Id;
+}
+if (_data.EffectTarget != 0)
+{
+	int jbActorID = jbTarget.ActorID;
+	int jbEffect = _data.EffectTarget;
+	Vector3 jbPos = jbTarget.Transform.Position;
+	jbTarget.OnActorCreateEffectEvent(jbActorID, jbEffect, jbPos, 0f);
+}
+//@@ 0x10F9450
+// the original ctor inlines the SkillBase ctor (FriendList = new List<Actor>(); _skillTargetList = new List<Actor>(0x20); _spacialValue = -1), which the implicit base() call performs

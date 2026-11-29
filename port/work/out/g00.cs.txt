@@ -1,0 +1,500 @@
+//@@ 0x1123C70
+DYLog.Log("范围伤害击中敌人ID " + target.ActorID.ToString());
+float rhArea = _config.Qarea;
+ChooseTarget.ChooseTargetHandler rhChoose = ChooseTarget.ChooseDic[(eTargetType)5];
+Actor rhSelf = _actor;
+rhChoose(ref candidates, rhSelf, 99, rhArea);
+for (int rhIndex = 0; rhIndex < candidates.Count; rhIndex++)
+{
+	Actor rhCand = candidates[rhIndex];
+	if (_config.buffID[0] != 0)
+	{
+		BuffComponent rhBuff = rhCand.GetComponent<BuffComponent>((ComponentType)6);
+		for (int rhB = 0; rhB < Config.buffID.Length; rhB++)
+		{
+			rhBuff.AddBuff(_caster, Config.buffID[rhB], 0f);
+		}
+	}
+	Vector3 rhDiff = target.Transform.Position - rhCand.Transform.Position;
+	// rt_da6824(&diff, 0) = Vector3.LengthSquared() (no sqrt)
+	float rhDist = rhDiff.LengthSquared();
+	DamageSource rhOld = _damageSource;
+	Actor rhAtker = rhOld.Atker;
+	float rhReduce = rhOld.NormalReduce;
+	eDamageType rhType = _damageSource.Damagetype;
+	DamageSource rhSource = new DamageSource(rhAtker, rhReduce, rhType);
+	AttriComponent rhAttri = rhCand.GetComponent<AttriComponent>((ComponentType)7);
+	float rhArmor = rhAttri.Get((AttriType)0x34);
+	eAttackType rhBaseType = _damageSource.A2_baseAtkType;
+	if (rhArmor < 1f || (int)rhBaseType != 3)
+	{
+		if (rhDist != 0f)
+		{
+			if ((float)_config.Fareal < rhDist)
+			{
+				// the two Fareal tests read the same field: the first inner test can never hold, so the Harea test decides
+				bool rhQCheck;
+				if (rhDist <= (float)_config.Fareal)
+				{
+					rhQCheck = true;
+				}
+				else
+				{
+					rhQCheck = _config.Harea < rhDist;
+				}
+				if (rhQCheck)
+				{
+					if (!(_config.Qarea < rhDist))
+					{
+						float rhV1 = rhSource.A1_baseAtkValue;
+						float rhF1 = _config.Qfact;
+						rhSource.A3_addtionAtkValue = rhV1 * rhF1;
+						rhSource.A4_addtionAtkType = rhSource.A2_baseAtkType;
+						rhSource.A1_baseAtkValue = 0f;
+					}
+				}
+				else
+				{
+					float rhV2 = rhSource.A1_baseAtkValue;
+					float rhF2 = _config.Hfact;
+					rhSource.A3_addtionAtkValue = rhV2 * rhF2;
+					rhSource.A4_addtionAtkType = rhSource.A2_baseAtkType;
+					rhSource.A1_baseAtkValue = 0f;
+				}
+			}
+		}
+		if (rhDist <= _config.AHarmRange)
+		{
+			rhSource.A4_addtionAtkType = (eAttackType)_config.AHarmType;
+			float rhCur = rhSource.A3_addtionAtkValue;
+			float rhAdd = _config.AHarmValue;
+			rhSource.A3_addtionAtkValue = rhCur + rhAdd;
+		}
+		rhCand.OnActorUnderAttackEvent(rhSource);
+	}
+}
+Destroy();
+//@@ 0x11291D4
+Vector3 diff = _owner.Transform.Position - _caster.Transform.Position;
+float len = diff.LengthSquared();
+return len <= _triggerCondition.CheckRange;
+//@@ 0x112A2D4
+_003C_003Ec__DisplayClass51_0 closure = new _003C_003Ec__DisplayClass51_0();
+if (_skillTargetList.Count == 0)
+{
+	return false;
+}
+closure.triCon = _triggerCondition;
+bool probOk;
+switch (closure.triCon.CheckType)
+{
+	case 1:
+	{
+		int v1 = (int)_attriComponent.Get((AttriType)0x28);
+		probOk = false;
+		if (v1 != 0)
+		{
+			int c1 = _checkProble;
+			int q1 = 0;
+			if (c1 != 0)
+			{
+				q1 = v1 / c1;
+			}
+			probOk = v1 == q1 * c1;
+		}
+		break;
+	}
+	case 2:
+	{
+		int roll = _owner.Battle.random.Range(0, 100);
+		probOk = roll <= _checkProble;
+		break;
+	}
+	case 3:
+	{
+		int v3 = (int)_attriComponent.Get((AttriType)0x29);
+		probOk = false;
+		if (v3 != 0)
+		{
+			int c3 = _checkProble;
+			int q3 = 0;
+			if (c3 != 0)
+			{
+				q3 = v3 / c3;
+			}
+			if (v3 == q3 * c3)
+			{
+				_attriComponent.Set((AttriType)0x29, 0f);
+				probOk = true;
+			}
+		}
+		break;
+	}
+	case 4:
+	{
+		int v4 = (int)_attriComponent.Get((AttriType)0x54);
+		if (v4 == 0)
+		{
+			probOk = false;
+		}
+		else
+		{
+			int c4 = _checkProble;
+			int q4 = 0;
+			if (c4 != 0)
+			{
+				q4 = v4 / c4;
+			}
+			probOk = v4 == q4 * c4;
+		}
+		break;
+	}
+	default:
+		probOk = true;
+		break;
+}
+System.Func<Actor, bool> check = new System.Func<Actor, bool>(closure._003CcheckCouldCast_003Eb__0);
+bool detailOk;
+if (!closure.triCon.IsNeedDetail)
+{
+	detailOk = true;
+}
+else
+{
+	detailOk = false;
+	switch (closure.triCon.CheckTargetType)
+	{
+		case 1:
+		{
+			Actor t1 = _owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).Target;
+			detailOk = check(t1);
+			break;
+		}
+		case 2:
+			detailOk = check(_owner);
+			break;
+		case 3:
+		{
+			List<Actor> allies3 = _owner.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent).Allies;
+			int matched = 0;
+			for (int i3 = 0; i3 < allies3.Count; i3++)
+			{
+				Actor ally3 = allies3[i3];
+				if (closure.triCon.CheckRange <= 0f || CheckInRange(ally3))
+				{
+					bool ok3 = check(ally3);
+					matched = matched + (ok3 ? 1 : 0);
+				}
+			}
+			detailOk = 0 < matched;
+			break;
+		}
+		case 5:
+		{
+			int structId = closure.triCon.CheckAttribute[0];
+			int structCon = closure.triCon.CheckCon[0];
+			float structNum = closure.triCon.CheckNumber[0];
+			int structCount = _owner.Player.StructureNum.GetValue<int, int>(structId, 0);
+			DYLog.Log(string.Concat((object)structId, "建筑数量：", (object)structCount));
+			if (structCon == -1)
+			{
+				detailOk = (float)structCount <= structNum;
+			}
+			else if (structCon == 0)
+			{
+				detailOk = structNum == (float)structCount;
+			}
+			else if (structCon == 1)
+			{
+				detailOk = structNum <= (float)structCount;
+			}
+			break;
+		}
+		case 6:
+			detailOk = closure.triCon.CheckNumber[0] <= (float)_skillTargetList.Count;
+			break;
+		case 7:
+		{
+			// loop exhausted -> true; a matching target leaves the switch with false
+			List<Actor> targets7 = _owner.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent).Targets;
+			bool noneMatched = true;
+			for (int i7 = 0; i7 < targets7.Count; i7++)
+			{
+				Vector3 d7 = _owner.Transform.Position - targets7[i7].Transform.Position;
+				float dist7 = d7.LengthSquared();
+				int con7 = closure.triCon.CheckCon[0];
+				if (con7 == 1)
+				{
+					if (closure.triCon.CheckNumber[0] <= dist7)
+					{
+						noneMatched = false;
+						break;
+					}
+				}
+				else if (con7 == 0)
+				{
+					if (dist7 == closure.triCon.CheckNumber[0])
+					{
+						noneMatched = false;
+						break;
+					}
+				}
+				else if (con7 == -1)
+				{
+					if (dist7 <= closure.triCon.CheckNumber[0])
+					{
+						noneMatched = false;
+						break;
+					}
+				}
+			}
+			detailOk = noneMatched;
+			break;
+		}
+		case 8:
+		{
+			Vector3 d8 = _owner.Transform.Position - _skillTargetList[0].Transform.Position;
+			float dist8 = d8.LengthSquared();
+			int con8 = closure.triCon.CheckCon[0];
+			if (con8 == 1)
+			{
+				detailOk = closure.triCon.CheckNumber[0] <= dist8;
+			}
+			else if (con8 == 0)
+			{
+				detailOk = dist8 == closure.triCon.CheckNumber[0];
+			}
+			else if (con8 == -1)
+			{
+				detailOk = dist8 <= closure.triCon.CheckNumber[0];
+			}
+			break;
+		}
+		case 9:
+		{
+			List<Actor> allies9 = _owner.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent).Allies;
+			for (int i9 = 0; i9 < allies9.Count; i9++)
+			{
+				if (allies9[i9].DataID == _owner.DataID)
+				{
+					if (allies9[i9].ActorID != _owner.ActorID)
+					{
+						detailOk = true;
+						break;
+					}
+				}
+			}
+			break;
+		}
+		default:
+			break;
+	}
+}
+return probOk & detailOk;
+//@@ 0x1133A4C
+_skillTargetList.Clear();
+if (args.Length > 1)
+{
+	Actor src = (Actor)args[0];
+	_sourceActor = src;
+	NeighbourComponent neighbour = _owner.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent);
+	List<Actor> all = neighbour.Targets;
+	List<Actor> cand = new List<Actor>();
+	for (int i = 0; i < all.Count; i++)
+	{
+		Actor a = all[i];
+		Vector3 diff = a.Transform.Position - _sourceActor.Transform.Position;
+		// rt_da6824(&diff) = Vector3.LengthSquared() (no sqrt)
+		float dist = diff.LengthSquared();
+		if (dist <= _targetCfg.CheckRange)
+		{
+			cand.Add(a);
+		}
+	}
+	if (_targetCfg.TargetNum != -1 && _targetCfg.TargetNum < cand.Count)
+	{
+		while (_skillTargetList.Count < _targetCfg.TargetNum)
+		{
+			if (cand.Count == 0)
+			{
+				return;
+			}
+			int idx = _owner.Battle.random.Range(0, cand.Count);
+			_skillTargetList.Add(cand[idx]);
+			cand.RemoveAt(idx);
+		}
+		return;
+	}
+	foreach (Actor a in cand)
+	{
+		_skillTargetList.Add(a);
+	}
+}
+//@@ 0x11394EC
+if (_needMove)
+{
+	if (_currentTarget != null)
+	{
+		if (_currentTarget.MyBattleLine == _caster.MyBattleLine)
+		{
+			Vector3 targetPos = _currentTarget.Transform.Position;
+			float impactY = _impactY;
+			Vector3 up = Vector3.Up;
+			Vector3 lift = impactY * up;
+			Vector3 next = targetPos + lift;
+			_nextPosition.X = next.X;
+			_nextPosition.Y = next.Y;
+			_nextPosition.Z = next.Z;
+		}
+	}
+	_movement.SetDestination(_nextPosition);
+	Transform.Position = _movement.Step(deltaTime);
+	Vector3 diff = Transform.Position - _nextPosition;
+	// PORT-CHECK: literal 0.001 compared with a float; assumed float literal 0.001f
+	if (diff.LengthSquared() <= 0.001f)
+	{
+		_needMove = false;
+		OnHitTarget(_currentTarget);
+	}
+}
+//@@ 0xD523F8
+for (int index = 0; index < candidates.Count; index++)
+{
+	Actor candidate = candidates[index];
+	if (_actor != candidate)
+	{
+		if (!candidate.Dead)
+		{
+			if (candidate.ActorType != ActorType.OpenFOW)
+			{
+				Vector3 pos = candidate.Transform.Position;
+				Vector3 myPos = _actor.Transform.Position;
+				Vector3 diff = pos - myPos;
+				// rt_da6824(&diff, 0) = Vector3.LengthSquared() (no sqrt), compared against rangeSqr
+				float dist = diff.LengthSquared();
+				if (dist <= rangeSqr)
+				{
+					neighbours.Add(candidate);
+				}
+			}
+		}
+	}
+}
+//@@ 0xDA6574
+_skillTargetList.Clear();
+float range = _targetCfg.CheckRange;
+int maxT = maxTick;
+int curT = curTick;
+List<Actor> candidates = _owner.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent).Targets;
+for (int i = 0; i < candidates.Count; i++)
+{
+	Actor a = candidates[i];
+	if (!a.Dead)
+	{
+		Vector3 pa = a.Transform.Position;
+		Vector3 po = _owner.Transform.Position;
+		Vector3 d;
+		d.X = pa.X - po.X;
+		d.Y = pa.Y - po.Y;
+		d.Z = pa.Z - po.Z;
+		// rt_da6824(&vec) = Vector3.LengthSquared() (no sqrt)
+		float dist = d.LengthSquared();
+		if ((range * (float)curT) / (float)maxT < dist && dist < (range * (float)(curT + 1)) / (float)maxT)
+		{
+			_skillTargetList.Add(a);
+		}
+	}
+}
+//@@ 0xDA7994
+if (_needMove)
+{
+	if (_currentTarget != null)
+	{
+		int targetLine = _currentTarget.MyBattleLine;
+		int casterLine = _caster.MyBattleLine;
+		if (targetLine == casterLine)
+		{
+			Vector3 tp = _currentTarget.Transform.Position;
+			float impactY = _impactY;
+			Vector3 up = Vector3.Up;
+			_nextPosition.X = tp.X + impactY * up.X;
+			_nextPosition.Y = tp.Y + impactY * up.Y;
+			_nextPosition.Z = tp.Z + impactY * up.Z;
+		}
+	}
+	_movement.SetDestination(_nextPosition);
+	// PORT-CHECK: Y/Z of the Step() result are lost in the decompile (struct returned in s0-s2); same shape as TargetedProjectile.Update, which stores the whole result through set_Position
+	Transform.Position = _movement.Step(deltaTime);
+	List<Actor> hit = CheckTarget();
+	if (0 < hit.Count)
+	{
+		for (int index = 0; index < hit.Count; index++)
+		{
+			Actor a = hit[index];
+			if (!_harmedActorIDs.Contains(a.ActorID))
+			{
+				_harmedActorIDs.Add(a.ActorID);
+				OnHitTarget(a);
+			}
+		}
+	}
+	Vector3 diff = Transform.Position - _nextPosition;
+	float dist = diff.LengthSquared();
+	if (dist <= 0.001f)
+	{
+		_needMove = false;
+		OnHitTarget(_currentTarget);
+	}
+}
+//@@ 0xDAFA04
+DYLog.Log("兽王野性溅射。");
+Actor atkTarget = owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).Target;
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor t = targets[index];
+	Vector3 pa = atkTarget.Transform.Position;
+	Vector3 pt = t.Transform.Position;
+	Vector3 d;
+	d.X = pa.X - pt.X;
+	d.Y = pa.Y - pt.Y;
+	d.Z = pa.Z - pt.Z;
+	// rt_da6824(&vec) = Vector3.LengthSquared() (no sqrt)
+	float dist = d.LengthSquared();
+	DamageSource ds = new DamageSource(owner, 1.0f, (eDamageType)2);
+	SkillBase linked;
+	if (owner.GetComponent<SkillComponent>(ComponentType.SkillComponent).UnitAllSkills.TryGetValue((int)skillData.SpecialValue, out linked))
+	{
+		// PORT-CHECK: the list read from SkillBase+0x40 is FriendList (Delegate.method_code overlay); indexed with 1
+		if (linked.FriendList[1] != null)
+		{
+			if (!linked.FriendList[1].Dead)
+			{
+				t.GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, skillData.BuffId[0], 0.0f);
+			}
+		}
+	}
+	if (dist != 0.0f)
+	{
+		float fareal = skillData.Fareal;
+		if (fareal < dist)
+		{
+			if (dist <= fareal || skillData.Harea < dist)
+			{
+				if (dist <= skillData.Qarea)
+				{
+					ds.A3_addtionAtkValue = ds.A1_baseAtkValue * skillData.Qfact;
+					ds.A4_addtionAtkType = ds.A2_baseAtkType;
+					ds.A1_baseAtkValue = 0.0f;
+				}
+			}
+			else
+			{
+				ds.A3_addtionAtkValue = ds.A1_baseAtkValue * skillData.Hfact;
+				ds.A4_addtionAtkType = ds.A2_baseAtkType;
+				ds.A1_baseAtkValue = 0.0f;
+			}
+		}
+		ds.EffectID = skillData.EffectTarget;
+		t.OnActorUnderAttackEvent(ds);
+	}
+}

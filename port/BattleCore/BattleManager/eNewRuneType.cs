@@ -1,0 +1,42 @@
+
+namespace BattleManager;
+
+public enum eNewRuneType
+{
+	HeroSkillCD = 1,
+	HeroAtcAdd,
+	HeroDefSub,
+	HeroSpeed,
+	HeroHealthSteal,
+	HeroCritRate,
+	AtcAdd1,
+	AtcAdd2,
+	AtcAddNormol,
+	AtcAddPierce,
+	AtcAddMagic,
+	AtcAddSiege,
+	MaxHpAdd,
+	RecoverHpAdd,
+	DefSubFort,
+	DefSubHeavy,
+	DefSubMedium,
+	DefSubLight,
+	GoldAdd,
+	DoubleBreaken,
+	BuyMagicSub,
+	SubMagicCD,
+	ChargeStopDuration,
+	MagicDuration,
+	MagicHarmAdd,
+	DecelerateAddHarm,
+	HpAddHarm,
+	AddHarmEnemyHalf,
+	HarmMagicAddHarm,
+	SubHarmMyHalf,
+	DeadCounterAttack,
+	GodKillAddGold,
+	UnitSkillSubCD,
+	BeBreakenGetGold,
+	AddGoldFiveRound,
+	AoeSubAtcSpeed
+}

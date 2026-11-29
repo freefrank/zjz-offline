@@ -1,0 +1,419 @@
+//@@ 0xD55030
+_castCount = _castCount + 1;
+// PORT-CHECK: Ghidra shows OgreMultiHarm's body inlined in Excute (owner/_skillTargetList/_data read before the _castCount increment); written as the call
+OgreMultiHarm(_owner, _skillTargetList, _data);
+//@@ 0xD55048
+_003C_003Ec__DisplayClass1_0 closure = new _003C_003Ec__DisplayClass1_0();
+closure.skillData = skillData;
+closure.owner = owner;
+DYLog.Log("一下，两下，三下，哈哈哈，人品大爆发。");
+closure.aTarget = targets[0];
+closure.dmg = new DamageSource(closure.owner, 1.0f, (eDamageType)2);
+closure.dmg.A1_baseAtkValue = 0.0f;
+// PORT-CHECK: DataSkill field offsets read from Il2CppClass-typed accesses in the pseudo-C (A3 = AHarmValue @0xdc, A4 = AHarmType @0xd8, EffectID = EffectTarget @0xe4, compare field = SpecialValue @0xe8), same triple as the sibling skills
+closure.dmg.A3_addtionAtkValue = closure.skillData.AHarmValue;
+closure.dmg.A4_addtionAtkType = (eAttackType)closure.skillData.AHarmType;
+closure.dmg.EffectID = closure.skillData.EffectTarget;
+AttriComponent ownerAttri = closure.owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+if ((int)ownerAttri.Get((AttriType)0x4e) == 0)
+{
+	Vector3 basePos = closure.aTarget.Transform.Position;
+	// PORT-CHECK: rt_da5bb8 is the Vector3 ctor (x=0, y=0x3f000000=0.5f, z=0); its result is read back from the stack as value2
+	Vector3 offset = new Vector3(0.0f, 0.5f, 0.0f);
+	Vector3 showPos = basePos + offset;
+	closure.owner.OnActorShowDragonEvent(1.0f, showPos, 2.0f);
+	closure.aTarget.OnActorUnderAttackEvent(closure.dmg);
+	if (closure.skillData.BuffId[0] != 0)
+	{
+		// PORT-CHECK: loop exit test lost by the decompiler; assumed i < BuffId.Length
+		for (int i = 0; i < closure.skillData.BuffId.Length; i++)
+		{
+			BuffComponent buff = closure.aTarget.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+			buff.AddBuff(closure.owner, closure.skillData.BuffId[i], 0.0f);
+		}
+	}
+}
+else
+{
+	int roll = closure.owner.Battle.random.Range(0, 100);
+	int count;
+	if ((int)closure.skillData.SpecialValue == 2)
+	{
+		count = 2;
+		if (roll < 0x32)
+		{
+			count = 3;
+		}
+	}
+	else if (roll < 0x19)
+	{
+		count = 3;
+	}
+	else
+	{
+		count = 1;
+		if (roll < 0x32)
+		{
+			count = 2;
+		}
+	}
+	Vector3 basePos = closure.aTarget.Transform.Position;
+	Vector3 offset = new Vector3(0.0f, 0.5f, 0.0f);
+	Vector3 showPos = basePos + offset;
+	closure.owner.OnActorShowDragonEvent((float)count, showPos, 2.0f);
+	closure.aTarget.OnActorUnderAttackEvent(closure.dmg);
+	if (closure.skillData.BuffId[0] != 0)
+	{
+		// PORT-CHECK: loop exit test lost by the decompiler; assumed i < BuffId.Length
+		for (int i = 0; i < closure.skillData.BuffId.Length; i++)
+		{
+			BuffComponent buff = closure.aTarget.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+			buff.AddBuff(closure.owner, closure.skillData.BuffId[i], 0.0f);
+		}
+	}
+	if (1 < count)
+	{
+		Actor timerOwner = closure.owner;
+		OnTime task = new OnTime(closure._003COgreMultiHarm_003Eb__0);
+		timerOwner.AddTimer(0.5f, count - 1, task);
+	}
+}
+//@@ 0xD557BC
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ NEW BattleManager/OgreMultiHarmSkill.cs | OgreMultiHarmSkill
+// compiler-generated closure of OgreMultiHarm (RVAs 0xD557B4 ctor, 0xD557C4 b__0)
+// PORT-CHECK: skeleton has no closure class; fields named from the b__0 body (aTarget, dmg, skillData, owner)
+private sealed class _003C_003Ec__DisplayClass1_0
+{
+	public Actor aTarget;
+
+	public DamageSource dmg;
+
+	public DataSkill skillData;
+
+	public Actor owner;
+
+	// RVA 0xD557B4 (.ctor)
+	public _003C_003Ec__DisplayClass1_0()
+	{
+	}
+
+	// RVA 0xD557C4
+	public void _003COgreMultiHarm_003Eb__0()
+	{
+		Actor target = aTarget;
+		if (target != null)
+		{
+			target.OnActorUnderAttackEvent(dmg);
+			if (skillData.BuffId[0] != 0)
+			{
+				// PORT-CHECK: loop exit test lost by the decompiler; assumed i < BuffId.Length
+				for (int i = 0; i < skillData.BuffId.Length; i++)
+				{
+					BuffComponent buff = target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+					buff.AddBuff(owner, skillData.BuffId[i], 0.0f);
+				}
+			}
+		}
+	}
+}
+//@@ 0x10F0938
+_castCount = _castCount + 1;
+// PORT-CHECK: Ghidra shows Division's body inlined in Excute; written as the call
+Division(_owner, _skillTargetList, _data);
+//@@ 0x10F0950
+float special = skillData.SpecialValue;
+float rest = special % 10000.0f;
+float low = skillData.SpecialValue % 100.0f;
+float harmCap = skillData.AHarmValue;
+// PORT-CHECK: the original builds string.Concat("分裂1: ", (int)(special / 10000), "  2:  ", (int)(rest / 100), "  3:  ", (int)low) and drops it (no DYLog call is visible); omitted, no side effects
+AttriComponent ownerAttri = owner.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float minAtk = ownerAttri.Get((AttriType)7);
+float maxAtk = ownerAttri.Get((AttriType)8);
+float baseHarm = ((minAtk + maxAtk) * (float)(int)(special / 10000.0f)) / 200.0f;
+// PORT-CHECK: loop exit test lost by the decompiler; the Count call at the loop head suggests index < targets.Count
+for (int index = 0; index < targets.Count; index++)
+{
+	if (targets[index] != null)
+	{
+		if (!targets[index].Dead)
+		{
+			AttriComponent targetAttri = targets[index].GetComponent<AttriComponent>(ComponentType.AttriComponent);
+			Projectile proj = owner.Battle.AddBullet(owner.Transform.Position, owner.Player, _data.BulletID, owner.MyBattleLine, null);
+			owner.OnActorCreateBulletEvent(proj.ActorID, proj.Config.id, (float)owner.ActorID, (float)targets[index].ActorID);
+			proj.InitProjectile(owner, targets[index], (eDamageType)_data.BulletType);
+			float addHarm;
+			int atkType;
+			if (targetAttri.Get((AttriType)0x65) <= (float)(int)(rest / 100.0f))
+			{
+				float maxHp = targetAttri.Get((AttriType)2);
+				float extra = MonoMath.Min((maxHp * (float)(int)low) / 100.0f, harmCap);
+				addHarm = baseHarm + extra;
+				atkType = 7;
+			}
+			else
+			{
+				atkType = (int)ownerAttri.Get((AttriType)0x3e);
+				addHarm = baseHarm;
+			}
+			proj.SetAddHarm(addHarm, (eAttackType)atkType);
+		}
+	}
+}
+//@@ 0x10F1110
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0x11323B8
+AttackComponent attackComp = _owner.GetComponent<AttackComponent>(ComponentType.AttackComponent);
+Actor target = attackComp.Target;
+if (target == null)
+{
+	return;
+}
+Actor atker = _owner;
+_castCount = _castCount + 1;
+DamageSource ds = new DamageSource(atker, 1.0f, (eDamageType)1);
+ds.CritRate = 100.0f;
+ds.CritValue = _data.ChangeAttriNum[1] / 100.0f;
+// PORT-CHECK: Random.Range(1, 99) is the original's inlined System.Random.Next(1, 99) on Random.random
+int roll = target.Battle.random.Range(1, 99);
+AttriComponent targetAttri = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+if ((float)roll <= targetAttri.Get((AttriType)0x15))
+{
+	DataUnit unit = DataBaseConfig<UnitConfig>.Instance.GetData(_owner.DataID);
+	Vector3 ownerPos = _owner.Transform.Position;
+	// PORT-CHECK: the Vector3 built by the rt_da5bb8 ctor (0, unit.CosY, 0) is lost in the decompile (a zero vector is shown being added); assumed it is the operand of op_Addition
+	Vector3 fontPos = ownerPos + new Vector3(0.0f, unit.CosY, 0.0f);
+	_owner.OnActorShowDodgeFontEvent(fontPos);
+	return;
+}
+// PORT-CHECK: the inlined multicast invoke of target.ActorUnderAttackEvent(ds); OnActorUnderAttackEvent wraps the same delegate
+target.OnActorUnderAttackEvent(ds);
+//@@ 0x1134AF8
+_castCount = _castCount + 1;
+DYLog.Log("召唤地狱火");
+SummonHellFire(_owner, _skillTargetList);
+//@@ 0x1134B60
+_003C_003Ec__DisplayClass1_0 closure = new _003C_003Ec__DisplayClass1_0();
+closure.owner = owner;
+closure.__4__this = this;
+closure.pos = closure.owner.Transform.Position + closure.owner.Transform.Heading * _data.SummonPosition[0];
+closure.owner.OnActorCreateEffectEvent(closure.owner.ActorID, (int)_data.SpecialValue, closure.pos, -1.0f);
+OnTime task = new OnTime(closure._003CSummonHellFire_003Eb__0);
+// PORT-CHECK: the pseudo-C inlines TimerSystem.AddTimer (new Timer(1.0f, 1, _timeSinceStart, task, owner) + _timerList.Add); Battle taken from the owner (vtable[6].methodPtr misread of Actor._battle)
+closure.owner.Battle.TimerSystem.AddTimer(1.0f, 1, task, closure.owner);
+//@@ 0x10F83C0
+// PORT-CHECK: Ghidra shows BlackDragon's body inlined in Excute; written as the call
+_castCount = _castCount + 1;
+BlackDragon(_owner, _skillTargetList, _data);
+//@@ 0x10F83D8
+SkillBase skill = null;
+_003C_003Ec__DisplayClass1_0 closure = new _003C_003Ec__DisplayClass1_0();
+closure.owner = owner;
+closure.__4__this = this;
+closure.targetSkillTimer = targets[0].GetComponent<SkillComponent>(ComponentType.SkillComponent).SkillTimer;
+if (!closure.targetSkillTimer.ContainsKey(_data.Id))
+{
+	targets[0].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(closure.owner, skillData.BuffId[0], 0.0f);
+	SkillComponent targetSkills = targets[0].GetComponent<SkillComponent>(ComponentType.SkillComponent);
+	int[] ids = new int[1];
+	ids[0] = (int)_data.SpecialValue;
+	targetSkills.AddSkills(ids);
+	skill = null;
+	if (targets[0].GetComponent<SkillComponent>(ComponentType.SkillComponent).UnitAllSkills.TryGetValue((int)_data.SpecialValue, out skill))
+	{
+		skill.TrueOwner = closure.owner;
+		closure.atarget = targets[0];
+		OnTime task = new OnTime(closure._003CBlackDragon_003Eb__0);
+		Timer timer = closure.atarget.AddTimer(3.9f, 1, task);
+		closure.targetSkillTimer.Add(_data.Id, timer);
+	}
+}
+//@@ 0x10F8804
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ NEW BattleManager/ImprisonmentSkill.cs | ImprisonmentSkill
+// compiler-generated closure of BlackDragon (RVAs 0x10F87FC ctor, 0x10F880C b__0)
+// PORT-CHECK: skeleton has no closure class; fields named from the b__0 body (owner, atarget, targetSkillTimer, __4__this)
+private sealed class _003C_003Ec__DisplayClass1_0
+{
+	public Actor owner;
+
+	public Actor atarget;
+
+	public ImprisonmentSkill __4__this;
+
+	public Dictionary<int, Timer> targetSkillTimer;
+
+	// RVA 0x10F87FC (.ctor)
+	public _003C_003Ec__DisplayClass1_0()
+	{
+	}
+
+	// RVA 0x10F880C
+	public void _003CBlackDragon_003Eb__0()
+	{
+		SkillBase skill = null;
+		if (!owner.Dead)
+		{
+			skill = null;
+			SkillComponent skillComp = atarget.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+			if (!skillComp.UnitAllSkills.TryGetValue((int)__4__this._data.SpecialValue, out skill))
+			{
+				return;
+			}
+			object[] args = new object[1];
+			args[0] = skill.TrueOwner;
+			// result of CheckCondition (virtual slot 4) is discarded
+			skill.CheckCondition(args);
+		}
+		targetSkillTimer.Remove(__4__this._data.Id);
+		atarget.GetComponent<SkillComponent>(ComponentType.SkillComponent).RemoveASkill((int)__4__this._data.SpecialValue);
+	}
+}
+//@@ 0x1127790
+if (_triggerCondition.MaxCastCount != -1)
+{
+	if (_triggerCondition.MaxCastCount <= _castCount)
+	{
+		return false;
+	}
+}
+if (_isCoolDown == false)
+{
+	_skillTargetList.Clear();
+	// PORT-CHECK: FocusComponent field at +0x28 read as AckSource (the only Actor field of the class)
+	Actor focus = _owner.GetComponent<FocusComponent>(ComponentType.ForcusComponent).AckSource;
+	if (focus != null)
+	{
+		AttriComponent focusAttri = focus.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		if (focusAttri.Get((AttriType)10) == 1.0f)
+		{
+			_skillTargetList.Add(focus);
+		}
+	}
+	if (0 < _skillTargetList.Count)
+	{
+		readyCast();
+		return true;
+	}
+}
+return false;
+//@@ 0x1127C08
+_castCount = _castCount + 1;
+// PORT-CHECK: Ghidra shows StunSkill's body inlined in Excute; written as the call
+StunSkill(_owner, _skillTargetList, _data);
+//@@ 0x1127C20
+for (int index = 0; index < targets.Count; index++)
+{
+	// PORT-CHECK: inner loop exit test lost by the decompiler; assumed j < skillData.BuffId.Length
+	for (int j = 0; j < skillData.BuffId.Length; j++)
+	{
+		AttriComponent targetAttri = targets[index].GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		if (checkCouldCast())
+		{
+			if ((int)targetAttri.Get((AttriType)10) == 1)
+			{
+				targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, skillData.BuffId[j], 0.0f);
+				targets[index].GetComponent<AttackComponent>(ComponentType.AttackComponent).SetTarget(null);
+				targets[index].GetComponent<AIComponent>(ComponentType.AIComponent).FSM.SetActiveState(typeof(IdleState));
+				targets[index].GetComponent<AttriComponent>(ComponentType.AttriComponent).Set((AttriType)0x3c, 1.0f);
+				if (skillData.EffectTarget != 0)
+				{
+					Actor effectOwner = targets[index];
+					int actorID = targets[index].ActorID;
+					int effectID = skillData.EffectTarget;
+					Vector3 pos = targets[index].Transform.Position;
+					effectOwner.OnActorCreateEffectEvent(actorID, effectID, pos, 0.0f);
+				}
+			}
+		}
+	}
+}
+//@@ NEW BattleManager/Battle.cs | Battle
+// helpers for SummonHellFireSkill's closure (it needs protected Battle members: _idCount, _allActors, addActorToBattleLine)
+internal int HF_NextActorIdRaw()
+{
+	int actorID = _idCount;
+	_idCount = actorID + 1;
+	return actorID;
+}
+
+internal void HF_RegisterActor(int battleLine, Player player, Actor actor)
+{
+	_allActors[actor.ActorID] = actor;
+	addActorToBattleLine(battleLine, (int)player.MyGroup, actor);
+}
+//@@ NEW BattleManager/SummonHellFireSkill.cs | SummonHellFireSkill
+// compiler-generated closure of SummonHellFire (RVAs 0x1134E90 ctor, 0x1134E98 b__0)
+// PORT-CHECK: skeleton has no closure class; fields named from the b__0 body (owner, pos, __4__this)
+private sealed class _003C_003Ec__DisplayClass1_0
+{
+	public Actor owner;
+
+	public Vector3 pos;
+
+	public SummonHellFireSkill __4__this;
+
+	// RVA 0x1134E90 (.ctor)
+	public _003C_003Ec__DisplayClass1_0()
+	{
+	}
+
+	// RVA 0x1134E98
+	public void _003CSummonHellFire_003Eb__0()
+	{
+		Battle battle = owner.Battle;
+		Vector3 p = pos;
+		Player player = owner.Player;
+		int summonID = __4__this._data.SummonID[0];
+		int key = owner.MyBattleLine;
+		float radius = DataBaseConfig<UnitConfig>.Instance.GetData(summonID).CollisionRadius / 100.0f;
+		Map map = battle.GetBattleMaps()[key];
+		Point grid = default(Point);
+		if (radius <= 0.0f)
+		{
+			grid = map.GetGridByPosition(p);
+		}
+		else
+		{
+			if (!map.GetUnitValidPosition(p, ref grid))
+			{
+				return;
+			}
+		}
+		Vector3 gridPos = map.GetGridPosition(grid.X, grid.Y);
+		int actorID = battle.HF_NextActorIdRaw();
+		DataBattle battleData = player.Battle.BattleData;
+		Actor actor = ActorFactory.BuildActor((ActorType)0, gridPos, summonID, actorID, null, battleData);
+		actor.SetBattleLine(key);
+		actor.Player = player;
+		actor.Transform.Position = gridPos;
+		actor.Transform.SetRadius(radius);
+		actor.Init();
+		SkillComponent skillComp = actor.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+		if (skillComp != null)
+		{
+			skillComp.RealPos = pos;
+		}
+		battle.HF_RegisterActor(key, player, actor);
+		actor.CreateActorType = (CreateActorType)0;
+		actor.OnActorAppear();
+		int[] ids = new int[actor.Player.PassiveSkillID.Count];
+		int n = 0;
+		foreach (KeyValuePair<int, int> kv in actor.Player.PassiveSkillID)
+		{
+			ids[n] = kv.Key;
+			n++;
+		}
+		// PORT-CHECK: loop exit test lost by the decompiler; the PassiveSkillID.Count call at the loop head suggests i < Count
+		for (int i = 0; i < actor.Player.PassiveSkillID.Count; i++)
+		{
+			actor.GetComponent<SkillComponent>(ComponentType.SkillComponent).AddPassiveSkills(ids[i]);
+		}
+	}
+}

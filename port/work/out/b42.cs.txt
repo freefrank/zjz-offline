@@ -1,0 +1,487 @@
+//@@ 0xD35B20
+// PORT-CHECK: skeleton header is ': base(default(int))' but the original calls TargetedProjectile(bulletID); header must be ': base(bulletID)'
+_config = ProjectileConfig.Instance.GetData(bulletID);
+_speed = _config.speed;
+_hitCount = _config.TargCount;
+_hitedActors = new HashSet<Actor>();
+_candicates = new List<Actor>();
+//@@ 0xD35C38
+base.OnHitTarget(target);
+_hitedActors.Add(_currentTarget);
+int hitCount = _hitCount;
+int newHitCount = hitCount - 1;
+if (hitCount < 1)
+{
+	Arrived();
+	return;
+}
+_hitCount = newHitCount;
+if (newHitCount != _config.TargCount)
+{
+	if (_config.DamageLoss < 1.0f)
+	{
+		DamageSource.NormalReduce = DamageSource.NormalReduce * (1.0f - _config.DamageLoss);
+	}
+}
+_candicates.Clear();
+DYLog.Log(string.Concat("当前治疗弹射数为 ", (object)_hitCount));
+ChooseTarget.ChooseDic[eTargetType.RangeAlly](ref _candicates, _actor, 0, _config.TargRange);
+System.Comparison<Actor> comparison = _003C_003Ec._003C_003E9__5_0;
+if (comparison == null)
+{
+	comparison = new System.Comparison<Actor>(_003C_003Ec._003C_003E9._003CFindNeastTarget_003Eb__5_0);
+	_003C_003Ec._003C_003E9__5_0 = comparison;
+}
+Compat.Sort(_candicates, comparison);
+for (int i = 0; ; i++)
+{
+	if (_candicates.Count <= i)
+	{
+		Arrived();
+		return;
+	}
+	Actor cand = _candicates[i];
+	if (_actor != cand)
+	{
+		if (!_hitedActors.Contains(cand))
+		{
+			_caster.OnActorBulletChgTargetEvent(_actor.ActorID, cand.ActorID);
+			FireToTarget(cand, _caster);
+			return;
+		}
+	}
+}
+//@@ NEW BattleManager/BounceCure.cs | BounceCure
+// compiler-generated lambda holder <>c (cctor 0xD360EC, ctor 0xD36150, <FindNeastTarget>b__5_0 0xD36158)
+[System.Serializable]
+private sealed class _003C_003Ec
+{
+	public static readonly _003C_003Ec _003C_003E9;
+
+	public static System.Comparison<Actor> _003C_003E9__5_0;
+
+	static _003C_003Ec()
+	{
+		_003C_003E9 = new _003C_003Ec();
+	}
+
+	public _003C_003Ec()
+	{
+	}
+
+	internal int _003CFindNeastTarget_003Eb__5_0(Actor a, Actor b)
+	{
+		AttriComponent attrA = a.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		AttriComponent attrB = b.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		float va = attrA.Get((AttriType)0x65);
+		return va.CompareTo(attrB.Get((AttriType)0x65));
+	}
+}
+//@@ 0x10F2060
+_castCount = _castCount + 1;
+FireBird(_owner, _skillTargetList, _data);
+//@@ 0x10F2078
+var c = new _003C_003Ec__DisplayClass1_0();
+c.targets = targets;
+c.owner = owner;
+c.skillData = skillData;
+// PORT-CHECK: pseudo-C loop head is garbled; no Dead check is visible in this copy of the loop (the b__0 copy has one)
+for (int i = 0; i < targets.Count; i++)
+{
+	Battle battle = owner.Battle;
+	Vector3 pos = c.owner.Transform.Position;
+	Player player = c.owner.Player;
+	Projectile bullet = battle.AddBullet(pos, player, c.skillData.BulletID, c.owner.MyBattleLine, null);
+	c.owner.OnActorCreateBulletEvent(bullet.ActorID, bullet.Config.id, (float)c.owner.ActorID, (float)c.targets[i].ActorID);
+	bullet.InitProjectile(c.owner, c.targets[i], (eDamageType)c.skillData.BulletType);
+}
+if (c.skillData.SummonCount[0] < 2)
+{
+	return;
+}
+int repeat = c.skillData.SummonCount[0];
+// PORT-CHECK: OnTime delegate target not visible in pseudo-C; assumed c.b__0
+OnTime task = new OnTime(c._003CFireBird_003Eb__0);
+TimerSystem ts = owner.Battle.TimerSystem;
+ts.AddTimer(1.5f, repeat - 1, task, owner);
+//@@ 0x10F2520
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ NEW BattleManager/FireBirdSkill.cs | FireBirdSkill
+// compiler-generated closure <>c__DisplayClass1_0 (ctor 0x10F2518, <FireBird>b__0 0x10F2530)
+[System.Serializable]
+private sealed class _003C_003Ec__DisplayClass1_0
+{
+	public List<Actor> targets;
+
+	public Actor owner;
+
+	public DataSkill skillData;
+
+	public _003C_003Ec__DisplayClass1_0()
+	{
+	}
+
+	internal void _003CFireBird_003Eb__0()
+	{
+		for (int index = 0; index < targets.Count; index++)
+		{
+			if (!targets[index].Dead)
+			{
+				Battle battle = owner.Battle;
+				Vector3 pos = owner.Transform.Position;
+				Player player = owner.Player;
+				Projectile bullet = battle.AddBullet(pos, player, skillData.BulletID, owner.MyBattleLine, null);
+				owner.OnActorCreateBulletEvent(bullet.ActorID, bullet.Config.id, (float)owner.ActorID, (float)targets[index].ActorID);
+				bullet.InitProjectile(owner, targets[index], (eDamageType)skillData.BulletType);
+			}
+		}
+	}
+}
+//@@ 0xD306D4
+return _buffList;
+//@@ 0xD316A4
+DataBuff buffConfig = BuffConfig.Instance.GetData(buffId);
+int count = _buffCount.GetValue(buffId, 0);
+if (_actor.ActorType == (ActorType)5)
+{
+	if (buffConfig.ActiveToGod == 0.0f)
+	{
+		return;
+	}
+}
+if (count < buffConfig.MaxCount)
+{
+	DYLog.Log(string.Concat((object)_actor.ActorID, (object)"添加buff: ", (object)buffConfig.Name));
+	BuffBase buff = BuffFactory.CreateBuff(_actor, caster, buffConfig, durationTime);
+	_buffList.Add(buff);
+	_buffCount.AddOrReplace(buffId, count + 1);
+}
+else if (!buffConfig.NoRefresh)
+{
+	// PORT-CHECK: loop exit condition lost in pseudo-C; assumed index < _buffList.Count
+	for (int index = 0; index < _buffList.Count; index++)
+	{
+		BuffBase b = _buffList[index];
+		if (b.ID == buffId)
+		{
+			// PORT-CHECK: store of int 0 at BuffBase+0x14 (_totalTimer, float 0.0f)
+			b._totalTimer = 0.0f;
+			if (0 < buffConfig.BuffAtkCount)
+			{
+				AttriComponent attri = _actor.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+				attri.Set((AttriType)0x38, 0.0f);
+			}
+		}
+	}
+}
+//@@ 0xD39330
+return _buffCount;
+//@@ 0xD39340
+_buffCount = new Dictionary<int, int>();
+_buffList = new List<BuffBase>();
+_effectList = new Dictionary<int, int>();
+tmpData = _actor.GetComponent<DataComponent>(ComponentType.DataComponent).GetData();
+//@@ 0xD39434
+for (int i = 0; i < _buffList.Count; i++)
+{
+	_buffList[i].Update(deltaTime);
+}
+for (int i = 0; i < _buffList.Count; i++)
+{
+	BuffBase buff = _buffList[i];
+	if (buff.Dead)
+	{
+		_buffList.RemoveAt(i);
+		int cnt = _buffCount.GetValue(buff.ID, 0);
+		_buffCount[buff.ID] = cnt - 1;
+	}
+}
+//@@ 0xD39514
+for (int index = 0; index < _buffList.Count; index++)
+{
+	BuffBase buff = _buffList[index];
+	if (buff.Dead)
+	{
+		_buffList.RemoveAt(index);
+		int cnt = _buffCount.GetValue(buff.ID, 0);
+		_buffCount[buff.ID] = cnt - 1;
+	}
+}
+//@@ 0xD39858
+DataBuff buffConfig = BuffConfig.Instance.GetData(buffId);
+int count = _buffCount.GetValue(buffId, 0);
+if (_actor.ActorType == (ActorType)5)
+{
+	if (buffConfig.ActiveToGod == 0.0f)
+	{
+		return;
+	}
+}
+if (buffConfig.MaxCount <= count)
+{
+	return;
+}
+object[] logArgs = new object[5];
+logArgs[0] = _actor.ActorID;
+logArgs[1] = "添加buff ";
+logArgs[2] = buffConfig.Name;
+logArgs[3] = " 作用对象：";
+logArgs[4] = caster.ActorID;
+DYLog.Log(string.Concat(logArgs));
+BuffBase item = BuffFactory.CreateBuff(_actor, caster, buffConfig, durationTime);
+((BuffAureole)item).SetRange(range);
+_buffList.Add(item);
+_buffCount.AddOrReplace(buffId, count + 1);
+//@@ 0xD39C80
+//@@ 0xDA62E4
+_castCount = _castCount + 1;
+ThunderWave(_skillTargetList, _data, args);
+//@@ 0xDA62FC
+// NOTE: pseudo-C names the fields of ThunderDieSkill shifted: its 'field_0x84' (abs 0x94) is maxTick (set to 3 in the ctor), its '.maxTick' (abs 0x98) is curTick
+var c = new _003C_003Ec__DisplayClass4_0();
+c._003C_003E4__this = this;
+c.args = args;
+c.skillData = skillData;
+DYLog.Log("雷霆之怒，死亡之波");
+GetTarget(c.args);
+// PORT-CHECK: loop head garbled in pseudo-C (no Dead check visible, exit condition lost); assumed i < _skillTargetList.Count
+for (int i = 0; i < _skillTargetList.Count; i++)
+{
+	_skillTargetList[i].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(_owner, c.skillData.BuffId[0], 0.0f);
+}
+curTick = curTick + 1;
+// PORT-CHECK: pseudo-C reads this as (float)int at DataSkill+0xE8; same pattern elsewhere is a float field (SpecialValue)
+float interval = c.skillData.SpecialValue;
+Actor owner = _owner;
+int totalCount = maxTick;
+// PORT-CHECK: OnTime delegate target not visible in pseudo-C; assumed c.b__0
+OnTime task = new OnTime(c._003CThunderWave_003Eb__0);
+totalCount = totalCount - 1;
+TimerSystem ts = owner.Battle.TimerSystem;
+ts.AddTimer(interval, totalCount, task, owner);
+//@@ 0xDA6574
+_skillTargetList.Clear();
+float range = _targetCfg.CheckRange;
+int maxT = maxTick;
+int curT = curTick;
+List<Actor> candidates = _owner.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent).Targets;
+// PORT-CHECK: loop exit condition lost in pseudo-C; assumed i < candidates.Count
+for (int i = 0; i < candidates.Count; i++)
+{
+	Actor a = candidates[i];
+	if (!a.Dead)
+	{
+		Vector3 pa = a.Transform.Position;
+		Vector3 po = _owner.Transform.Position;
+		Vector3 d;
+		d.X = pa.X - po.X;
+		d.Y = pa.Y - po.Y;
+		d.Z = pa.Z - po.Z;
+		// PORT-CHECK: rt_da6824(&vec) assumed to be Vector3.Length()
+		float dist = d.Length();
+		if ((range * (float)curT) / (float)maxT < dist && dist < (range * (float)(curT + 1)) / (float)maxT)
+		{
+			_skillTargetList.Add(a);
+		}
+	}
+}
+//@@ 0xDA68C4
+maxTick = 3;
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ NEW BattleManager/ThunderDieSkill.cs | ThunderDieSkill
+// compiler-generated closure <>c__DisplayClass4_0 (ctor 0xDA68BC, <ThunderWave>b__0 0xDA68D4)
+[System.Serializable]
+private sealed class _003C_003Ec__DisplayClass4_0
+{
+	public ThunderDieSkill _003C_003E4__this;
+
+	public object[] args;
+
+	public DataSkill skillData;
+
+	public _003C_003Ec__DisplayClass4_0()
+	{
+	}
+
+	internal void _003CThunderWave_003Eb__0()
+	{
+		DYLog.Log(string.Concat("雷霆之怒，死亡之波，第", (object)_003C_003E4__this.curTick, "下"));
+		_003C_003E4__this.GetTarget(args);
+		// PORT-CHECK: loop exit condition lost in pseudo-C; assumed i < _skillTargetList.Count
+		for (int index = 0; index < _003C_003E4__this._skillTargetList.Count; index++)
+		{
+			Actor t = _003C_003E4__this._skillTargetList[index];
+			t.GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(_003C_003E4__this._owner, skillData.BuffId[0], 0.0f);
+		}
+		_003C_003E4__this.curTick = _003C_003E4__this.curTick + 1;
+	}
+}
+//@@ 0xDAF9EC
+_castCount = _castCount + 1;
+WildSputter(_owner, _skillTargetList, _data);
+//@@ 0xDAFA04
+DYLog.Log("兽王野性溅射。");
+Actor atkTarget = owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).Target;
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor t = targets[index];
+	Vector3 pa = atkTarget.Transform.Position;
+	Vector3 pt = t.Transform.Position;
+	Vector3 d;
+	d.X = pa.X - pt.X;
+	d.Y = pa.Y - pt.Y;
+	d.Z = pa.Z - pt.Z;
+	// PORT-CHECK: rt_da6824(&vec) assumed to be Vector3.Length()
+	float dist = d.Length();
+	DamageSource ds = new DamageSource(owner, 1.0f, (eDamageType)2);
+	SkillBase linked;
+	if (owner.GetComponent<SkillComponent>(ComponentType.SkillComponent).UnitAllSkills.TryGetValue((int)skillData.SpecialValue, out linked))
+	{
+		// PORT-CHECK: the list read from SkillBase+0x40 is FriendList (Delegate.method_code overlay); indexed with 1
+		if (linked.FriendList[1] != null)
+		{
+			if (!linked.FriendList[1].Dead)
+			{
+				t.GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, skillData.BuffId[0], 0.0f);
+			}
+		}
+	}
+	if (dist != 0.0f)
+	{
+		float fareal = skillData.Fareal;
+		if (fareal < dist)
+		{
+			if (dist <= fareal || skillData.Harea < dist)
+			{
+				if (dist <= skillData.Qarea)
+				{
+					ds.A3_addtionAtkValue = ds.A1_baseAtkValue * skillData.Qfact;
+					ds.A4_addtionAtkType = ds.A2_baseAtkType;
+					ds.A1_baseAtkValue = 0.0f;
+				}
+			}
+			else
+			{
+				ds.A3_addtionAtkValue = ds.A1_baseAtkValue * skillData.Hfact;
+				ds.A4_addtionAtkType = ds.A2_baseAtkType;
+				ds.A1_baseAtkValue = 0.0f;
+			}
+		}
+		ds.EffectID = skillData.EffectTarget;
+		t.OnActorUnderAttackEvent(ds);
+	}
+}
+//@@ 0xDAFEFC
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0xD63B20
+_castCount = _castCount + 1;
+Purify(_owner, _skillTargetList, _data);
+//@@ 0xD63B38
+DYLog.Log("净化吧！！！");
+Actor target = targets[0];
+BuffComponent buffComp = target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+List<BuffBase> buffList = buffComp.BuffList;
+// PORT-CHECK: loop exit condition lost in pseudo-C; assumed i < buffList.Count
+for (int i = 0; i < buffList.Count; i++)
+{
+	DataBuff cfg = BuffConfig.Instance.GetData(buffList[i].ID);
+	if (cfg.CanDispel)
+	{
+		// vtable slot 7 of BuffBase
+		buffList[i].OnBuffVanish();
+	}
+}
+AttriComponent attri = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+if ((int)attri.Get((AttriType)0x3f) == 1)
+{
+	DamageSource ds = new DamageSource(owner, 0.0f, 300.0f, 8, (eDamageType)2);
+	attri.TakenDamage(ds);
+}
+if (skillData.EffectTarget != 0)
+{
+	target.OnActorCreateEffectEvent(target.ActorID, skillData.EffectTarget, target.Transform.Position, 0.0f);
+}
+// inlined BuffComponent.AddBuff(owner, skillData.BuffId[0], 0f) on the target's BuffComponent
+target.GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, skillData.BuffId[0], 0.0f);
+//@@ 0xD63EDC
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0xD3A3E8
+AddAttri();
+if (_config.BuffAtkCount != 0)
+{
+	DYLog.Log(string.Concat("BUFF 生效", Compat.F2S(_ownerAttriComponent.Get((AttriType)0x38))));
+	float cur = _ownerAttriComponent.Get((AttriType)0x38);
+	if ((int)cur == -1)
+	{
+		cur = 1.0f;
+	}
+	else
+	{
+		cur = 0.0f;
+	}
+	_ownerAttriComponent.Set((AttriType)0x38, cur);
+}
+float harm = _config.HarmValue;
+AttriComponent casterAttri = _caster.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+if (_config.HarmValue <= 0.0f)
+{
+	if (_config.HarmValue < 0.0f)
+	{
+		if ((int)casterAttri.Get((AttriType)0x3f) == 4)
+		{
+			float rune = _caster.Player.MyRuneDic.GetValue(0x1f, 0.0f);
+			if (rune != 0.0f)
+			{
+				harm = harm * (rune / 100.0f + 1.0f);
+			}
+		}
+		DYLog.Log(string.Concat((object)_owner.ActorID, (object)"回血：", (object)Compat.F2S(-harm)));
+		if (_config.HarmValue <= -1.0f)
+		{
+			_ownerAttriComponent.RecoverHp(-harm, false);
+		}
+		else
+		{
+			float maxHp = _ownerAttriComponent.Get((AttriType)2);
+			_ownerAttriComponent.RecoverHp(-(harm * maxHp), false);
+			if ((int)_ownerAttriComponent.Get((AttriType)0x65) == 100)
+			{
+				OnBuffVanish();
+			}
+		}
+	}
+}
+else
+{
+	if ((int)casterAttri.Get((AttriType)0x3f) == 4)
+	{
+		float rune1 = _caster.Player.MyRuneDic.GetValue(0x15, 0.0f);
+		float rune2 = _caster.Player.NewMyRune.GetValue(0x19, 0.0f);
+		harm = harm * (rune1 / 100.0f + 1.0f) * (rune2 / 100.0f + 1.0f);
+	}
+	if (!(1.0f <= _config.HarmValue))
+	{
+		float maxHp = _ownerAttriComponent.Get((AttriType)2);
+		harm = harm * maxHp;
+	}
+	DamageSource ds = new DamageSource(_caster, 0.0f, harm, _config.HarmType, (eDamageType)2);
+	_owner.OnActorUnderAttackEvent(ds);
+}
+//@@ 0xD3A904
+base.OnBuffVanish();
+RemoveAttri();
+if (_config.SummonID == 0)
+{
+	return;
+}
+// PORT-CHECK: pseudo-C shows Battle.AddActor(ActorType.Creature, ...) inlined (same body as RVA 0xC031F8); the position and creation args below match that inlined code
+Vector3 p = _owner.Transform.Position;
+_owner.Battle.AddActor(ActorType.Creature, p, _owner.Player, _config.SummonID, _owner.MyBattleLine, CreateActorType.Normal);

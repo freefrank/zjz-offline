@@ -1,0 +1,346 @@
+//@@ 0x113384C
+List<Actor> targetList = _skillTargetList;
+DataSkill data = _data;
+_castCount = _castCount + 1;
+DYLog.Log("刚烈");
+for (int i = 0; i < targetList.Count; i++)
+{
+	Actor target = targetList[i];
+	DamageSource source = new DamageSource(_owner, 1f, (eDamageType)2);
+	source.A3_addtionAtkValue = data.SpecialValue;
+	source.A4_addtionAtkType = (eAttackType)6;
+	source.A1_baseAtkValue = 0f;
+	if (_sourceActor == target)
+	{
+		source.EffectID = data.EffectTarget;
+	}
+	target.OnActorUnderAttackEvent(source);
+}
+//@@ 0x1133864
+DYLog.Log("刚烈");
+for (int i = 0; i < targets.Count; i++)
+{
+	Actor target = targets[i];
+	DamageSource source = new DamageSource(_owner, 1f, (eDamageType)2);
+	source.A3_addtionAtkValue = skillData.SpecialValue;
+	source.A4_addtionAtkType = (eAttackType)6;
+	source.A1_baseAtkValue = 0f;
+	if (_sourceActor == target)
+	{
+		source.EffectID = skillData.EffectTarget;
+	}
+	target.OnActorUnderAttackEvent(source);
+}
+//@@ 0x1133A4C
+_skillTargetList.Clear();
+if (args.Length > 1)
+{
+	Actor src = (Actor)args[0];
+	_sourceActor = src;
+	NeighbourComponent neighbour = _owner.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent);
+	List<Actor> all = neighbour.Targets;
+	List<Actor> cand = new List<Actor>();
+	for (int i = 0; i < all.Count; i++)
+	{
+		Actor a = all[i];
+		Vector3 diff = a.Transform.Position - _sourceActor.Transform.Position;
+		// PORT-CHECK: rt_da6824(&diff) read as Vector3.Length()
+		float dist = diff.Length();
+		if (dist <= _targetCfg.CheckRange)
+		{
+			cand.Add(a);
+		}
+	}
+	if (_targetCfg.TargetNum != -1 && _targetCfg.TargetNum < cand.Count)
+	{
+		// PORT-CHECK: loop condition lost in decompile; reconstructed as _skillTargetList.Count < TargetNum
+		while (_skillTargetList.Count < _targetCfg.TargetNum)
+		{
+			if (cand.Count == 0)
+			{
+				return;
+			}
+			int idx = _owner.Battle.random.Range(0, cand.Count);
+			_skillTargetList.Add(cand[idx]);
+			cand.RemoveAt(idx);
+		}
+		return;
+	}
+	foreach (Actor a in cand)
+	{
+		_skillTargetList.Add(a);
+	}
+}
+//@@ 0xBF116C
+_castCount = _castCount + 1;
+DYLog.Log("消失吧！！！湮灭。");
+List<Actor> targets = _skillTargetList;
+Actor owner = _owner;
+Actor first = targets[0];
+int actorID = targets[0].ActorID;
+int effectID = _data.EffectTarget;
+Vector3 pos = targets[0].Transform.Position;
+first.OnActorCreateEffectEvent(actorID, effectID, pos, 0f);
+DataUnit unit = targets[0].GetComponent<DataComponent>(ComponentType.DataComponent).GetData();
+Player player = owner.Player;
+int killGold = unit.KillGold;
+float extra = targets[0].GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)0x51);
+player.KillReward(killGold + (int)extra, owner, targets[0], false, false);
+// inlined body of Actor.OnActorBuryEvent (sets state 10, fires events, _dead = true, ShareHp(0, source), Destroy())
+targets[0].OnActorBuryEvent(owner);
+//@@ 0xBF11D4
+Actor first = targets[0];
+int actorID = targets[0].ActorID;
+int effectID = _data.EffectTarget;
+Vector3 pos = targets[0].Transform.Position;
+first.OnActorCreateEffectEvent(actorID, effectID, pos, 0f);
+DataUnit unit = targets[0].GetComponent<DataComponent>(ComponentType.DataComponent).GetData();
+Player player = owner.Player;
+int killGold = unit.KillGold;
+float extra = targets[0].GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)0x51);
+player.KillReward(killGold + (int)extra, owner, targets[0], false, false);
+// inlined body of Actor.OnActorBuryEvent (sets state 10, fires events, _dead = true, ShareHp(0, source), Destroy())
+targets[0].OnActorBuryEvent(owner);
+//@@ 0xBF14D4
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0xD3AA70
+DYLog.Log("寄生buff");
+// the result of caster.Player.PlayerBattleLine was dropped by the original
+summonSkill = new ActorDeadEventHandler(_003COnApply_003Eb__1_0);
+_owner.ActorDeadEvent += summonSkill;
+//@@ 0xD3AB4C
+if (_isDead)
+{
+	return;
+}
+_isDead = true;
+DYLog.Log("寄生buff结束");
+_owner.ActorDeadEvent -= summonSkill;
+//@@ 0xD3ABDC
+if (o == null)
+{
+	return;
+}
+Vector3 p = _owner.Transform.Position;
+// PORT-CHECK: the original inlines Battle.AddActor(ActorType.Creature, p, o.Player, _config.SummonID, o.MyBattleLine, CreateActorType.Normal) on o.Battle (protected members are not reachable from here); same operations in the same order
+o.Battle.AddActor(ActorType.Creature, p, o.Player, _config.SummonID, o.MyBattleLine, CreateActorType.Normal);
+//@@ 0xD5A020
+base.Init(_battle);
+_pathRequest = new Queue<PathRequest>();
+PathHandler handler = new PathHandler();
+_pathHandler = handler;
+// PORT-CHECK: the original inlines PathHandler.Init(width, height) (already translated at 0xD57790); calling it
+int width = _battle.MapWidth;
+int height = _battle.MapHeight;
+handler.Init(width, height);
+//@@ 0xD5A120
+List<Vector3> waypoints = new List<Vector3>();
+List<Vector3> waypointsRef = waypoints;
+_pathHandler.Reset();
+bool result = _pathHandler.FindPath(request, ref waypointsRef);
+request.PathComplete(result, waypoints);
+//@@ 0xD5A218
+//@@ 0xD5A248
+//@@ NEW BattleManager/FiniteStateMachine.cs | FiniteStateMachine
+// backing field of the auto-property Owner (the skeleton declares only the property)
+private Actor _Owner_k__BackingField;
+//@@ 0x10EE07C
+FSMState found = null;
+if (_stateDict.TryGetValue(type, out found))
+{
+	SetActiveState(found);
+}
+//@@ 0x10F1BE0
+if (_initState != null)
+{
+	SetActiveState(_initState);
+	_initState = null;
+}
+if (_globalState != null)
+{
+	List<FSMTransition> globalTransitions = _globalState.Transitions;
+	if (0 < globalTransitions.Count && CheckValidTransition(_globalState))
+	{
+		return;
+	}
+}
+if (CheckValidTransition(_activeState))
+{
+	return;
+}
+_activeState.OnUpdate();
+//@@ 0x10F1CB0
+if (_activeState != null)
+{
+	_activeState.OnExit();
+}
+_activeState = state;
+state.OnEnter();
+//@@ 0x10F1D00
+List<FSMTransition> transitions = state.Transitions;
+if (transitions == null)
+{
+	return false;
+}
+// PORT-CHECK: loop exit test is not visible in the decompile; reconstructed as index < Count, falling out to LAB_011f1dd4 (return false)
+for (int index = 0; index < transitions.Count; index++)
+{
+	FSMTransition transition = transitions[index];
+	if (transition.IsValid())
+	{
+		SetActiveState(transition.GetNextState());
+		return true;
+	}
+	transitions = state.Transitions;
+}
+return false;
+//@@ 0x10F1E10
+_initState = state;
+//@@ 0x10F1E18
+_globalState = state;
+_stateDict[state.GetType()] = state;
+state.SetFSM(this);
+//@@ 0x10F1E24
+_stateDict[state.GetType()] = state;
+state.SetFSM(this);
+if (transitions != null)
+{
+	if (0 < transitions.Count)
+	{
+		int index = 0;
+		do
+		{
+			FSMTransition item = transitions[index];
+			state.Transitions.Add(item);
+			item.SetFSM(this);
+			index = index + 1;
+		}
+		while (index < transitions.Count);
+	}
+}
+//@@ 0x10F1F74
+if (_activeState != null && _activeState.OnMessage(message))
+{
+	return;
+}
+if (_globalState == null)
+{
+	return;
+}
+_globalState.OnMessage(message);
+//@@ 0x10F1FE0
+_Owner_k__BackingField = value;
+//@@ 0x10F1FF0
+_stateDict = new Dictionary<Type, FSMState>();
+//@@ 0x238D448
+List<Actor> targets = _skillTargetList;
+Actor atker = _owner;
+_castCount = _castCount + 1;
+DYLog.Log(string.Concat("吸收BUFF获取的目标个数：", targets.Count.ToString()));
+for (int index = 0; index < targets.Count; index++)
+{
+	List<BuffBase> buffList = targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent).BuffList;
+	// PORT-CHECK: loop exit tests are not visible in the decompile; reconstructed as index < Count
+	for (int j = 0; j < buffList.Count; j++)
+	{
+		// PORT-CHECK: the BuffConfig instance is not visible (stale local in the pseudo-C); assumed BuffConfig.Instance
+		DataBuff buffData = BuffConfig.Instance.GetData(buffList[j].ID);
+		if (buffData.CanDispel)
+		{
+			DYLog.Log(string.Concat(targets[index].ActorID.ToString(), "被吸收BUFF", buffData.Name));
+			buffList[j].OnBuffVanish();
+		}
+	}
+	AttriComponent attri = targets[index].GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	if ((int)attri.Get((AttriType)0x3f) == 1)
+	{
+		if (targets[index].Player.ID != atker.Player.ID)
+		{
+			DamageSource source = new DamageSource(atker, 0f, 90f, 7, (eDamageType)2);
+			attri.TakenDamage(source);
+		}
+	}
+}
+//@@ 0x238D45C
+DYLog.Log(string.Concat("吸收BUFF获取的目标个数：", targets.Count.ToString()));
+for (int index = 0; index < targets.Count; index++)
+{
+	List<BuffBase> buffList = targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent).BuffList;
+	// PORT-CHECK: loop exit tests are not visible in the decompile; reconstructed as index < Count
+	for (int j = 0; j < buffList.Count; j++)
+	{
+		// PORT-CHECK: the BuffConfig instance is not visible (stale local in the pseudo-C); assumed BuffConfig.Instance
+		DataBuff buffData = BuffConfig.Instance.GetData(buffList[j].ID);
+		if (buffData.CanDispel)
+		{
+			DYLog.Log(string.Concat(targets[index].ActorID.ToString(), "被吸收BUFF", buffData.Name));
+			buffList[j].OnBuffVanish();
+		}
+	}
+	AttriComponent attri = targets[index].GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	if ((int)attri.Get((AttriType)0x3f) == 1)
+	{
+		if (targets[index].Player.ID != owner.Player.ID)
+		{
+			DamageSource source = new DamageSource(owner, 0f, 90f, 7, (eDamageType)2);
+			attri.TakenDamage(source);
+		}
+	}
+}
+//@@ 0x238D868
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0x238D870
+List<Actor> targets = _skillTargetList;
+Actor owner = _owner;
+DataSkill data = _data;
+_castCount = _castCount + 1;
+DYLog.Log("吸吸吸，把你吸干。");
+owner.GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, data.BuffId[0], 0f);
+targets[0].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, data.BuffId[1], 0f);
+// PORT-CHECK: the original inlines BuffComponent.AddBuff(owner, BuffId[2], 0f) on targets[0]'s BuffComponent (body identical to 0xD316A4)
+targets[0].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, data.BuffId[2], 0f);
+//@@ 0x238D888
+DYLog.Log("吸吸吸，把你吸干。");
+owner.GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, skillData.BuffId[0], 0f);
+targets[0].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, skillData.BuffId[1], 0f);
+// PORT-CHECK: the original inlines BuffComponent.AddBuff(owner, BuffId[2], 0f) on targets[0]'s BuffComponent (body identical to 0xD316A4)
+targets[0].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, skillData.BuffId[2], 0f);
+//@@ 0x238DAA4
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ NEW BattleManager/Timer.cs | Timer
+// helper for WaitingState.OnMessage, which writes the private _deposed field of the timer directly (the skeleton has only a getter)
+internal void SetDeposedFlag()
+{
+	_deposed = true;
+}
+//@@ 0xDAF55C
+base.OnEnter();
+Actor owner = Owner;
+// the original inlines Actor.OnActorChangeStateEvent((ActorState)9): dead check, _currentState = 9, petrified check (Attri 0x46 == 1), fire ActorChangeStateEvent
+owner.OnActorChangeStateEvent((ActorState)9);
+//@@ 0xDAF5A4
+if (message.MessageType == FSMMessageType.Wait && message is WaitMessage)
+{
+	if (_waitingTimer != null)
+	{
+		_waitingTimer.SetDeposedFlag();
+	}
+	TimerSystem timerSystem = Owner.Battle.TimerSystem;
+	// PORT-CHECK: interval is read from message offset 0x14 (WaitMessage.WaitTime backing field)
+	float interval = ((WaitMessage)message).WaitTime;
+	OnTime task = new OnTime(_003COnMessage_003Eb__2_0);
+	_waitingTimer = timerSystem.AddTimer(interval, 1, task, null);
+	return true;
+}
+return false;
+//@@ 0xDAF724
+_transitions = new System.Collections.Generic.List<FSMTransition>();
+//@@ 0xDAF72C
+_fsm.SetActiveState(typeof(MoveState));
+_waitingTimer = null;

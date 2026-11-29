@@ -1,0 +1,69 @@
+//@@ 0x23934D0
+if (_dead)
+{
+	return;
+}
+_currentState = state;
+// PORT-CHECK: the pseudo-C casts the Attri value to int (truncation) before comparing with 1 (petrified)
+if ((int)GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)0x46) == 1)
+{
+	return;
+}
+m_ActorChangeStateEvent?.Invoke(state);
+//@@ 0x2393588
+if (_dead)
+{
+	return;
+}
+// PORT-CHECK: loop bound is not visible in the decompile (the exit test was optimised away); assumed _components.Length
+for (int i = 0; i < _components.Length; i++)
+{
+	if (_components[i] != null)
+	{
+		_components[i].Update(deltaTime);
+	}
+}
+m_ActorUpdateEvent?.Invoke(deltaTime);
+//@@ 0x239369C
+_battle = _player.Battle;
+_battle.AddActorToUpdateList(this);
+// PORT-CHECK: loop bound assumed _components.Length (not visible in the decompile)
+for (int i = 0; i < _components.Length; i++)
+{
+	if (_components[i] != null)
+	{
+		_components[i].Init();
+	}
+}
+OnTime task = new OnTime(_003CInit_003Eb__205_0);
+// PORT-CHECK: original inlines TimerSystem.AddTimer (new Timer(0.1f, 1, timeSinceStart, task, this) then _timerList.Add); private fields, so go through AddTimer
+_battle.TimerSystem.AddTimer(0.1f, 1, task, this);
+//@@ 0x2393814
+// PORT-CHECK: original inlines TimerSystem.AddTimer (new Timer(...) + _timerList.Add)
+return _battle.TimerSystem.AddTimer(interval, totalCount, task, this);
+//@@ 0x239388C
+_transform = GetComponent<TransformComponent>(ComponentType.TransformComponent);
+// PORT-CHECK: loop bound assumed _components.Length (not visible in the decompile)
+for (int i = 0; i < _components.Length; i++)
+{
+	if (_components[i] != null)
+	{
+		_components[i].Start();
+	}
+}
+//@@ 0x23939A4
+_deposed = true;
+m_ActorDeposeEvent?.Invoke();
+_battle.RemoveActorFromUpdateList(this);
+// PORT-CHECK: loop bound assumed _components.Length (not visible in the decompile)
+for (int i = 0; i < _components.Length; i++)
+{
+	if (_components[i] != null)
+	{
+		_components[i].Deposed();
+	}
+}
+//@@ 0x2393ABC
+return _battle.GetBattleLineActors(_battleLine, groupDef);
+//@@ 0x2393B04
+m_ActorBuildDoneEvent?.Invoke();

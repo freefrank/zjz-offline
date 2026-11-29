@@ -1,0 +1,326 @@
+//@@ 0x10EF790
+_castCount = _castCount + 1;
+// the original inlines DeadlyLink here (identical statements, reading _skillTargetList / _data)
+DeadlyLink(_skillTargetList, _data);
+//@@ 0x10EF7A8
+_003C_003Ec__DisplayClass3_0 closure = new _003C_003Ec__DisplayClass3_0();
+// PORT-CHECK: loop condition was dropped by the decompiler; read as i < targets.Count (Count is fetched at the loop head)
+for (int index = 0; index < targets.Count; index++)
+{
+	BuffComponent buff = targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent);
+	buff.AddBuff(_owner, skillData.BuffId[0], 0f);
+}
+AttackComponent attack = _owner.GetComponent<AttackComponent>(ComponentType.AttackComponent);
+closure.curtarget = attack.Target;
+BuffComponent targetBuff = closure.curtarget.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+targetBuff.AddBuff(_owner, skillData.BuffId[0], 0f);
+closure.ownerID = _owner.ActorID;
+List<Actor> value = new List<Actor>();
+foreach (Actor linked in _skillTargetList)
+{
+	value.Add(linked);
+}
+closure.curtarget.GetComponent<AttriComponent>(ComponentType.AttriComponent).linkActors.Add(closure.ownerID, value);
+closure.curtarget.GetComponent<AttriComponent>(ComponentType.AttriComponent).linkPercent = skillData.SpecialValue;
+float duration = DataBaseConfig<BuffConfig>.Instance.GetData(skillData.BuffId[0]).BuffDuration;
+closure.curtarget.AddTimer(duration, 1, new OnTime(closure._003CDeadlyLink_003Eb__0));
+if (!targets[0].Dead)
+{
+	if (targets.Count > 1)
+	{
+		Actor caster = targets[0];
+		targets.RemoveAt(0);
+		Actor target = targets[0];
+		targets.RemoveAt(0);
+		Battle battle = caster.Battle;
+		Vector3 pos = caster.Transform.Position;
+		Player player = caster.Player;
+		int bulletID = _data.BulletID;
+		int battleLine = caster.MyBattleLine;
+		Projectile bullet = battle.AddBullet(pos, player, bulletID, battleLine, targets);
+		int bulletActorID = bullet.ActorID;
+		int configID = bullet.Config.id;
+		caster.OnActorCreateBulletEvent(bulletActorID, configID, (float)caster.ActorID, (float)target.ActorID);
+		bullet.InitProjectile(caster, target, (eDamageType)_data.BulletType);
+	}
+}
+//@@ 0x10EFFF4
+_skillTargetList.Clear();
+Actor curTarget = _owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).Target;
+List<Actor> neighbours = _owner.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent).Targets;
+for (int n = 0; n < _targetCfg.TargetNum; n++)
+{
+	Actor best = null;
+	// PORT-CHECK: inner loop condition dropped by the decompiler; read as index < neighbours.Count
+	for (int index = 0; index < neighbours.Count; index++)
+	{
+		_003C_003Ec__DisplayClass1_0 closure = new _003C_003Ec__DisplayClass1_0();
+		closure.aCandidate = neighbours[index];
+		if (curTarget != closure.aCandidate)
+		{
+			if (!closure.aCandidate.Dead)
+			{
+				if (checkCanAtkSpell(closure.aCandidate, _targetCfg))
+				{
+					if (_skillTargetList.Exists(new System.Predicate<Actor>(closure._003CGetTarget_003Eb__0)))
+					{
+					}
+					else
+					{
+						Vector3 pos = closure.aCandidate.Transform.Position;
+						Vector3 ownerPos = _owner.Transform.Position;
+						Vector3 diff = pos - ownerPos;
+						// PORT-CHECK: rt_da6824(&diff) read as Vector3.Length()
+						float dist = diff.Length();
+						if (dist < _targetCfg.CheckRange)
+						{
+							if (best == null)
+							{
+								best = closure.aCandidate;
+							}
+							else
+							{
+								AttriComponent candAttri = closure.aCandidate.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+								float candMin = candAttri.GetRawData(AttriType.minAtk);
+								float candMax = candAttri.GetRawData(AttriType.maxAtk);
+								AttriComponent bestAttri = best.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+								float bestMin = bestAttri.GetRawData(AttriType.minAtk);
+								float bestMax = bestAttri.GetRawData(AttriType.maxAtk);
+								if (bestMin + bestMax < candMin + candMax)
+								{
+									best = closure.aCandidate;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	if (best != null)
+	{
+		_skillTargetList.Add(best);
+	}
+}
+//@@ 0x10F0560
+AttriComponent attri = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+float spellImmunity = attri.Get(AttriType.spellImmunity);
+float invincible = attri.Get(AttriType.invincible);
+float spectre = attri.Get(AttriType.spectre);
+if ((int)spellImmunity == 1)
+{
+	if (!con.IsAtkSpellImmu)
+	{
+		return false;
+	}
+}
+if ((int)invincible == 1)
+{
+	if (!con.IsAtkInvincibility)
+	{
+		return false;
+	}
+}
+return (int)spectre != 1;
+//@@ 0x10F06B8
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ NEW BattleManager/DeadlyLinkSkill.cs | DeadlyLinkSkill
+private sealed class _003C_003Ec__DisplayClass1_0
+{
+	public Actor aCandidate;
+
+	// RVA 0x10F0558 (.ctor)
+	public _003C_003Ec__DisplayClass1_0()
+	{
+	}
+
+	// RVA 0x10F06C0
+	public bool _003CGetTarget_003Eb__0(Actor x)
+	{
+		return aCandidate == x;
+	}
+}
+//@@ NEW BattleManager/DeadlyLinkSkill.cs | DeadlyLinkSkill
+private sealed class _003C_003Ec__DisplayClass3_0
+{
+	public Actor curtarget;
+
+	public int ownerID;
+
+	// RVA 0x10F06B0 (.ctor)
+	public _003C_003Ec__DisplayClass3_0()
+	{
+	}
+
+	// RVA 0x10F06D0
+	public void _003CDeadlyLink_003Eb__0()
+	{
+		// inlined Dictionary<int, List<Actor>>.Remove(ownerID) on AttriComponent.linkActors
+		curtarget.GetComponent<AttriComponent>(ComponentType.AttriComponent).linkActors.Remove(ownerID);
+	}
+}
+//@@ 0x10F2528
+FriendList = new List<Actor>();
+_skillTargetList = new List<Actor>(0x20);
+_spacialValue = -1;
+//@@ 0x10F34E8
+float rune = _owner.Player.MyRuneDic.GetValue(0x15, 0f);
+float newRune = _owner.Player.NewMyRune.GetValue(0x19, 0f);
+return (rune / 100f + 1f) * value * (newRune / 100f + 1f);
+//@@ 0x10F3A38
+if (TriggerType == 8)
+{
+	goto Start;
+}
+if (_data.Id == 0xaae63)
+{
+	IArea area = _owner.Player.TroopsArea;
+	Vector3 areaPoint = (Vector3)args[1];
+	if (area.IsInArea(areaPoint))
+	{
+		goto AfterArea;
+	}
+	SendShowLackTips((ResouceLackType)10);
+	return false;
+}
+AfterArea:
+if (_data.Id == 0xaae63)
+{
+	if ((int)_owner.Battle.GameMode == 3)
+	{
+		return false;
+	}
+}
+if (_data.CanOtherBattleLine == false)
+{
+	Battle b = _owner.Battle;
+	int playerLine = _owner.Player.PlayerBattleLine;
+	Map lineMap = b.GetBattleLineMap(playerLine);
+	Vector3 p = (Vector3)args[1];
+	if (p.X < lineMap.DownLeft.X || p.Z < lineMap.DownLeft.Z || lineMap.UpRight.X < p.X || lineMap.UpRight.Z < p.Z)
+	{
+		SendShowLackTips((ResouceLackType)8);
+		return false;
+	}
+}
+Dictionary<int, Map> maps = _owner.Battle.GetBattleMaps();
+List<BattleLine> lines = _owner.Battle.BattleLines;
+// PORT-CHECK: decompiled loop is rotated (exit test at the bottom: i == Count - 1); read as for (i = 0; i < Count; i++)
+for (int i = 0; i < lines.Count; i++)
+{
+	int lineKey = (int)lines[i];
+	Map m = maps[lineKey];
+	Vector3 q = (Vector3)args[1];
+	// PORT-CHECK: Map fields read by raw offset; mapped to DownLeft.X/Z and UpRight.X/Z (offsets 0x34/0x3c/0x40/0x48)
+	if (m.DownLeft.X <= q.X && m.DownLeft.Z <= q.Z && q.X <= m.UpRight.X && q.Z <= m.UpRight.Z)
+	{
+		int myLine = _owner.Player.PlayerBattleLine;
+		if (i != 2 && myLine != i)
+		{
+			Dictionary<int, int> achieve = _owner.Player.MyAchieve;
+			bool has = achieve.ContainsKey(5);
+			achieve = _owner.Player.MyAchieve;
+			if (has)
+			{
+				int cnt = achieve[5];
+				achieve[5] = cnt + 1;
+			}
+			else
+			{
+				achieve.Add(5, 1);
+			}
+		}
+		int lineArg = (int)lines[i];
+		short h = m.Height;
+		Point newPoint = new Point(m.Width - 1, (int)(((uint)(ushort)h + (uint)((ushort)h >> 15)) * 0x10000) >> 0x11);
+		_owner.ChangeBattleLine(lineArg, newPoint);
+		goto Start;
+	}
+}
+SendShowLackTips((ResouceLackType)10);
+return false;
+Start:
+if (_triggerCondition.MaxCastCount != -1)
+{
+	if (_triggerCondition.MaxCastCount <= _castCount)
+	{
+		SendShowLackTips((ResouceLackType)6);
+		return false;
+	}
+}
+if (_isCoolDown == false)
+{
+	GetTarget(args);
+	if (checkCouldCast())
+	{
+		onExcute(args);
+		return true;
+	}
+}
+return false;
+//@@ 0x10F4158
+MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+ev.eventType = 0x19;
+ev.id = _owner.Player.ID;
+ev.iArg1 = (int)arg1;
+// PORT-CHECK: original reads BattleSyncSystem._frameEvents (private) directly and appends to its events list; GetBattleEvents() assumed to return that field
+_owner.Battle.SyncSystem.GetBattleEvents().events.Add(ev);
+//@@ 0x10F42F8
+_owner.Transform.Position = (Vector3)args[1];
+if (_data.RuneBuffId[0] != 0)
+{
+	for (int index = 0; index < _skillTargetList.Count; index++)
+	{
+		// PORT-CHECK: inner loop condition dropped by the decompiler; read as j < RuneBuffId.Length
+		for (int j = 0; j < _data.RuneBuffId.Length; j++)
+		{
+			BuffComponent buff = _skillTargetList[index].GetComponent<BuffComponent>(ComponentType.BuffComponent);
+			buff.AddBuff(_owner, _data.RuneBuffId[j], 0f);
+		}
+	}
+}
+if (0f < _triggerCondition.CD)
+{
+	_isCoolDown = true;
+	float runeCd = _owner.Player.MyRuneDic.GetValue(0x14, 0f);
+	float newRuneCd = _owner.Player.NewMyRune.GetValue(0x16, 0f);
+	float cd;
+	if (runeCd + newRuneCd == 0f)
+	{
+		cd = _triggerCondition.CD;
+	}
+	else
+	{
+		cd = ((runeCd + newRuneCd) / -100f + 1f) * _triggerCondition.CD;
+	}
+	_curCDTime = cd;
+}
+Excute(args);
+if (_data.EffectMe == 0)
+{
+	return;
+}
+if (_data.SkillType == 3)
+{
+	return;
+}
+// inlined Actor.OnActorCreateEffectEvent(actorID, effectID, pos, -1f)
+// PORT-CHECK: original invokes the ActorCreateEffectEvent delegate inline (null -> return); assumed equal to OnActorCreateEffectEvent
+int ownerActorID = _owner.ActorID;
+int effectID = _data.EffectMe;
+Vector3 effectPos = (Vector3)args[1];
+_owner.OnActorCreateEffectEvent(ownerActorID, effectID, effectPos, -1f);
+//@@ 0x10F47F0
+_skillTargetList.Clear();
+ChooseTarget.ChooseDetailDic[(eTargetDetailType)_targetCfg.TargetType](ref _skillTargetList, _owner, _targetCfg, args);
+//@@ 0x10F48FC
+return true;
+//@@ 0x10F4904
+float runeValue = _owner.Player.MyRuneDic.GetValue(0x1f, 0f);
+if (runeValue != 0f)
+{
+	value = (runeValue / 100f + 1f) * value;
+}
+return value;

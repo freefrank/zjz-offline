@@ -1,0 +1,23 @@
+[
+{
+"rva": "0xD97E94",
+"cs": "Misc/MsgFormat.cs",
+"decl": "public static object DeSerialize(eMsgID msgID, byte[] msg)",
+"name": "DeSerialize",
+"referenced": false
+},
+{
+"rva": "0xD94DD0",
+"cs": "Misc/MsgFormat.cs",
+"decl": "public static object DecodeMsg(eMsgID msgID, byte[] msg)",
+"name": "DecodeMsg",
+"referenced": false
+},
+{
+"rva": "0xD9A3D8",
+"cs": "Misc/MsgFormat.cs",
+"decl": "public MsgFormat()",
+"name": "MsgFormat",
+"referenced": true
+}
+]

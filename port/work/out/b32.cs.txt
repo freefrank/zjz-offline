@@ -1,0 +1,310 @@
+//@@ 0xD34A20
+// PORT-CHECK: the skeleton declares ': base(default(int))' for this constructor, but the original calls TargetedProjectile..ctor(bulletID) (same GetData(bulletID) lookup; NRE when the config is missing). The initializer must be ': base(bulletID)'.
+_config = ProjectileConfig.Instance.GetData(bulletID);
+_speed = _config.speed;
+_hitCount = _config.TargCount;
+_hitedActors = new HashSet<Actor>();
+_candicates = new List<Actor>();
+//@@ 0xD34B38
+// PORT-CHECK: the pseudo-C of the constructor (0xD34A20) contains a copy of this method after a null-deref trap; this body was read from the standalone OnHitTarget decompile.
+base.OnHitTarget(target);
+_hitedActors.Add(_currentTarget);
+int hitCount = _hitCount;
+int remaining = hitCount - 1;
+if (hitCount < 1)
+{
+	Arrived();
+	return;
+}
+_hitCount = remaining;
+if (remaining != _config.TargCount)
+{
+	if (_config.DamageLoss < 1.0f)
+	{
+		DamageSource.NormalReduce = DamageSource.NormalReduce * (1.0f - _config.DamageLoss);
+		DamageSource.A3_addtionAtkValue = DamageSource.A3_addtionAtkValue * (1.0f - _config.DamageLoss);
+		DamageSource.Damagetype = (eDamageType)2;
+	}
+}
+_candicates.Clear();
+DYLog.Log(string.Concat("当前弹射数为 ", (object)_hitCount));
+ChooseTarget.ChooseTargetHandler chooseHandler = ChooseTarget.ChooseDic[(eTargetType)4];
+chooseHandler(ref _candicates, _actor, 0, _config.TargRange);
+Compat.Sort(_candicates, new System.Comparison<Actor>(_003CFindNeastTarget_003Eb__5_0));
+if (_config.TargType != 1)
+{
+	int i = 0;
+	while (true)
+	{
+		// the pseudo-C evaluates List.Count here and discards it
+		int unusedCount = _candicates.Count;
+		Actor cand = _candicates[i];
+		AttriComponent candAttri = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		float hideVal = candAttri.Get((AttriType)0x35);
+		float invVal = candAttri.Get((AttriType)0x33);
+		if (hideVal == 0.0f && invVal == 0.0f)
+		{
+			if (_actor != cand)
+			{
+				if (!_hitedActors.Contains(cand))
+				{
+					AttriComponent candAttri2 = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+					float immuneVal = candAttri2.Get((AttriType)0x34);
+					bool fireAtCand = false;
+					if ((int)immuneVal != 1)
+					{
+						fireAtCand = true;
+					}
+					else if (_config.AHarmType != 3)
+					{
+						if (_config.AHarmType != 7)
+						{
+							fireAtCand = true;
+						}
+					}
+					if (fireAtCand)
+					{
+						_caster.OnActorBulletChgTargetEvent(_actor.ActorID, cand.ActorID);
+						FireToTarget(cand, _caster);
+						return;
+					}
+				}
+			}
+			int count = _candicates.Count;
+			if (i != 0 && i == count - 1)
+			{
+				if (_config.TargType != 3)
+				{
+					_caster.OnActorBulletChgTargetEvent(_actor.ActorID, _candicates[1].ActorID);
+					FireToTarget(_candicates[1], _caster);
+					return;
+				}
+			}
+		}
+		i = i + 1;
+	}
+}
+if (_candicates.Count > 1)
+{
+	int tries = -1;
+	int idx;
+	int cnt;
+	do
+	{
+		Random random = _caster.Battle.random;
+		idx = random.Range(1, _candicates.Count);
+		Actor cand = _candicates[idx];
+		AttriComponent candAttri = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		float hideVal = candAttri.Get((AttriType)0x35);
+		float invVal = candAttri.Get((AttriType)0x33);
+		if (hideVal == 0.0f && invVal == 0.0f)
+		{
+			if (!_hitedActors.Contains(cand))
+			{
+				_caster.OnActorBulletChgTargetEvent(_actor.ActorID, cand.ActorID);
+				FireToTarget(cand, _caster);
+				return;
+			}
+		}
+		_candicates.RemoveAt(idx);
+		cnt = _candicates.Count;
+		if (cnt == 1)
+		{
+			break;
+		}
+		tries = tries + 1;
+	}
+	while (tries < 9);
+}
+Arrived();
+//@@ 0xD35948
+// PORT-CHECK: rt_da6824 is read as Vector3.LengthSquared (AttackComponent compares the same call against _sceneRangeSqr = range * range); batch b16 read the identical call as Length(). rt_155a774 is float.CompareTo(float).
+float da = (a.Transform.Position - Transform.Position).LengthSquared();
+float db = (b.Transform.Position - Transform.Position).LengthSquared();
+return da.CompareTo(db);
+//@@ 0xD52940
+_castCount++;
+NinjaAtc(_owner, _skillTargetList, _data);
+//@@ 0xD52958
+// PORT-CHECK: the BuffId loop in the pseudo-C lost its exit test and the BuffComponent source (uninitialised variable); read as target.GetComponent<BuffComponent>(6) inside the loop (the same shape survives in UnholyFrenzy) and i < BuffId.Length.
+_003C_003Ec__DisplayClass1_0 locals = new _003C_003Ec__DisplayClass1_0();
+locals.owner = owner;
+locals.__4__this = this;
+DYLog.Log("忍者攻击标记单位。");
+if (targets[0] == null)
+{
+	return;
+}
+_003C_003Ec__DisplayClass1_1 locals1 = new _003C_003Ec__DisplayClass1_1();
+locals1.CS_0024_003C_003E8__locals1 = locals;
+Actor target = targets[0];
+for (int i = 0; i < skillData.BuffId.Length; i++)
+{
+	BuffComponent buffComp = target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+	buffComp.AddBuff(locals.owner, skillData.BuffId[i], 0.0f);
+}
+locals1.pos = target.Transform.Position;
+float interval = _data.SpecialValue;
+OnTime task = new OnTime(locals1._003CNinjaAtc_003Eb__0);
+locals.owner.AddTimer(interval, 1, task);
+if (_data.EffectTarget == 0)
+{
+	return;
+}
+int targetId = target.ActorID;
+int effectId = _data.EffectTarget;
+Vector3 effPos = target.Transform.Position;
+// the pseudo-C inlines Actor.OnActorCreateEffectEvent (null check + delegate invoke on ActorCreateEffectEvent)
+target.OnActorCreateEffectEvent(targetId, effectId, effPos, 0.0f);
+//@@ 0xD52CF4
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ NEW BattleManager/NinjaAtcSkill.cs | NinjaAtcSkill
+// compiler-generated closures of NinjaAtc (RVAs 0xD52CE4 ctor of 1_0, 0xD52CEC ctor of 1_1, 0xD52CFC b__0)
+// PORT-CHECK: skeleton has no closure classes for NinjaAtcSkill
+private sealed class _003C_003Ec__DisplayClass1_0
+{
+	public Actor owner;
+
+	public NinjaAtcSkill __4__this;
+
+	public _003C_003Ec__DisplayClass1_0()
+	{
+	}
+}
+
+private sealed class _003C_003Ec__DisplayClass1_1
+{
+	public Vector3 pos;
+
+	public _003C_003Ec__DisplayClass1_0 CS_0024_003C_003E8__locals1;
+
+	public _003C_003Ec__DisplayClass1_1()
+	{
+	}
+
+	public void _003CNinjaAtc_003Eb__0()
+	{
+		Actor owner = CS_0024_003C_003E8__locals1.owner;
+		Battle battle = owner.Battle;
+		DataSkill data = CS_0024_003C_003E8__locals1.__4__this._data;
+		Actor summoned = battle.AddActor((ActorType)data.SummonType, pos, CS_0024_003C_003E8__locals1.owner.Player, CS_0024_003C_003E8__locals1.__4__this._data.SummonID[0], CS_0024_003C_003E8__locals1.owner.MyBattleLine, (CreateActorType)0);
+		if (summoned == null)
+		{
+			return;
+		}
+		if (CS_0024_003C_003E8__locals1.__4__this._data.SummonSkill[0] != 0)
+		{
+			SkillComponent skillComp = summoned.GetComponent<SkillComponent>(ComponentType.SkillComponent);
+			skillComp.AddSkills(CS_0024_003C_003E8__locals1.__4__this._data.SummonSkill);
+		}
+		AttriComponent attri = summoned.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		// the pseudo-C inlines AttriComponent.Set(0x36, value) (store, re-read, AttriChg event when changed)
+		attri.Set((AttriType)0x36, CS_0024_003C_003E8__locals1.__4__this._data.SummonPosition[0]);
+	}
+}
+//@@ 0xDA8F80
+_castCount++;
+UnholyFrenzy(_owner, _skillTargetList, _data);
+//@@ 0xDA8F98
+// PORT-CHECK: the loops in the pseudo-C lost their exit tests; read as index < targets.Count and i < skillData.BuffId.Length. AddTimer count is (int)DataSkill.AHarmRange (field at 0xD4).
+_003C_003Ec__DisplayClass1_0 locals = new _003C_003Ec__DisplayClass1_0();
+locals.skillData = skillData;
+locals.owner = owner;
+DYLog.Log("就为了爽几秒。。。。");
+int index = 0;
+while (index < targets.Count)
+{
+	_003C_003Ec__DisplayClass1_1 locals1 = new _003C_003Ec__DisplayClass1_1();
+	locals1.CS_0024_003C_003E8__locals1 = locals;
+	locals1.aTarget = targets[index];
+	for (int i = 0; i < locals1.CS_0024_003C_003E8__locals1.skillData.BuffId.Length; i++)
+	{
+		BuffComponent buffComp = locals1.aTarget.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+		buffComp.AddBuff(locals1.CS_0024_003C_003E8__locals1.owner, locals1.CS_0024_003C_003E8__locals1.skillData.BuffId[i], 0.0f);
+	}
+	float count = locals1.CS_0024_003C_003E8__locals1.skillData.AHarmRange;
+	OnTime task = new OnTime(locals1._003CUnholyFrenzy_003Eb__0);
+	locals1.aTarget.AddTimer(1.0f, (int)count, task);
+	if (locals1.CS_0024_003C_003E8__locals1.skillData.EffectTarget != 0)
+	{
+		int targetId = locals1.aTarget.ActorID;
+		int effectId = locals1.CS_0024_003C_003E8__locals1.skillData.EffectTarget;
+		Vector3 effPos = locals1.aTarget.Transform.Position;
+		locals1.aTarget.OnActorCreateEffectEvent(targetId, effectId, effPos, 0.0f);
+	}
+	index = index + 1;
+}
+//@@ 0xDA934C
+// base SkillBase() constructor initializes FriendList, _skillTargetList (capacity 0x20) and _spacialValue = -1 (inlined in the pseudo-C)
+//@@ NEW BattleManager/UnholyFrenzySkill.cs | UnholyFrenzySkill
+// compiler-generated closures of UnholyFrenzy (RVAs 0xDA933C ctor of 1_0, 0xDA9344 ctor of 1_1, 0xDA9354 b__0)
+// PORT-CHECK: skeleton has no closure classes for UnholyFrenzySkill
+private sealed class _003C_003Ec__DisplayClass1_0
+{
+	public DataSkill skillData;
+
+	public Actor owner;
+
+	public _003C_003Ec__DisplayClass1_0()
+	{
+	}
+}
+
+private sealed class _003C_003Ec__DisplayClass1_1
+{
+	public Actor aTarget;
+
+	public _003C_003Ec__DisplayClass1_0 CS_0024_003C_003E8__locals1;
+
+	public _003C_003Ec__DisplayClass1_1()
+	{
+	}
+
+	public void _003CUnholyFrenzy_003Eb__0()
+	{
+		AttriComponent attri = aTarget.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		float hp = attri.Get((AttriType)1);
+		float newHp;
+		if (hp <= CS_0024_003C_003E8__locals1.skillData.AHarmValue)
+		{
+			newHp = attri.Set((AttriType)1, 1.0f);
+		}
+		else
+		{
+			newHp = attri.Add((AttriType)1, -CS_0024_003C_003E8__locals1.skillData.AHarmValue);
+		}
+		float maxHp = attri.Get((AttriType)2);
+		attri.Set((AttriType)0x65, (newHp / maxHp) * 100.0f);
+		Actor owner = CS_0024_003C_003E8__locals1.owner;
+		float linkedId = attri.Get((AttriType)0xa2);
+		if ((int)linkedId < 1)
+		{
+			return;
+		}
+		// attri._actor is aTarget
+		Actor linked = aTarget.Battle.GetActor((int)linkedId);
+		if (linked == null)
+		{
+			return;
+		}
+		if (linked.Dead)
+		{
+			return;
+		}
+		AttriComponent linkedAttri = linked.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		linkedAttri.Set((AttriType)1, newHp);
+		float linkedMax = linkedAttri.Get((AttriType)2);
+		linkedAttri.Set((AttriType)0x65, (newHp / linkedMax) * 100.0f);
+		if (0.0f < newHp)
+		{
+			return;
+		}
+		owner.OnActorKill(linked);
+		if (linked.Dead)
+		{
+			return;
+		}
+		// PORT-CHECK: the decompile inlines Actor.OnActorDeadEvent(owner) here (ActorDeadEvent/ActorAfterDeadEvent invoke, _dead = true, _currentState = Dead, virtual Destroy; or the Bury branch when Get(0x52) != 0); identical to calling it with isOnActorAfterDeadEvent = true
+		linked.OnActorDeadEvent(owner);
+	}
+}

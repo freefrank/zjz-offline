@@ -1,0 +1,199 @@
+//@@ 0xBF97C4
+if (from != null)
+{
+	Actor selfActor = _actor;
+	if (!selfActor.Dead)
+	{
+		int reward;
+		Player killer;
+		bool is2v2Mid;
+		if (from.Battle.GameMode == (eGameMode)2)
+		{
+			reward = _myData.KillGold + (int)Get((AttriType)0x51);
+			if (reward < 0)
+			{
+				reward = reward + 1;
+			}
+			reward = reward >> 1;
+			from.Player.KillReward(reward, from, _actor, false, false);
+			int pid = from.Player.ID;
+			killer = from.Battle.GetPlayer((pid + 2) % 4);
+			is2v2Mid = true;
+		}
+		else
+		{
+			killer = from.Player;
+			reward = _myData.KillGold + (int)Get((AttriType)0x51);
+			is2v2Mid = false;
+		}
+		killer.KillReward(reward, from, _actor, false, is2v2Mid);
+	}
+}
+float runeV = _actor.Player.NewMyRune.GetValue(0x1f, 0f);
+if ((int)runeV != 0)
+{
+	DamageSource ds = new DamageSource(_actor, 1.0f, (eDamageType)2);
+	float curAtk = Get((AttriType)2);
+	ds.A3_addtionAtkValue = (runeV * curAtk) / 100.0f;
+	ds.A4_addtionAtkType = (eAttackType)7;
+	ds.A1_baseAtkValue = 0f;
+	from.OnActorUnderAttackEvent(ds);
+}
+if ((int)from.ActorType == 5)
+{
+	AttriComponent fromAttri = from.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	int ownerId = (int)fromAttri.Get((AttriType)0x4c);
+	Player ownerPlayer = from.Battle.GetPlayer(ownerId);
+	float panda = ownerPlayer.NewMyRune.GetValue(0x20, 0f);
+	int fromType = (int)from.ActorType;
+	if ((int)panda != 0 && fromType == 5)
+	{
+		int roll = from.Battle.random.Range(0, 100);
+		if (fromAttri != null && (float)roll < panda && _actor != null)
+		{
+			DataComponent dc = _actor.GetComponent<DataComponent>(ComponentType.DataComponent);
+			int killGold = dc.GetData().KillGold;
+			from.Battle.PandaTriSkill(ownerId, killGold, from, _actor);
+			from.OnActorRobGoldEvent(killGold, 2, ownerId);
+		}
+	}
+}
+from.GetComponent<AttriComponent>(ComponentType.AttriComponent).Add((AttriType)0x54, 1.0f);
+from.OnActorKill(_actor);
+// PORT-CHECK: the pseudo-C inlines Actor.OnActorDeadEvent(from) (dead check, Get(0x52)==0 branch with dead/Destroy, else OnActorBuryEvent + AfterDead delegates); identical to calling it with isOnActorAfterDeadEvent = true
+_actor.OnActorDeadEvent(from);
+//@@ 0xBF9E5C
+ActorType actorType0 = _actor.ActorType;
+if ((int)actorType0 != 0)
+{
+	if ((int)_actor.ActorType != 5)
+	{
+		if ((int)_actor.ActorType != 6)
+		{
+			return;
+		}
+	}
+}
+DataUnit unit = DataBaseConfig<UnitConfig>.Instance.GetData(id);
+int buildingId = id * 10 + 600000;
+float goldAll;
+if (DataBaseConfig<BuildingDataConfig>.Instance.CheckData(buildingId))
+{
+	goldAll = (float)DataBaseConfig<BuildingDataConfig>.Instance.GetData(buildingId).GoldALL;
+}
+else
+{
+	goldAll = 0f;
+}
+SetRawData((AttriType)0x4d, goldAll);
+float hpV = unit.HP;
+int dmgMin = unit.DmgMin;
+int dmgMax = unit.DmgMax;
+float speed;
+if ((int)_actor.ActorType == 5)
+{
+	int godSubAtc = battleData.GodSubAtc;
+	int godSubLife = battleData.GodSubLife;
+	dmgMin = (godSubAtc * dmgMin) / 100;
+	dmgMax = (godSubAtc * dmgMax) / 100;
+	hpV = (hpV * (float)godSubLife) / 100.0f;
+	DYLog.Log(unit.ID.ToString() + " 当前战神的HP为:" + Compat.F2S(unit.HP));
+	speed = unit.MoveSpeed;
+	speed = speed * battleData.SpeedUpRate;
+}
+else
+{
+	speed = unit.MoveSpeed;
+	if (battleData != null)
+	{
+		speed = speed * battleData.SpeedUpRate;
+	}
+}
+SetRawData((AttriType)0x11, speed);
+SetRawData((AttriType)1, hpV);
+SetRawData((AttriType)2, hpV);
+SetRawData((AttriType)4, (float)unit.ManaO);
+SetRawData((AttriType)5, (float)unit.ManaN);
+SetRawData((AttriType)3, unit.RegenHP);
+SetRawData((AttriType)6, unit.RegenMana);
+SetRawData((AttriType)7, (float)dmgMin);
+SetRawData((AttriType)8, (float)dmgMax);
+SetRawData((AttriType)9, unit.AtkCool);
+SetRawData((AttriType)0x6d, 0f);
+SetRawData((AttriType)10, (float)unit.WeaponType);
+SetRawData((AttriType)0xd, unit.RangeN * 0.01f);
+SetRawData((AttriType)0xe, 0f);
+SetRawData((AttriType)0xf, 1.0f);
+SetRawData((AttriType)0x12, (float)unit.DefNum);
+SetRawData((AttriType)0x13, (float)unit.DefType);
+SetRawData((AttriType)0x15, 0f);
+SetRawData((AttriType)0x14, (float)unit.UnitType);
+SetRawData((AttriType)0x3f, (float)unit.UnitSpType);
+SetRawData((AttriType)0x1c, (float)unit.ID);
+SetRawData((AttriType)0x65, 100.0f);
+SetRawData((AttriType)0x3e, (float)unit.AtkType);
+int aliveTime = unit.AliveTime;
+float aliveF = 3600.0f;
+if (aliveTime != 0)
+{
+	aliveF = (float)aliveTime;
+}
+SetRawData((AttriType)0x36, aliveF);
+SetRawData((AttriType)0x37, 1.0f);
+SetRawData((AttriType)0x38, -1.0f);
+SetRawData((AttriType)0x39, 0f);
+SetRawData((AttriType)0x47, 0f);
+SetRawData((AttriType)0x28, 1.0f);
+SetRawData((AttriType)0xa0, 0f);
+SetRawData((AttriType)0x59, (float)unit.IfHero);
+if (id == 0x5ad)
+{
+	SetRawData((AttriType)0x39, 3.0f);
+}
+for (int i = 0; i < _rawData.Length; i++)
+{
+	_attriData[i] = _rawData[i];
+}
+//@@ 0xBFA44C
+_rawData[(int)eType] = v;
+//@@ NEW BattleManager/AttriComponent.cs | AttriComponent
+// compiler-generated closure of NewAddRuneAttri (RVAs 0xBFA4AC ctor, 0xBFA4F4 b__0)
+// PORT-CHECK: skeleton has no closure class; if another batch's NEW already declares _003C_003Ec__DisplayClass39_0, keep only one (fields: hp, recoverHp, __4__this)
+private sealed class _003C_003Ec__DisplayClass39_0
+{
+	public float hp;
+
+	public float recoverHp;
+
+	public AttriComponent __4__this;
+
+	public _003C_003Ec__DisplayClass39_0()
+	{
+	}
+
+	public void _003CNewAddRuneAttri_003Eb__0()
+	{
+		__4__this.Add((AttriType)2, -hp);
+		float curHp = __4__this.Get((AttriType)1);
+		float delta;
+		if (curHp <= hp)
+		{
+			delta = __4__this.Get((AttriType)1);
+			delta = 1.0f - delta;
+		}
+		else
+		{
+			delta = -hp;
+		}
+		__4__this.Add((AttriType)1, delta);
+		AttriComponent self = __4__this;
+		float rec = recoverHp;
+		float oldV = self._attriData[3];
+		self._attriData[3] = self._attriData[3] + -rec;
+		float newV = self._attriData[3];
+		if (newV != oldV)
+		{
+			self._actor.OnActorAttriChgEventHandler((AttriType)3, newV);
+		}
+	}
+}

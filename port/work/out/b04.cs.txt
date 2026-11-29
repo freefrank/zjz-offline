@@ -1,0 +1,137 @@
+//@@ NEW BattleManager/Actor.cs | Actor
+// backing fields of the auto-properties ActorType / TypeID / IsFocus / CreateActorType (skeleton declares only the properties)
+private ActorType _ActorType_k__BackingField;
+private int _TypeID_k__BackingField;
+private bool _IsFocus_k__BackingField;
+private CreateActorType _CreateActorType_k__BackingField;
+//@@ SIG BattleManager/Actor.cs | public T GetComponent<T>(ComponentType type) where T : ActorComponent
+return _components[(int)type] as T;
+//@@ 0x238B1B8
+m_ActorChangeOwnerEvent = (ActorChangeOwnerEventHandler)System.Delegate.Combine(m_ActorChangeOwnerEvent, value);
+//@@ 0x238C2FC
+return _transform;
+//@@ 0x238D858
+return _actorID;
+//@@ 0x238D860
+return _player;
+//@@ 0x238DDD0
+return _battle;
+//@@ 0x238DDD8
+return _battleLine;
+//@@ 0x238DDE0
+m_ActorCreateEffectEvent?.Invoke(actorID, effectID, pos, arg2);
+//@@ 0x238E24C
+_components = new ActorComponent[0xe];
+TransformComponent t = new TransformComponent();
+t.Position = pos;
+_components[0] = t;
+t.SetOwner(this);
+//@@ 0x238E318
+_components[(int)type] = component;
+component.SetOwner(this);
+//@@ 0x238E3C4
+m_ActorMovementEvent = (ActorMovementEventHander)System.Delegate.Combine(m_ActorMovementEvent, value);
+//@@ 0x238E774
+m_ActorStopMoveEvent = (ActorStopMoveEventHandler)System.Delegate.Combine(m_ActorStopMoveEvent, value);
+//@@ 0x238E94C
+m_ActorBreakoutEvent = (ActorBreakoutEventHandler)System.Delegate.Combine(m_ActorBreakoutEvent, value);
+//@@ 0x238EB24
+m_ActorBeforeBreakoutEvent = (ActorBreakoutEventHandler)System.Delegate.Combine(m_ActorBeforeBreakoutEvent, value);
+//@@ 0x238ECFC
+m_ActorUpdateEvent = (ActorUpdateEventHandler)System.Delegate.Combine(m_ActorUpdateEvent, value);
+//@@ 0x238F0AC
+m_ActorUnderAttackEvent = (ActorUnderAttackEventHandler)System.Delegate.Combine(m_ActorUnderAttackEvent, value);
+//@@ 0x238F284
+m_ActorBecomeFocusEvent = (ActorBecomeFocusHandler)System.Delegate.Combine(m_ActorBecomeFocusEvent, value);
+//@@ 0x238F45C
+m_ActorFocusStateChangeEvent = (ActorFocusStateChangeHandler)System.Delegate.Combine(m_ActorFocusStateChangeEvent, value);
+//@@ 0x238F634
+m_ActorAppearEvent = (ActorAppearEventHandler)System.Delegate.Combine(m_ActorAppearEvent, value);
+//@@ 0x238F80C
+m_ActorBuildDoneEvent = (ActorBuildDoneEventHandler)System.Delegate.Combine(m_ActorBuildDoneEvent, value);
+//@@ 0x238F9E4
+m_ActorBeforeSwingEvent = (ActorBeforeSwingEventHandler)System.Delegate.Combine(m_ActorBeforeSwingEvent, value);
+//@@ 0x238FBBC
+m_ActorAfterApplyDamageEvent = (ActorAfterApplyDamageEventHandler)System.Delegate.Combine(m_ActorAfterApplyDamageEvent, value);
+//@@ 0x238FD94
+m_ActorBeforeHurtEvent = (ActorBeforeHurtEventHandler)System.Delegate.Combine(m_ActorBeforeHurtEvent, value);
+//@@ 0x238FF6C
+m_ActorAfterHurtEvent = (ActorAfterHurtEventHandler)System.Delegate.Combine(m_ActorAfterHurtEvent, value);
+//@@ 0x2390144
+m_ActorDeadEvent = (ActorDeadEventHandler)System.Delegate.Combine(m_ActorDeadEvent, value);
+//@@ 0x239031C
+m_ActorSpecailDeadEvent = (ActorSpecailDeadEventHandler)System.Delegate.Combine(m_ActorSpecailDeadEvent, value);
+//@@ 0x23904F4
+m_ActorAfterDeadEvent = (ActorAfterDeadEventHandler)System.Delegate.Combine(m_ActorAfterDeadEvent, value);
+//@@ 0x23906CC
+m_ActorKillEvent = (ActorKillEventHandler)System.Delegate.Combine(m_ActorKillEvent, value);
+//@@ 0x23908A4
+m_ActorWaypointEvent = (ActorWaypointEventHandler)System.Delegate.Combine(m_ActorWaypointEvent, value);
+//@@ 0x2390A7C
+m_ActorAttriChgEvent = (ActorAttriChgEventHandler)System.Delegate.Combine(m_ActorAttriChgEvent, value);
+//@@ 0x2390C54
+m_ActorMovingStateChangeEvent = (ActorMovingStatusChangeEventHandler)System.Delegate.Combine(m_ActorMovingStateChangeEvent, value);
+//@@ 0x2390E2C
+m_ActorChangeStateEvent = (ActorChangeStateEventHandler)System.Delegate.Combine(m_ActorChangeStateEvent, value);
+//@@ 0x2391004
+m_ActorCreateEffectEvent = (ActorCreateEffectEventHandler)System.Delegate.Combine(m_ActorCreateEffectEvent, value);
+//@@ 0x23911DC
+m_ActorCreateBulletEvent = (ActorCreateBulletEventHandler)System.Delegate.Combine(m_ActorCreateBulletEvent, value);
+//@@ 0x23913B4
+m_ActorBulletChgTargetEvent = (ActorBulletChgTargetEventHandler)System.Delegate.Combine(m_ActorBulletChgTargetEvent, value);
+//@@ 0x239158C
+m_ActorBuffChgEvent = (ActorBuffChgEventHandler)System.Delegate.Combine(m_ActorBuffChgEvent, value);
+//@@ 0x2391764
+m_ActorLookAtTargetEvent = (ActorLookAtTargetEventHandler)System.Delegate.Combine(m_ActorLookAtTargetEvent, value);
+//@@ 0x239193C
+m_ActorStartAttackEvent = (ActorStartAttackEventHandler)System.Delegate.Combine(m_ActorStartAttackEvent, value);
+//@@ 0x2391B14
+m_ActorChgPositionEvent = (ActorChgPositionEventHandler)System.Delegate.Combine(m_ActorChgPositionEvent, value);
+//@@ 0x2391CF4
+m_ActorRobGoldEvent = (ActorRobGoldEventHandler)System.Delegate.Combine(m_ActorRobGoldEvent, value);
+//@@ 0x2391ED4
+m_ActorShowCriNumEvent = (ActorShowCriNumEventHandler)System.Delegate.Combine(m_ActorShowCriNumEvent, value);
+//@@ 0x23920B4
+m_ActorShowDragonEvent = (ActorShowDragonEventHandler)System.Delegate.Combine(m_ActorShowDragonEvent, value);
+//@@ 0x2392294
+m_ActorShowDodgeFontEvent = (ActorShowDodgeFontEventHandler)System.Delegate.Combine(m_ActorShowDodgeFontEvent, value);
+//@@ 0x2392474
+m_ActorChangeBattleLineEvent = (ActorChangeBattleLineEventHandler)System.Delegate.Combine(m_ActorChangeBattleLineEvent, value);
+//@@ 0x2392744
+m_AcotrForceSycnAttriEvent = (AcotrForceSycnAttriEventHandler)System.Delegate.Combine(m_AcotrForceSycnAttriEvent, value);
+//@@ 0x2392924
+return _ActorType_k__BackingField;
+//@@ 0x239292C
+_ActorType_k__BackingField = value;
+//@@ 0x239293C
+_actorID = value;
+//@@ 0x2392944
+return _dataID;
+//@@ 0x239294C
+_dataID = value;
+//@@ 0x239295C
+_TypeID_k__BackingField = value;
+//@@ 0x2392964
+return _currentState;
+//@@ 0x239296C
+_player = value;
+//@@ 0x2392974
+return _dead;
+//@@ 0x2392998
+_IsFocus_k__BackingField = value;
+//@@ 0x23929A4
+return _CreateActorType_k__BackingField;
+//@@ 0x23929AC
+_CreateActorType_k__BackingField = value;
+//@@ 0x23929B4
+m_AcotrForceSycnAttriEvent?.Invoke();
+//@@ 0x23929C4
+m_ActorChangeOwnerEvent?.Invoke();
+//@@ 0x23929EC
+m_ActorShowDodgeFontEvent?.Invoke(pos);
+//@@ 0x2392A00
+m_ActorRobGoldEvent?.Invoke(addGold, type, playerID);
+//@@ 0x2392A14
+m_ActorLookAtTargetEvent?.Invoke(actorID);
+//@@ 0x2392A50
+m_ActorMovingStateChangeEvent?.Invoke(movingStatus);

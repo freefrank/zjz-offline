@@ -1,0 +1,394 @@
+//@@ 0xD633EC
+_003C_003Ec__DisplayClass3_0 closure = new _003C_003Ec__DisplayClass3_0();
+closure.__4__this = this;
+DYLog.Log("拉拉拉");
+Point point = default(Point);
+closure.target = targets[0];
+if (closure.target.MyBattleLine == owner.MyBattleLine)
+{
+	Map map = owner.GetBattleMap();
+	Vector3 ownerPos = owner.Transform.Position;
+	Vector3 heading = owner.Transform.Heading;
+	Vector3 scaled = heading * 0.5f;
+	Vector3 want = ownerPos + scaled;
+	if (map.GetUnitValidPosition(want, ref point))
+	{
+		Vector3 gridPos = map.GetGridPosition(point.X, point.Y);
+		closure.target.Transform.Position = gridPos;
+		closure.target.OnActorChgPositionEvent(gridPos);
+	}
+	closure.target.GetComponent<FocusComponent>(ComponentType.ForcusComponent).onFocusStateChangeEvent();
+	for (int i = 0; i < _data.BuffId.Length; i++)
+	{
+		BuffComponent buffComponent = closure.target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+		buffComponent.AddBuff(_owner, _data.BuffId[i], 0f);
+	}
+	if (_data.EffectTarget != 0)
+	{
+		int targetID = closure.target.ActorID;
+		Actor effectTarget = closure.target;
+		int effectID = _data.EffectTarget;
+		Vector3 effectPos = effectTarget.Transform.Position;
+		closure.target.OnActorCreateEffectEvent(targetID, effectID, effectPos, 0f);
+	}
+	DataBuff buff = DataBaseConfig<BuffConfig>.Instance.GetData(_data.BuffId[1]);
+	float duration = buff.BuffDuration;
+	OnTime task = new OnTime(closure._003CPull_003Eb__0);
+	timer = owner.AddTimer(0.1f, (int)duration * 10, task);
+}
+//@@ 0xD6233C
+if (target == null)
+{
+	return;
+}
+if (target.Dead)
+{
+	return;
+}
+if (_config.buffID[0] != 0)
+{
+	bool skipBuff = false;
+	if (_config.type == 0xb)
+	{
+		if (target.Player.MyGroup == _caster.Player.MyGroup)
+		{
+			skipBuff = true;
+		}
+	}
+	if (!skipBuff)
+	{
+		BuffComponent targetBuff = target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+		for (int i = 0; i < _config.buffID.Length; i++)
+		{
+			targetBuff.AddBuff(_caster, _config.buffID[i], 0f);
+		}
+	}
+}
+if (_config.ShowDamage)
+{
+	DataUnit casterUnit = DataBaseConfig<UnitConfig>.Instance.GetData(_caster.DataID);
+	Vector3 casterPos = _caster.Transform.Position;
+	Vector3 offset = new Vector3(0f, casterUnit.CosY, 0f);
+	Vector3 showPos = casterPos + offset;
+	_caster.OnActorShowCriNumEvent((int)_config.AHarmValue, showPos);
+}
+float healValue;
+if (_config.type == 8)
+{
+	if (0f < _config.AHarmValue)
+	{
+		healValue = _damageSource.A3_addtionAtkValue * _damageSource.NormalReduce;
+		target.GetComponent<AttriComponent>(ComponentType.AttriComponent).RecoverHp(healValue, false);
+		return;
+	}
+}
+if (_config.type == 0xb)
+{
+	if (target.Player.MyGroup == _caster.Player.MyGroup)
+	{
+		// the original repeats the same group comparison once more before healing (always true here)
+		if (target.Player.MyGroup == _caster.Player.MyGroup)
+		{
+			healValue = _damageSource.A3_addtionAtkValue * 0.5f;
+			target.GetComponent<AttriComponent>(ComponentType.AttriComponent).RecoverHp(healValue, false);
+			return;
+		}
+		target.OnActorUnderAttackEvent(_damageSource);
+		return;
+	}
+}
+if (_config.type == 0xd)
+{
+	_caster.GetComponent<SkillComponent>(ComponentType.SkillComponent).CastProjectileSkill();
+	return;
+}
+target.OnActorUnderAttackEvent(_damageSource);
+//@@ 0x113152C
+_003C_003Ec__DisplayClass1_0 c0 = new _003C_003Ec__DisplayClass1_0();
+c0.owner = owner;
+c0.skillData = skillData;
+c0.owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set((AttriType)0x28, 1.0f);
+DYLog.Log("biu biu biu,6连发。");
+for (int index = 0; index < targets.Count; index++)
+{
+	_003C_003Ec__DisplayClass1_1 c1 = new _003C_003Ec__DisplayClass1_1();
+	c1.CS_0024_003C_003E8__locals1 = c0;
+	c1.atarget = targets[index];
+	Actor timerOwner = c1.CS_0024_003C_003E8__locals1.owner;
+	OnTime task = new OnTime(c1._003CSoulAttack_003Eb__0);
+	timerOwner.AddTimer((float)index * 0.15f, 1, task);
+}
+//@@ 0xD4BB08
+_003C_003Ec__DisplayClass1_0 c0 = new _003C_003Ec__DisplayClass1_0();
+c0.owner = owner;
+c0.skillData = skillData;
+DYLog.Log("NNNN连发。");
+for (int index = 0; index < targets.Count; index++)
+{
+	_003C_003Ec__DisplayClass1_1 c1 = new _003C_003Ec__DisplayClass1_1();
+	c1.CS_0024_003C_003E8__locals1 = c0;
+	c1.atarget = targets[index];
+	Actor timerOwner = c1.CS_0024_003C_003E8__locals1.owner;
+	OnTime task = new OnTime(c1._003CMissile_003Eb__0);
+	timerOwner.AddTimer((float)index * 0.15f, 1, task);
+}
+//@@ 0xDA5BDC
+DataSkill data = _data;
+_castCount = _castCount + 1;
+DYLog.Log("雷霆之怒，全体加血");
+float rate = data.SpecialValue / 100.0f + 1.0f;
+for (int index = 0; index < _skillTargetList.Count; index++)
+{
+	Actor a = _skillTargetList[index];
+	AttriComponent attri = a.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	float maxHp = attri.Get((AttriType)2);
+	float hp = attri.Get((AttriType)1);
+	attri.Set((AttriType)2, rate * maxHp);
+	attri.Set((AttriType)1, rate * hp);
+}
+//@@ 0xDA5BF0
+DYLog.Log("雷霆之怒，全体加血");
+float rate = skillData.SpecialValue / 100.0f + 1.0f;
+for (int index = 0; index < _skillTargetList.Count; index++)
+{
+	Actor a = _skillTargetList[index];
+	AttriComponent attri = a.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	float maxHp = attri.Get((AttriType)2);
+	float hp = attri.Get((AttriType)1);
+	attri.Set((AttriType)2, rate * maxHp);
+	attri.Set((AttriType)1, rate * hp);
+}
+//@@ 0xBF0354
+int targetId = target.ActorID;
+DYLog.Log("大炮子弹击中敌人ID " + (object)targetId);
+int count;
+if (_config.AHarmCount == -1)
+{
+	count = 0x14;
+}
+else
+{
+	count = _config.AHarmCount;
+}
+float range = _config.AHarmRange;
+ChooseTarget.ChooseTargetHandler chooser = ChooseTarget.ChooseDic[(eTargetType)4];
+chooser(ref candidates, _actor, count, range);
+for (int index = 0; index < candidates.Count; index++)
+{
+	Actor cand = candidates[index];
+	if (!cand.Dead)
+	{
+		float reduce = 1.0f;
+		if (cand != target)
+		{
+			reduce = 0.0f;
+		}
+		_damageSource.NormalReduce = reduce;
+		if (cand.ActorID == target.ActorID)
+		{
+			int tid = target.ActorID;
+			DYLog.Log("target" + (object)tid);
+			Actor atker = _damageSource.Atker;
+			float nr = _damageSource.NormalReduce;
+			float a3 = _damageSource.A3_addtionAtkValue;
+			int a4 = (int)_damageSource.A4_addtionAtkType;
+			eDamageType dt = _damageSource.Damagetype;
+			DamageSource ds = new DamageSource(atker, nr, a3, a4, dt);
+			cand.OnActorUnderAttackEvent(ds);
+		}
+		else
+		{
+			cand.OnActorUnderAttackEvent(_damageSource);
+		}
+	}
+}
+Destroy();
+//@@ 0x10F076C
+_castCount = _castCount + 1;
+for (int index = 0; index < _skillTargetList.Count; index++)
+{
+	Actor target = _skillTargetList[index];
+	int roll = _owner.Battle.random.Range(0, 100);
+	if ((float)roll <= _data.SpecialValue)
+	{
+		BuffComponent buff = target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+		buff.AddBuff(_owner, _data.BuffId[0], 0f);
+	}
+}
+//@@ 0x10F0784
+for (int index = 0; index < targets.Count; index++)
+{
+	Actor target = targets[index];
+	int roll = _owner.Battle.random.Range(0, 100);
+	if ((float)roll <= skillData.SpecialValue)
+	{
+		BuffComponent buff = target.GetComponent<BuffComponent>(ComponentType.BuffComponent);
+		buff.AddBuff(_owner, skillData.BuffId[0], 0f);
+	}
+}
+//@@ 0xD32C7C
+for (int i = 0; i < _skillTargetList.Count; i++)
+{
+	if (_skillTargetList[i].ActorID == _owner.ActorID)
+	{
+		_skillTargetList.RemoveAt(i);
+		break;
+	}
+}
+_castCount = _castCount + 1;
+DamageSource ds = new DamageSource(TrueOwner, 1f, (eDamageType)2);
+ds.A3_addtionAtkValue = _data.AHarmValue;
+ds.A4_addtionAtkType = (eAttackType)_data.AHarmType;
+ds.A1_baseAtkValue = 0f;
+ds.EffectID = _data.EffectTarget;
+for (int i = 0; i < _skillTargetList.Count; i++)
+{
+	if (!_skillTargetList[i].Dead)
+	{
+		_skillTargetList[i].OnActorUnderAttackEvent(ds);
+	}
+}
+//@@ 0xD3AED0
+if (!_isDead)
+{
+	float duration = _changedDuration;
+	float total = _totalTimer + deltaTime;
+	_totalTimer = total;
+	if (duration != -1f && duration < total)
+	{
+		_totalTimer = 0f;
+		OnBuffVanish();
+	}
+	float v = 0f;
+	for (int i = 0; i < _config.AddAttri.Length; i++)
+	{
+		int eType = _config.AddAttri[i];
+		if (eType != 0)
+		{
+			v = _ownerAttriComponent.Get((AttriType)eType);
+		}
+	}
+	if (v <= 1f)
+	{
+		OnBuffVanish();
+	}
+}
+//@@ 0xD3B014
+for (int i = 0; i < _config.AddAttri.Length; i++)
+{
+	int eType = _config.AddAttri[i];
+	if (eType != 0)
+	{
+		_ownerAttriComponent.Set((AttriType)eType, 0f);
+	}
+}
+if (_isDead)
+{
+	return;
+}
+_isDead = true;
+if (_config.UseEffect[0] != 0 || _config.ChangeRGB)
+{
+	_owner.OnActorBuffChgEventHandler(_owner.ActorID, _id, -1f);
+}
+DYLog.Log(_config.Name + _owner.ActorID.ToString() + "消失");
+//@@ 0xD49F48
+Battle.SellAllBuilding(ID);
+GetClanAIStrategy(round);
+for (int i = 0; i < _AIunit.Length; i++)
+{
+	placeBuilding(_AIunit[i] * 10 + 600000, _AIunit_Position[i]);
+}
+if (_heroUnit.Length == 0)
+{
+	return;
+}
+int pick = Battle.random.Range(0, _heroUnit.Length);
+// PORT-CHECK: the decompile reads the hero position from _AIunit_Position (not _heroUnit_Position); kept literally. placeBuilding is inlined in the pseudo-C with the same statements; written as the call.
+placeBuilding(_heroUnit[pick] * 10 + 600000, _AIunit_Position[pick]);
+//@@ 0xD523F8
+for (int index = 0; index < candidates.Count; index++)
+{
+	Actor candidate = candidates[index];
+	if (_actor != candidate)
+	{
+		if (!candidate.Dead)
+		{
+			if (candidate.ActorType != ActorType.OpenFOW)
+			{
+				Vector3 pos = candidate.Transform.Position;
+				Vector3 myPos = _actor.Transform.Position;
+				Vector3 diff = pos - myPos;
+				// PORT-CHECK: rt_da6824(&diff, 0) read as Vector3.Length() (compared against rangeSqr, as in the pseudo-C)
+				float dist = diff.Length();
+				if (dist <= rangeSqr)
+				{
+					neighbours.Add(candidate);
+				}
+			}
+		}
+	}
+}
+//@@ 0x10F1D00
+List<FSMTransition> transitions = state.Transitions;
+if (transitions == null)
+{
+	return false;
+}
+int index = 0;
+while (index < transitions.Count)
+{
+	transitions = state.Transitions;
+	FSMTransition transition = transitions[index];
+	if (transition.IsValid())
+	{
+		SetActiveState(transition.GetNextState());
+		return true;
+	}
+	transitions = state.Transitions;
+	index = index + 1;
+}
+return false;
+//@@ 0xDACE9C
+for (int i = 0; i < sourceArray.Length; i++)
+{
+	float m11 = matrix.M11;
+	float m12 = matrix.M12;
+	float m21 = matrix.M21;
+	float m22 = matrix.M22;
+	float m13 = matrix.M13;
+	float m23 = matrix.M23;
+	float px = sourceArray[i].X;
+	float py = sourceArray[i].Y;
+	float m31 = matrix.M31;
+	float m32 = matrix.M32;
+	float m33 = matrix.M33;
+	float pz = sourceArray[i].Z;
+	float m41 = matrix.M41;
+	float m42 = matrix.M42;
+	float m43 = matrix.M43;
+	destinationArray[i].X = m41 + (px * m11 + py * m21 + pz * m31);
+	destinationArray[i].Y = m42 + (px * m12 + py * m22 + pz * m32);
+	destinationArray[i].Z = m43 + (px * m13 + py * m23 + pz * m33);
+}
+//@@ 0x10F7090
+int index = 0;
+float best = 0f;
+Actor chosen = null;
+while (index < rtnList.Count)
+{
+	Actor cand = rtnList[index];
+	AttriComponent attri = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	float maxHp = attri.Get((AttriType)2);
+	float curHp = attri.Get((AttriType)1);
+	float diff = maxHp - curHp;
+	if (diff <= best)
+	{
+		cand = chosen;
+		diff = best;
+	}
+	best = diff;
+	index = index + 1;
+	chosen = cand;
+}
+return chosen;

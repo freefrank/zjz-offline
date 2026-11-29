@@ -1,0 +1,115 @@
+//@@ SIG BattleManager/DataBaseConfig.cs | public static T0 Instance
+get
+{
+	// RVA 0x20925EC: lazily Activator.CreateInstance<T0>()
+	if (_instance == null)
+	{
+		_instance = new T0();
+	}
+	return _instance;
+}
+//@@ SIG BattleManager/DataBaseConfig.cs | public virtual void Start()
+// RVA 0x20926F8: empty
+//@@ SIG BattleManager/DataBaseConfig.cs | protected DataBaseConfig()
+// RVA 0x20926FC calls the virtual Init(). In IL the derived field initialisers run before this; the
+// port keeps those in the derived constructors, which therefore call Init() themselves at the end.
+//@@ SIG BattleManager/Utils.cs | public static T DeepCopy<T>(T obj)
+// original: BinaryFormatter round trip. Newtonsoft keeps float bits ("R" formatting) and gives a fresh object graph.
+if (obj == null)
+{
+	return default;
+}
+return Newtonsoft.Json.JsonConvert.DeserializeObject<T>(Newtonsoft.Json.JsonConvert.SerializeObject(obj));
+//@@ SIG BattleManager/MathHelper.cs | public static void Swap<T>(ref T value1, ref T value2)
+T tmp = value1;
+value1 = value2;
+value2 = tmp;
+//@@ SIG Misc/DicExtMethod.cs | public static Dictionary<TKey, TValue> TryAdd<TKey, TValue>(this Dictionary<TKey, TValue> dict, TKey key, TValue value)
+// RVA 0xDFF5E0
+if (!dict.ContainsKey(key))
+{
+	dict.Add(key, value);
+}
+return dict;
+//@@ SIG Misc/DicExtMethod.cs | public static Dictionary<TKey, TValue> AddRange<TKey, TValue>(this Dictionary<TKey, TValue> dict, IEnumerable<KeyValuePair<TKey, TValue>> values, bool replaceExisted)
+// RVA 0xDFF284
+foreach (KeyValuePair<TKey, TValue> kv in values)
+{
+	if (replaceExisted || !dict.ContainsKey(kv.Key))
+	{
+		dict[kv.Key] = kv.Value;
+	}
+}
+return dict;
+//@@ 0xD39DE0
+_data = new Dictionary<int, DataBuff>();
+Init();
+//@@ 0xD5672C
+_data = new Dictionary<int, PVEData>();
+Init();
+//@@ 0x1127718
+_data = new Dictionary<int, DataRune>();
+Init();
+//@@ 0x11282A4
+_data = new Dictionary<int, STData>();
+Init();
+//@@ 0x1130DF0
+_data = new Dictionary<int, DataSkill>();
+Init();
+//@@ 0x1138CA4
+_data = new Dictionary<int, DataTarget>();
+Init();
+//@@ 0x10FAA4C
+_data = new Dictionary<int, DataMagic>();
+Init();
+//@@ 0xDAF974
+_data = new Dictionary<int, DataWarBoss>();
+Init();
+//@@ NEW BattleManager/Config.cs | Config.PATH
+// RVA 0x10ECC0C (.cctor)
+static PATH()
+{
+	CONFIG_PATH = "configs/";
+	UNIT_CONFIG = ROOT_PATH + CONFIG_PATH + "Unit.json";
+	WARBOSS_CONFIG = ROOT_PATH + CONFIG_PATH + "WarBoss.json";
+	EFFECT_CONFIG = ROOT_PATH + CONFIG_PATH + "EffectConfig.json";
+	BUFF_CONFIG = ROOT_PATH + CONFIG_PATH + "BuffCfg.json";
+	PROJECTILE_CONFIG = ROOT_PATH + CONFIG_PATH + "ProjectileCfg.json";
+	SKILL_CONFIG = ROOT_PATH + CONFIG_PATH + "SkillCfg.json";
+	SKILL_CONDITION_CONFIG = ROOT_PATH + CONFIG_PATH + "TriggerConditionCfg.json";
+	TARGET_CONFIG = ROOT_PATH + CONFIG_PATH + "TargetCfg.json";
+	BATTLE_CONFIG = ROOT_PATH + CONFIG_PATH + "BattleConfig.json";
+	BUILDING_CONFIG = ROOT_PATH + CONFIG_PATH + "Building.json";
+	SOUNDATKMELEE_CONFIG = ROOT_PATH + CONFIG_PATH + "SoundAtkMelee.json";
+	SYSTEMSOUND_CONFIG = ROOT_PATH + CONFIG_PATH + "SystemSound.json";
+	BGM_CONFIG = ROOT_PATH + CONFIG_PATH + "BGM.json";
+	Magic_CONFIG = ROOT_PATH + CONFIG_PATH + "MagicCfg.json";
+	RUNE_CONFIG = ROOT_PATH + CONFIG_PATH + "RuneConfig.json";
+	Head_CONFIG = ROOT_PATH + CONFIG_PATH + "HeadConfig.json";
+	AIstrategy_CONFIG = ROOT_PATH + CONFIG_PATH + "AIstrategy.json";
+	Title_CONFIG = ROOT_PATH + CONFIG_PATH + "Title.json";
+	Const_Config = ROOT_PATH + CONFIG_PATH + "const_def.json";
+	String_Config = ROOT_PATH + CONFIG_PATH + "ShowDesc.json";
+	PVE_Config = ROOT_PATH + CONFIG_PATH + "PVE.json";
+	Mer_Config = ROOT_PATH + CONFIG_PATH + "Mercenary.json";
+	Tower_Config = ROOT_PATH + CONFIG_PATH + "Tower.json";
+	ST_Config = ROOT_PATH + CONFIG_PATH + "ST.json";
+	CLANAI_CONFIG = ROOT_PATH + CONFIG_PATH + "Guild_AI.json";
+}
+//@@ NEW BattleManager/ChooseSkillType.cs | ChooseSkillType
+// RVA 0xD4031C (.cctor)
+static ChooseSkillType()
+{
+	ChooseSkillDic = new Dictionary<eSkillType, ChooseSkillTypeHandler>();
+	ChooseSkillDic.Add((eSkillType)1, passiveSkill);
+	ChooseSkillDic.Add((eSkillType)2, harmSkill);
+	ChooseSkillDic.Add((eSkillType)3, summonSkill);
+	ChooseSkillDic.Add((eSkillType)4, aureoleSkill);
+	ChooseSkillDic.Add((eSkillType)5, changeAtrSkill);
+	ChooseSkillDic.Add((eSkillType)6, buffSkill);
+	ChooseSkillDic.Add((eSkillType)7, bulletSkill);
+	ChooseSkillDic.Add((eSkillType)8, rangeHarmSkill);
+	ChooseSkillDic.Add((eSkillType)10, cureSkill);
+	ChooseSkillDic.Add((eSkillType)11, rangeAddtionHarmSkill);
+	ChooseSkillDic.Add((eSkillType)12, statusChangeSkill);
+}

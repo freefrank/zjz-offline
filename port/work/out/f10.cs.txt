@@ -1,0 +1,451 @@
+//@@ 0xD38758
+if (!_isRemoveAttri)
+{
+	_isRemoveAttri = true;
+	for (int i = 0; i < _config.AddAttri.Length; i++)
+	{
+		if (_config.AddAttri[i] != 0)
+		{
+			if (_config.AddAttri[i] != 0x5c)
+			{
+				int attri;
+				float val;
+				int cfgAttri = _config.AddAttri[i];
+				if (!_config.IsBaseAttri)
+				{
+					if (cfgAttri != 0x7a)
+					{
+						attri = _config.AddAttri[i];
+						val = -_config.AddNum[i];
+					}
+					else
+					{
+						val = _caster.Player.NewMyRune.GetValue(0x24, 0f);
+						attri = 0x6d;
+					}
+				}
+				else
+				{
+					attri = _config.AddAttri[i];
+					if (cfgAttri < 0x65)
+					{
+						_ownerAttriComponent.GetRawData((AttriType)attri);
+						attri = _config.AddAttri[i];
+						val = -_config.AddNum[i];
+					}
+					else
+					{
+						float raw = _ownerAttriComponent.GetRawData((AttriType)(attri - 100));
+						float num = _config.AddNum[i];
+						attri = _config.AddAttri[i] - 100;
+						val = (raw * num) / -100f;
+					}
+				}
+				_ownerAttriComponent.Add((AttriType)attri, val);
+			}
+		}
+	}
+}
+//@@ 0x1127C20
+for (int index = 0; index < targets.Count; index++)
+{
+	for (int j = 0; j < skillData.BuffId.Length; j++)
+	{
+		AttriComponent targetAttri = targets[index].GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		if (checkCouldCast())
+		{
+			if ((int)targetAttri.Get((AttriType)10) == 1)
+			{
+				targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, skillData.BuffId[j], 0.0f);
+				targets[index].GetComponent<AttackComponent>(ComponentType.AttackComponent).SetTarget(null);
+				targets[index].GetComponent<AIComponent>(ComponentType.AIComponent).FSM.SetActiveState(typeof(IdleState));
+				targets[index].GetComponent<AttriComponent>(ComponentType.AttriComponent).Set((AttriType)0x3c, 1.0f);
+				if (skillData.EffectTarget != 0)
+				{
+					Actor effectOwner = targets[index];
+					int actorID = targets[index].ActorID;
+					int effectID = skillData.EffectTarget;
+					Vector3 pos = targets[index].Transform.Position;
+					effectOwner.OnActorCreateEffectEvent(actorID, effectID, pos, 0.0f);
+				}
+			}
+		}
+	}
+}
+//@@ 0x1128A3C
+DYLog.Log("施放大死灵法师召唤技能 " + skillData.Name);
+Vector3 pos = owner.Transform.Position;
+int rx = owner.Battle.random.Range(-1, 1);
+int rz = owner.Battle.random.Range(-1, 1);
+pos = pos + new Vector3((float)rx, 0f, (float)rz);
+owner.Battle.AddActor((ActorType)0, pos, owner.Player, skillData.SummonID[0], owner.MyBattleLine, (CreateActorType)0);
+pos = pos + new Vector3(0f, 0f, 1f);
+owner.Battle.AddActor((ActorType)0, pos, owner.Player, skillData.SummonID[0], owner.MyBattleLine, (CreateActorType)0);
+List<Actor> allies = owner.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent).Allies;
+for (int i = 0; i < allies.Count; i++)
+{
+	Actor ally = allies[i];
+	if (0f < _triggerCondition.CheckRange && CheckInRange(ally))
+	{
+		AttriComponent allyAttri = ally.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		float unitId = allyAttri.Get(AttriType.id);
+		if ((int)unitId == 0x5ad)
+		{
+			float times = allyAttri.Get((AttriType)0x39);
+			if (0 < (int)times)
+			{
+				allyAttri.Set((AttriType)0x39, (float)((int)times + -1));
+				Vector3 allyPos = ally.Transform.Position;
+				int ox = owner.Battle.random.Range(-2, 2);
+				int oz = owner.Battle.random.Range(-2, 2);
+				allyPos = allyPos + new Vector3((float)ox, 0f, (float)oz);
+				owner.Battle.AddActor((ActorType)0, allyPos, owner.Player, skillData.SummonID[0], owner.MyBattleLine, (CreateActorType)0);
+			}
+		}
+	}
+}
+//@@ 0x2393588
+if (_dead)
+{
+	return;
+}
+for (int i = 0; i < _components.Length; i++)
+{
+	if (_components[i] != null)
+	{
+		_components[i].Update(deltaTime);
+	}
+}
+m_ActorUpdateEvent?.Invoke(deltaTime);
+//@@ 0x239369C
+_battle = _player.Battle;
+_battle.AddActorToUpdateList(this);
+for (int i = 0; i < _components.Length; i++)
+{
+	if (_components[i] != null)
+	{
+		_components[i].Init();
+	}
+}
+OnTime task = new OnTime(_003CInit_003Eb__205_0);
+// PORT-CHECK: original inlines TimerSystem.AddTimer (new Timer(0.1f, 1, timeSinceStart, task, this) then _timerList.Add); private fields, so go through AddTimer
+_battle.TimerSystem.AddTimer(0.1f, 1, task, this);
+//@@ 0x239388C
+_transform = GetComponent<TransformComponent>(ComponentType.TransformComponent);
+for (int i = 0; i < _components.Length; i++)
+{
+	if (_components[i] != null)
+	{
+		_components[i].Start();
+	}
+}
+//@@ 0x23939A4
+_deposed = true;
+m_ActorDeposeEvent?.Invoke();
+_battle.RemoveActorFromUpdateList(this);
+for (int i = 0; i < _components.Length; i++)
+{
+	if (_components[i] != null)
+	{
+		_components[i].Deposed();
+	}
+}
+//@@ 0x1131CF4
+DYLog.Log("灵魂连接");
+for (int index = 0; index < targets.Count; index++)
+{
+	for (int j = 0; j < _data.BuffId.Length; j++)
+	{
+		targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(owner, _data.BuffId[j], 0f);
+	}
+}
+if (!targets[0].Dead)
+{
+	if (targets.Count > 1)
+	{
+		Actor first = targets[0];
+		targets.RemoveAt(0);
+		Actor second = targets[0];
+		targets.RemoveAt(0);
+		Projectile bullet = first.Battle.AddBullet(first.Transform.Position, first.Player, _data.BulletID, first.MyBattleLine, targets);
+		first.OnActorCreateBulletEvent(bullet.ActorID, bullet.Config.id, (float)first.ActorID, (float)second.ActorID);
+		bullet.InitProjectile(first, second, (eDamageType)_data.BulletType);
+	}
+}
+//@@ 0x1133A4C
+_skillTargetList.Clear();
+if (args.Length > 1)
+{
+	Actor src = (Actor)args[0];
+	_sourceActor = src;
+	NeighbourComponent neighbour = _owner.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent);
+	List<Actor> all = neighbour.Targets;
+	List<Actor> cand = new List<Actor>();
+	for (int i = 0; i < all.Count; i++)
+	{
+		Actor a = all[i];
+		Vector3 diff = a.Transform.Position - _sourceActor.Transform.Position;
+		// PORT-CHECK: rt_da6824(&diff) read as Vector3.Length()
+		float dist = diff.Length();
+		if (dist <= _targetCfg.CheckRange)
+		{
+			cand.Add(a);
+		}
+	}
+	if (_targetCfg.TargetNum != -1 && _targetCfg.TargetNum < cand.Count)
+	{
+		while (_skillTargetList.Count < _targetCfg.TargetNum)
+		{
+			if (cand.Count == 0)
+			{
+				return;
+			}
+			int idx = _owner.Battle.random.Range(0, cand.Count);
+			_skillTargetList.Add(cand[idx]);
+			cand.RemoveAt(idx);
+		}
+		return;
+	}
+	foreach (Actor a in cand)
+	{
+		_skillTargetList.Add(a);
+	}
+}
+//@@ 0xD31AB0
+if (node == null)
+{
+	throw new System.ArgumentNullException("node");
+}
+if (numberOfItems == binaryHeap.Length)
+{
+	int newSize = System.Math.Max(binaryHeap.Length + 4, (int)System.Math.Round((double)(growthFactor * (float)binaryHeap.Length)));
+	if (newSize > 0x40000)
+	{
+		throw new System.Exception("Binary Heap Size really large (2^18). A heap size this large is probably the cause of pathfinding running in an infinite loop. \nRemove this check (in BinaryHeap.cs) if you are sure that it is not caused by a bug");
+	}
+	Tuple[] tmp = new Tuple[newSize];
+	for (int i = 0; i < binaryHeap.Length; i++)
+	{
+		tmp[i] = binaryHeap[i];
+	}
+	binaryHeap = tmp;
+}
+Tuple obj = new Tuple(node.F, node);
+binaryHeap[numberOfItems] = obj;
+int bubbleIndex = numberOfItems;
+uint nodeF = node.F;
+uint nodeG = node.G;
+while (bubbleIndex != 0)
+{
+	int parentIndex = (bubbleIndex - 1) / 4;
+	if (binaryHeap[parentIndex].F <= nodeF)
+	{
+		if (nodeF != binaryHeap[parentIndex].F)
+		{
+			break;
+		}
+		if (nodeG <= binaryHeap[parentIndex].node.G)
+		{
+			break;
+		}
+	}
+	binaryHeap[bubbleIndex] = binaryHeap[parentIndex];
+	binaryHeap[parentIndex] = obj;
+	bubbleIndex = parentIndex;
+}
+numberOfItems = numberOfItems + 1;
+//@@ 0xD32AD0
+for (int i = 2; i < numberOfItems; i++)
+{
+	int bubbleIndex = i;
+	Tuple tmpValue = binaryHeap[i];
+	uint tmpValueF = tmpValue.F;
+	while (bubbleIndex != 1)
+	{
+		int parentIndex = bubbleIndex / 4;
+		if (binaryHeap[parentIndex].F <= tmpValueF)
+		{
+			break;
+		}
+		binaryHeap[bubbleIndex] = binaryHeap[parentIndex];
+		binaryHeap[parentIndex] = tmpValue;
+		bubbleIndex = parentIndex;
+	}
+}
+//@@ 0xD31108
+DYLog.Log("大将军斩杀");
+Actor target = _owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).Target;
+if (target != null)
+{
+	AttriComponent targetAttri = target.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	targetAttri.Set(AttriType.curHp, 0f);
+	targetAttri.Set((AttriType)0x65, 0f);
+	DataUnit targetData = target.GetComponent<DataComponent>(ComponentType.DataComponent).GetData();
+	int gold = targetData.KillGold;
+	Player rewardPlayer;
+	bool is2v2Mid;
+	if (_owner.Battle.GameMode == (eGameMode)2)
+	{
+		float bonus = targetAttri.Get((AttriType)0x51);
+		gold = gold + (int)bonus;
+		if (gold < 0)
+		{
+			gold = gold + 1;
+		}
+		gold = gold >> 1;
+		_owner.Player.KillReward(gold, _owner, target, false, false);
+		int reinforcementID = Battle.getReinforcementPlayerID(_owner.Player.ID);
+		rewardPlayer = _owner.Battle.GetPlayer(reinforcementID);
+		is2v2Mid = true;
+	}
+	else
+	{
+		rewardPlayer = _owner.Player;
+		float bonus2 = targetAttri.Get((AttriType)0x51);
+		gold = gold + (int)bonus2;
+		is2v2Mid = false;
+	}
+	rewardPlayer.KillReward(gold, _owner, target, false, is2v2Mid);
+	_owner.OnActorKill(target);
+	target.OnActorDeadEvent(_owner, true);
+	targetAttri.ShareHp(0f, _owner);
+}
+for (int index = 0; index < targets.Count; index++)
+{
+	for (int j = 0; j < skillData.BuffId.Length; j++)
+	{
+		targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(_owner, skillData.BuffId[j], 0f);
+	}
+}
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Add((AttriType)0x57, 1f);
+float rage = _owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get((AttriType)0x57);
+DYLog.Log("怒气：" + Compat.F2S(rage));
+//@@ 0xDA62FC
+// NOTE: pseudo-C names the fields of ThunderDieSkill shifted: its 'field_0x84' (abs 0x94) is maxTick (set to 3 in the ctor), its '.maxTick' (abs 0x98) is curTick
+var c = new _003C_003Ec__DisplayClass4_0();
+c._003C_003E4__this = this;
+c.args = args;
+c.skillData = skillData;
+DYLog.Log("雷霆之怒，死亡之波");
+GetTarget(c.args);
+for (int i = 0; i < _skillTargetList.Count; i++)
+{
+	_skillTargetList[i].GetComponent<BuffComponent>(ComponentType.BuffComponent).AddBuff(_owner, c.skillData.BuffId[0], 0.0f);
+}
+curTick = curTick + 1;
+// PORT-CHECK: pseudo-C reads this as (float)int at DataSkill+0xE8; same pattern elsewhere is a float field (SpecialValue)
+float interval = c.skillData.SpecialValue;
+Actor owner = _owner;
+int totalCount = maxTick;
+// PORT-CHECK: OnTime delegate target not visible in pseudo-C; assumed c.b__0
+OnTime task = new OnTime(c._003CThunderWave_003Eb__0);
+totalCount = totalCount - 1;
+TimerSystem ts = owner.Battle.TimerSystem;
+ts.AddTimer(interval, totalCount, task, owner);
+//@@ 0xDA6574
+_skillTargetList.Clear();
+float range = _targetCfg.CheckRange;
+int maxT = maxTick;
+int curT = curTick;
+List<Actor> candidates = _owner.GetComponent<NeighbourComponent>(ComponentType.NeighbourComponent).Targets;
+for (int i = 0; i < candidates.Count; i++)
+{
+	Actor a = candidates[i];
+	if (!a.Dead)
+	{
+		Vector3 pa = a.Transform.Position;
+		Vector3 po = _owner.Transform.Position;
+		Vector3 d;
+		d.X = pa.X - po.X;
+		d.Y = pa.Y - po.Y;
+		d.Z = pa.Z - po.Z;
+		// PORT-CHECK: rt_da6824(&vec) assumed to be Vector3.Length()
+		float dist = d.Length();
+		if ((range * (float)curT) / (float)maxT < dist && dist < (range * (float)(curT + 1)) / (float)maxT)
+		{
+			_skillTargetList.Add(a);
+		}
+	}
+}
+//@@ 0x238D448
+List<Actor> targets = _skillTargetList;
+Actor atker = _owner;
+_castCount = _castCount + 1;
+DYLog.Log(string.Concat("吸收BUFF获取的目标个数：", targets.Count.ToString()));
+for (int index = 0; index < targets.Count; index++)
+{
+	List<BuffBase> buffList = targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent).BuffList;
+	for (int j = 0; j < buffList.Count; j++)
+	{
+		DataBuff buffData = BuffConfig.Instance.GetData(buffList[j].ID);
+		if (buffData.CanDispel)
+		{
+			DYLog.Log(string.Concat(targets[index].ActorID.ToString(), "被吸收BUFF", buffData.Name));
+			buffList[j].OnBuffVanish();
+		}
+	}
+	AttriComponent attri = targets[index].GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	if ((int)attri.Get((AttriType)0x3f) == 1)
+	{
+		if (targets[index].Player.ID != atker.Player.ID)
+		{
+			DamageSource source = new DamageSource(atker, 0f, 90f, 7, (eDamageType)2);
+			attri.TakenDamage(source);
+		}
+	}
+}
+//@@ 0x238D45C
+DYLog.Log(string.Concat("吸收BUFF获取的目标个数：", targets.Count.ToString()));
+for (int index = 0; index < targets.Count; index++)
+{
+	List<BuffBase> buffList = targets[index].GetComponent<BuffComponent>(ComponentType.BuffComponent).BuffList;
+	for (int j = 0; j < buffList.Count; j++)
+	{
+		DataBuff buffData = BuffConfig.Instance.GetData(buffList[j].ID);
+		if (buffData.CanDispel)
+		{
+			DYLog.Log(string.Concat(targets[index].ActorID.ToString(), "被吸收BUFF", buffData.Name));
+			buffList[j].OnBuffVanish();
+		}
+	}
+	AttriComponent attri = targets[index].GetComponent<AttriComponent>(ComponentType.AttriComponent);
+	if ((int)attri.Get((AttriType)0x3f) == 1)
+	{
+		if (targets[index].Player.ID != owner.Player.ID)
+		{
+			DamageSource source = new DamageSource(owner, 0f, 90f, 7, (eDamageType)2);
+			attri.TakenDamage(source);
+		}
+	}
+}
+//@@ 0x10FB610
+Queue<GridNode> queue = new Queue<GridNode>();
+if (!IsGridWalkable((int)node.X, (int)node.Y))
+{
+	bool[,] visited = new bool[_width, _height];
+	queue.Enqueue(node);
+	visited[node.X, node.Y] = true;
+	while (queue.Count > 0)
+	{
+		GridNode current = queue.Dequeue();
+		GridNode[] neighbours = getNeighbours(current);
+		for (int i = 0; i < neighbours.Length; i++)
+		{
+			GridNode item = neighbours[i];
+			if (item != null)
+			{
+				if (!visited[item.X, item.Y])
+				{
+					if (IsGridWalkable((int)item.X, (int)item.Y))
+					{
+						return item;
+					}
+					queue.Enqueue(item);
+					visited[item.X, item.Y] = true;
+				}
+			}
+		}
+	}
+	node = null;
+}
+return node;

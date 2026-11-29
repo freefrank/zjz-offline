@@ -1,0 +1,1 @@
+// f04: no changes needed. All four methods call/delegate to bodies (AttriComponent.TakenDamage 0xBF6190 in f02, BattleSyncSystem.GetCurrentBattleState 0xD2DE1C in f05, KillSkill.Kill) whose lost loop-exit lines are fixed in those methods' own entries.

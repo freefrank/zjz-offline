@@ -1,0 +1,493 @@
+//@@ 0x238D068
+_data = GetConfig<Dictionary<int, DataAIstrategy>>(Config.PATH.AIstrategy_CONFIG);
+//@@ 0x238D0EC
+// PORT-CHECK: original round-trips _data through BinaryFormatter (Utils.DeepCopy); relies on Utils.DeepCopy being implemented
+return Utils.DeepCopy(_data);
+//@@ 0x238D3D0
+_data = new Dictionary<int, DataAIstrategy>();
+Init();
+//@@ 0xD472E0
+_data = GetConfig<Dictionary<int, DataClanAI>>(Config.PATH.CLANAI_CONFIG);
+//@@ 0xD47364
+// PORT-CHECK: original round-trips _data through BinaryFormatter (Utils.DeepCopy); relies on Utils.DeepCopy being implemented
+return Utils.DeepCopy(_data);
+//@@ 0xD47664
+_data = new Dictionary<int, DataClanAI>();
+Init();
+//@@ 0x1130B4C
+_data = GetConfig<Dictionary<int, DataSkillCondition>>(Config.PATH.SKILL_CONDITION_CONFIG);
+//@@ 0x1130BD0
+// PORT-CHECK: original round-trips _data through BinaryFormatter (Utils.DeepCopy); relies on Utils.DeepCopy being implemented
+return Utils.DeepCopy(_data);
+//@@ 0x1130C20
+_data = new Dictionary<int, DataSkillCondition>();
+Init();
+//@@ 0x10EEE24
+_data = GetConfig<Dictionary<string, DataString>>(Config.PATH.String_Config);
+//@@ 0x10EEEA8
+// PORT-CHECK: original round-trips _data through BinaryFormatter (Utils.DeepCopy); relies on Utils.DeepCopy being implemented
+return Utils.DeepCopy(_data);
+//@@ 0x10EEFE0
+_data = new Dictionary<string, DataString>();
+Init();
+//@@ 0xDA991C
+// original round-trips _data through BinaryFormatter (Utils.DeepCopy)
+return Utils.DeepCopy(_data);
+//@@ 0xDA996C
+_data = GetConfig<Dictionary<int, DataUnit>>(Config.PATH.UNIT_CONFIG);
+//@@ 0xDA9B04
+_data = new Dictionary<int, DataUnit>();
+Init();
+//@@ 0xD6292C
+_data = GetConfig<Dictionary<int, DataProjectile>>(Config.PATH.PROJECTILE_CONFIG);
+//@@ 0xD629B0
+// PORT-CHECK: original round-trips _data through BinaryFormatter (Utils.DeepCopy); relies on Utils.DeepCopy being implemented
+return Utils.DeepCopy(_data);
+//@@ 0xD62A00
+_data = new Dictionary<int, DataProjectile>();
+Init();
+//@@ 0xD3B26C
+_data = GetConfig<Dictionary<int, DataBuilding>>(Config.PATH.BUILDING_CONFIG);
+//@@ 0xD3B2F0
+// PORT-CHECK: original round-trips _data through BinaryFormatter (Utils.DeepCopy); relies on Utils.DeepCopy being implemented
+return Utils.DeepCopy(_data);
+//@@ 0xD3B4D4
+_data = new Dictionary<int, DataBuilding>();
+Init();
+//@@ 0x10ED144
+_data = GetConfig<Dictionary<string, DataConst>>(Config.PATH.Const_Config);
+//@@ 0x10ED1C8
+// PORT-CHECK: original round-trips _data through BinaryFormatter (Utils.DeepCopy); relies on Utils.DeepCopy being implemented
+return Utils.DeepCopy(_data);
+//@@ 0x10ED320
+_data = new Dictionary<string, DataConst>();
+Init();
+//@@ 0xD2CD60
+_data = GetConfig<Dictionary<int, DataBattle>>(Config.PATH.BATTLE_CONFIG);
+//@@ 0xD2CDE4
+// PORT-CHECK: original round-trips _data through BinaryFormatter (Utils.DeepCopy); relies on Utils.DeepCopy being implemented
+return Utils.DeepCopy(_data);
+//@@ 0xD2CF34
+_data = new Dictionary<int, DataBattle>();
+Init();
+//@@ 0xDA9890
+return _data;
+//@@ 0xD473B4
+return _data[id];
+//@@ 0x238D13C
+List<int> result = new List<int>();
+foreach (KeyValuePair<int, DataAIstrategy> kv in _data)
+{
+	if (kv.Value.Difficulty == level)
+	{
+		result.Add(kv.Key);
+	}
+}
+return result;
+//@@ 0xD34D44
+// PORT-CHECK: same code as the tail of OnHitTarget (0xD34B38) after the hit-count bookkeeping
+_candicates.Clear();
+DYLog.Log(string.Concat("当前弹射数为 ", (object)_hitCount));
+ChooseTarget.ChooseTargetHandler chooseHandler = ChooseTarget.ChooseDic[(eTargetType)4];
+chooseHandler(ref _candicates, _actor, 0, _config.TargRange);
+Compat.Sort(_candicates, new System.Comparison<Actor>(_003CFindNeastTarget_003Eb__5_0));
+if (_config.TargType != 1)
+{
+	int i = 0;
+	while (true)
+	{
+		int unusedCount = _candicates.Count;
+		Actor cand = _candicates[i];
+		AttriComponent candAttri = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		float hideVal = candAttri.Get((AttriType)0x35);
+		float invVal = candAttri.Get((AttriType)0x33);
+		if (hideVal == 0.0f && invVal == 0.0f)
+		{
+			if (_actor != cand)
+			{
+				if (!_hitedActors.Contains(cand))
+				{
+					AttriComponent candAttri2 = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+					float immuneVal = candAttri2.Get((AttriType)0x34);
+					bool fireAtCand = false;
+					if ((int)immuneVal != 1)
+					{
+						fireAtCand = true;
+					}
+					else if (_config.AHarmType != 3)
+					{
+						if (_config.AHarmType != 7)
+						{
+							fireAtCand = true;
+						}
+					}
+					if (fireAtCand)
+					{
+						_caster.OnActorBulletChgTargetEvent(_actor.ActorID, cand.ActorID);
+						FireToTarget(cand, _caster);
+						return;
+					}
+				}
+			}
+			int count = _candicates.Count;
+			if (i != 0 && i == count - 1)
+			{
+				if (_config.TargType != 3)
+				{
+					_caster.OnActorBulletChgTargetEvent(_actor.ActorID, _candicates[1].ActorID);
+					FireToTarget(_candicates[1], _caster);
+					return;
+				}
+			}
+		}
+		i = i + 1;
+	}
+}
+if (_candicates.Count > 1)
+{
+	int tries = -1;
+	int idx;
+	int cnt;
+	do
+	{
+		Random random = _caster.Battle.random;
+		idx = random.Range(1, _candicates.Count);
+		Actor cand = _candicates[idx];
+		AttriComponent candAttri = cand.GetComponent<AttriComponent>(ComponentType.AttriComponent);
+		float hideVal = candAttri.Get((AttriType)0x35);
+		float invVal = candAttri.Get((AttriType)0x33);
+		if (hideVal == 0.0f && invVal == 0.0f)
+		{
+			if (!_hitedActors.Contains(cand))
+			{
+				_caster.OnActorBulletChgTargetEvent(_actor.ActorID, cand.ActorID);
+				FireToTarget(cand, _caster);
+				return;
+			}
+		}
+		_candicates.RemoveAt(idx);
+		cnt = _candicates.Count;
+		if (cnt == 1)
+		{
+			break;
+		}
+		tries = tries + 1;
+	}
+	while (tries < 9);
+}
+Arrived();
+//@@ NEW BattleManager.Matrix2D/C2DMatrix.cs | C2DMatrix
+// RVA 0xD4B214 (unnamed helper called by Rotate/Translate/MultiplyMatrix): _matrix = inMatrix * _matrix (row-major,
+// each sum accumulated left to right: (a*b + c*d) + e*f), all 9 results computed before the store
+private void MatrixMultiplyIn(Matrix n)
+{
+	float m0 = _matrix._11, m1 = _matrix._12, m2 = _matrix._13;
+	float m3 = _matrix._21, m4 = _matrix._22, m5 = _matrix._23;
+	float m6 = _matrix._31, m7 = _matrix._32, m8 = _matrix._33;
+	float r0 = n._11 * m0 + n._12 * m3 + n._13 * m6;
+	float r1 = n._11 * m1 + n._12 * m4 + n._13 * m7;
+	float r2 = n._11 * m2 + n._12 * m5 + n._13 * m8;
+	float r3 = n._21 * m0 + n._22 * m3 + n._23 * m6;
+	float r4 = n._21 * m1 + n._22 * m4 + n._23 * m7;
+	float r5 = n._21 * m2 + n._22 * m5 + n._23 * m8;
+	float r6 = n._31 * m0 + n._32 * m3 + n._33 * m6;
+	float r7 = n._31 * m1 + n._32 * m4 + n._33 * m7;
+	float r8 = n._31 * m2 + n._32 * m5 + n._33 * m8;
+	_matrix._11 = r0;
+	_matrix._12 = r1;
+	_matrix._13 = r2;
+	_matrix._21 = r3;
+	_matrix._22 = r4;
+	_matrix._23 = r5;
+	_matrix._31 = r6;
+	_matrix._32 = r7;
+	_matrix._33 = r8;
+}
+//@@ 0xAB69E8
+_matrix._11 = value;
+//@@ 0xAB69F0
+_matrix._12 = value;
+//@@ 0xAB69F8
+_matrix._13 = value;
+//@@ 0xAB6A00
+_matrix._21 = value;
+//@@ 0xAB6A08
+_matrix._22 = value;
+//@@ 0xAB6A10
+_matrix._23 = value;
+//@@ 0xAB6A18
+_matrix._31 = value;
+//@@ 0xAB6A20
+_matrix._32 = value;
+//@@ 0xAB6A28
+_matrix._33 = value;
+//@@ 0xAB6A30
+return _matrix;
+//@@ 0xAB6A4C
+// PORT-CHECK: Ghidra labels the first matrix field "_22" (offset 0 of the struct = _11); stack matrix layout read from the pseudo-C: [X,-Y,0, Y,X,0, 0,0,1]
+Matrix rot = default(Matrix);
+rot._11 = fwd.X;
+rot._12 = -fwd.Y;
+rot._13 = 0f;
+rot._21 = fwd.Y;
+rot._22 = fwd.X;
+rot._23 = 0f;
+rot._31 = 0f;
+rot._32 = 0f;
+rot._33 = 1f;
+MatrixMultiplyIn(rot);
+//@@ 0xAB6A8C
+Matrix tr = default(Matrix);
+tr._11 = 1f;
+tr._12 = 0f;
+tr._13 = point.X;
+tr._21 = 0f;
+tr._22 = 1f;
+tr._23 = point.Y;
+tr._31 = 0f;
+tr._32 = 0f;
+tr._33 = 1f;
+MatrixMultiplyIn(tr);
+//@@ 0xAB6AD0
+MatrixMultiplyIn(inMatrix);
+//@@ 0xAB6B0C
+// FP-ORDER: _13 + ((X*_11) + (Y*_12)) ; _23 + ((X*_21) + (Y*_22))
+Vector2 r;
+r.X = _matrix._13 + (point.X * _matrix._11 + point.Y * _matrix._12);
+r.Y = _matrix._23 + (point.X * _matrix._21 + point.Y * _matrix._22);
+return r;
+//@@ 0xAB6B40
+Vector2 r;
+r.X = point.X * _matrix._11 + point.Y * _matrix._12;
+r.Y = point.X * _matrix._21 + point.Y * _matrix._22;
+return r;
+//@@ NEW BattleManager/PathRequest.cs | PathRequest
+// backing fields of the auto-properties (the skeleton declares only the properties)
+private Vector3 _StartPoint_k__BackingField;
+private Vector3 _DesPoint_k__BackingField;
+private Point _StartGrid_k__BackingField;
+private Point _TargetGrid_k__BackingField;
+private float _Radius_k__BackingField;
+private OnPathComplete _PathComplete_k__BackingField;
+private float _DesSpace_k__BackingField;
+private int _ActorID_k__BackingField;
+private Map _BattleMap_k__BackingField;
+//@@ 0xAB6C3C
+return _StartPoint_k__BackingField;
+//@@ 0xAB6C48
+_StartPoint_k__BackingField = value;
+//@@ 0xAB6C54
+return _DesPoint_k__BackingField;
+//@@ 0xAB6C60
+_DesPoint_k__BackingField = value;
+//@@ 0xAB6C6C
+return _StartGrid_k__BackingField;
+//@@ 0xAB6C74
+_StartGrid_k__BackingField = value;
+//@@ 0xAB6C7C
+return _TargetGrid_k__BackingField;
+//@@ 0xAB6C84
+_TargetGrid_k__BackingField = value;
+//@@ 0xAB6C8C
+return _Radius_k__BackingField;
+//@@ 0xAB6C94
+_Radius_k__BackingField = value;
+//@@ 0xAB6C9C
+return _PathComplete_k__BackingField;
+//@@ 0xAB6CA4
+_PathComplete_k__BackingField = value;
+//@@ 0xAB6CAC
+return _DesSpace_k__BackingField;
+//@@ 0xAB6CB4
+_DesSpace_k__BackingField = value;
+//@@ 0xAB6CBC
+return _ActorID_k__BackingField;
+//@@ 0xAB6CC4
+_ActorID_k__BackingField = value;
+//@@ 0xAB6CCC
+return _BattleMap_k__BackingField;
+//@@ 0xAB6CD4
+_BattleMap_k__BackingField = value;
+//@@ 0xDB034C
+System.IO.MemoryStream outStream = new System.IO.MemoryStream();
+// PORT-CHECK: original uses SharpZipLib GZipOutputStream; System.IO.Compression.GZipStream is equivalent but not byte-identical (client-only code)
+System.IO.Compression.GZipStream gzip = new System.IO.Compression.GZipStream(outStream, System.IO.Compression.CompressionMode.Compress, true);
+gzip.Write(rawData, 0, rawData.Length);
+gzip.Close();
+return outStream.ToArray();
+//@@ 0xDB0588
+// PORT-CHECK: client-only file IO; original uses SharpZipLib ZipOutputStream (SetLevel, Crc32, ZipEntry); this uses System.IO.Compression.ZipArchive
+if (ZipedFile == string.Empty)
+{
+	int slash = DirToZip.LastIndexOf("/");
+	string name = DirToZip.Substring(slash + 1);
+	ZipedFile = DirToZip.Substring(0, DirToZip.LastIndexOf("/")) + "//" + name + ".zip";
+}
+if (Path.GetExtension(ZipedFile) != ".zip")
+{
+	ZipedFile = ZipedFile + ".zip";
+}
+FileStream zipFile = File.Create(ZipedFile);
+System.IO.Compression.ZipArchive archive = new System.IO.Compression.ZipArchive(zipFile, System.IO.Compression.ZipArchiveMode.Create);
+Hashtable files = getAllFies(DirToZip);
+foreach (DictionaryEntry entry in files)
+{
+	string fullName = (string)entry.Key;
+	FileStream fs = File.OpenRead(fullName);
+	byte[] buffer = new byte[fs.Length];
+	fs.Read(buffer, 0, buffer.Length);
+	string entryName = fullName.Substring(DirToZip.Length + 1);
+	System.IO.Compression.ZipArchiveEntry ze = archive.CreateEntry(entryName, CompressionLevel == 0 ? System.IO.Compression.CompressionLevel.NoCompression : System.IO.Compression.CompressionLevel.Optimal);
+	ze.LastWriteTime = new System.DateTimeOffset((System.DateTime)entry.Value);
+	fs.Close();
+	using (Stream zs = ze.Open())
+	{
+		zs.Write(buffer, 0, buffer.Length);
+	}
+}
+archive.Dispose();
+//@@ 0xDB11C8
+// empty: the original constructor only returns
+//@@ 0xD53B78
+// uses the _caster field (the caster parameter is not read), same code as the tail of InitProjectile
+_movement = new LinearMovement();
+Vector3 pos = _caster.Transform.Position;
+Vector3 heading = _caster.Transform.Heading;
+heading = heading * (float)_config.fireRange;
+Vector3 dest = pos + heading;
+int range = _config.fireRange;
+float speed = _config.speed;
+Vector3 initPos = _caster.Transform.Position;
+_movement.Set(new MovementArg(dest, (float)range, speed, 0f, initPos));
+MsgDef.SyncEvent ev = new MsgDef.SyncEvent();
+ev.eventType = 0x14;
+ev.id = _actor.ActorID;
+ev.pos = new MsgDef.Vector3();
+ev.pos.vX = _caster.Transform.Position.X;
+ev.pos.vY = _caster.Transform.Position.Y;
+ev.pos.vZ = _caster.Transform.Position.Z;
+_actor.Battle.SyncSystem.PushBattleEvent(ev);
+//@@ 0xBE96F8
+// empty: the original constructor only returns
+//@@ 0xBF2A24
+_isInCD = true;
+//@@ 0xBF2A30
+_isInCD = false;
+//@@ 0xBF2A84
+if (other != null && !other.Dead && IsInAttackRange(other))
+{
+	// the original stores _actor into field +0x28 of other's FocusComponent (AckSource)
+	other.GetComponent<FocusComponent>(ComponentType.ForcusComponent).AckSource = _actor;
+	NormalAttack(other);
+	_isInCD = true;
+}
+//@@ 0xBF2B34
+DataUnit unitData = _actor.GetComponent<DataComponent>(ComponentType.DataComponent).GetData();
+if (unitData.WeaponType == 2)
+{
+	if (_attriComponent.Get((AttriType)0x5c) != 0.0f)
+	{
+		_attriComponent.Set((AttriType)0x5c, 0.0f);
+	}
+	unitData = _actor.GetComponent<DataComponent>(ComponentType.DataComponent).GetData();
+	int bulletID = unitData.MissileLeart;
+	ProjectileAttack(_target, bulletID);
+}
+else
+{
+	int actorID = other.DataID;
+	Vector3 pos = _actor.Transform.Position;
+	_actor.OnActorStartAttackEvent(actorID, pos);
+	DamageSource beforeHurt = new DamageSource(_actor, 1.0f, (eDamageType)1);
+	other.OnActorBeforeHurtEvent(beforeHurt);
+	if ((int)_attriComponent.Get((AttriType)0x3c) == 0)
+	{
+		if ((int)_attriComponent.Get((AttriType)0x4b) == 0)
+		{
+			DamageSource underAttack = new DamageSource(_actor, 1.0f, (eDamageType)1);
+			other.OnActorUnderAttackEvent(underAttack);
+		}
+	}
+}
+int buffAtkCount = (int)_attriComponent.Get((AttriType)0x38);
+if (buffAtkCount != -1)
+{
+	DYLog.Log(string.Concat("攻击前的BUFF攻击次数：", (object)buffAtkCount));
+	_attriComponent.Add((AttriType)0x38, 1.0f);
+}
+//@@ NEW BattleManager/MovementComponent.cs | MovementComponent
+// backing field of the auto-property SenseTarget (the skeleton declares only the property)
+private Actor _SenseTarget_k__BackingField;
+//@@ 0xD4CEEC
+return _excludedActors;
+//@@ 0xD4CEF4
+_SenseTarget_k__BackingField = value;
+//@@ 0xD4D034
+return _SenseTarget_k__BackingField;
+//@@ 0xD4CFA0
+return _vel;
+//@@ 0xD4CFAC
+return _maxSpeed;
+//@@ 0xD4CFB4
+return _speed;
+//@@ 0xD4CFBC
+return _maxSteeringForce;
+//@@ 0xD4CFC4
+return _avoidanceForce;
+//@@ 0xD4CFD0
+return _arrivalForce;
+//@@ 0xD4CFDC
+return _steeringForce;
+//@@ 0xD4CFE8
+return _currentCP;
+//@@ 0xD4CFF0
+return _myGridPos;
+//@@ 0xD4D004
+return _predictPosition;
+//@@ 0xD4D020
+return _seperateForce;
+//@@ 0xD4D02C
+return _needMove;
+//@@ 0xD4E104
+setGridOccupiedStatus(_occupyStart, _occupyEnd, false);
+Vector3 pos = _transform.Position;
+Vector3 minPos = pos - _boundingOffset;
+Vector3 maxPos = pos + _boundingOffset;
+Point startGrid = _map.GetGridByPosition(minPos);
+_occupyStart = startGrid;
+Point endGrid = _map.GetGridByPosition(maxPos);
+_occupyEnd = endGrid;
+if (0.0f < _transform.Radius)
+{
+	int y = startGrid.Y;
+	while (y <= endGrid.Y)
+	{
+		for (int x = startGrid.X; x <= endGrid.X; x++)
+		{
+			_map.SetGridHoldStatus(x, y, _actor, true);
+		}
+		y = y + 1;
+	}
+}
+//@@ 0xD51388
+Vector3 toTarget = targetPos - _transform.Position;
+Vector3 desired = Vector3.Normalize(toTarget);
+desired = desired * _maxSpeed;
+Vector3 steer;
+steer.X = desired.X - _vel.X;
+steer.Y = desired.Y - _vel.Y;
+steer.Z = desired.Z - _vel.Z;
+return steer;
+//@@ 0xD4ED64
+Vector3 toTarget = targetPos - _transform.Position;
+Vector3 dir = Vector3.Normalize(toTarget);
+// rt_da8b08 = Vector3.Length (sqrt((x*x + y*y) + z*z)) of the un-normalised vector
+float dist = toTarget.Length();
+float slowing = _slowingDistance;
+float speed = _maxSpeed;
+if (dist <= slowing)
+{
+	speed = (dist * speed) / slowing;
+}
+Vector3 desiredVel = dir * speed;
+return desiredVel - _vel;

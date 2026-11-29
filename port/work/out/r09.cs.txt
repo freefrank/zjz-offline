@@ -1,0 +1,749 @@
+//@@ 0xAB69DC
+F = f;
+this.node = node;
+//@@ 0xD31978
+growthFactor = 2f;
+binaryHeap = new Tuple[numberOfElements];
+numberOfItems = 0;
+//@@ 0xD319F4
+numberOfItems = 0;
+//@@ 0xD319FC
+return binaryHeap[i].node;
+//@@ 0xD31A50
+binaryHeap[i].F = f;
+//@@ 0xD31AB0
+// PORT-CHECK: the clean pseudo-C lost several loop/branch conditions of this method (copy-loop bound, equality test of the parent tie-break); they were recovered from data/re/decomp (raw) and match the A* BinaryHeapM source
+if (node == null)
+{
+	throw new System.ArgumentNullException("node");
+}
+if (numberOfItems == binaryHeap.Length)
+{
+	int newSize = System.Math.Max(binaryHeap.Length + 4, (int)System.Math.Round((double)(growthFactor * (float)binaryHeap.Length)));
+	if (newSize > 0x40000)
+	{
+		throw new System.Exception("Binary Heap Size really large (2^18). A heap size this large is probably the cause of pathfinding running in an infinite loop. \nRemove this check (in BinaryHeap.cs) if you are sure that it is not caused by a bug");
+	}
+	Tuple[] tmp = new Tuple[newSize];
+	for (int i = 0; i < binaryHeap.Length; i++)
+	{
+		tmp[i] = binaryHeap[i];
+	}
+	binaryHeap = tmp;
+}
+Tuple obj = new Tuple(node.F, node);
+binaryHeap[numberOfItems] = obj;
+int bubbleIndex = numberOfItems;
+uint nodeF = node.F;
+uint nodeG = node.G;
+while (bubbleIndex != 0)
+{
+	int parentIndex = (bubbleIndex - 1) / 4;
+	if (binaryHeap[parentIndex].F <= nodeF)
+	{
+		if (nodeF != binaryHeap[parentIndex].F)
+		{
+			break;
+		}
+		if (nodeG <= binaryHeap[parentIndex].node.G)
+		{
+			break;
+		}
+	}
+	binaryHeap[bubbleIndex] = binaryHeap[parentIndex];
+	binaryHeap[parentIndex] = obj;
+	bubbleIndex = parentIndex;
+}
+numberOfItems = numberOfItems + 1;
+//@@ 0xD31F68
+numberOfItems = numberOfItems - 1;
+PathNode returnItem = binaryHeap[0].node;
+binaryHeap[0] = binaryHeap[numberOfItems];
+int swapItem = 0;
+int parent;
+do
+{
+	parent = swapItem;
+	uint swapF = binaryHeap[swapItem].F;
+	int pd = parent * 4;
+	if (pd + 1 <= numberOfItems)
+	{
+		if (binaryHeap[pd + 1].F < swapF)
+		{
+			swapF = binaryHeap[pd + 1].F;
+			swapItem = pd + 1;
+		}
+		else if (binaryHeap[pd + 1].F == swapF && binaryHeap[pd + 1].node.G < binaryHeap[swapItem].node.G)
+		{
+			swapF = binaryHeap[pd + 1].F;
+			swapItem = pd + 1;
+		}
+	}
+	if (pd + 1 < numberOfItems)
+	{
+		if (binaryHeap[pd + 2].F < swapF)
+		{
+			swapF = binaryHeap[pd + 2].F;
+			swapItem = pd + 2;
+		}
+		else if (binaryHeap[pd + 2].F == swapF && binaryHeap[pd + 2].node.G < binaryHeap[swapItem].node.G)
+		{
+			swapF = binaryHeap[pd + 2].F;
+			swapItem = pd + 2;
+		}
+	}
+	if (pd + 3 <= numberOfItems)
+	{
+		if (binaryHeap[pd + 3].F < swapF)
+		{
+			swapF = binaryHeap[pd + 3].F;
+			swapItem = pd + 3;
+		}
+		else if (binaryHeap[pd + 3].F == swapF && binaryHeap[pd + 3].node.G < binaryHeap[swapItem].node.G)
+		{
+			swapF = binaryHeap[pd + 3].F;
+			swapItem = pd + 3;
+		}
+	}
+	if (pd + 4 <= numberOfItems)
+	{
+		if (binaryHeap[pd + 4].F < swapF)
+		{
+			swapItem = pd + 4;
+		}
+		else if (binaryHeap[pd + 4].F == swapF && binaryHeap[pd + 4].node.G < binaryHeap[swapItem].node.G)
+		{
+			swapItem = pd + 4;
+		}
+	}
+	if (parent == swapItem)
+	{
+		return returnItem;
+	}
+	Tuple tmpTuple = binaryHeap[parent];
+	binaryHeap[parent] = binaryHeap[swapItem];
+	binaryHeap[swapItem] = tmpTuple;
+} while (true);
+//@@ 0xD3272C
+// PORT-CHECK: the pseudo-C continues with an inlined Rebuild after the throw (decompiler flow confusion); only the validation loop is the method body
+for (int i = 1; i < numberOfItems; i++)
+{
+	int parentIndex = (i - 1) / 4;
+	if (binaryHeap[i].F < binaryHeap[parentIndex].F)
+	{
+		object[] args = new object[9];
+		args[0] = "Invalid state at ";
+		args[1] = i;
+		args[2] = ":";
+		args[3] = parentIndex;
+		args[4] = " ( ";
+		args[5] = binaryHeap[parentIndex].F;
+		args[6] = " > ";
+		args[7] = binaryHeap[i].F;
+		args[8] = " ) ";
+		throw new System.Exception(string.Concat(args));
+	}
+}
+//@@ 0xD32AD0
+// PORT-CHECK: the F comparison of the sift-up was lost in the clean pseudo-C; recovered from the raw decomp (break when parent.F <= value.F)
+for (int i = 2; i < numberOfItems; i++)
+{
+	int bubbleIndex = i;
+	Tuple tmpValue = binaryHeap[i];
+	uint tmpValueF = tmpValue.F;
+	while (bubbleIndex != 1)
+	{
+		int parentIndex = bubbleIndex / 4;
+		if (binaryHeap[parentIndex].F <= tmpValueF)
+		{
+			break;
+		}
+		binaryHeap[bubbleIndex] = binaryHeap[parentIndex];
+		binaryHeap[parentIndex] = tmpValue;
+		bubbleIndex = parentIndex;
+	}
+}
+//@@ 0x238C414
+// the first branch of the original is the same code as AIStrategyRandom (0x238C424): checked line by line against the pseudo-C
+if (_isAllStrategyOver)
+{
+	AIStrategyRandom();
+	return;
+}
+if (_buildingWaitForUpdate == 0)
+{
+	if (_currentStrategy.Length <= _strategyIndex)
+	{
+		_isAllStrategyOver = true;
+		return;
+	}
+	List<int> placeList = new List<int>();
+	int area = _strategyArea[_strategyIndex];
+	if (!PlaceIndexDef.TryGetValue(area, out placeList))
+	{
+		return;
+	}
+	int pick = Battle.random.Range(0, placeList.Count);
+	int placeIndex = placeList[pick];
+	int buildingID = _currentStrategy[_strategyIndex] * 10 + 600000;
+	_currentUpdateList.Clear();
+	_currentUpdateList.Add(buildingID);
+	int depth = 0;
+	while (true)
+	{
+		DataBuilding cfg = DataBaseConfig<BuildingDataConfig>.Instance.GetData(buildingID);
+		if (4 < depth || cfg.FrontBuliding == 0)
+		{
+			break;
+		}
+		cfg = DataBaseConfig<BuildingDataConfig>.Instance.GetData(buildingID);
+		buildingID = cfg.FrontBuliding;
+		_currentUpdateList.Add(buildingID);
+		depth = depth + 1;
+	}
+	if (!placeBuilding(buildingID, placeIndex))
+	{
+		return;
+	}
+	int wait;
+	if (_currentUpdateList.Count < 2)
+	{
+		wait = 0;
+	}
+	else
+	{
+		wait = _currentUpdateList[_currentUpdateList.Count - 1];
+	}
+	_buildingWaitForUpdate = wait;
+	_currentUpdateList.RemoveAt(_currentUpdateList.Count - 1);
+	_buildingIndex = placeIndex;
+	_strategyIndex = _strategyIndex + 1;
+	// the shared tail of the original: RemoveAt(placeList, pick) removes the used slot from the list stored in PlaceIndexDef (the out parameter aliases the dictionary's list)
+	placeList.RemoveAt(pick);
+}
+else
+{
+	int bIdx = _buildingIndex;
+	int waitID = _buildingWaitForUpdate;
+	DataBuilding waitCfg = DataBaseConfig<BuildingDataConfig>.Instance.GetData(waitID);
+	List<int> upd = _currentUpdateList;
+	int last = upd[upd.Count - 1];
+	uint upgradeIndex = 0;
+	for (uint i = 0; (int)i < waitCfg.Upgrade.Length; i++)
+	{
+		if (waitCfg.Upgrade[i] == last)
+		{
+			upgradeIndex = i;
+		}
+	}
+	DataBuilding lastCfg = DataBaseConfig<BuildingDataConfig>.Instance.GetData(last);
+	if (lastCfg == null)
+	{
+		_buildingWaitForUpdate = 0;
+		return;
+	}
+	int cost = lastCfg.GoldCost;
+	if (MyGold < cost)
+	{
+		return;
+	}
+	Battle.UpgradeStructure(bIdx, (int)upgradeIndex, ID);
+	int count = _currentUpdateList.Count;
+	List<int> upd2 = _currentUpdateList;
+	_buildingWaitForUpdate = 1 < count ? last : 0;
+	upd2.RemoveAt(upd2.Count - 1);
+}
+//@@ 0xD56D88
+_arg.InitPos = arg.InitPos;
+_arg.Speed = arg.Speed;
+_arg.Height = arg.Height;
+_arg.Dest = arg.Dest;
+_passTime = 0f;
+_speed = arg.Speed;
+_missiHeight = arg.Height;
+_factor = MathF.Sqrt(arg.Height);
+_currentPos = arg.InitPos;
+_Dir = Vector3.Normalize(arg.Dest - arg.InitPos);
+float dist = Vector3.Distance(arg.Dest, arg.InitPos);
+float h = _arg.Height;
+// FP-ORDER: ((dist * 0.5) * (dist * 0.5)) + (h * h)
+float sq = dist * 0.5f * (dist * 0.5f) + h * h;
+float root = MathF.Sqrt(sq);
+_distance = dist;
+_allTime = (root + root) / _speed;
+//@@ 0xD56F18
+return _ParabolaPoint(passTime / _allTime);
+//@@ 0xD57328
+float t = _passTime / _allTime;
+Vector3 result = _ParabolaPoint(t);
+_passTime = _passTime + deltaTime;
+return result;
+//@@ 0xD57768
+_currentPos = currentPos;
+//@@ NEW BattleManager/ParabolaMovement.cs | ParabolaMovement
+// shared body of GetLocation (0xD56F18) and Step (0xD57328): both compute the same point from t = passTime / _allTime
+private Vector3 _ParabolaPoint(float t)
+{
+	float heightDiff = MathF.Abs(_arg.InitPos.Y - _arg.Dest.Y);
+	if (0.001f <= heightDiff)
+	{
+		Vector3 dir = _arg.Dest - _arg.InitPos;
+		Vector3 flat = new Vector3(_arg.InitPos.X, _arg.Dest.Y, _arg.InitPos.Z);
+		Vector3 side = _arg.Dest - flat;
+		Vector3 normal = Vector3.Cross(dir, side);
+		normal = Vector3.Cross(normal, dir);
+		if (_arg.InitPos.Y < _arg.Dest.Y)
+		{
+			normal = -normal;
+		}
+		float u = t + t + -1.0f;
+		Vector3 start = _arg.InitPos;
+		Vector3 along = dir * t;
+		Vector3 pos = start + along;
+		Vector3 unit = Vector3.Normalize(normal);
+		Vector3 lift = ((1.0f - u * u) * _missiHeight) * unit;
+		pos = pos + lift;
+		// the original also computes (pos - Dest).LengthSquared() here and drops the result
+		if (t < 1.0f)
+		{
+			return pos;
+		}
+	}
+	else
+	{
+		Vector3 pos = _arg.InitPos + t * (_arg.Dest - _arg.InitPos);
+		double s = Math.Sin((double)t * 3.141592653589793);
+		if (t < 1.0f)
+		{
+			Vector3 r;
+			r.X = pos.X;
+			r.Y = pos.Y + heightDiff * (float)s;
+			r.Z = pos.Z;
+			return r;
+		}
+	}
+	return _arg.Dest;
+}
+//@@ 0xDA7248
+_data = GetConfig<Dictionary<int, DataTitle>>(Config.PATH.Title_CONFIG);
+foreach (KeyValuePair<int, DataTitle> kv in _data)
+{
+	if (kv.Value.Type == 1)
+	{
+		_continueBreakout.Add(kv.Value.TypeNum);
+	}
+	else if (kv.Value.Type == 2)
+	{
+		_totalBreakout.Add(kv.Value.TypeNum);
+	}
+	else if (kv.Value.Type == 3)
+	{
+		_suspendNum = kv.Value.TypeNum;
+	}
+}
+//@@ 0xDA7524
+// the original is Utils.DeepCopy<Dictionary<int, DataTitle>>(_data) inlined: BinaryFormatter serialize + deserialize into a fresh dictionary (same entry order, fresh DataTitle objects)
+Dictionary<int, DataTitle> copy = new Dictionary<int, DataTitle>();
+foreach (KeyValuePair<int, DataTitle> kv in _data)
+{
+	DataTitle src = kv.Value;
+	DataTitle dst = null;
+	if (src != null)
+	{
+		dst = new DataTitle();
+		dst.ID = src.ID;
+		dst.Title = src.Title;
+		dst.Type = src.Type;
+		dst.TypeNum = src.TypeNum;
+		dst.Icon = src.Icon;
+		dst.Tips = src.Tips;
+		dst.soundPath = src.soundPath;
+	}
+	copy.Add(kv.Key, dst);
+}
+return copy;
+//@@ 0xDA7574
+return _data[id];
+//@@ 0xDA7674
+return _continueBreakout;
+//@@ 0xDA767C
+return _totalBreakout;
+//@@ 0xDA7684
+return _suspendNum;
+//@@ 0xDA768C
+foreach (KeyValuePair<int, DataTitle> kv in _data)
+{
+	if (kv.Value.Type == type && kv.Value.TypeNum == typenum)
+	{
+		return kv.Value.ID;
+	}
+}
+return 0;
+//@@ 0xDA7850
+// PORT-CHECK: the original runs field initialisers, then the DataBaseConfig ctor, which calls the virtual Init(). C# cannot create the fields before the base ctor from here,
+// so the base DataBaseConfig<T>() must have an EMPTY body (no Init() call) and Init() is called here at the end, after the fields exist.
+_data = new Dictionary<int, DataTitle>();
+_continueBreakout = new List<int>();
+_totalBreakout = new List<int>();
+Init();
+//@@ 0x1125784
+return emptyRectangle;
+//@@ 0xACAD70
+return X;
+//@@ 0xACAD78
+return X + Width;
+//@@ 0xACAD88
+return Y;
+//@@ 0xACAD90
+return Y + Height;
+//@@ 0xACAE74
+return new Point(X, Y);
+//@@ 0xACAEA4
+X = value.X;
+Y = value.Y;
+//@@ 0xACAEB0
+// (n < 0 ? n + 1 : n) >> 1 is C# n / 2
+return new Point(X + Width / 2, Y + Height / 2);
+//@@ 0xACAF24
+return Width == 0 && Height == 0 && X == 0 && Y == 0;
+//@@ 0xACADA0
+X = x;
+Y = y;
+Width = width;
+Height = height;
+//@@ 0xACADAC
+// the struct-by-value arguments are shifted in the Ghidra text (this = pointer, then x, y in the next registers)
+if (x < X || X + Width < x || y < Y)
+{
+	return false;
+}
+return y <= Y + Height;
+//@@ 0xACADF0
+if ((float)X <= value.X && value.X <= (float)(X + Width) && (float)Y <= value.Y)
+{
+	return value.Y <= (float)(Y + Height);
+}
+return false;
+//@@ 0xACADF8
+if (X <= value.X && value.X <= X + Width)
+{
+	if (Y <= value.Y)
+	{
+		return value.Y <= Y + Height;
+	}
+}
+return false;
+//@@ 0xACAE40
+if (X <= value.X && value.X + value.Width <= X + Width)
+{
+	if (Y <= value.Y)
+	{
+		return value.Y + value.Height <= Y + Height;
+	}
+}
+return false;
+//@@ 0x1125998
+if (a.X == b.X && a.Y == b.Y && a.Width == b.Width)
+{
+	return a.Height != b.Height;
+}
+return true;
+//@@ 0xACAE48
+X = X + offset.X;
+Y = Y + offset.Y;
+//@@ 0xACAE60
+X = X + offsetX;
+Y = Y + offsetY;
+//@@ 0xACAF00
+X = X - horizontalValue;
+Y = Y - verticalValue;
+Width = Width + horizontalValue * 2;
+Height = Height + verticalValue * 2;
+//@@ 0xACAF6C
+return Y ^ X ^ Width ^ Height;
+//@@ 0xACAF84
+// inclusive comparisons (not the XNA strict ones), as in the pseudo-C
+if (r2.X <= X + Width && X <= r2.X + r2.Width)
+{
+	if (r2.Y <= Y + Height)
+	{
+		return Y <= r2.Y + r2.Height;
+	}
+}
+return false;
+//@@ 0xACAF8C
+if (value.X <= X + Width && X <= value.X + value.Width)
+{
+	if (value.Y <= Y + Height)
+	{
+		result = Y <= value.Y + value.Height;
+		return;
+	}
+}
+result = false;
+//@@ 0x1125FB8
+Rectangle r;
+Intersect(ref value1, ref value2, out r);
+return r;
+//@@ 0x112603C
+// PORT-CHECK: the original calls rt_1125f04(value1, value2) (an Intersects copy at another address); read as value1.Intersects(value2)
+int rx = 0;
+int ry = 0;
+int rw = 0;
+int rh = 0;
+if (value1.Intersects(value2))
+{
+	int right = Math.Min(value1.Width + value1.X, value2.Width + value2.X);
+	rx = Math.Max(value1.X, value2.X);
+	ry = Math.Max(value1.Y, value2.Y);
+	int bottom = Math.Min(value1.Height + value1.Y, value2.Height + value2.Y);
+	rw = right - rx;
+	rh = bottom - ry;
+}
+result.X = rx;
+result.Y = ry;
+result.Width = rw;
+result.Height = rh;
+//@@ 0xD38358
+return _maxCount;
+//@@ 0xD38368
+// empty in the original
+//@@ 0xD38B5C
+_owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).SetTarget(null);
+_owner.GetComponent<AIComponent>(ComponentType.AIComponent).FSM.SetActiveState(typeof(IdleState));
+// inlined AttriComponent.Set(sleep, 1f)
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set(AttriType.sleep, 1f);
+//@@ 0xD38CCC
+_owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).SetTarget(null);
+_owner.GetComponent<AIComponent>(ComponentType.AIComponent).FSM.SetActiveState(typeof(IdleState));
+// inlined AttriComponent.Set(hide, 1f)
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set(AttriType.hide, 1f);
+//@@ 0xD38E3C
+_owner.GetComponent<AttackComponent>(ComponentType.AttackComponent).SetTarget(null);
+_owner.GetComponent<AIComponent>(ComponentType.AIComponent).FSM.SetActiveState(typeof(IdleState));
+// inlined AttriComponent.Set(petrified, 1f)
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set(AttriType.petrified, 1f);
+//@@ 0xD38FAC
+// inlined AttriComponent.Set(hide, 0f)
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set(AttriType.hide, 0f);
+//@@ 0xD39030
+// inlined AttriComponent.Set(petrified, 0f)
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set(AttriType.petrified, 0f);
+//@@ 0xD3790C
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Add(AttriType.stunNum, -1f);
+if (0f < _owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Get(AttriType.stunNum))
+{
+	return;
+}
+// inlined AttriComponent.Set(stun, 0f)
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set(AttriType.stun, 0f);
+//@@ 0xD390B4
+// inlined AttriComponent.Set(sleep, 0f)
+_owner.GetComponent<AttriComponent>(ComponentType.AttriComponent).Set(AttriType.sleep, 0f);
+//@@ 0xD3763C
+// empty in the original
+//@@ 0xBF4AA0
+float fVar20 = Get((AttriType)1);
+if (hp < fVar20)
+{
+	Set((AttriType)1, fVar20 - hp);
+	float maxHp = Get((AttriType)2);
+	float oldPct = _attriData[0x65];
+	_attriData[0x65] = ((fVar20 - hp) / maxHp) * 100.0f;
+	float newPct = _attriData[0x65];
+	if (oldPct != newPct)
+	{
+		_actor.OnActorAttriChgEventHandler((AttriType)0x65, newPct);
+	}
+	return;
+}
+Set((AttriType)1, 0.0f);
+Set((AttriType)0x65, 0.0f);
+_actor.OnActorDeadEvent(_actor, true);
+Set((AttriType)0x7f, 0.0f);
+Actor killer = _actor.Player.Target.GeneralSkillActor;
+Actor deadActor = _actor;
+Player rewardPlayer;
+int gold;
+bool crowded;
+if (_actor.Battle.GameMode == eGameMode.Crowded)
+{
+	gold = _myData.KillGold;
+	float extra = Get((AttriType)0x51);
+	gold = gold + (int)extra;
+	if (gold < 0)
+	{
+		gold = gold + 1;
+	}
+	gold = gold >> 1;
+	killer.Player.KillReward(gold, killer, deadActor, false, false);
+	int pid = killer.Player.ID;
+	rewardPlayer = killer.Battle.GetPlayer((pid + 2) % 4);
+	crowded = true;
+}
+else
+{
+	rewardPlayer = killer.Player;
+	gold = _myData.KillGold;
+	float extra = Get((AttriType)0x51);
+	gold = gold + (int)extra;
+	crowded = false;
+}
+int killGoldRate = rewardPlayer.Battle.BattleData.KillGoldRate;
+int rnd = killer.Battle.random.Range(0, 99);
+float runeChance = rewardPlayer.MyRuneDic.GetValue(0xd, 0.0f);
+gold = (killGoldRate * gold) << (((float)rnd < runeChance) ? 1 : 0);
+rewardPlayer.ChangeMyGold(gold, eGoldChange.KillUnit);
+MsgDef.SyncEvent kev = new MsgDef.SyncEvent();
+kev.eventType = 0x21;
+kev.id = deadActor.ActorID;
+int arg1;
+if (crowded)
+{
+	if (killer == null)
+	{
+		arg1 = -1;
+	}
+	else
+	{
+		arg1 = Battle.getReinforcementPlayerID(killer.Player.ID);
+	}
+}
+else if (killer == null)
+{
+	arg1 = -1;
+}
+else
+{
+	arg1 = killer.Player.ID;
+}
+kev.iArg1 = arg1;
+kev.fArg2 = (float)gold;
+kev.pos = new MsgDef.Vector3();
+Vector3 deadPos = deadActor.Transform.Position;
+kev.pos.vX = deadPos.X;
+deadPos = deadActor.Transform.Position;
+kev.pos.vZ = deadPos.Z;
+rewardPlayer.Battle.SyncSystem.PushBattleEvent(kev);
+// PORT-CHECK: original does _totalkill = _totalkill + 1 on the private Player field; helper added to Player via NEW (b08)
+rewardPlayer.IncTotalKillFromAttri();
+//@@ 0xBF5194
+if (mp == 0.0f)
+{
+	return;
+}
+float maxMp = Get((AttriType)5);
+float curMp = Get((AttriType)4);
+float newMp = MathHelper.Min(curMp + mp, maxMp);
+Set((AttriType)4, newMp);
+float oldPct = _attriData[0x68];
+_attriData[0x68] = (newMp / maxMp) * 100.0f;
+float newPct = _attriData[0x68];
+if (oldPct != newPct)
+{
+	_actor.OnActorAttriChgEventHandler((AttriType)0x68, newPct);
+}
+//@@ 0xBFA4B4
+Add((AttriType)0xb, (float)(int)attackType);
+float oldHarm = _attriData[0x10];
+_attriData[0x10] = _attriData[0x10] + num;
+float newHarm = _attriData[0x10];
+if (newHarm != oldHarm)
+{
+	_actor.OnActorAttriChgEventHandler((AttriType)0x10, newHarm);
+}
+//@@ 0xD95E4C
+return _order;
+//@@ 0xD95E54
+_order = value;
+//@@ 0xD95E5C
+return _hero_id;
+//@@ 0xD95E64
+_hero_id = value;
+//@@ 0xD95E6C
+return _is_win;
+//@@ 0xD95E74
+_is_win = value;
+//@@ 0xD95E80
+return _result_type;
+//@@ 0xD95E88
+_result_type = value;
+//@@ 0xD95E90
+return _productivity;
+//@@ 0xD95E98
+_productivity = value;
+//@@ 0xD95EA0
+return _building_list;
+//@@ 0xD95EA8
+return _breakoutGetGold;
+//@@ 0xD95EB0
+_breakoutGetGold = value;
+//@@ 0xD95EB8
+return _killGetGold;
+//@@ 0xD95EC0
+_killGetGold = value;
+//@@ 0xD95EC8
+return _skillUseGold;
+//@@ 0xD95ED0
+_skillUseGold = value;
+//@@ 0xD95ED8
+return _IsFirstBlood;
+//@@ 0xD95EE0
+_IsFirstBlood = value;
+//@@ 0xD95EE8
+return _achievement;
+//@@ 0xD95EF0
+_achievement = value;
+//@@ 0xD95EF8
+return _UseSkillList;
+//@@ 0xD95F00
+_UseSkillList = value;
+//@@ 0xD95F08
+return _CreateBuildingList;
+//@@ 0xD95F10
+_CreateBuildingList = value;
+//@@ 0xD95F18
+return _UpgradeBuildingList;
+//@@ 0xD95F20
+_UpgradeBuildingList = value;
+//@@ 0xD95F28
+return _SellBuildingList;
+//@@ 0xD95F30
+_SellBuildingList = value;
+//@@ 0xD95F38
+return _IdleCount;
+//@@ 0xD95F40
+_IdleCount = value;
+//@@ 0xD95F48
+return _AllIdleCount;
+//@@ 0xD95F50
+_AllIdleCount = value;
+//@@ 0xD95F58
+return _buyPrediction;
+//@@ 0xD95F60
+_buyPrediction = value;
+//@@ 0xD95F68
+return _StatData;
+//@@ 0xD95F70
+_StatData = value;
+//@@ 0xD95F78
+return _LastBuildData;
+//@@ 0xD95F80
+_LastBuildData = value;
+//@@ 0xD95F88
+return _hero_id2;
+//@@ 0xD95F90
+_hero_id2 = value;
+//@@ 0xD95DDC
+_building_list = new List<int>();
+//@@ 0xD95F98
+if (extensionObject == null && createIfMissing)
+{
+	extensionObject = new BufferExtension();
+}
+return extensionObject;
+//@@ NEW MsgDef/FightStatData.cs | FightStatData
+// stand-in for ProtoBuf.BufferExtension (client protobuf runtime, not ported); only GetExtensionObject creates it
+private sealed class BufferExtension : IExtension
+{
+}
