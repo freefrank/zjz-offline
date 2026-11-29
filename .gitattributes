@@ -1,0 +1,3 @@
+# Keep Lua byte-exact: files.txt md5s are computed from these bytes
+*.lua -text
+*.sh text eol=lf

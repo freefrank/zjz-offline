@@ -1,0 +1,13 @@
+# Large / proprietary inputs and outputs (kept out of git; CI pulls inputs from the private "build-inputs" release)
+com.dygame.fight-*.apk
+cdn_backup/
+device_baseline/
+dist/
+data/
+# Tools downloaded at build time
+tools/bin/
+# Dev leftovers
+mods/capture/
+__pycache__/
+*.pyc
+*.part

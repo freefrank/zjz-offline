@@ -1,0 +1,385 @@
+-------------------------------------------------------------------------------
+-- 规则机器人：通过反射直接调 C# Battle 的玩家操作，替代原版 AIPlayer
+--   造兵   Battle.AddStructureWithID(槽位, 玩家, 建筑ID)
+--   升级   Battle.UpgradeStructure(槽位, 分支, 玩家)
+--   发牌   Battle.GetUnitCard(玩家) / 刷新 Battle.Prediction(玩家)
+-- 决策依据：
+--   * 兵种性价比：单位 HP、护甲、伤害、攻速、溅射（Unit 配置）/ 金币
+--   * 克制：C# Caculate.Coefficient 攻击×护甲系数表，对照对手已有兵营
+--   * 社区战术（research/tactics.md）：开局先放便宜兵试探再针对；前排放肉、后排放输出；
+--     后期中排能抗能打的单位最值钱、魔法/穿刺伤害为主；先到二级英雄占优
+-- 难度：思考间隔、保留金币、随机误差、是否看克制、是否升级/出英雄、额外金币
+-------------------------------------------------------------------------------
+local S = OfflineServer
+local battleData = require "Data/BattleData"
+
+local Bot = {}
+S.Bot = Bot
+
+-- 攻击类型 × 护甲类型（C# Caculate.Coefficient 实测值）
+-- 攻击 1普通 2穿刺 3魔法 4攻城 5英雄 6混乱；护甲 1重 2中 3轻 4城 5英雄 6无甲
+local COEF = {
+    [1] = { 0.9, 1.3, 0.8, 0.9, 1.0, 0.85 },
+    [2] = { 0.8, 1.0, 1.3, 0.8, 1.0, 0.85 },
+    [3] = { 1.3, 0.8, 1.1, 0.7, 1.0, 0.85 },
+    [4] = { 0.9, 0.9, 0.8, 1.3, 1.0, 0.85 },
+    [5] = { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0 },
+    [6] = { 1.1, 1.1, 1.1, 1.1, 1.1, 1.1 },
+    [7] = { 1.0, 1.0, 1.0, 1.0, 1.0, 0.85 },
+}
+Bot.COEF = COEF
+
+-- 难度档
+Bot.LEVELS = {
+    [1] = { name = "入门", think = 4.0, reserve = 200, noise = 0.8, counter = 0.0, upgrade = false, heroes = false, extraGold = 0, tactics = false },
+    [2] = { name = "普通", think = 2.5, reserve = 100, noise = 0.45, counter = 0.4, upgrade = true, heroes = false, extraGold = 0, tactics = true },
+    [3] = { name = "困难", think = 1.5, reserve = 40, noise = 0.2, counter = 0.8, upgrade = true, heroes = true, extraGold = 0, tactics = true },
+    [4] = { name = "大师", think = 0.8, reserve = 0, noise = 0.08, counter = 1.0, upgrade = true, heroes = true, extraGold = 15, tactics = true },
+    [5] = { name = "王者", think = 0.5, reserve = 0, noise = 0.03, counter = 1.0, upgrade = true, heroes = true, extraGold = 35, tactics = true },
+}
+
+-- 评测用变体：30 = 困难但不用战术技能
+Bot.LEVELS[30] = setmetatable({ tactics = false, name = "困难(无战术)" }, { __index = Bot.LEVELS[3] })
+
+-------------------------------------------------------------------------------
+-- 反射
+-------------------------------------------------------------------------------
+local R
+local function refl()
+    if R then return R end
+    local b = S.Boot.refl()
+    local BF, F = b.BF, b.F
+    local pub = BF.Instance + BF.Public
+    local I = typeof("System.Int32")
+    local r = { base = b }
+    r.add = tolua.getmethod(b.tBattle, "AddStructureWithID", I, I, I)
+    r.upgrade = tolua.getmethod(b.tBattle, "UpgradeStructure", I, I, I)
+    r.sell = tolua.getmethod(b.tBattle, "SellBuilding", I, I, typeof("System.Boolean"))
+    r.getCard = tolua.getmethod(b.tBattle, "GetUnitCard", I)
+    r.predict = tolua.getmethod(b.tBattle, "Prediction", I)
+    r.gold = tolua.getproperty(b.tPlayer, "MyGold", pub)
+    r.rtn = tolua.getproperty(b.tPlayer, "CurrentRtnString", pub)
+    r.buildings = tolua.getfield(b.tPlayer, "_buildings", F)
+    r.productivity = tolua.getfield(b.tPlayer, "_productivity", F)
+    r.tGoldChange = tolua.findtype("BattleManager.eGoldChange")
+    r.changeGold = tolua.getmethod(b.tPlayer, "ChangeMyGold", I, r.tGoldChange)
+    local toEnum = tolua.getmethod(tolua.findtype("System.Enum"), "ToObject", typeof("System.Type"), I)
+    r.goldSalary = toEnum:Call(r.tGoldChange, 2)   -- eGoldChange.Salary
+    r.tV3 = tolua.findtype("BattleManager.Vector3")
+    r.useSkill = tolua.getmethod(b.tBattle, "UseSkill", I, I, r.tV3, I)
+    r.tActor = tolua.findtype("BattleManager.Actor")
+    r.dataID = tolua.getfield(r.tActor, "_dataID", F)
+    R = r
+    return r
+end
+
+local function battle()
+    local b = S.Boot.refl()
+    local bf = b.inst:Get(nil, nil)
+    return bf and b.fBM:Get(bf)
+end
+
+local function player(bt, id) return S.Boot.refl().gp:Call(bt, id) end
+
+-- 槽位 -> 单位ID
+local function readBuildings(p)
+    local r = refl()
+    local out = {}
+    local d = r.buildings:Get(p)
+    if not d then return out end
+    local dt = d:GetType()
+    local keys = tolua.getproperty(dt, "Keys", r.base.BF.Instance + r.base.BF.Public):Get(d, nil)
+    local item = tolua.getmethod(dt, "get_Item", typeof("System.Int32"))
+    local en = keys:GetEnumerator()
+    while en:MoveNext() do
+        local k = en.Current
+        local a = item:Call(d, k)
+        if a then out[k] = r.dataID:Get(a) end
+    end
+    return out
+end
+Bot.readBuildings = readBuildings
+
+-------------------------------------------------------------------------------
+-- 兵种评估
+-------------------------------------------------------------------------------
+local unitCache = {}
+local function unitOfBuilding(bid)
+    bid = tostring(bid)
+    if unitCache[bid] ~= nil then return unitCache[bid] end
+    local b = battleData.configs["BuildingCfg"][bid]
+    local u = b and battleData.configs["UnitCfg"][tostring(b.UnitGo)]
+    local info = false
+    if b and u then
+        local dmg = ((tonumber(u.DmgMin) or 0) + (tonumber(u.DmgMax) or 0)) / 2
+        local dps = dmg / math.max(0.3, tonumber(u.AtkCool) or 1)
+        if (tonumber(u.Harea) or 0) > 0 or (tonumber(u.Qarea) or 0) > 0 then dps = dps * 1.4 end
+        local ehp = (tonumber(u.HP) or 0) * (1 + (tonumber(u.DefNum) or 0) * 0.06)
+        local count = math.max(1, tonumber(b.PoBulid) or 1)
+        info = {
+            bid = bid, unit = tostring(b.UnitGo), cost = tonumber(b.GoldCost) or 999,
+            atk = tonumber(u.AtkType) or 1, def = tonumber(u.DefType) or 1,
+            range = tonumber(u.RangeN) or 100, dps = dps, ehp = ehp, hero = b.IfHero == 1,
+            power = math.sqrt(math.max(1, dps * ehp)) * math.sqrt(count),
+            upgrade = b.Upgrade,
+        }
+    end
+    unitCache[bid] = info
+    return info
+end
+Bot.unitOfBuilding = unitOfBuilding
+
+local function unitInfoByUnitID(uid)
+    return unitOfBuilding("6" .. tostring(uid) .. "0")
+end
+
+-- 克制倍率：我打它 / 它打我
+local function counterFactor(me, enemies)
+    if #enemies == 0 then return 1 end
+    local off, def = 0, 0
+    for _, e in ipairs(enemies) do
+        off = off + ((COEF[me.atk] or COEF[1])[e.def] or 1)
+        def = def + ((COEF[e.atk] or COEF[1])[me.def] or 1)
+    end
+    return (off / #enemies) / (def / #enemies)
+end
+
+-- 后期偏好魔法/穿刺、中远程能抗能打（社区战术）
+local function phaseFactor(info, round)
+    local f = 1
+    if round >= 12 then
+        if info.atk == 2 or info.atk == 3 then f = f * 1.12 end
+        if info.range >= 300 and info.ehp >= 700 then f = f * 1.1 end
+    elseif round <= 3 then
+        -- 开局：便宜的先放，留钱针对
+        if info.cost <= 150 then f = f * 1.15 end
+    end
+    return f
+end
+
+-------------------------------------------------------------------------------
+-- 槽位：0~23 为兵营位（24/25 留空），按离前线距离分前中后
+-------------------------------------------------------------------------------
+local FRONT, MID, BACK = {}, {}, {}
+do
+    -- 名字 1..26 → 索引 0..25；x 越靠中线越前（实测布局）
+    local cols = { -- 每列的槽位索引（左右两边相同编号）
+        front = { 23, 22, 21, 17, 16, 15, 9, 8, 7 },     -- |x| 11~14
+        mid   = { 14, 13, 6, 5, 4, 3 },                  -- |x| 16~17
+        back  = { 12, 11, 10, 20, 19, 18, 2, 1, 0 },     -- |x| 19~21
+    }
+    FRONT, MID, BACK = cols.front, cols.mid, cols.back
+end
+
+local function pickSlot(info, mine)
+    local order
+    if info.range <= 160 and info.ehp >= 600 then
+        order = { FRONT, MID, BACK }
+    elseif info.range >= 300 then
+        order = { BACK, MID, FRONT }
+    else
+        order = { MID, FRONT, BACK }
+    end
+    for _, group in ipairs(order) do
+        for _, slot in ipairs(group) do
+            if mine[slot] == nil then return slot end
+        end
+    end
+    return nil
+end
+
+-------------------------------------------------------------------------------
+-- 战术技能：屯兵(700001) 让己方阵地内士兵停下几秒；冲锋(700002) 全速前进；52 秒冷却
+-- 驻守(700003) 清空范围内敌人，只能用一次
+-------------------------------------------------------------------------------
+local SK_TUN, SK_CHONG, SK_ZHUSHOU = 700001, 700002, 700003
+local TACTIC_CYCLE = 560       -- 逻辑帧（约 10 帧/秒，冷却 52 秒）
+local HOLD_TIME = 60
+
+local function useSkill(ctx, bt, id)
+    local r = refl()
+    local ok = pcall(function() r.useSkill:Call(bt, id, ctx.pid, tolua.createinstance(r.tV3), 0) end)
+    if ok and S.Recorder then S.Recorder.Input(ctx.pid, "bot_skill", { id = id }) end
+    return ok
+end
+
+local function godHpRate(pid)
+    local ok, v = pcall(function()
+        local bar = (pid == 0) and FightPanel.elements.LeftGodBar or FightPanel.elements.RightGodBar
+        return bar.fillAmount
+    end)
+    return ok and tonumber(v) or 1
+end
+
+local function tactics(ctx, bt, myCount)
+    local now = S.Recorder and S.Recorder.frame() or 0
+    -- 紧急驻守
+    if not ctx.zhushouUsed and godHpRate(ctx.pid) < 0.6 then
+        if useSkill(ctx, bt, SK_ZHUSHOU) then ctx.zhushouUsed = true end
+    end
+    if myCount < 4 then return end
+    -- 屯兵攒一波，再冲锋
+    if not ctx.nextTun or now >= ctx.nextTun then
+        if useSkill(ctx, bt, SK_TUN) then
+            ctx.chongAt = now + HOLD_TIME
+            ctx.nextTun = now + TACTIC_CYCLE
+        end
+    elseif ctx.chongAt and now >= ctx.chongAt then
+        useSkill(ctx, bt, SK_CHONG)
+        ctx.chongAt = nil
+    end
+end
+
+-------------------------------------------------------------------------------
+-- 一次思考
+-------------------------------------------------------------------------------
+local function think(ctx)
+    local r = refl()
+    local bt = battle()
+    if not bt then return false end
+    local me = player(bt, ctx.pid)
+    local foe = player(bt, 1 - ctx.pid)
+    local L = ctx.level
+    local round = tonumber(BattleField.curRound) or 0
+
+    -- 额外经济（高难度）
+    if L.extraGold > 0 and round ~= ctx.lastRound then
+        ctx.lastRound = round
+        if round > 0 then
+            local ok = pcall(function() r.changeGold:Call(me, L.extraGold, r.goldSalary) end)
+            if ok and S.Recorder then S.Recorder.Input(ctx.pid, "bot_gold", { v = L.extraGold, round = round }) end
+        end
+    end
+
+    local gold = r.gold:Get(me, nil)
+    local rtn = r.rtn:Get(me, nil)
+    if not rtn or rtn == "" then
+        r.getCard:Call(bt, ctx.pid)
+        return true
+    end
+    local hand = {}
+    for id in string.gmatch(rtn, "%d+") do hand[#hand + 1] = id end
+
+    local mine = readBuildings(me)
+    local enemies = {}
+    for _, uid in pairs(readBuildings(foe)) do
+        local info = unitInfoByUnitID(uid)
+        if info then enemies[#enemies + 1] = info end
+    end
+    local myCount = 0
+    for _ in pairs(mine) do myCount = myCount + 1 end
+    local productivity = r.productivity:Get(me) or 0
+    if L.tactics then pcall(tactics, ctx, bt, myCount) end
+
+    -- 候选：兵营（0~23）、英雄（24/25）、升级，统一按"每金币带来的战力"比较
+    local heroSlot = nil
+    for _, hs in ipairs({ 24, 25 }) do if mine[hs] == nil then heroSlot = hs break end end
+    local wantHero = L.heroes and heroSlot and productivity >= 1000
+    local options = {}
+    local heroSave = nil
+    for _, bid in ipairs(hand) do
+        local info = unitOfBuilding(bid)
+        if info and (not info.hero or wantHero) then
+            local score = info.power / info.cost
+            score = score * (1 + L.counter * (counterFactor(info, enemies) - 1) * 2)
+            score = score * phaseFactor(info, round)
+            if info.hero then score = score * 2.2 end      -- 先到二级英雄占优（社区共识）
+            score = score * (1 + (math.random() * 2 - 1) * L.noise)
+            if info.cost <= gold - L.reserve then
+                options[#options + 1] = { kind = info.hero and "hero" or "build", info = info, score = score }
+            elseif info.hero and (not heroSave or score > heroSave.score) then
+                heroSave = { info = info, score = score }
+            end
+        end
+    end
+    if L.upgrade and myCount >= 4 then
+        for slot, uid in pairs(mine) do
+            local cur = unitInfoByUnitID(uid)
+            if cur and not cur.hero and type(cur.upgrade) == "table" then
+                for idx, nid in ipairs(cur.upgrade) do
+                    local nxt = unitOfBuilding(nid)
+                    if nxt and nxt.cost > 0 and nxt.cost <= gold - L.reserve then
+                        local gain = math.max(0, nxt.power - cur.power) / nxt.cost
+                        gain = gain * (1 + L.counter * (counterFactor(nxt, enemies) - 1) * 2)
+                        gain = gain * (1 + (math.random() * 2 - 1) * L.noise)
+                        -- 兵营越多越该升级而不是再铺便宜兵（"不要早期铺太多"）
+                        gain = gain * (1 + math.max(0, myCount - 6) * 0.15)
+                        options[#options + 1] = { kind = "upgrade", info = nxt, score = gain, slot = slot, idx = idx - 1 }
+                    end
+                end
+            end
+        end
+    end
+    -- 想出英雄但钱不够：攒钱（高档）
+    if heroSave and L.heroes and L.counter >= 0.8 then
+        local cheaperBetter = false
+        for _, o in ipairs(options) do if o.score > heroSave.score * 1.5 then cheaperBetter = true end end
+        if not cheaperBetter then return true end
+    end
+    table.sort(options, function(a, b) return a.score > b.score end)
+    for _, o in ipairs(options) do
+        if o.kind == "upgrade" then
+            r.upgrade:Call(bt, o.slot, o.idx, ctx.pid)
+            ctx.upgraded = ctx.upgraded + 1
+            if S.Recorder then S.Recorder.Input(ctx.pid, "bot_upgrade", { slot = o.slot, branch = o.idx, id = tonumber(o.info.bid) }) end
+            return true
+        end
+        local slot = (o.kind == "hero") and heroSlot or pickSlot(o.info, mine)
+        if slot then
+            local actor = r.add:Call(bt, slot, ctx.pid, tonumber(o.info.bid))
+            if actor ~= nil then
+                if o.kind == "hero" then ctx.heroes = (ctx.heroes or 0) + 1 else ctx.built = ctx.built + 1 end
+                if S.Recorder then S.Recorder.Input(ctx.pid, "bot_" .. o.kind, { slot = slot, id = tonumber(o.info.bid) }) end
+                return true
+            end
+        end
+    end
+    return true
+end
+
+-------------------------------------------------------------------------------
+-- 运行
+-------------------------------------------------------------------------------
+local tokens = {}
+
+local function run(slotName, pid, levelNo)
+    local level = Bot.LEVELS[levelNo] or Bot.LEVELS[3]
+    local token = {}
+    tokens[slotName] = token
+    local runToken = token
+    local ctx = { pid = pid, level = level, levelNo = levelNo, built = 0, upgraded = 0, lastRound = -1 }
+    coroutine.start(function()
+        coroutine.wait(1)
+        while tokens[slotName] == token do
+            local ok, alive = pcall(think, ctx)
+            if not ok then
+                logError("[Offline] bot think: " .. tostring(alive))
+                ctx.errors = (ctx.errors or 0) + 1
+                if ctx.errors > 20 then break end
+            elseif alive == false then
+                break
+            end
+            coroutine.wait(level.think)
+        end
+    end)
+    S.log(string.format("rule bot started: player %d level %s", pid, level.name))
+    return ctx
+end
+
+-- 控制对手
+function Bot.Start(pid, levelNo) Bot.ctx = run("opp", pid, levelNo) end
+-- 控制本方（评测用：规则机器人 vs 原版 AI）
+function Bot.StartSelf(pid, levelNo) Bot.selfCtx = run("self", pid, levelNo) end
+
+function Bot.Stop()
+    tokens = {}
+end
+
+-- 离开战场时停掉
+local _restart = BattleField.restart
+BattleField.restart = function(...)
+    Bot.Stop()
+    return _restart(...)
+end
+
+return Bot

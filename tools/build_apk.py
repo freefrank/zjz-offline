@@ -1,0 +1,188 @@
+"""Build the all-in-one offline APK.
+
+Inputs
+  com.dygame.fight-1.5.8-62.apk        original APK (repo root)
+  device_baseline/luaframework/        runtime resources at the latest hot-update version
+  mods/offline/lua/                    offline-server Lua overlay
+
+Output
+  dist/zjz-offline.apk                 signed with a debug key (uninstall the original first)
+
+Usage: python tools/build_apk.py [--release]   (--release drops the dev console)
+"""
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+import zipfile
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+SRC_APK = os.path.join(ROOT, "com.dygame.fight-1.5.8-62.apk")
+BASELINE = os.path.join(ROOT, "device_baseline", "luaframework")
+MODS = os.path.join(ROOT, "mods", "offline", "lua")
+DIST = os.path.join(ROOT, "dist")
+SIGNER = os.path.join(ROOT, "tools", "bin", "uber-apk-signer-1.3.0.jar")
+RES_VERSION = "1.0.0.26102301"
+
+RELEASE = "--release" in sys.argv
+
+sys.path.insert(0, os.path.dirname(__file__))
+from patch_metadata import patch as patch_metadata  # noqa: E402
+
+METADATA = "assets/bin/Data/Managed/Metadata/global-metadata.dat"
+# 更新检查改为读取随包解压出来的本地文件，服务器关闭后也能启动
+LOCAL_CHECK_FILE = "c.j"
+METADATA_PATCHES = {
+    "http://{4}/check_update?&gameVer={0}&plat={1}&channel={2}&deviceUID={3}":
+        "file:///sdcard/Android/data/com.dygame.fight/files/luaframework/" + LOCAL_CHECK_FILE,
+}
+LOCAL_CHECK_JSON = (
+    '{"errorCode":0,"data":{"ver":"","host":"127.0.0.1"},"game_entrance":{'
+    '"http_server_ip":"127.0.0.1","http_server_port":10000,"is_open_gift_code":false,'
+    '"account_entrance":"http://127.0.0.1/account_login",'
+    '"game_server_ip":"127.0.0.1","game_server_port":10008,'
+    '"server_list":[{"game_server_ip":"127.0.0.1","game_server_port":10008}],'
+    '"new_server_list":[{"game_server_ip":"127.0.0.1","game_server_port":10008,"area":1,"delay":0}],'
+    '"max_delay":20}}'
+).encode()
+
+
+def md5_bytes(b):
+    return hashlib.md5(b).hexdigest()
+
+
+def baseline_files():
+    out = {}
+    for dp, _, fns in os.walk(BASELINE):
+        for fn in fns:
+            full = os.path.join(dp, fn)
+            rel = os.path.relpath(full, BASELINE).replace(os.sep, "/")
+            if rel == "version.txt":      # written by the client after extraction
+                continue
+            out[rel] = full
+    return out
+
+
+def mod_files():
+    out = {}
+    for dp, _, fns in os.walk(MODS):
+        for fn in fns:
+            if RELEASE and fn in ("DevConsole.lua", "Eval.lua"):
+                continue
+            full = os.path.join(dp, fn)
+            rel = "lua/" + os.path.relpath(full, MODS).replace(os.sep, "/")
+            out[rel] = full
+    return out
+
+
+def build_inner(src_apk, name, assign, data_for, out_path):
+    """Rewrite one inner asset zip keeping entry order/compression where possible."""
+    with zipfile.ZipFile(src_apk.open(name)) as orig, \
+            zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as dst:
+        written = set()
+        for info in orig.infolist():
+            fn = info.filename
+            if fn.endswith("/"):
+                dst.writestr(info, b"")
+                written.add(fn)
+                continue
+            data = data_for(fn)
+            if data is None:
+                data = orig.read(info)
+            zi = zipfile.ZipInfo(fn, date_time=info.date_time)
+            zi.compress_type = info.compress_type
+            dst.writestr(zi, data)
+            written.add(fn)
+        for fn in sorted(assign):
+            if fn in written:
+                continue
+            # make sure parent directory entries exist
+            parts = fn.split("/")[:-1]
+            for i in range(1, len(parts) + 1):
+                d = "/".join(parts[:i]) + "/"
+                if d not in written:
+                    dst.writestr(zipfile.ZipInfo(d), b"")
+                    written.add(d)
+            dst.writestr(zipfile.ZipInfo(fn), data_for(fn))
+            written.add(fn)
+    return written
+
+
+def main():
+    os.makedirs(DIST, exist_ok=True)
+    tmp = os.path.join(DIST, "_build")
+    shutil.rmtree(tmp, ignore_errors=True)
+    os.makedirs(tmp)
+
+    base = baseline_files()
+    mods = mod_files()
+    print(f"baseline files: {len(base)}, mod files: {len(mods)}")
+
+    # files.txt: refresh md5/size of modded Lua so the client sees them as current
+    files_txt = open(base["files.txt"], encoding="utf-8").read().splitlines()
+    index = {l.split("|")[0]: i for i, l in enumerate(files_txt) if "|" in l}
+    for rel, full in mods.items():
+        b = open(full, "rb").read()
+        line = f"{rel}|{md5_bytes(b)}|{len(b)}|0"
+        if rel in index:
+            files_txt[index[rel]] = line
+        else:
+            files_txt.append(line)
+    files_txt_bytes = ("\n".join(files_txt) + "\n").encode("utf-8")
+
+    def data_for(fn):
+        if fn == LOCAL_CHECK_FILE:
+            return LOCAL_CHECK_JSON
+        if fn == "files.txt":
+            return files_txt_bytes
+        if fn in mods:
+            return open(mods[fn], "rb").read()
+        if fn in base:
+            return open(base[fn], "rb").read()
+        return None
+
+    src = zipfile.ZipFile(SRC_APK)
+    with zipfile.ZipFile(src.open("assets/asset1.zip")) as a1:
+        in_a1 = {i.filename for i in a1.infolist()}
+    # everything not already in asset1 goes to asset2
+    a2_assign = {fn for fn in set(base) | set(mods) | {LOCAL_CHECK_FILE} if fn not in in_a1}
+    a1_out = os.path.join(tmp, "asset1.zip")
+    a2_out = os.path.join(tmp, "asset2.zip")
+    print("building asset1.zip ...", flush=True)
+    build_inner(src, "assets/asset1.zip", set(), data_for, a1_out)
+    print("building asset2.zip ...", flush=True)
+    build_inner(src, "assets/asset2.zip", a2_assign, data_for, a2_out)
+
+    unsigned = os.path.join(tmp, "zjz-offline-unsigned.apk")
+    print("building apk ...", flush=True)
+    with zipfile.ZipFile(unsigned, "w") as out:
+        for info in src.infolist():
+            fn = info.filename
+            if fn.startswith("META-INF/") and fn.upper().endswith((".SF", ".RSA", ".DSA", ".EC", ".MF")):
+                continue
+            zi = zipfile.ZipInfo(fn, date_time=info.date_time)
+            zi.compress_type = info.compress_type
+            zi.external_attr = info.external_attr
+            if fn == "assets/asset1.zip":
+                out.write(a1_out, fn, compress_type=zipfile.ZIP_STORED)
+            elif fn == "assets/asset2.zip":
+                out.write(a2_out, fn, compress_type=zipfile.ZIP_STORED)
+            elif fn == METADATA:
+                out.writestr(zi, patch_metadata(src.read(info), METADATA_PATCHES))
+            elif fn == "assets/version.txt":
+                out.writestr(zi, RES_VERSION.encode())
+            else:
+                out.writestr(zi, src.read(info))
+
+    print("signing ...", flush=True)
+    subprocess.run(["java", "-jar", SIGNER, "-a", unsigned, "-o", tmp, "--allowResign"], check=True)
+    signed = [f for f in os.listdir(tmp) if f.endswith("-aligned-debugSigned.apk")][0]
+    final = os.path.join(DIST, "zjz-offline-release.apk" if RELEASE else "zjz-offline.apk")
+    shutil.move(os.path.join(tmp, signed), final)
+    shutil.rmtree(tmp, ignore_errors=True)
+    print(f"done: {final} ({os.path.getsize(final) / 1048576:.0f} MB)")
+
+
+if __name__ == "__main__":
+    main()

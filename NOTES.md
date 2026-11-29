@@ -1,0 +1,176 @@
+# 战就战 (com.dygame.fight) 本地化笔记
+
+## 客户端结构
+- Unity 2018.4.16f1, IL2CPP (arm64 + armv7), tolua/LuaJIT。
+- 业务逻辑全是明文 Lua（`asset2.zip` → `lua/`），战斗模拟在 C#（`BattleManager` 命名空间）。
+- 首次启动把 `assets/asset1.zip`、`asset2.zip` 解压到
+  `/sdcard/Android/data/com.dygame.fight/files/luaframework/`（外部存储，adb 可读写）。
+- Lua 直接从 `luaframework/lua/*.lua` 加载。本地 `version.txt` 已是最新版时，服务器返回 `ver:""`，不触发更新，改过的 Lua 不会被覆盖。
+
+## 服务器与 CDN
+- 更新检查: `http://ftf.platform.dayukeji.com/check_update?&gameVer=<ver>&plat=android&channel=300007&deviceUID=<id>`
+  - 返回 `data.ver`（最新资源版本）、`data.host`（CDN），以及 `game_entrance`（登录服 / 回放服）。
+- CDN: `http://<host>/hotfix/2501/<ver>/<plat>/<variant>/<file>`，清单是 `files.txt`（`name|md5|size|flag`）。
+  - 国内 host `xxxy.dayukeji.com`，ver `1.0.0.26102301`；海外 host `foreign.xxxy.dayukeji.com`，ver `1.0.0.24042801`。
+  - variant: android `filesNew64`（arm64，与本 APK 对应）/`files`/`filesNew`，ios `files`，windows `files`。
+- 游戏服: `ftf.login{1..8,13}.dayukeji.com:1000N`（TCP，protobuf `MsgPacket`；Lua 业务消息走 `CommonMsg` 包 JSON）。
+- 回放服: `ftf.replay.dayukeji.com:10000`（`/get_fight_data?fight_id=`）。
+- 2026-11-29 时以上服务都还能连上。
+
+## 协议
+- Lua 层: `Network.SendMsg(msgID, table)` → `CustomHelper.SendMsg(msgID, json)`；回包走 `Network.OnMsg(msgID, jsonString)`。
+- 消息号表在 `lua/Logic/Network.lua` 的 `this.msgDef`。
+- 抓包钩子: `mods/capture/Network.lua`，推到设备后把收发 JSON 写到 `files/netlog.txt`。
+
+## 本地 AI
+- C# `AIPlayer(mygroup, enemyGroup, AIGold, AIIndex)`，策略表 `AIstrategy`（Difficulty 1/2/3/4/11/12/13）。
+- `BattleConfig`: 40005/40006/40007 = 训练营 普通/中等/困难（AIStrategy 11/12/13）。
+- Lua 本地对战入口: `FightManager.set_single_fight(...)` / `set_ai_mode(true)` + `Loading.LoadFightScene(1, LoadSceneType._1v1)`。
+- 隐藏测试入口: `define.common.TestOpen = true` 会显示主界面 `btn_fightAI`（打电脑）。
+- 2v2 AI 加载路径在 Lua 里被注释掉了，第一版只做 1v1。
+
+## 离线版实现（mods/offline/lua）
+- `Logic/Game.lua`：在 `UserData.Init()` 之后加载 `Offline/OfflineServer`。
+- `Offline/OfflineServer.lua`：接管 `Network.SendMsg`；点「开始游戏」直接本地登录；存档 `files/offline_save.json`（全兵种、全法术、全战神解锁）。
+- `Offline/Handlers.lua`：各消息的本地回包；`begin_train_fight(difficulty)` 走本地 AI（40005/40006/40007）。
+- `Offline/UIPatches.lua`：「1对1」直接弹难度选择；关掉首充/公告自动弹窗；联网玩法给提示；战斗结束记战绩。
+- `Offline/Deck.lua`：机器人对战手牌。原版本地 AI 模式只给固定 7 张人族卡；这里按原版规则重抽：1~7 号位各从 `SoldierMediator.posNumUnit[pos]` 里抽一个已拥有、未在卡池禁用的兵种，8~10 位抽 3 个英雄；C# 的 `GetRandomUnitReq` 时重抽，`SyncBattleCard` 时保持。C# 按 `PreparePlacement(兵种ID)` 建造，所以换手牌后照样能放。
+- 存档在登录后直接引用 `UserData` 里的表，卡池、战神、地图等界面修改会一起保存。
+- `Offline/DevConsole.lua`：开发用，`tools/lua.sh '<lua>'` 在游戏里执行代码；`--release` 构建时去掉。
+- 已在模拟器验证（release 包）：
+  - 完全断网（飞行模式）能启动、登录、开打机器人；
+  - 普通、困难各完整打完一局（10 倍速）；1 倍速真实时长约 10 分钟一局，中途切后台再回来，没有重连或踢下线；
+  - 「1对1」弹难度框；登录后无首充/公告弹窗；
+  - 手牌随机、刷新重抽、混合种族的卡能正常建造；卡池禁用在抽牌里生效（用代码设置验证，没走卡池界面）；
+  - 胜负都会记进存档（胜利是直接调用 BattleEnd 触发的，没有真打赢一局）。
+- 没验证：三个难度实际强度差异（只按配置映射）；卡池/战神界面的保存流程；非主用户或 /sdcard 路径不同的手机。
+- 已知限制：战神、符文在机器人对战里不生效（原版本地 AI 模式由 C# 决定，PvP 时由服务器下发）；只有 1v1。
+
+## 打包
+- `python tools/build_apk.py [--release]` → `dist/zjz-offline.apk`（debug 签名，需先卸载原版）。
+- 资源：用 `device_baseline/luaframework`（26102301）重建 asset1/asset2.zip，叠加 mods；`assets/version.txt` 改成 26102301。
+- 更新检查：把 `global-metadata.dat` 里的 check_update URL 字面量改成
+  `file:///sdcard/Android/data/com.dygame.fight/files/luaframework/c.j`，`c.j` 随 asset2.zip 解压，服务器关了也能启动（已断网实测）。路径写死为主用户的 `/sdcard`，换设备要看首启是否正常。
+
+## 开发工具
+- `tools/deploy.sh`：推 mods 到模拟器、重启、自动点开始、抓 Lua 报错。
+- 注意：雷电模拟器开飞行模式会断 adb。
+
+## 战斗初始化改走 PvP 路径（Offline/BattleBoot.lua）
+- C# 本地 AI 模式 `BattleField.Start` 里 `new Battle().Init(null, 0, ai, BattleDataID, 1)` → `initLocalBattle`，玩家是空白 `Player`，战神/符文/卡组都丢了。
+- PvP 路径 `addPlayerToBattle(user_list)` 读 `MsgDef.UserData`：`king_id`、`rune_list`（JSON：`{"default_config":页,"页":{"实际符文ID":个数}}`）、`talent_list`、`skill_list`、`building_list`、`free_card_data`；AI 方 `is_ai_mode=1`、`ai_gold_level`（经济）、`ai_strategy`。AI 的策略组来自 BattleConfig.AIStrategy。
+- 做法：Lua `BattleField.Start` 返回后把 C# `AImode` 设回 false（C# Start 走"不建战斗"分支），同步设好 Mygroup/PlayerID；下一帧用 tolua 反射（`tolua.reflection`）照 C# Start 的 AI 分支重做：winTypes/loseTypes、`new Battle` + `Init(user_list…)`、`_battleManager`、`AImode=true`、`InvokeRepeating("run")`、`BattleField.Init`。失败则恢复原版本地战斗。
+- 反射要点：静态方法 `m:Call(args)` 不带实例；私有方法用 `tolua.gettypemethod(t, name, flags)`；属性 `p:Get(obj, nil)`。
+- 已验证：战神（104）生效；C# 按 building_list 发混合种族手牌、价格正确；符文页加载（CanUseRune=true、10 个符文）、符文选择阶段不卡；完整对局能打完。
+- 发牌：PvP 路径成功时由 C# 发牌，`Deck.lua` 只在兜底路径生效。
+
+## 符文（Offline/Runes.lua）
+- 35 种符文全部 7 级；3 页，第 1 页预置推荐符文页 1；`get_rune_info`/`set_rune_pos`/`set_default_config`/`set_config_name`/`open_rune_config` 本地处理并存档（符文界面没逐项点过）。
+
+## 排位（Offline/Ranked.lua）
+- 「1对1」= 原版匹配界面，2~5 秒后匹配到机器人。分数段决定机器人：BattleConfig 40005/40006/40007（AI 策略档）× 经济等级 2~6；2400 分以上 AI 带符文，3000 分以上随机战神。
+- 计分按 HighLadder：赢 +KNum（连胜按 Ratio% 加成，上限 RatioMax），输 -RNum；胜利金币 GoldReward；每日三胜宝箱（1000 金币 + 50 钻）。
+- 结算走原版 PvP 结算：AI 模式 BattleEnd 被替换为拼 `end_fight_notify` 格式消息调 `BattleField.BattleEnd_`，弹 FightResultPanel（升段动画、加减分、奖励），返回大厅 `end_fight_confirm`。
+- 经济等级 A/B（困难策略、玩家不操作、10 倍速）：等级 1 第 12 回合输，等级 6 第 10 回合输——影响有限，难度主要靠策略档。
+- 未做：赛季结算/段位保护、Drop1v1 掉落包、2v2 排位。
+
+## 规则机器人（Offline/Bot.lua）
+- 操作接口（反射调 C# Battle，和本地 AI 模式里玩家操作走的同一套）：`AddStructureWithID(槽位, 玩家, 建筑ID)`（会扣钱、钱不够返回 nil）、`UpgradeStructure(槽位, 分支, 玩家)`、`SellBuilding`、`GetUnitCard`、`Prediction`（刷新）、`UseSkill(技能, 玩家, BattleManager.Vector3, flag)`。
+- 状态：`Player.MyGold`、`CurrentRtnString`（10 张手牌：7 兵 + 3 英雄）、`_buildings`（槽位→Actor，`Actor._dataID` 是单位 ID，建筑 ID = "6"+单位ID+"0"）、`_productivity`（≥1000 才能出英雄）。
+- 槽位 0~25（名字-1）：前排 9 个 {23,22,21,17,16,15,9,8,7}、中排 6 个 {14,13,6,5,4,3}、后排 9 个 {12,11,10,20,19,18,2,1,0}；**24/25 是英雄位**（实测英雄只能放这两格，0~23 拒绝）。`Unit.UnitLocation` 是地面/空中，不是行。
+- 额外金币：`Player.ChangeMyGold(int, eGoldChange)`，第二个参数是枚举（用 `System.Enum.ToObject` 造，取 Salary=2）。之前按两个 int 调用一直被 pcall 吞掉、没生效，已修。
+- 界面升级 `CustomHelper.UpgradeBuilding(槽位, 分支0/1)`（参数名误导，见 BuildingPanelMediator）。
+- 克制表 `Caculate.Coefficient[攻击][护甲]`（实测）：普通打中甲 1.3、穿刺打轻甲 1.3、魔法打重甲 1.3、攻城打城甲 1.3，混乱全 1.1；护甲编号 1重 2中 3轻 4城 5英雄 6无甲。
+- 决策：造兵、出英雄、升级三类候选统一按"每金币战力"比较——性价比（√(dps×有效血量)×√产兵数 / 价格）× 克制（对手已有兵营）× 阶段偏好（开局便宜兵、后期魔法/穿刺和能抗能打的远程）× 随机误差；兵营超过 6 个后升级加权（"不要早期铺太多"）；生产力 ≥1000 且有英雄位时英雄加权，高档会为英雄攒钱。肉放前排、远程放后排。
+- 战术技能：屯兵 700001 / 冲锋 700002（52 秒冷却）按逻辑帧计时，每 560 帧先屯、60 帧后冲；基地血量 < 60% 用一次驻守 700003。
+- 动作是否真的生效（看战斗记录里的成功事件）：
+  - 造兵：扣钱、钱不够被拒；
+  - 升级：每次都有 UpgradeBuilding(22) 事件对应；
+  - 屯/冲：本方有 UseSkillSucc(37) 事件，但旧计时下只有约 4/11 次成功（改为按帧计时）。C# 不把对手的技能成功事件转给 Lua，对手侧无法从事件确认；
+  - 英雄：修复前 678 次建造里 0 次英雄（当时只试 0~23 格）。
+- 兜底：强制在"建玩家数据时"和"建好战斗之后"各失败一次，都退回原版本地战斗（Init(null) → initLocalBattle），对局正常进行、能放兵。
+- 难度 1~5（入门/普通/困难/大师/王者）：思考间隔 4→0.5 秒、保留金币 200→0、误差 0.8→0.03、克制权重 0→1、升级/英雄/战术开关、每回合额外金币 0/0/0/15/35。
+- 评测（`Offline/Eval.lua` + `tools/eval_suite.sh`，10 倍速，左边是本方由机器人操作；样本都很小，只能看趋势）：
+  - 第一版（铺满 24 个便宜兵、不出英雄）：
+    - 困难 vs 原版困难 4:0
+    - 入门 vs 原版困难 1:2
+    - 王者 vs 困难 3:1
+    - 困难带战术 vs 不带 4:2
+  - 修正经济/英雄后（2026-11-29）：
+    - 困难 vs 原版困难 4:0，造 9~13 个兵营，每局 1 个英雄，升级 0~4 次
+    - 普通 vs 原版困难 3:0，铺满 24 个，不出英雄
+    - 王者(左) vs 困难 3:1；换边后困难(左) vs 王者 1:3，没看出明显的边位偏差
+    - 大师 vs 困难 2:1
+  - 难度顺序：原版普通 < 原版中等 < 规则入门 < 原版困难 < 规则普通 < 困难 < 大师 < 王者
+- 接入：
+  - 排位分段：0~599 原版普通；600~1199 原版中等；1200~1799 规则入门；1800~2399 原版困难。规则入门 1:2 输给原版困难，所以排在原版困难前面。2400 分起依次是规则普通/困难/大师/王者，带推荐符文页和随机战神。
+  - 训练场难度框扩成 5 个：普通/中等是原版，困难/大师/王者是规则 3/4/5。原版按钮的字烤在图里，新按钮盖了同色底条再写字。
+
+## 战斗记录（Offline/Recorder.lua）
+- 人的操作经 `CustomHelper.PreparePlacement/PlaceBuilding/UpgradeBuilding/SendFightMsg` 包装记录。已在规则对局里逐项实测：造兵、升级、屯、冲、刷新、买法术都被记下，没有 Lua 报错，升级生效（1411→1412，扣 190）。
+- 每局写 `files/replays/<日期_时间_随机>.json`：header（种子、BattleConfig、双方完整配置）、inputs（玩家和机器人操作，带逻辑帧号）、events（Lua 收到的战场事件，去掉每帧一条的 BattleUpdateEnd）、result（胜负、回合、帧数、双方统计）。约 100KB/局，保留最近 200 局（超出的文件会删掉）。机器人的额外金币也记为 `bot_gold` 输入。
+- 目标：种子 + 配置 + 操作 → 可重放、可做联机帧同步；events 做分析和训练数据。
+
+## 逐步推进与确定性重放（Offline/Lockstep.lua、Offline/Replay.lua）
+- C# `run()` 用固定步长 `Battle.Update(_serverUpdateInterval=0.1)`。战斗用自己的 `BattleManager.Random`，在 `Init` 里用种子初始化，所以模拟本身可以是确定性的。
+- 但原版用 `InvokeRepeating("run")` 推进，和 Lua 的帧循环不同步；10 倍速时两次渲染之间会跑好几步，操作落在哪一步不可控。
+- 现在不再用 InvokeRepeating，由 Lua 协程按 deltaTime 累积、逐步调私有 `run()`（反射），自己维护步号 `Lockstep.frame`（和 C# `_syncFrameIndex` 一致）。
+  - 操作在两步之间发生，记为当前步号；
+  - 重放时在执行该步之前注入；
+  - 每次 Update 最多补 12 步，防止切后台回来卡死。
+- 记录里包含发牌请求（SendFightMsg 17），因为发牌消耗战斗随机数。
+- 重放（`Replay.Check(id)`，`tools/replaycheck.sh <id|latest> [倍速]`）：
+  - 用记录里的种子和双方配置重建战斗，不启动机器人；
+  - 屏蔽界面操作，按步号直接调 Battle 方法注入记录里的所有操作；
+  - 收集事件序列和原记录比较，结果写 `files/offline_replaycheck.json`。
+- 比较方式：
+  - 事件送到 Lua 的时机受渲染影响，只比顺序和内容，不比步号；
+  - 忽略 25（失败操作产生的"资源不足"提示，失败尝试不进记录，不影响战斗状态）。
+- 结果（2026-11-29，全部完全一致：事件序列逐条相同、各类事件计数相同、胜负相同，结束步号相差 2~6 步，那是结束检测落在渲染帧上的误差）：
+
+| 对局 | 操作 | 事件 | 结果 |
+|---|---|---|---|
+| 规则困难(本方) vs 原版困难，10 倍速录、10 倍速放 | 28 | 3873 | 一致 |
+| 同一局 3 倍速放 | 28 | 3873 | 一致 |
+| 规则王者 vs 规则困难（两边都注入机器人操作） | 88 | 7440 | 一致 |
+| 真人滑动放兵 3 次、点屯/冲、升级 vs 原版困难 | 8 | 2813 | 一致 |
+| 真人刷新、买法术、卖建筑 + 规则普通对手 | 40 | 1763 | 一致 |
+| 断网 1 倍速排位（规则大师），中途切后台再回来，正式包录制 | 31 | 1451 | 一致 |
+
+- 踩过的坑：
+  - 记录器的事件钩子原来只在录制时生效，重放收不到事件，已修；
+  - 同一步内两边的操作顺序被 `table.sort`（不稳定）打乱，导致早期就分叉，改成"步号+原顺序"排序后一致。
+- 意义：一局只要存种子 + 双方配置 + 带步号的操作，就能完整重现。联机可以走帧同步：两台各自跑同一个确定性的 Battle，只交换操作。
+- 旧记录（逐步推进之前录的，没有发牌请求）不能可靠重放。
+- 逐步推进上线后重新跑了断网回归：正式包、规则大师排位、1 倍速约 6 分钟、中途切后台再回来，结算正常，无报错。
+- `tools/replays.py pull|stats`：拉到 `data/replays/` 并统计各模式胜率、常用兵种胜率。
+
+## 录像观看（Offline/Replay.lua）
+- 入口用原版界面：头像 → 玩家信息 → 历史战绩。
+  - 列表来自本地战斗记录索引（最近 20 局），由 `get_stat_data`(809) 返回，字段为 `fight_record_list`（JSON 字符串数组）、`ranking_data`（含 win_count/lose_count）等；
+  - 原版界面从数组末尾往前显示，所以按旧→新排；
+  - 标签按模式改写：排位是"1对1排位"，其余是"训练赛"。
+- 每条记录的摘要在结束时写进索引：双方名字/头像/等级（录制开始时从 FightManager.user_list 取）、各自前 7 个兵种和英雄、分数变化、时长、是否可重放。v2 起的记录可重放；更早的索引条目点开时临时读文件判断（有种子 + 发牌请求即可）。
+- 点「观看录像」→ 原版 `FightManager.get_replay_data` 被接管为 `Replay.Watch(id)`：
+  - 确定性重放 + 原版观战模式（`is_view_mode`、`view_tag=1`）；
+  - 原版录像面板自动出现，倍速/暂停用 `Time.timeScale`，逐步推进按缩放后的时间累积，所以直接生效；
+  - 退出走原版 `RecoverSetting + restart`；
+  - 结束后回到大厅并自动打开历史战绩（原版行为）。
+- 离开战场时（包括录像面板自己的退出）清掉重放状态，否则会一直屏蔽界面操作。
+- 进度条：原版按每步通知累加 deltaTime，总长取 fightData.duration。观看时改为直接用已执行步数 × 步长，总长 = 原记录步数 × 步长，不会因为切后台或丢通知漂移。实测和期望值逐点一致（0.0621 / 0.4972 / 0.9166）。对局结束时原版会隐藏录像面板。
+- 观看时同样做事件对比：一局 57 个操作、3418 条事件，看完逐条一致。
+
+## 联机评估（未实现）
+- 原版 PvP 是服务器跑战斗、逐帧下发 SyncFrameEvent，客户端只渲染。本地 AI 模式 `BattleField.run()` 也把本地 Battle 的事件打包成 SyncFrameEvent 交给 `ServerStateManager.receiveFrameEvent`——渲染入口相同。
+- 可行方案：一台当主机跑 Battle（对手是远程 Player），把帧事件经 luasocket 发给另一台，另一台用反射喂 `receiveFrameEvent` 渲染、把操作发回主机。待验证：luasocket 是否可用、远程玩家操作注入、主机帧流是否泄露迷雾信息。
+
+## 回放服务器
+- `ftf.replay.dayukeji.com:10000` HTTP 还在，但 `get_fight_data` 无论参数都挂 40 秒无响应，存储后端已经没了，拿不到原版录像。
+
+## AI 研究资料
+- `research/tactics.md`：社区攻略整理（开局分类、克制、各族组合、符文页思路），来源以 TapTap 为主，较薄。规则机器人的阶段偏好和前后排摆放取自这里。
+
+## 目录
+- `cdn_backup/` CDN 全量镜像，8 套共 6.0 GB（国内 26102301：android filesNew64/files/filesNew、ios、windows；海外 24042801：android、ios、windows）。CDN 上与清单 MD5 不符的文件按实际内容保存，记在各目录 `_failed.txt`；android filesNew 的 `lua.zip` CDN 上就是 404。
+- `device_baseline/luaframework/` 设备上解压并更新到 26102301 后的完整运行目录
+- `mods/` 改过的 Lua

@@ -1,0 +1,35 @@
+# Zhan Jiu Zhan Offline
+
+[简体中文](README.zh-CN.md)
+
+A single-player build of *Zhan Jiu Zhan* (com.dygame.fight), which has shut down. It is the original client with a local server built in. It needs no account and no network.
+
+## Install
+1. Uninstall the original game. The signature differs, so it can't be installed over it.
+2. Install `zjz-offline-release.apk`.
+3. Open the game and tap Start. The first launch unpacks resources and takes a while.
+
+## Play
+- **1v1 (main screen):** ranked play against a bot near your score. Bots get stronger as you climb. From 1800 points they are rule-based bots with runes, random war gods and an economy bonus. Points follow the original ladder rules, with streak bonus, win gold and a daily three-win chest.
+- **Training → Stage 4 → Train:** practice against Normal / Medium / Hard / Master / King bots with no score. Normal and Medium are the original AI. Hard and up are a new rule-based bot that counters your units, upgrades, builds heroes and runs garrison/charge cycles. Master and King also get runes and an economy bonus.
+- **Replays:** avatar (top left) → match history → expand a match → camera icon. The last 20 matches replay in full with the original replay screen: speed, pause, exit and the progress bar.
+- Every match is saved to `/sdcard/Android/data/com.dygame.fight/files/replays/` (last 200). Each record holds the seed, both sides' setup and every input.
+- Your war god, rune page and card bans carry into battle.
+- All units, spells and war gods are unlocked, with plenty of gold and gems.
+- The save is `/sdcard/Android/data/com.dygame.fight/files/offline_save.json`. Uninstalling the game deletes it, so back it up first.
+
+## Limits
+- 1v1 against bots only. 2v2, tournaments, guilds, friends and leaderboards show a "not available" tip.
+- No season rewards, rank protection or rank-drop chests.
+- Shop, top-up and pass screens may show errors. Battles are not affected.
+- Resource paths are fixed to `/sdcard/Android/data/...`. Tested only on the main user of an emulator.
+
+## Build
+```
+python tools/build_apk.py --release
+```
+Needs Python 3 and Java. Put the original APK in the repo root, the runtime resources in `device_baseline/luaframework/`, and [uber-apk-signer 1.3.0](https://github.com/patrickfav/uber-apk-signer/releases/tag/v1.3.0) in `tools/bin/`. None of these are in git.
+
+The `Build APK` GitHub Actions workflow downloads the original APK and resources from the private `build-inputs` release, builds, and uploads the APK to the release for that version. It runs on `v*` tags or by hand. Release notes come from the matching [CHANGELOG.md](CHANGELOG.md) entry.
+
+Implementation notes are in [NOTES.md](NOTES.md) (Chinese).

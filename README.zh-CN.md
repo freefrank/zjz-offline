@@ -1,0 +1,35 @@
+# 战就战 离线版
+
+[English](README.md)
+
+《战就战》（com.dygame.fight）停运后的单机版：原版客户端加内置本地服务器，打开就能玩，不需要账号和网络。
+
+## 安装
+1. 卸载原版（签名不同，不能覆盖安装）。
+2. 安装 `dist/zjz-offline-release.apk`。
+3. 打开游戏，点「开始游戏」直接进入。首次启动会解压资源，要等一会儿。
+
+## 玩法
+- 主界面「1对1」：排位赛，匹配到和你分数相当的机器人。分数越高机器人越强（1800 分以上换成规则机器人，并逐档加符文、随机战神、经济加成），输赢按原版天梯规则加减分，有连胜加成、胜利金币和每日三胜宝箱。
+- 「训练场 → 第 4 关 → 训练」：自选 **普通 / 中等 / 困难 / 大师 / 王者** 机器人练习，不计分。普通、中等是原版 AI，困难起是新写的规则机器人（会看你的兵种针对出兵、升级、出英雄、屯兵冲锋），大师和王者还带符文和经济加成。
+- 看录像：点左上角头像 → 历史战绩 → 展开一局 → 点相机图标。最近 20 局都能完整重看，支持倍速、暂停、退出（原版录像界面）。
+- 每局都会自动保存战斗记录到 `/sdcard/Android/data/com.dygame.fight/files/replays/`（最近 200 局），记录里有随机种子、双方配置和每一步操作。
+- 你选的战神、符文页、卡池禁用都会带进对战。
+- 所有兵种、法术、战神已解锁，金币钻石充足。
+- 存档在 `/sdcard/Android/data/com.dygame.fight/files/offline_save.json`，卸载游戏会一起删掉，需要的话先备份。
+
+## 限制
+- 只支持 1v1 对机器人。2v2、锦标赛、公会、好友、排行榜等联网玩法会提示不可用。
+- 没有赛季结算、段位保护和段位掉落包。
+- 商城、充值、通行证等界面可能报错，不影响对战。
+- 资源路径按 `/sdcard/Android/data/...` 写死，只在模拟器主用户上测过；手机首次启动卡住的话请反馈。
+
+## 自己构建
+```
+python tools/build_apk.py --release
+```
+需要 Python 3 和 Java。原版 APK 放在仓库根目录，运行资源放在 `device_baseline/luaframework/`，签名工具 [uber-apk-signer 1.3.0](https://github.com/patrickfav/uber-apk-signer/releases/tag/v1.3.0) 放在 `tools/bin/`。这些都不进仓库。
+
+GitHub Actions 的 `Build APK` 工作流从私有 release `build-inputs` 下载原版 APK 和运行资源，构建后把 APK 发到对应版本的 release。推送 `v*` 标签或手动运行都会触发，发布说明取自 [CHANGELOG.md](CHANGELOG.md) 的同版本条目。
+
+实现细节见 [NOTES.md](NOTES.md)。
