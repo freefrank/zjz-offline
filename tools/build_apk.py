@@ -32,9 +32,13 @@ SIGNER = os.path.join(ROOT, "tools", "bin", "uber-apk-signer-1.3.0.jar")
 # Code changes do not need that: Offline/Boot.lua copies the Lua carried in assets/zjz/ (see below).
 # Bump it only when the unpacked resources change. It must stay above 1.0.0.26102301 (the original
 # game's last version, so leftover files from the original game are replaced) and above
-# 1.0.0.26102301.000201 (v0.2.1, the last build without Boot.lua). Update APKs (--lite) only work on
-# top of a full install with the same value.
+# 1.0.0.26102301.000201 (v0.2.1, the last build without Boot.lua).
 RES_VERSION = "1.0.0.26102301.000300"
+# Update APKs (--lite) write "0" instead: never greater than an unpacked version, so the client never
+# deletes luaframework/ for them. With RES_VERSION, an update APK installed over an older version wiped
+# the unpacked files and had no zips to unpack again (start hangs at 正在校验游戏版本 with
+# 无法连接到更新服务器, because luaframework/c.j is gone).
+LITE_RES_VERSION = "0"
 
 
 def release_label():
@@ -199,7 +203,7 @@ def main():
     for rel in sorted(mods):
         h.update(rel.encode() + b"\0" + open(mods[rel], "rb").read() + b"\0")
     code = f"{release_label()} {h.hexdigest()[:12]}"
-    print(f"code {code}, resources {RES_VERSION}{' (update APK)' if LITE else ''}", flush=True)
+    print(f"code {code}, resources {LITE_RES_VERSION + ' (update APK)' if LITE else RES_VERSION}", flush=True)
 
     unsigned = os.path.join(tmp, "zjz-offline-unsigned.apk")
     print("building apk ...", flush=True)
@@ -220,7 +224,7 @@ def main():
             elif fn == METADATA:
                 out.writestr(zi, patch_metadata(src.read(info), METADATA_PATCHES))
             elif fn == "assets/version.txt":
-                out.writestr(zi, RES_VERSION.encode())
+                out.writestr(zi, (LITE_RES_VERSION if LITE else RES_VERSION).encode())
             else:
                 out.writestr(zi, src.read(info))
         # C# battle core (port/BattleNative, NativeAOT): extracted next to libil2cpp.so, Offline/Port.lua ffi.load()s it
