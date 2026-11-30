@@ -7,9 +7,11 @@ Inputs
   port/BattleNative/out/android/libzjzbattle.so   C# battle core (tools/port/build_native.sh android)
 
 Output
-  dist/zjz-offline.apk                 signed with a debug key (uninstall the original first)
+  dist/zjz-offline[-release].apk          full APK, signed with a debug key (uninstall the original first)
+  dist/zjz-offline[-release]-update.apk   --lite: update APK without asset1/asset2.zip (about 85 MB);
+                                          installs on top of a full install with the same RES_VERSION
 
-Usage: python tools/build_apk.py [--release]   (--release drops the dev console)
+Usage: python tools/build_apk.py [--release] [--lite]   (--release drops the dev console)
 """
 import hashlib
 import os
@@ -24,40 +26,39 @@ BASELINE = os.path.join(ROOT, "device_baseline", "luaframework")
 MODS = os.path.join(ROOT, "mods", "offline", "lua")
 DIST = os.path.join(ROOT, "dist")
 SIGNER = os.path.join(ROOT, "tools", "bin", "uber-apk-signer-1.3.0.jar")
-BASE_RES_VERSION = "1.0.0.26102301"   # the original game's last hot-update version
+# Resource version written to assets/version.txt. On start the client deletes luaframework/ and unpacks
+# asset1/asset2.zip again only when this is greater than the unpacked luaframework/version.txt
+# (GameManager._CheckLocalResVersion; compareVersionString: '.' -> ' ', then a culture string compare).
+# Code changes do not need that: Offline/Boot.lua copies the Lua carried in assets/zjz/ (see below).
+# Bump it only when the unpacked resources change. It must stay above 1.0.0.26102301 (the original
+# game's last version, so leftover files from the original game are replaced) and above
+# 1.0.0.26102301.000201 (v0.2.1, the last build without Boot.lua). Update APKs (--lite) only work on
+# top of a full install with the same value.
+RES_VERSION = "1.0.0.26102301.000300"
 
 
-def res_version():
-    """Resource version written to assets/version.txt.
-
-    On start the client extracts asset1/asset2.zip only when this is greater than the version of the
-    already extracted luaframework/ (GameManager.compareVersionString: '.' -> ' ', then a culture string
-    compare). A fixed value meant an upgrade, or leftover data from the original game, kept the old files
-    and the offline update check (luaframework/c.j) was missing. Every release gets a larger value:
-    <base>.<MMmmpp> from the release tag (CI) or the newest CHANGELOG release; an "Unreleased" section on
-    top appends "u", which sorts after that release and before the next one.
-    """
+def release_label():
+    """v<x.y.z> from the release tag (CI) or the newest CHANGELOG release, "+" when Unreleased is on top."""
     import re
     tag = os.environ.get("TAG", "")
-    m = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", tag)
+    if re.fullmatch(r"v\d+\.\d+\.\d+", tag):
+        return tag
     unreleased = False
-    if not m:
-        for line in open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8"):
-            if line.startswith("## Unreleased"):
-                unreleased = True
-            m = re.match(r"## v(\d+)\.(\d+)\.(\d+)", line)
-            if m:
-                break
-    if not m:
-        sys.exit("no release version in TAG or CHANGELOG.md")
-    return BASE_RES_VERSION + ".%02d%02d%02d" % tuple(int(x) for x in m.groups()) + ("u" if unreleased else "")
+    for line in open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8"):
+        if line.startswith("## Unreleased"):
+            unreleased = True
+        m = re.match(r"## (v\d+\.\d+\.\d+)", line)
+        if m:
+            return m.group(1) + ("+" if unreleased else "")
+    return "dev"
 
 
-RES_VERSION = res_version()
 NATIVE_LIB = os.path.join(ROOT, "port", "BattleNative", "out", "android", "libzjzbattle.so")
 NATIVE_LIB_PATH = "lib/arm64-v8a/libzjzbattle.so"
 
 RELEASE = "--release" in sys.argv
+# update APK: no asset1/asset2.zip (installs on top of a full install with the same RES_VERSION)
+LITE = "--lite" in sys.argv
 # dev / training modules left out of release builds
 DEV_ONLY = {"DevConsole.lua", "Eval.lua", "Sim.lua", "Train.lua", "Oracle.lua", "PortCheck.lua"}
 
@@ -186,10 +187,19 @@ def main():
     a2_assign = {fn for fn in set(base) | set(mods) | {LOCAL_CHECK_FILE} if fn not in in_a1}
     a1_out = os.path.join(tmp, "asset1.zip")
     a2_out = os.path.join(tmp, "asset2.zip")
-    print("building asset1.zip ...", flush=True)
-    build_inner(src, "assets/asset1.zip", set(), data_for, a1_out)
-    print("building asset2.zip ...", flush=True)
-    build_inner(src, "assets/asset2.zip", a2_assign, data_for, a2_out)
+    if not LITE:
+        print("building asset1.zip ...", flush=True)
+        build_inner(src, "assets/asset1.zip", set(), data_for, a1_out)
+        print("building asset2.zip ...", flush=True)
+        build_inner(src, "assets/asset2.zip", a2_assign, data_for, a2_out)
+
+    # assets/zjz/: the offline Lua, stored uncompressed, plus code.txt. Offline/Boot.lua compares code.txt
+    # with luaframework/zjz_code.txt on every start and copies the files when it differs.
+    h = hashlib.sha256()
+    for rel in sorted(mods):
+        h.update(rel.encode() + b"\0" + open(mods[rel], "rb").read() + b"\0")
+    code = f"{release_label()} {h.hexdigest()[:12]}"
+    print(f"code {code}, resources {RES_VERSION}{' (update APK)' if LITE else ''}", flush=True)
 
     unsigned = os.path.join(tmp, "zjz-offline-unsigned.apk")
     print("building apk ...", flush=True)
@@ -201,6 +211,8 @@ def main():
             zi = zipfile.ZipInfo(fn, date_time=info.date_time)
             zi.compress_type = info.compress_type
             zi.external_attr = info.external_attr
+            if fn in ("assets/asset1.zip", "assets/asset2.zip") and LITE:
+                continue
             if fn == "assets/asset1.zip":
                 out.write(a1_out, fn, compress_type=zipfile.ZIP_STORED)
             elif fn == "assets/asset2.zip":
@@ -216,11 +228,16 @@ def main():
         zi.compress_type = zipfile.ZIP_DEFLATED
         zi.external_attr = 0o644 << 16
         out.writestr(zi, open(native_lib, "rb").read())
+        for rel in ["code.txt"] + sorted(mods):
+            zi = zipfile.ZipInfo("assets/zjz/" + rel, date_time=(2026, 11, 29, 0, 0, 0))
+            zi.compress_type = zipfile.ZIP_STORED
+            zi.external_attr = 0o644 << 16
+            out.writestr(zi, code.encode() if rel == "code.txt" else open(mods[rel], "rb").read())
 
     print("signing ...", flush=True)
     subprocess.run(["java", "-jar", SIGNER, "-a", unsigned, "-o", tmp, "--allowResign"], check=True)
     signed = [f for f in os.listdir(tmp) if f.endswith("-aligned-debugSigned.apk")][0]
-    final = os.path.join(DIST, "zjz-offline-release.apk" if RELEASE else "zjz-offline.apk")
+    final = os.path.join(DIST, "zjz-offline" + ("-release" if RELEASE else "") + ("-update" if LITE else "") + ".apk")
     shutil.move(os.path.join(tmp, signed), final)
     shutil.rmtree(tmp, ignore_errors=True)
     print(f"done: {final} ({os.path.getsize(final) / 1048576:.0f} MB)")

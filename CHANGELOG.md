@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Update APK: each release also ships `zjz-offline-release-update.apk` (about 85 MB) next to the full APK. It leaves out the 635 MB of original game resources and installs over a full install of v0.3.0 or later. On start, `Offline/Boot.lua` copies the newer Lua carried in the APK into the unpacked folder, so the update takes effect without unpacking the resources again.
+- The resource version now changes only when the original game resources change (`1.0.0.26102301.000300` from this version on). Installing v0.3.0 over v0.2.1 unpacks the resources once more.
+
 ## v0.2.1 - 2026-11-30
 
 - Fixed "无法连接到更新服务器" on first start when the phone still had game files from the original game or an older offline build. The game only unpacks its files when the APK's resource version is newer than the unpacked one, and every build used the original game's last version, so old files stayed and the local update check file was missing. Each release now has a newer resource version (`1.0.0.26102301.000201` for v0.2.1), so installing it unpacks fresh files once. Saves, replays and mods are kept; they live outside the unpacked folder.

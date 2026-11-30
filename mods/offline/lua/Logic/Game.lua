@@ -53,7 +53,7 @@ function Game.OnInitOK()
     CtrlManager.Init();
     FightManager.Init();
     UserData.Init();
-    require "Offline/OfflineServer"; OfflineServer.Install();  -- [zjz-offline]
+    pcall(require, "Offline/Boot"); require "Offline/OfflineServer"; OfflineServer.Install();  -- [zjz-offline]
     Advertisement.RegisterEventFunc()
 
     -- local ctrl = CtrlManager.GetCtrl(CtrlNames.Prompt);

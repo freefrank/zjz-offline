@@ -78,29 +78,42 @@ jobs:
       - name: Build battle core (NativeAOT, linux-bionic-arm64)
         run: bash tools/port/build_native_inner.sh android
 
-      - name: Build
-        run: python tools/build_apk.py --release
+      - name: Build (full APK and update APK)
+        run: |
+          python tools/build_apk.py --release
+          python tools/build_apk.py --release --lite
 
-      - name: Check the APK carries the battle core
-        run: unzip -l dist/zjz-offline-release.apk | grep "lib/arm64-v8a/libzjzbattle.so"
+      - name: Check the APKs carry the battle core and the Lua
+        run: |
+          for a in dist/zjz-offline-release.apk dist/zjz-offline-release-update.apk; do
+            unzip -l "$a" | grep "lib/arm64-v8a/libzjzbattle.so"
+            unzip -l "$a" | grep "assets/zjz/code.txt"
+          done
+          ! unzip -l dist/zjz-offline-release-update.apk | grep "assets/asset1.zip"
 
-      - name: Keep the APK (pull requests)
+      - name: Keep the APKs (pull requests)
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: zjz-offline-release-apk
-          path: dist/zjz-offline-release.apk
+          path: |
+            dist/zjz-offline-release.apk
+            dist/zjz-offline-release-update.apk
           retention-days: 14
 
       - name: Publish release
         if: github.event_name != 'pull_request'
         run: |
-          APK=dist/zjz-offline-release.apk
-          SHA=$(sha256sum "$APK" | cut -d' ' -f1)
-          printf '\nSHA-256 `%s`\n' "$SHA" >> notes.md
+          APKS="dist/zjz-offline-release.apk dist/zjz-offline-release-update.apk"
+          {
+            echo
+            echo '`zjz-offline-release.apk` is the full APK. `zjz-offline-release-update.apk` (about 85 MB) updates a full install of v0.3.0 or later; install the full APK first on a new phone or over an older version.'
+            echo
+            for a in $APKS; do echo "- \`$(basename "$a")\` SHA-256 \`$(sha256sum "$a" | cut -d' ' -f1)\`"; done
+          } >> notes.md
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK" --clobber
+            gh release upload "$TAG" $APKS --clobber
             gh release edit "$TAG" --notes-file notes.md
           else
-            gh release create "$TAG" "$APK" --title "$TAG" --notes-file notes.md --target "$GITHUB_SHA"
+            gh release create "$TAG" $APKS --title "$TAG" --notes-file notes.md --target "$GITHUB_SHA"
           fi
