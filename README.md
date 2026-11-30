@@ -6,8 +6,10 @@ A single-player build of *Zhan Jiu Zhan* (com.dygame.fight), which has shut down
 
 ## Install
 1. Uninstall the original game. The signature differs, so it can't be installed over it.
-2. Install `zjz-offline-release.apk`.
+2. Install `zjz-offline-release.apk` (full APK, about 720 MB).
 3. Open the game and tap Start. The first launch unpacks resources and takes a while.
+
+To update, install the newer `zjz-offline-release-update.apk` (about 85 MB) over it. It carries the game code but not the original game resources, so it only works on top of a full install of v0.3.0 or later. The release notes say when a version needs the full APK again.
 
 ## Play
 - **1v1 (main screen):** ranked play against a bot near your score. Bots get stronger as you climb. From 1800 points they are rule-based bots with runes, random war gods and an economy bonus. Points follow the original ladder rules, with streak bonus, win gold and a daily three-win chest.
