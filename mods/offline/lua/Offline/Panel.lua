@@ -6,7 +6,7 @@
 -- 页面：状态（含诊断日志上传）/ 对战（战斗引擎、排位分、本局速度）/ 模组（列表、重新加载）/ 存档（备份、恢复、重置）
 -------------------------------------------------------------------------------
 local S = OfflineServer
-local P = { tab = "status", side = "right", open = false, msg = nil }
+local P = { tab = "status", pos = 2, open = false, msg = nil }
 S.Panel = P
 
 local GO, V2 = UnityEngine.GameObject, Vector2
@@ -230,6 +230,7 @@ function pages.status(c)
         y = y + 46
         button(c, "立即上传", 0, y, 180, 48, function() Rp.Upload("manual", function() if P.open then P.Render() end end) end)
         button(c, Rp.enabled and "关闭自动上传" or "开启自动上传", 196, y, 220, 48, function() Rp.SetEnabled(not Rp.enabled) end)
+        button(c, "按钮位置：" .. P.PositionName(), 432, y, 220, 48, function() P.NextPosition() end)
     end
 end
 
@@ -307,7 +308,7 @@ end
 -------------------------------------------------------------------------------
 -- 面板与悬浮按钮
 -------------------------------------------------------------------------------
-local root, fab
+local root
 
 local function destroy(go) if go then pcall(function() UnityEngine.Object.Destroy(go) end) end end
 
@@ -349,14 +350,41 @@ function P.Render()
     P.open = true
 end
 
+-- 悬浮按钮的 6 个位置（右上/右中/右下/左上/左中/左下），面板「状态」页切换，存在 files/panel.json
+local POSITIONS = { { 1, 200 }, { 1, -40 }, { 1, -250 }, { 0, 200 }, { 0, -40 }, { 0, -250 } }
+local POS_NAMES = { "右上", "右中", "右下", "左上", "左中", "左下" }
+local PREFS = BASE .. "/panel.json"
+
+local function loadPrefs()
+    local f = io.open(PREFS, "r")
+    if not f then return end
+    local ok, t = pcall(require("cjson").decode, f:read("*a"))
+    f:close()
+    if ok and type(t) == "table" and POSITIONS[tonumber(t.pos) or 0] then P.pos = tonumber(t.pos) end
+end
+
+local fab
+function P.NextPosition()
+    P.pos = P.pos % #POSITIONS + 1
+    pcall(function()
+        local f = io.open(PREFS, "w")
+        f:write(require("cjson").encode({ pos = P.pos }))
+        f:close()
+    end)
+    if fab and not fab:Equals(nil) then UnityEngine.Object.Destroy(fab) end
+    fab = nil                                        -- ensure() 下一秒按新位置重建
+    return POS_NAMES[P.pos]
+end
+P.PositionName = function() return POS_NAMES[P.pos] end
+
 local function buildFab(cv)
     local go, rt = node("ZjzFab", cv)
-    local left = P.side == "left"
-    rt.anchorMin = V2.New(left and 0 or 1, 0.5); rt.anchorMax = rt.anchorMin; rt.pivot = rt.anchorMin
-    rt.sizeDelta = V2.New(70, 46); rt.anchoredPosition = V2.New(0, -40)
+    local p = POSITIONS[P.pos] or POSITIONS[2]
+    rt.anchorMin = V2.New(p[1], 0.5); rt.anchorMax = rt.anchorMin; rt.pivot = rt.anchorMin
+    rt.sizeDelta = V2.New(40, 76); rt.anchoredPosition = V2.New(0, p[2])
     onTop(go)
     image(go, COLOR.fab)
-    label(go, "离线", 0, 0, 70, 46, 20, COLOR.text, "center")
+    label(go, "离\n线", 0, 0, 40, 76, 20, COLOR.text, "center")
     CH.AddClickHandler(go, function()
         if P.open then P.Close() else P.Render() end
     end)
@@ -389,6 +417,7 @@ end
 function P.Start()
     if P.started then return end
     P.started = true
+    loadPrefs()
     -- 不受 timeScale 影响的计时器（暂停、倍速时也照常检查）
     P.timer = Timer.New(function()
         local ok, err = pcall(ensure)

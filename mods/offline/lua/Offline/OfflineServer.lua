@@ -280,6 +280,8 @@ function this.Install()
     if not okk then logError("[Offline] Ranked: " .. tostring(errk)) end
     local okp, errp = pcall(require, "Offline/Replay")      -- 最后：BattleEnd 和界面屏蔽在最外层
     if not okp then logError("[Offline] Replay: " .. tostring(errp)) end
+    local okt, errt = pcall(require, "Offline/Tasks")        -- 每日任务（要在 Recorder、Growth 之后）
+    if not okt then logError("[Offline] Tasks: " .. tostring(errt)) end
     local okpn, errpn = pcall(require, "Offline/Panel")       -- 控制面板（右侧「离线」按钮）
     if not okpn then log("Panel: " .. tostring(errpn)) end
     local okrp, errrp = pcall(require, "Offline/Report")     -- 诊断日志上传（zjz-log.zkx.ca）
