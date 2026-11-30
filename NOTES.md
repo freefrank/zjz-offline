@@ -351,7 +351,7 @@ dotnet run --project port/BattleCli -- bench data/oracle/<记录ID>.json 5
 - 国王宝藏：`luck.json`、`LuckyWeight.json` 客户端不加载，用 `CustomHelper.ReadConfig` 读。保底按「距上次皇冠的抽数」取 `LuckyWeight` 里 `Count` 不超过它的最大一行的 `Weight` 替换 Level 4 的权重，`CountLevel` 0 是第一个皇冠前、1 是之后（原版规则没留下，按字段推的）。实测：第一个皇冠在第 16 抽内，之后间隔 38–47 抽。存档 `save.lottery`：每周（`%Y-%W`）清零的 `week_time/week_reward`，`since`、`crowns`、`bought`。
 - 扣费和客户端一致：先用国王礼券（10014），每张抵一抽，不够的付钻石（单 30、五连 135）。`is_advert` 回失败。
 - 兑换 `buy_lottery_item {buy_type}`（`exchange.json`，`BuyNum` 限购）；酒馆 `buy_pub_hero {buy_id}` 只卖 `GetType1` 2/3/4（钻石/战币/金币）。
-- 钻石：原版只有充值和礼包码，任务、成就、宝箱都不给。成长模式每赢一局天梯给 `Growth.WIN_GEMS`（20）钻石，不是原版规则。
+- 钻石：原版只有充值和礼包码，任务、成就、宝箱都不给。成长模式每赢一局天梯给 `Growth.WIN_GEMS`（50，v0.4.0 是 20）钻石，不是原版规则；约 24 胜一个皇冠。
 - 模拟器实测：商城打开；木质宝箱掉金币/法尘/信仰/礼券/碎片/体验卡；五连抽用掉 1 张礼券、扣 105 钻；连抽 200 次出 5 个皇冠；界面单抽、领周宝箱（300 金币 + 10 战币）、国王商店 5 皇冠换「航海家」，弹「恭喜你获得奖励」。
 
 ## 联机评估（未实现）
