@@ -345,6 +345,15 @@ dotnet run --project port/BattleCli -- bench data/oracle/<记录ID>.json 5
   - 「每日任务倒计时」取限时任务（6 级）的结束时间，没有限时任务时显示界面默认的 090:00:00；限时任务没做。
 - 模拟器实测：抽到 6 个可做的任务；模拟一局胜利后进度条正确、领取弹「获得物品」（金币 200 + 法尘 20，另加 10 徽章）；成长任务页等级奖励 3/4/5 级可领，两条链领取后接到 40，弹窗显示 300 金币。
 
+## 商城和国王宝藏（Offline/Shop.lua）
+- `get_shop_data` 回 1602（客户端表里叫 `get_shop_date_res`）：要 `now_time` 和 `recharge_task`；后者原版发的是 `DailyCharge.json` 的一行（`HotMediator` 读 `Name/ID`，`Condition` 按数字用，表里是数组取第一个），缺了会报错。热卖页的横幅商品（钻石买法术等）没做，点了会没反应。
+- 宝箱 `buy_bag_shop {type}` → `NewShop.json` 21/22/23 的 `consume_*` 和 `ItemBag 13001~13003`。
+- 国王宝藏：`luck.json`、`LuckyWeight.json` 客户端不加载，用 `CustomHelper.ReadConfig` 读。保底按「距上次皇冠的抽数」取 `LuckyWeight` 里 `Count` 不超过它的最大一行的 `Weight` 替换 Level 4 的权重，`CountLevel` 0 是第一个皇冠前、1 是之后（原版规则没留下，按字段推的）。实测：第一个皇冠在第 16 抽内，之后间隔 38–47 抽。存档 `save.lottery`：每周（`%Y-%W`）清零的 `week_time/week_reward`，`since`、`crowns`、`bought`。
+- 扣费和客户端一致：先用国王礼券（10014），每张抵一抽，不够的付钻石（单 30、五连 135）。`is_advert` 回失败。
+- 兑换 `buy_lottery_item {buy_type}`（`exchange.json`，`BuyNum` 限购）；酒馆 `buy_pub_hero {buy_id}` 只卖 `GetType1` 2/3/4（钻石/战币/金币）。
+- 钻石：原版只有充值和礼包码，任务、成就、宝箱都不给。成长模式每赢一局天梯给 `Growth.WIN_GEMS`（20）钻石，不是原版规则。
+- 模拟器实测：商城打开；木质宝箱掉金币/法尘/信仰/礼券/碎片/体验卡；五连抽用掉 1 张礼券、扣 105 钻；连抽 200 次出 5 个皇冠；界面单抽、领周宝箱（300 金币 + 10 战币）、国王商店 5 皇冠换「航海家」，弹「恭喜你获得奖励」。
+
 ## 联机评估（未实现）
 - 原版 PvP 是服务器跑战斗、逐帧下发 SyncFrameEvent，客户端只渲染。本地 AI 模式 `BattleField.run()` 也把本地 Battle 的事件打包成 SyncFrameEvent 交给 `ServerStateManager.receiveFrameEvent`——渲染入口相同。
 - 可行方案：一台当主机跑 Battle（对手是远程 Player），把帧事件经 luasocket 发给另一台，另一台用反射喂 `receiveFrameEvent` 渲染、把操作发回主机。待验证：luasocket 是否可用、远程玩家操作注入、主机帧流是否泄露迷雾信息。

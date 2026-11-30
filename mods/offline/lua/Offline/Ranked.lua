@@ -238,6 +238,9 @@ function R.Finish(win)
     local addGold = win and math.floor((tier.GoldReward or 200) * WIN_GOLD_BONUS) or 0
     local addExp = win and 30 or 10
     UserData.item_data["10001"] = (UserData.item_data["10001"] or 0) + addGold
+    if win and S.Growth and S.Growth.Active() and (S.Growth.WIN_GEMS or 0) > 0 then
+        S.Growth.Give({ ["10002"] = S.Growth.WIN_GEMS })     -- 离线的钻石来源（见 Growth.WIN_GEMS）
+    end
     if S.Growth then S.Growth.AddExp(addExp)              -- 按等级经验表进位升级
     else UserData.basic_data.exp = (UserData.basic_data.exp or 0) + addExp end
     if win then

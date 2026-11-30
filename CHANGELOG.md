@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## v0.4.0 - 2026-11-30
 
+Growth mode: start like a new official account and level up, with daily tasks, unit unlocks and hero draws. Older saves stay fully unlocked.
+
+- Shop: the shop opens (it used to wait forever for the server). Chests (wooden/magic/royal for 480/1280/2480 battle coins) drop by `ItemBag.json`. King's Treasure: single draw 30 gems, five for 135, King tickets used first; drops by `luck.json` with the crown pity from `LuckyWeight.json` (first crown within about 16 draws, then every 30-48); weekly progress boxes at 5/15/35/65/100 draws; crowns buy heroes, maps, avatars and frames in the King Shop (`exchange.json`). Tavern heroes sold for gold, battle coins or gems can be bought directly.
+- Growth mode pays 20 gems per ranked win, since gems were only sold for real money in the original game.
 - Growth mode, first part: new saves start like a new official account (level 1, the 7 human soldiers, Dwarf King, first war god, 1000 gold, 100 gems, 100 battle coins). Exp now rolls over into levels by `LevelExp.json`, so the level-up unlock animations play. Unit unlocks (gold, or battle coins topped up 1:1 with gems), whole-race unlocks (80% battle coins / 50% gems, the client's own prices), war god unlocks and upgrades, level rewards (task type 7) and the daily win chest (DailyBox → ItemBag drops) are handled. Older saves stay fully unlocked; the control panel can start over in growth or fully unlocked mode.
 - Daily tasks: six a day from the original `Task_random.json` slots, limited to tasks that can be counted offline (ranked wins and streaks, first blood, gold and exp from battles, builds, upgrades, hero plays and upgrades, spells, wins with given heroes, training wins, unlocks). Progress comes from the match record and the ranked result; rewards and badges follow `Task.json`. They reset at midnight.
 - Growth task chains (the two chains starting at tasks 38 and 39) with claim and follow-up tasks; tasks that need friends, guilds, 2v2 or apprentices count as done.
