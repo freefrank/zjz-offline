@@ -33,7 +33,10 @@ public class AIPlayer : Player
 	// RVA 0x238B408
 	public AIPlayer(GroupDef mygroup, GroupDef enemyGroup, int AIGold, int AIIndex) : base(mygroup, enemyGroup, AIGold)
 	{
-		// PORT-CHECK: the skeleton header passes base(default(GroupDef), default(GroupDef), default(int)); the original calls Player(mygroup, enemyGroup, AIGold) (after creating the lists below). The header must become `: base(mygroup, enemyGroup, AIGold)`.
+		// The pseudo-C has the Add sequence twice: first under `if (list == null)` (calls on a null receiver, 55 ids, a
+		// decompiler artifact of the null-check path) and then the real path with 56 ids, ending in 617810. The b25 snippet
+		// took the null path; AIStrategyRandom picks _totalBuildingID[Range(0, Count)], so a short list shifts every pick.
+		// Found with tools/train/pc_oracle.py (seed 695425565: the native AI placed 616210 on the phone, 616110 on PC).
 		_placedBuilding = new Dictionary<int, int>();
 		_placedBuildingIndex = new List<int>();
 		_currentUpdateList = new List<int>();
@@ -45,7 +48,7 @@ public class AIPlayer : Player
 			614110, 614210, 614310, 614410, 614510, 614610, 614710, 614810,
 			615110, 615210, 615310, 615410, 615510, 615610, 615710, 615810,
 			616110, 616210, 616310, 616410, 616510, 616610, 616710, 616810,
-			617110, 617210, 617310, 617410, 617510, 617610, 617710,
+			617110, 617210, 617310, 617410, 617510, 617610, 617710, 617810,
 		};
 		_aiIndex = AIIndex;
 	}

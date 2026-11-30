@@ -180,6 +180,18 @@
 - 第一轮结果：3 档调后对旧 3 档，120 局胜率 60.4%（95% CI 0.515–0.687）；对 4 档（大师）31.7%（60 局，大师仍更强，难度梯度没倒挂）；同样 40 个种子对原版困难 AI（40007）：调后 87.5%，旧参数 75%。
 - 战术技能确实生效：无画面对局里屯兵 700001、冲锋 700002 都有成功事件 37（双方每局 2–4 次）。驻守 700003 调用不报错但没有成功事件，`zhushouAt` 可能是无效参数。
 
+## PC 训练（port/BattleBot + tools/train/pc.py）
+2026-11-30 完成。`tune.py` 默认在 PC 上跑，`--backend device` 还走模拟器。
+- `port/BattleBot/`：`Offline/Bot.lua` 无画面版的逐行移植。直接读 C# `Battle`/`Player`/`Actor`，操作和 Lua 版一样调 `AddStructureWithID`、`UpgradeStructure`、`UseSkill`、`GetUnitCard`、`Player.ChangeMyGold`。档位、`Bot.PARAMS`、`BotParams.lua` 覆盖的合并顺序和 `Bot.NewHeadless` 相同（档位 → `BotParams.lua` → 本局参数）。兵种数据经 `ConfigSource` 读 `Building.json`/`Unit.json`，和战斗核心同源，模组会同时作用于两者。
+- 对局搭建照 `Sim.Match` + `Boot.BuildUserList`：机器人一方 uid 10001、战神 101、无符文、全部基础兵种和法术（`Boot.AllBuildings/AllSkills`，与 oracle 里的列表逐项一致）；原版 AI 一方 uid 2、`is_ai_mode=1`；`Init(list, seed, 0, cfg, 1)`；每步先让 0 号、再让 1 号机器人思考，再 `Update(0.1f)`。
+- 为了两边逐操作一致，`Bot.lua` 改为按槽位顺序遍历己方/敌方兵营（原来是 `pairs`，顺序不确定，影响随机数消耗顺序和克制系数的求和顺序），`Sim.Match` 固定先 0 后 1。行为上等价，只是顺序固定了。
+- `BattleCli match`（单局，参数在命令行）、`BattleCli batch <job.json|-> -j N`（`Train.lua` 的任务格式，输出每局一行 JSON，字段同 `Sim.Match`）。`batch` 起 N 个 `worker` 子进程，每个进程同一时间只跑一局、顺序复用（配置只读一次）；同一局在新进程里跑和排在别的对局后面跑，结果逐字段相同，`-j 1` 和 `-j 16` 也相同。
+- `tools/train/pc.py`：和 `device.Device` 同接口的后端。`tools/train/compare.py`：同一批对局在两边各跑一遍，逐局比胜负、帧数和操作序列（对局带 `"trace": true` 时 Lua 和 C# 都记下每个操作）。`tools/train/pc_oracle.py`：把 PC 对局的操作做成战斗记录推到手机，`Oracle.Dump` 导出逐帧标准答案，再用 `BattleCli replay` 找核心的第一处分歧，用来区分"机器人决策不同"和"战斗核心不同"。
+- 结果（雷电模拟器 vs Ryzen 7 9800X3D 8 核）：
+  - 40 个种子 × 2 种对局（3 档对原版 AI、3 档对 4 档）共 80 局，两边胜负、帧数、每个机器人操作全部一致（80/80）。胜率自然也一样：对原版 AI 29/40，对 4 档 12/40。
+  - 速度：这 80 局 PC 6.9 秒（含编译检查和进程启动），模拟器 220.6 秒。PC 上 8–16 个进程约每秒 11–12 局，8 个物理核基本跑满；单进程约每局 0.45 秒（约 1.1 万步/秒，含机器人）。
+- 第一次对比时 3 局里有 1 局分歧，查出是战斗核心的移植错误：原版 AI 的 `_aiBuildingID` 少了 617810（见下面「确定性要点」）。修完后上面的结果全部一致。
+
 ## 战斗配置覆盖（Offline/Mods.lua）
 - 配置是 `config.unity3d` 里的 JSON TextAsset。C# `GameConfig.ReadConfig(name)` 先查静态缓存 `_configContentCache`，没有才从 AssetBundle 读（反汇编确认）；`CustomHelper.ReadConfig` 直接转调它，所以 Lua 和 C# 读的是同一份。
 - C# 配置类（`DataBaseConfig<T>` 单例，Newtonsoft 反序列化）：Unit/Building/Skill/Buff/Projectile/Target/SkillCondition/Battle/Rune/AIstrategy/Const/Title 有 `ReloadData()`；Magic/Effect/WarBoss 只有 `Init()`（反射调）。
@@ -196,7 +208,7 @@
 - 移植目标：一个脱离 Unity 的战斗核心，产出同样的 SyncFrameEvent 事件流。客户端可以照原版联机的方式渲染它（入口 `ServerStateManager.receiveFrameEvent`），新技能逻辑也能写在里面。验证用现有战斗记录逐事件对比。（2026-11-29：纯战斗核心部分已达到，见下一节；渲染和 APK 集成未做。）
 
 ## 战斗核心移植（port/）
-2026-11-29 完成并验证。仅限开发用，APK 不使用，PC 端也还没有 C# 版机器人。
+2026-11-29 完成并验证。仅限开发用，APK 不使用。PC 上的 C# 版机器人见「PC 训练」。
 
 ### 布局
 - `port/BattleCore/`：类库（.NET 10），命名空间 `BattleManager` / `MsgDef` / `Priority_Queue`，约 380 个类型，一类型一文件。骨架由 IL2CPP 元数据生成（`tools/port/make_skeleton.py`），每个成员带 `// RVA 0x...`，未翻译的方法体是 `throw null;`。
@@ -227,10 +239,11 @@ dotnet run --project port/BattleCli -- bench data/oracle/<记录ID>.json 5
 | 检查 | 结果 |
 |---|---|
 | 5 局手机 oracle 逐帧重放 | 20,461 帧、182,329 条事件全部一致：每帧随机数状态、每个单位位置和血量，胜负一致 |
+| 第 6 局（2026-11-30，C# 机器人 vs 原版 AI，`pc_oracle.py` 导出） | 6,938 帧、77,508 条事件一致（修 `_aiBuildingID` 之后） |
 | `leaf` 数学探针 | 500/500 一致（System.Random 等价、Vector3 运算） |
 | 速度 | 15,000–22,000 步/秒；每核 3.5–7.4 局/秒（对照：游戏内无画面模拟一局 1.5–3 秒，约 0.3–0.7 局/秒） |
 
-- 战斗代码用了静态字段（地图尺寸等），一个进程只能跑一局，并行靠多进程，一局一进程。
+- 战斗代码用了静态字段（地图尺寸等），一个进程同一时间只能跑一局，并行靠多进程。同一进程顺序跑多局结果不变（2026-11-30 验证），`BattleCli batch` 就是这样复用进程的。
 - 这些结论只针对这 5 局和 500 个探针。没有覆盖的路径（例如未出现在这 5 局里的兵种、技能组合）还没有单独验证。
 
 ### 确定性要点（移植中踩过的坑）
@@ -239,11 +252,13 @@ dotnet run --project port/BattleCli -- bench data/oracle/<记录ID>.json 5
 - `Math.Max/Min` 对浮点的 NaN 和 ±0 处理与 .NET 10 不同，用 `Compat.cs` 里的版本。
 - NaN 相关比较要照反汇编写：C# 的 `<=` 遇到 NaN 返回 false，而原版 `fcmp` 后的 `b.le`/`b.pl` 在无序时为真。`checkConnectivity` 和 AABB 的比较已按这个修正（2026-11-29）。
 - 战斗代码里没有融合乘加（FMA），普通浮点运算可以直接移植。
+- Ghidra 有时把空指针检查的分支也展开成整段代码：`if (list == null) { 对 null 调用 Add... }` 后面才是真正执行的那段。`AIPlayer` 构造函数里 `_aiBuildingID` 就是这样，空指针分支 55 项，真正的 56 项（多 617810）；翻译时抄成了前一段。原版 AI 随机建兵按 `_totalBuildingID[Range(0, Count)]` 取，少一项会让同一个随机数取到相邻的另一个兵营。修正在 `port/work/out/zai.cs.txt`（2026-11-30）。用同样模式扫了 `data/re/clean/`：`ClanTaskPlayer` 构造函数是对的 56 项；`Player` 构造、`GetRandomCards`、`getCurrentCards` 和 `AIPlayer` 的两个建造方法也有这种分支，已被 oracle 覆盖。
 - `Offline/Replay.lua` 的旧问题（2026-11-29 已修，见 CHANGELOG）：把技能坐标用小写 `x/y/z` 传给 `BattleManager.Vector3`，字段是大写 `X/Y/Z`，回放的人类技能释放全在 (0,0,0)。
 
 ### 集成状态
 - 可行性已验证：战斗核心可用 NativeAOT 编译为 `linux-bionic-arm64`，在游戏的 LuaJIT 里经 ffi 调用（探针 `.so` 已在游戏里跑通）。未集成，不在 APK 中。
-- 未完成：C# 版机器人（PC 上的机器人还只能在游戏里跑 Lua 版）；渲染侧接入；APK 不使用移植版。
+- C# 版规则机器人和 PC 并行训练已完成（2026-11-30，见「PC 训练」）。
+- 未完成：渲染侧接入；APK 不使用移植版。
 
 ## 联机评估（未实现）
 ## 联机评估（未实现）

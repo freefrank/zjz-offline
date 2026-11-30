@@ -35,13 +35,21 @@ Needs Python 3 and Java. Put the original APK in the repo root, the runtime reso
 
 The `Build APK` GitHub Actions workflow downloads the original APK and resources from the private `build-inputs` release, builds, and uploads the APK to the release for that version. It runs on `v*` tags or by hand. Release notes come from the matching [CHANGELOG.md](CHANGELOG.md) entry.
 
-## Training the bot (dev build)
-Dev builds (`python tools/build_apk.py` without `--release`) include a headless battle simulator. It runs the original battle logic without rendering, one match in 1.5–3 seconds, and matches recorded games event for event. With the game on the main screen, tune the rule bot on the emulator:
+## Training the bot
+`tools/train/tune.py` tunes the rule bot's parameters with headless matches. By default it runs on the PC: the C# battle core with a C# copy of the rule bot (`port/BattleBot`), one worker process per CPU core, about 11 matches per second on 8 cores. Needs the .NET 10 SDK.
 ```
 python tools/train/tune.py --level 3 --gens 8 --pop 8 --seeds 4
 python tools/train/tune.py --level 3 --eval tools/train/runs/<run>/best.json --seeds 20 --apply
 ```
 `--apply` writes the parameters into `mods/offline/lua/Offline/BotParams.lua`. Rebuild and the in-game bot uses them.
+
+`--backend device` runs the same matches in the game on the emulator instead (dev build from `python tools/build_apk.py` without `--release`, sitting on the main screen), about 5 seconds per match. `python tools/train/compare.py --seeds 20` plays the same seeds on both and compares winners, lengths and every bot action.
+
+Single matches and batches from the command line:
+```
+dotnet run --project port/BattleCli -c Release -- match --seed 123 --p0 3 --p1 native
+dotnet run --project port/BattleCli -c Release -- batch job.json -j 8
+```
 
 ## Battle core port (dev)
 `port/` holds a C# port of the battle logic. It is not in the APK yet. Replays of five recorded phone battles match the phone frame by frame: RNG state, unit positions and HP, and winners. Needs the .NET 10 SDK.

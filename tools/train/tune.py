@@ -1,4 +1,4 @@
-"""Tune the rule bot's parameters with headless matches in the game.
+"""Tune the rule bot's parameters with headless matches, on PC (default) or in the game.
 
 Cross-entropy method over Bot.PARAMS (mods/offline/lua/Offline/Bot.lua):
 each generation samples candidates, plays every candidate against a fixed baseline
@@ -9,7 +9,11 @@ on the same seeds with sides swapped, keeps the best and refits the distribution
   python tools/train/tune.py --eval runs/<run>/best.json --seeds 20      # just evaluate
   python tools/train/tune.py ... --apply                                 # write best into Offline/BotParams.lua
 
-Needs a dev build on the device (tools/deploy.sh) sitting on the main screen.
+Backends:
+  --backend pc      (default) C# battle core + C# rule bot (port/BattleBot), one worker process per core (--jobs)
+  --backend device  the game on the emulator: needs a dev build (tools/deploy.sh) sitting on the main screen
+
+Both merge Offline/BotParams.lua the same way, so "shipped" means the same bot on both.
 """
 import argparse
 import json
@@ -21,6 +25,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(__file__))
 from device import Device  # noqa: E402
+from pc import PC  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 PARAMS_LUA = os.path.join(ROOT, "mods", "offline", "lua", "Offline", "BotParams.lua")
@@ -155,7 +160,9 @@ def main():
     ap.add_argument("--sigma", type=float, default=0.15)
     ap.add_argument("--max-frames", type=int, default=12000)
     ap.add_argument("--timeout", type=int, default=6 * 3600)
-    ap.add_argument("--serial")
+    ap.add_argument("--backend", choices=["pc", "device"], default="pc")
+    ap.add_argument("--jobs", type=int, help="pc backend: worker processes (default: CPU count)")
+    ap.add_argument("--serial", help="device backend: adb serial")
     ap.add_argument("--eval", help="evaluate a params JSON file instead of tuning "
                     "('shipped' = Offline/BotParams.lua, 'defaults' = Bot.PARAMS defaults)")
     ap.add_argument("--baseline-level", type=int, help="opponent level for rule matches (default: --level)")
@@ -176,7 +183,7 @@ def main():
     # baseline: what the game ships now, so re-tuning can't regress the shipped bot
     args.baseline_params = load_params(args.baseline, args.baseline_level)
     rnd = random.Random(args.rng)
-    dev = Device(args.serial)
+    dev = PC(args.jobs) if args.backend == "pc" else Device(args.serial)
     os.makedirs(RUNS, exist_ok=True)
     run_dir = os.path.join(RUNS, time.strftime("%Y%m%d_%H%M%S"))
     os.makedirs(run_dir)
