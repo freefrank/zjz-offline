@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.2 - 2026-11-30
+
+- Diagnostic logs: about 15 seconds after start the game uploads a report (phone model, Android version, game versions, its own log since the last upload) to `zjz-log.zkx.ca`, so problems on phones that can't be connected to a computer can still be looked at. Reports are kept 30 days. The Status page of the control panel shows the upload state, uploads by hand and turns automatic upload off.
+
 ## v0.3.1 - 2026-11-30
 
 - Fixed the update APK on top of an older version: it deleted the unpacked game files, and the game then hung at 正在校验游戏版本 with 无法连接到更新服务器. The update APK no longer triggers unpacking at all. Over a version older than v0.3.0 it now changes nothing; install the full APK there. If you hit this with v0.3.0, install the full v0.3.0 or v0.3.1 APK once.

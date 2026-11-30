@@ -280,6 +280,8 @@ function this.Install()
     if not okp then logError("[Offline] Replay: " .. tostring(errp)) end
     local okpn, errpn = pcall(require, "Offline/Panel")       -- 控制面板（右侧「离线」按钮）
     if not okpn then log("Panel: " .. tostring(errpn)) end
+    local okrp, errrp = pcall(require, "Offline/Report")     -- 诊断日志上传（zjz-log.zkx.ca）
+    if not okrp then log("Report: " .. tostring(errrp)) end
     pcall(require, "Offline/DevConsole")
     pcall(require, "Offline/Eval")
     pcall(require, "Offline/Sim")          -- 开发用：无画面模拟 / 训练（正式包不带）
