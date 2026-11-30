@@ -310,7 +310,13 @@ dotnet run --project port/BattleCli -- bench data/oracle/<记录ID>.json 5
 ### 反编译客户端方法
 - Ghidra 工程只给战斗相关地址建了函数；`DecompileList.java` 遇到没建过的地址会先反汇编再在内存里建函数（工程只读打开，不保存），所以 `decompile.py run 'BattleField$$' 'LuaFramework.GameManager' ...` 直接可用。输出在 `data/re/decomp/`（不进 git）。
 
-## 联机评估（未实现）
+## 控制面板（Offline/Panel.lua）
+- 屏幕右侧「离线」悬浮按钮 + 游戏内面板，全部 Lua 建 UGUI，挂在当前场景名为 `Canvas` 的根 Canvas 下（参考分辨率 1280×720，字体借场景里已有 Text 的 DFYuanW7-GB2312）。场景切换会销毁它们，`Timer`（unscaled，每秒）检查并重建。
+- 按钮和面板各加一个子 Canvas（`overrideSorting`、`sortingOrder = 32000`）+ `GraphicRaycaster`，否则对局里会被战斗界面的高层级子 Canvas 盖住。点击用 `CustomHelper.AddClickHandler`。`TextAnchor` 没导出给 Lua，用 `System.Enum.ToObject(tolua.findtype("UnityEngine.TextAnchor"), 4)`。
+- 没用浏览器/WebView/常驻通知：游戏切到后台 Unity 就暂停，Lua 里的服务器不响应；常驻通知和悬浮窗要改 Java、要权限。tolua 里有 `socket.core`，以后可以加一个对局域网的 HTTP 接口给电脑控制（游戏在前台时）。
+- 存档恢复/重置先自动备份当前存档，再 `S.Load()`；客户端 UserData 还是旧的，面板提示重启（「退出游戏」按钮调 `Application.Quit`）。本局速度改 `Time.timeScale`，离开对局时恢复 1。
+- 模拟器实测：主界面和对局中都能打开；四个页面；备份、二次确认恢复；对局中 2 倍速，退出对局后回到 1；重新加载模组。
+
 ## 联机评估（未实现）
 - 原版 PvP 是服务器跑战斗、逐帧下发 SyncFrameEvent，客户端只渲染。本地 AI 模式 `BattleField.run()` 也把本地 Battle 的事件打包成 SyncFrameEvent 交给 `ServerStateManager.receiveFrameEvent`——渲染入口相同。
 - 可行方案：一台当主机跑 Battle（对手是远程 Player），把帧事件经 luasocket 发给另一台，另一台用反射喂 `receiveFrameEvent` 渲染、把操作发回主机。待验证：luasocket 是否可用、远程玩家操作注入、主机帧流是否泄露迷雾信息。
