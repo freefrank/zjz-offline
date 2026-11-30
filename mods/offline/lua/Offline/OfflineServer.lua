@@ -256,6 +256,8 @@ function this.Install()
     end
 
     require "Offline/Handlers"
+    local okg, errg = pcall(require, "Offline/Growth")     -- 成长模式（等级、解锁、等级奖励）
+    if not okg then logError("[Offline] Growth: " .. tostring(errg)) end
     local okd, errd = pcall(require, "Offline/Deck")
     if not okd then logError("[Offline] Deck: " .. tostring(errd)) end
     local okr, errr = pcall(require, "Offline/Runes")

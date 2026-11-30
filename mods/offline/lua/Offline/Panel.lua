@@ -173,9 +173,13 @@ function P.Restore(name)
     reloadSave()
 end
 
-function P.ResetSave()
+-- 重新开始：mode = "growth"（成长模式，默认）或 "full"（全解锁）
+function P.NewGame(mode)
     P.Backup()
-    os.remove(SAVE)
+    local s = (mode == "full" and S.NewFullSave or S.NewSave)()
+    if mode == "full" then s.growth = nil end
+    S.save = s
+    S.Persist()
     reloadSave()
 end
 
@@ -199,6 +203,8 @@ function pages.status(c)
     end
     local st = S.save and S.save.stat_data or {}
     local rows = {
+        { "模式", (S.Growth and S.Growth.Active()) and ("成长模式，" .. (UserData.basic_data and UserData.basic_data.level or 1) .. " 级")
+            or "全解锁" },
         { "代码版本", Boot and Boot.code or "?" },
         { "资源版本", res },
         { "战斗引擎", engine },
@@ -289,8 +295,12 @@ function pages.save(c)
         end)
         y = y + 58
     end
-    confirmButton(c, "reset", "重置存档", 0, math.max(y + 10, 420), 240, 52, function()
-        P.ResetSave(); P.msg = "已重置（原存档已备份）"
+    local yb = math.max(y + 10, 420)
+    confirmButton(c, "new-growth", "成长模式重新开始", 0, yb, 260, 52, function()
+        P.NewGame("growth"); P.msg = "已新建成长模式存档（原存档已备份）"
+    end)
+    confirmButton(c, "new-full", "全解锁重新开始", 276, yb, 260, 52, function()
+        P.NewGame("full"); P.msg = "已新建全解锁存档（原存档已备份）"
     end)
 end
 

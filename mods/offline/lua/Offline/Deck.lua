@@ -55,7 +55,15 @@ function S.RollHand()
             if owned(id) and not disabled(HERO_POS, id) then usableHeroes[#usableHeroes + 1] = id end
         end
     end
-    for _, id in ipairs(pick(#usableHeroes >= 3 and usableHeroes or heroes, 3)) do
+    -- 自己的英雄优先，不够 3 个用没拥有的英雄补（原版按体验卡发）
+    local chosen = pick(usableHeroes, 3)
+    if #chosen < 3 then
+        local have, rest = {}, {}
+        for _, id in ipairs(chosen) do have[id] = true end
+        for _, id in ipairs(heroes) do if not have[id] then rest[#rest + 1] = id end end
+        for _, id in ipairs(pick(rest, 3 - #chosen)) do chosen[#chosen + 1] = id end
+    end
+    for _, id in ipairs(chosen) do
         hand[#hand + 1] = id
     end
     S.hand = hand

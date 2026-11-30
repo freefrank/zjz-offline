@@ -326,6 +326,14 @@ dotnet run --project port/BattleCli -- bench data/oracle/<记录ID>.json 5
 - 对战记录：`Recorder.Finish` 被包一层，每局的 id 进 `files/report.json` 的 `queue`（最多 200），逐个读 `replays/<id>.json`、去掉 `events`（约 4 KB）POST 到 `/v1/match`（KV `zjz-matches`，不过期，metadata 带 install/mode/win/frames/分数）。失败留在队列，下次启动再传。`report.json` 里还有匿名 `install` id。读：`read.sh matches`、`read.sh match <id>`。
 - 注意：返回的 id 带下划线，Lua 匹配要用 `[%w%-_]+`（之前漏了 `_`，成功被当成失败）。
 
+## 成长模式（Offline/Growth.lua）
+- `save.growth = true` 才生效；`S.NewSave` 被包成成长存档，`S.NewFullSave` 是原来的全解锁。新存档：1 级、金币 1000 / 钻石 100 / 战币 100、人族 `CostLv == 0` 的 8 个（含矮人王 611810）、`king_list = {"101"}`、`skill_list = {}`、`task.level_task` 补全（客户端 `InitLevelGrowupPanel`/`InitDailyTask` 会解引用它）。
+- 经验：`G.AddExp` 按 `LevelExp.json`（`ExpMax - ExpMin + 1` 一级）进位，`Ranked.Finish` 用它；结算条目带新 level/exp，客户端自己播升级解锁动画（没有升级消息）。
+- 道具一律走 `G.Give/G.Spend`，推 `item_change_notify`（绝对值）；兵种 id 进 `building_list`。掉落包 `G.RollBag(id)`：同一包里 Weight 为 0 的行全给，有 Weight 的行按权重挑一行；行的 DropType 本身是包时从那个包按权重挑一种道具，数量取本行范围。
+- 解锁：`open_new_building`（type 1 金币；2/3 战币，不够用钻石 1:1 补；4 皮肤碎片）、`open_unit_building`（没拥有的 CostZB 之和，战币 ×0.8 或钻石 ×0.5；种族顺序照抄客户端 `SoldierMediator.raceUnit`）、`get_building_price` 回空表（客户端用配置价格）、`open_new_king`（`UnlockedType/UnlockedCost`）、`upgrade_king`（当前阶 `consume_item/count`，king_list 加下一阶的 id）。失败码 3 资源不足、6 等级不够。
+- 等级奖励：`get_task_reward` `level = 98`、任务 Type 7（ID = 等级 + 62），发 `drop_item/count`，记 `level_reward[id] = 1`，再推 `push_task_data`。任务面板 5 级才开放。
+- 模拟器实测：新档 1 级界面大部分功能灰掉并有新手手指引导；1 级解锁 2 级兵种返回 6；升 2 级后 360 金币解锁兽人；输一局排位从 2 级升到 3 级，主界面解锁商城/兵种/法术；兽族一键解锁对话框显示 317 战币 / 198 钻石，和服务器算的一致，买完弹「获得新兵种」；2 号战神金币不够返回 3；每日宝箱掉 200 金币 + 10 战币 + 10 符石。
+
 ## 联机评估（未实现）
 - 原版 PvP 是服务器跑战斗、逐帧下发 SyncFrameEvent，客户端只渲染。本地 AI 模式 `BattleField.run()` 也把本地 Battle 的事件打包成 SyncFrameEvent 交给 `ServerStateManager.receiveFrameEvent`——渲染入口相同。
 - 可行方案：一台当主机跑 Battle（对手是远程 Player），把帧事件经 luasocket 发给另一台，另一台用反射喂 `receiveFrameEvent` 渲染、把操作发回主机。待验证：luasocket 是否可用、远程玩家操作注入、主机帧流是否泄露迷雾信息。
