@@ -9,7 +9,8 @@ original for headless training, mods with new mechanics, and (via NativeAOT + Lu
 |---|---|
 | `port/BattleCore/` | the library. One file per type, generated from the IL2CPP metadata (`tools/port/make_skeleton.py`). Every member carries `// RVA 0x...`. Bodies start as `throw null;`. |
 | `port/BattleCore/Shims/Compat.cs` | runtime behaviour of the original that .NET 10 does differently (sort, Math.Max/Min, float formatting). |
-| `port/BattleCli/` | harness: `leaf` (math probes) and `replay` (whole battles against the phone's oracle). |
+| `port/BattleCli/` | harness: `leaf` (math probes), `replay` (whole battles against the phone's oracle), `match` / `batch` (rule-bot matches, see `port/BattleBot`). |
+| `port/BattleBot/` | C# port of the Lua rule bot (`Offline/Bot.lua`) and the headless match driver (`Offline/Sim.lua` `Sim.Match`). Hand-written, not generated. |
 | `port/work/batches.json` | translation batches (`tools/port/batches.py`). |
 | `port/work/out/*.cs.txt` | translated bodies, merged into the skeleton by `tools/port/merge.py`. |
 | `data/re/clean/*.c` | Ghidra pseudo-C with IL2CPP noise removed (`tools/re/decompile.py`, `tools/re/clean_c.py`). Not in git. |
@@ -64,7 +65,9 @@ Determinism first, readability second. The port must compute exactly what the ph
    `STR("...")` is a string literal. Hex constants stay as written (`0x54` may be an enum value: cast to the
    enum type the skeleton uses).
 9. **Null checks** were removed from the pseudo-C because C# throws the same exceptions. Keep explicit
-   `if (x == null)` tests that are real logic.
+   `if (x == null)` tests that are real logic. Ghidra sometimes still prints the null path of a just-created
+   object as a full copy of the code (`if (list == null) { calls on (T *)0x0 ... }`) before the real path; translate
+   the second copy (the `AIPlayer` constructor's `_aiBuildingID` had 55 ids on the null path, 56 on the real one).
 10. **Closures and iterators:** compiler-generated classes (`_003C_003Ec__DisplayClass1_0`, `<X>b__0`
     methods) exist in the skeleton. Port them literally: create the closure object, set its fields,
     make the delegate from its method. Same for `<>c` static lambda holders. Iterator classes were

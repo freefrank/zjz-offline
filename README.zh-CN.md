@@ -35,13 +35,21 @@ python tools/build_apk.py --release
 
 GitHub Actions 的 `Build APK` 工作流从私有 release `build-inputs` 下载原版 APK 和运行资源，编出战斗核心和 APK 后把 APK 发到对应版本的 release。推送 `v*` 标签或手动运行都会触发；改动构建相关文件的 PR 也会跑一遍，但不发布。发布说明取自 [CHANGELOG.md](CHANGELOG.md) 的同版本条目。
 
-## 训练机器人（开发包）
-开发包（`python tools/build_apk.py`，不加 `--release`）带无画面战斗模拟：不渲染，直接跑原版战斗逻辑，一局 1.5–3 秒，和原局逐事件一致。游戏停在主界面时，用下面的命令在模拟器里调规则机器人的参数：
+## 训练机器人
+`tools/train/tune.py` 用无画面对局调规则机器人的参数。默认在 PC 上跑：C# 战斗核心加 C# 版规则机器人（`port/BattleBot`），每个 CPU 核一个工作进程，8 核约每秒 11 局。需要 .NET 10 SDK。
 ```
 python tools/train/tune.py --level 3 --gens 8 --pop 8 --seeds 4
 python tools/train/tune.py --level 3 --eval tools/train/runs/<时间>/best.json --seeds 20 --apply
 ```
 `--apply` 把参数写进 `mods/offline/lua/Offline/BotParams.lua`，重新打包后游戏里的机器人就用新参数。
+
+加 `--backend device` 改在模拟器的游戏里跑同样的对局（需要开发包，即 `python tools/build_apk.py` 不加 `--release`，停在主界面），一局约 3 秒。`python tools/train/compare.py --seeds 20` 在两边跑同一批种子，对比胜负、局长和机器人的每个操作。
+
+命令行跑单局或一批：
+```
+dotnet run --project port/BattleCli -c Release -- match --seed 123 --p0 3 --p1 native
+dotnet run --project port/BattleCli -c Release -- batch job.json -j 8
+```
 
 ## 战斗核心移植
 `port/` 是战斗逻辑的 C# 移植版。5 局手机录像逐帧重放结果一致：随机数状态、单位位置和血量、胜负都相同。需要 .NET 10 SDK。

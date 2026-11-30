@@ -229,7 +229,7 @@ function Sim.Match(opts)
     for pid = 0, 1 do
         local bo = opts.bots and opts.bots[pid]
         if bo then
-            ctxs[pid] = S.Bot.NewHeadless(sim, pid, bo.level or 3, bo.params, (opts.seed or sim.seed) + pid * 7919)
+            ctxs[pid] = S.Bot.NewHeadless(sim, pid, bo.level or 3, bo.params, (opts.seed or sim.seed) + pid * 7919, opts.trace)
         end
     end
     local maxFrames = opts.maxFrames or 12000
@@ -237,7 +237,8 @@ function Sim.Match(opts)
     local budget = opts.budget
     local sliceStart = os.clock()
     while not sim.ended and sim.frame < maxFrames do
-        for pid, ctx in pairs(ctxs) do S.Bot.Tick(ctx) end
+        -- 固定 0、1 的顺序（同一步里先后操作会影响结果）
+        for pid = 0, 1 do if ctxs[pid] then S.Bot.Tick(ctxs[pid]) end end
         sim:Step()
         if budget and os.clock() - sliceStart > budget then
             coroutine.step()
@@ -254,7 +255,7 @@ function Sim.Match(opts)
     }
     for pid, ctx in pairs(ctxs) do
         res.bots[pid + 1] = { built = ctx.built, upgraded = ctx.upgraded, heroes = ctx.heroes or 0,
-            errors = ctx.errors or 0, lastError = ctx.lastError }
+            errors = ctx.errors or 0, lastError = ctx.lastError, trace = ctx.trace }
     end
     if opts.keepSim then res.sim = sim end
     return res
