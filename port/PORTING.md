@@ -92,3 +92,23 @@ bash tools/port/rebuild.sh replay <oracle.json>   # regenerate + merge + build +
 
 `replay` runs the recorded inputs and compares RNG state, every actor's position and HP per frame, and every
 event against the phone, and prints the first divergence.
+
+## In the game (port/BattleNative)
+
+The APK runs battles on `libzjzbattle.so`: BattleCore compiled with NativeAOT for `linux-bionic-arm64`, C ABI in
+`port/BattleNative/Exports.cs`, driven by `mods/offline/lua/Offline/Port.lua` through LuaJIT ffi.
+
+```
+bash tools/port/build_native.sh android      # Docker; -> port/BattleNative/out/android/libzjzbattle.so (goes into the APK)
+bash tools/port/native_test.sh <oracle dir>  # linux-x64 build + the oracles through the same C ABI (ctypes)
+```
+
+Things to keep in mind when changing BattleCore:
+- NativeAOT trims what it can't see. New collection types used by config or `Utils.DeepCopy` data need
+  `dotnet run port/BattleNative/gen/GenRoots.cs` (regenerates `Roots.g.cs`). The symptom is
+  `Unable to find default constructor for System.Collections.Generic.List...` from Newtonsoft.
+- A new input (a new player action) goes into `Inputs.Apply` with the JSON shape `Offline/Recorder.lua` writes,
+  so recording, replay and the bots share it.
+- On a dev build, push the `.so` to `/sdcard/Android/data/com.dygame.fight/files/native/` and restart the game;
+  `Port.shadow = true` runs the original IL2CPP battle next to it and reports the first differing event.
+  `OfflineServer.PortCheck.Run({ids})` does the same headless for recorded battles.

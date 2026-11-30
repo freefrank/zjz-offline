@@ -19,7 +19,7 @@
 - 存档在 `/sdcard/Android/data/com.dygame.fight/files/offline_save.json`，卸载游戏会一起删掉，需要的话先备份。
 
 ## 模组（改战斗数值）
-把模组 JSON 放到 `/sdcard/Android/data/com.dygame.fight/files/mods/`，重启游戏生效，可以改单位、建筑、技能、Buff、符文、战神等配置的数值，也能复制已有记录做新单位、新兵营（沿用原模型）。格式和示例见 [mods/examples](mods/examples/README.md)。全新的技能逻辑还做不到。
+把模组 JSON 放到 `/sdcard/Android/data/com.dygame.fight/files/mods/`，重启游戏生效，可以改单位、建筑、技能、Buff、符文、战神等配置的数值，也能复制已有记录做新单位、新兵营（沿用原模型）。格式和示例见 [mods/examples](mods/examples/README.md)。JSON 模组加不了新的技能逻辑，那要在战斗核心移植版里写 C# 代码再重新打包（见下文）。
 
 ## 限制
 - 只支持 1v1 对机器人。2v2、锦标赛、公会、好友、排行榜等联网玩法会提示不可用。
@@ -31,9 +31,9 @@
 ```
 python tools/build_apk.py --release
 ```
-需要 Python 3 和 Java。原版 APK 放在仓库根目录，运行资源放在 `device_baseline/luaframework/`，签名工具 [uber-apk-signer 1.3.0](https://github.com/patrickfav/uber-apk-signer/releases/tag/v1.3.0) 放在 `tools/bin/`。这些都不进仓库。
+需要 Python 3、Java，以及先用 `bash tools/port/build_native.sh android`（需要 Docker）编出的 `port/BattleNative/out/android/libzjzbattle.so`。原版 APK 放在仓库根目录，运行资源放在 `device_baseline/luaframework/`，签名工具 [uber-apk-signer 1.3.0](https://github.com/patrickfav/uber-apk-signer/releases/tag/v1.3.0) 放在 `tools/bin/`。这些都不进仓库。
 
-GitHub Actions 的 `Build APK` 工作流从私有 release `build-inputs` 下载原版 APK 和运行资源，构建后把 APK 发到对应版本的 release。推送 `v*` 标签或手动运行都会触发，发布说明取自 [CHANGELOG.md](CHANGELOG.md) 的同版本条目。
+GitHub Actions 的 `Build APK` 工作流从私有 release `build-inputs` 下载原版 APK 和运行资源，编出战斗核心和 APK 后把 APK 发到对应版本的 release。推送 `v*` 标签或手动运行都会触发；改动构建相关文件的 PR 也会跑一遍，但不发布。发布说明取自 [CHANGELOG.md](CHANGELOG.md) 的同版本条目。
 
 ## 训练机器人
 `tools/train/tune.py` 用无画面对局调规则机器人的参数。默认在 PC 上跑：C# 战斗核心加 C# 版规则机器人（`port/BattleBot`），每个 CPU 核一个工作进程，8 核约每秒 11 局。需要 .NET 10 SDK。
@@ -51,8 +51,10 @@ dotnet run --project port/BattleCli -c Release -- match --seed 123 --p0 3 --p1 n
 dotnet run --project port/BattleCli -c Release -- batch job.json -j 8
 ```
 
-## 战斗核心移植（开发）
-`port/` 是战斗逻辑的 C# 移植版，还没进 APK。5 局手机录像逐帧重放结果一致：随机数状态、单位位置和血量、胜负都相同。需要 .NET 10 SDK。
+## 战斗核心移植
+`port/` 是战斗逻辑的 C# 移植版。5 局手机录像逐帧重放结果一致：随机数状态、单位位置和血量、胜负都相同。需要 .NET 10 SDK。
+
+APK 里的对战跑在这个移植版上：`tools/port/build_native.sh android`（Docker）用 NativeAOT 编出 `libzjzbattle.so`，`tools/build_apk.py` 把它打进 APK，游戏经 LuaJIT ffi 加载。所以在 `port/BattleCore` 里用 C# 写的新战斗机制能在游戏里玩到。原版战斗逻辑保留为后备：库加载失败、32 位设备、存档里 `"engine": "il2cpp"` 时使用。
 ```
 dotnet build port/BattleCore
 dotnet run --project port/BattleCli -- leaf data/oracle/leaf.json

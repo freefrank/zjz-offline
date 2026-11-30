@@ -123,16 +123,78 @@ local function refl()
     r.tActor = tolua.findtype("BattleManager.Actor")
     r.dataID = tolua.getfield(r.tActor, "_dataID", F)
     R = r
+    S.BotPortWrap(r)
     return r
 end
 
-local function battle()
+local function realBattle()
     local b = S.Boot.refl()
     local bf = b.inst:Get(nil, nil)
     return bf and b.fBM:Get(bf)
 end
 
-local function player(bt, id) return S.Boot.refl().gp:Call(bt, id) end
+-------------------------------------------------------------------------------
+-- 战场在移植版上时（Offline/Port）：battle()/player() 返回代理，refl() 的读写入口按参数分派——
+-- 代理走 .so，原版对象走反射（无画面模拟仍是原版对象）。比对模式下操作同时做在原版 Battle 上。
+-------------------------------------------------------------------------------
+local PortBattle = { port = true }
+local function portActive() return S.Port and S.Port.active end
+
+local function battle()
+    if portActive() then return PortBattle end
+    return realBattle()
+end
+
+local function player(bt, id)
+    if type(bt) == "table" and bt.port then return { port = true, pid = id } end
+    return S.Boot.refl().gp:Call(bt, id)
+end
+
+local function isPort(o) return type(o) == "table" and o.port end
+
+function S.BotPortWrap(r)
+    local P = function() return S.Port end
+    local function read(real, field)
+        return { Get = function(_, p, ...)
+            if isPort(p) then return P().PlayerState(p.pid)[field] end
+            return real:Get(p, ...)
+        end }
+    end
+    -- toInput(args...) -> Recorder 格式操作；shadow(...) 在原版上照做
+    local function act(real, toInput, shadow)
+        return { Call = function(_, o, ...)
+            if not isPort(o) then return real:Call(o, ...) end
+            local inp = toInput(o, ...)
+            local ok = P().Input(inp) > 0
+            if P().shadowOn then pcall(shadow, o, ...) end
+            return ok or nil
+        end }
+    end
+    local function gp(pid) return S.Boot.refl().gp:Call(realBattle(), pid) end
+    local add, upgrade, sell, getCard, predict, changeGold, useSkill =
+        r.add, r.upgrade, r.sell, r.getCard, r.predict, r.changeGold, r.useSkill
+    r.gold = read(r.gold, "gold")
+    r.rtn = read(r.rtn, "rtn")
+    r.productivity = read(r.productivity, "productivity")
+    r.add = act(add, function(_, slot, pid, id) return { t = "build", p = pid, a = { slot = slot, id = id } } end,
+        function(_, slot, pid, id) add:Call(realBattle(), slot, pid, id) end)
+    r.upgrade = act(upgrade, function(_, slot, idx, pid) return { t = "upgrade", p = pid, a = { slot = slot, branch = idx } } end,
+        function(_, slot, idx, pid) upgrade:Call(realBattle(), slot, idx, pid) end)
+    r.sell = act(sell, function(_, slot, pid) return { t = "bot_sell", p = pid, a = { slot = slot } } end,
+        function(_, slot, pid, all) sell:Call(realBattle(), slot, pid, all or false) end)
+    r.getCard = act(getCard, function(_, pid)
+            -- 发牌消耗战斗随机数：记成和界面同样的请求，重放才能对上
+            if S.Recorder then S.Recorder.Input(pid, "msg", { e = 17 }) end
+            return { t = "msg", p = pid, a = { e = 17 } }
+        end,
+        function(_, pid) getCard:Call(realBattle(), pid) end)
+    r.predict = act(predict, function(_, pid) return { t = "msg", p = pid, a = { e = 5 } } end,
+        function(_, pid) predict:Call(realBattle(), pid) end)
+    r.changeGold = act(changeGold, function(p, v) return { t = "bot_gold", p = p.pid, a = { v = v } } end,
+        function(p, v, kind) changeGold:Call(gp(p.pid), v, kind) end)
+    r.useSkill = act(useSkill, function(_, id, pid) return { t = "bot_skill", p = pid, a = { id = id } } end,
+        function(_, id, pid, v, flag) useSkill:Call(realBattle(), id, pid, v, flag) end)
+end
 
 -- 按槽位排序的槽位列表（pairs 顺序不确定；排好后随机数的消耗顺序固定，C# 版 port/BattleBot 也这样走）
 local function sortedSlots(t)
@@ -146,6 +208,10 @@ end
 local function readBuildings(p)
     local r = refl()
     local out = {}
+    if isPort(p) then
+        for k, v in pairs(S.Port.PlayerState(p.pid).buildings or {}) do out[tonumber(k)] = tonumber(v) end
+        return out
+    end
     local d = r.buildings:Get(p)
     if not d then return out end
     local dt = d:GetType()

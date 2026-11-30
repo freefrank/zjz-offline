@@ -37,7 +37,18 @@ function L.Start(bf, interval)
                     local ok, err = pcall(L.preStep, L.frame)
                     if not ok then logError("[Offline] lockstep preStep: " .. tostring(err)) end
                 end
-                run:Call(cur)
+                local P = S.Port
+                if P and P.active then
+                    -- 移植版推进（Offline/Port），出错就停在原版上继续（只有比对模式下原版是同步的）
+                    local ok, err = pcall(P.Step, cur, interval)
+                    if not ok then
+                        logError("[Offline] battle core step failed, back to il2cpp: " .. tostring(err))
+                        P.End("step error")
+                        run:Call(cur)
+                    end
+                else
+                    run:Call(cur)
+                end
                 L.frame = L.frame + 1
             end
             if n >= MAX_STEPS_PER_UPDATE then acc = 0 end
@@ -49,6 +60,7 @@ end
 function L.Stop()
     token = nil
     L.active = false
+    if S.Port then S.Port.End("stop") end
 end
 
 local _restart = BattleField.restart

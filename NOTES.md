@@ -205,10 +205,10 @@
 - 2026-11-29 状态：本节是移植前的评估，保留作历史记录。移植已完成并逐帧验证，见下一节「战斗核心移植（port/）」。
 - 扫描 `BattleManager.*` 2622 个方法（只看这个命名空间和直接调用，没跟进被调用的其他命名空间代码）：没有融合乘加指令（fmadd 等 0 处），普通浮点运算移植后大概率能逐位一致；`sqrtf`/`fsqrt` 66 处（IEEE 精确）。
 - 超越函数只有：`sin` 26、`cos` 16、`pow` 2、`tan` 2、`acos` 2（双精度，bionic libm = FreeBSD msun）、`fmodf` 2、`modf` 1，托管 `Math.Max/Min/IEEERemainder`。照搬 msun 的实现应能和手机端一致（移植前未验证；2026-11-29 更新：5 局手机对照逐帧一致，但没有对每个 libm 分支单独验证）。
-- 移植目标：一个脱离 Unity 的战斗核心，产出同样的 SyncFrameEvent 事件流。客户端可以照原版联机的方式渲染它（入口 `ServerStateManager.receiveFrameEvent`），新技能逻辑也能写在里面。验证用现有战斗记录逐事件对比。（2026-11-29：纯战斗核心部分已达到，见下一节；渲染和 APK 集成未做。）
+- 移植目标：一个脱离 Unity 的战斗核心，产出同样的 SyncFrameEvent 事件流。客户端可以照原版联机的方式渲染它（入口 `ServerStateManager.receiveFrameEvent`），新技能逻辑也能写在里面。验证用现有战斗记录逐事件对比。（2026-11-29：纯战斗核心部分已达到，见下一节；2026-11-30 接入 APK，见「移植版接入游戏」。）
 
 ## 战斗核心移植（port/）
-2026-11-29 完成并验证。仅限开发用，APK 不使用。PC 上的 C# 版机器人见「PC 训练」。
+2026-11-29 完成并验证。2026-11-30 起 APK 的对战跑在它上面（见「移植版接入游戏」）。PC 上的 C# 版机器人见「PC 训练」。
 
 ### 布局
 - `port/BattleCore/`：类库（.NET 10），命名空间 `BattleManager` / `MsgDef` / `Priority_Queue`，约 380 个类型，一类型一文件。骨架由 IL2CPP 元数据生成（`tools/port/make_skeleton.py`），每个成员带 `// RVA 0x...`，未翻译的方法体是 `throw null;`。
@@ -256,9 +256,55 @@ dotnet run --project port/BattleCli -- bench data/oracle/<记录ID>.json 5
 - `Offline/Replay.lua` 的旧问题（2026-11-29 已修，见 CHANGELOG）：把技能坐标用小写 `x/y/z` 传给 `BattleManager.Vector3`，字段是大写 `X/Y/Z`，回放的人类技能释放全在 (0,0,0)。
 
 ### 集成状态
-- 可行性已验证：战斗核心可用 NativeAOT 编译为 `linux-bionic-arm64`，在游戏的 LuaJIT 里经 ffi 调用（探针 `.so` 已在游戏里跑通）。未集成，不在 APK 中。
+- 2026-11-30 起游戏里的对战默认跑在移植版上，见下一节「移植版接入游戏」。
 - C# 版规则机器人和 PC 并行训练已完成（2026-11-30，见「PC 训练」）。
-- 未完成：渲染侧接入；APK 不使用移植版。
+
+## 移植版接入游戏（port/BattleNative、Offline/Port.lua）
+2026-11-30。APK 里的对局（排位、训练、录像观看）由 C# 移植版推进，原版 IL2CPP 战斗逻辑只作后备。新机制写在 `port/BattleCore` 里，重编 `.so` 打进 APK 就能在游戏里玩到。
+
+### 结构
+- `port/BattleNative/`：引用 BattleCore 的 NativeAOT 共享库 `libzjzbattle.so`，导出 C 接口（`Exports.cs` 文件头有完整列表）：
+  - `zjz_set_config` / `zjz_reset_configs`：配置文本，由游戏从自己的缓存传入（模组已合并）；
+  - `zjz_begin`：`{users, seed, ai, cfg, gameMode}`，users 是传给原版 `Battle.Init` 的同一份 UserData 列表，逐字段转成 JSON；
+  - `zjz_input`：Recorder 的操作格式 `{t, p, a}`，返回 1 生效 / 0 被拒（钱不够等）；
+  - `zjz_step` + `zjz_events` / `zjz_strings`：走一步，事件放在结构体数组里，保留 `pos`、`sArg3` 是否为 null；
+  - `zjz_query`：`{q:"battle"}`、`{q:"player",p}`，给结算统计和规则机器人读状态；
+  - 每个导出都 try/catch，错误码为负，`zjz_last_error` 给原因（异常逃出导出函数会直接杀掉游戏进程）。
+- `HostBattle`（`Battle` 的子类，不覆盖任何方法，只为访问 protected 字段）：移植了客户端 `BattleField.SendFightMsg` 在 AI 模式下自己处理的消息——表情 18、关注单位 21（原版只查表）、战神攻击方式 24、2v2 聊天 26、取消托管 27、符文页选择 28。2v2 的投降 22/23 和求助刷新 25 没移植（返回 -2）。原版 switch 之外的消息号（如投降 19）在 AI 模式下本来就不做事。反编译在 `data/re/decomp_client/BattleField.c`（`tools/re/decompile.py run` 的前缀可以是 `BattleField$$`，需临时脚本给没分析过的地址建函数，见下）。
+- `Roots.g.cs`（`port/BattleNative/gen/GenRoots.cs` 生成）：BattleCore 用到的所有泛型集合类型。NativeAOT 默认会裁掉 `List<int>` 等实例的构造函数，Newtonsoft 反序列化配置时报 "Unable to find default constructor"。BattleCore 的类型变了要重跑 `dotnet run port/BattleNative/gen/GenRoots.cs`。
+- 构建：`tools/port/build_native.sh [android] [linux-x64]`（Docker，.NET 10 SDK 镜像 + NDK r27d），输出 `port/BattleNative/out/<rid>/libzjzbattle.so`。`build_native_inner.sh` 在 Linux 上直接跑，CI 用它。
+
+### 游戏侧（Offline/Port.lua）
+- 原版 `BattleField.run()`（反编译确认）：若未暂停 → `Battle.Update(0.1)` → 把 SyncSystem 的事件复制到新的 `SyncFrameEvent` → `ClearBattleEvent` → 若 `_connected` 则 `ServerStateManager.receiveFrameEvent(复制品)`，队列非空置 `_startSync`。移植版模式下 Lockstep 每步改调 `Port.Step`，照这个顺序，用 `.so` 的事件拼 `MsgDef.SyncFrameEvent`。
+- 原版 Battle 照样 `Init` 后放在 `_battleManager`（Lockstep 和界面代码要判空），但不推进。客户端 C# 只在 run、操作处理函数、引导关卡函数和 `syncBattleEvent` 的突破判定里用它。
+- 操作入口：Recorder 包装的 `CustomHelper.PlaceBuilding/UpgradeBuilding/SendFightMsg` 在移植版模式下转成 `{t,p,a}` 交给 `.so`，不调原版（原版这几个函数只是发 GameEvent 给 BattleField 的处理函数，处理函数在 AI 模式下直接改 Battle）。`PreparePlacement` 照常放行（只改选中的兵种）。规则机器人：`Bot.lua` 的 `battle()/player()` 返回代理，`refl()` 里的读写入口按参数分派到 `.so` 或反射；`think()` 没改。重放注入：`Replay.lua apply()` 转给 `.so`。
+- 突破胜负：原版 `syncBattleEvent` 在胜负条件含 2 时收到事件 27 会直接调 `_battleManager.BattleOver`。`Port.lua` 包装 `BattleField.Syncing`，在同一时刻给 `.so` 发 `{t:"over"}`。排位和训练的 BattleConfig 只有条件 1，没实测过这条路径。
+- 加载：开发包优先用 `files/native/libzjzbattle.so`（复制到 `/data/data/com.dygame.fight/files/` 再 `ffi.load`，/sdcard 不能执行）；否则用 APK 的 `lib/arm64-v8a/libzjzbattle.so`（`ffi.load("zjzbattle")`，安装时解压到应用的 lib 目录）。加载后检查 ABI 版本和自检（空指针异常能捕获、普通异常、GC）。句柄不释放（NativeAOT 库不能卸载）。
+- 开关：存档 `engine = "il2cpp"` 时用原版（`OfflineServer.Port.SetEngine("il2cpp")`）；`.so` 加载或 `zjz_begin` 失败自动用原版；中途 `zjz_step` 出错会退回原版继续（只有比对模式下原版和移植版同步，否则画面会跳）。32 位（armeabi-v7a）设备没有 `.so`，走原版。
+- 比对模式 `Port.shadow = true`：原版 Battle 也同步推进，每帧逐条比较两边的逻辑事件（float 精确比较），界面操作同时走原版处理函数，机器人操作同时做在原版上。结果写 `files/port_shadow.json`。
+- 战斗记录 header 多了 `engine`（`port` / `il2cpp`）。
+
+### 验证（2026-11-30）
+| 检查 | 结果 |
+|---|---|
+| PC：linux-x64 NativeAOT 版 + Python ctypes（`tools/port/native_test.sh`，同一 C 接口），5 局手机 oracle 连续跑在一次加载里，每局之间重传配置并重置 | 20,464 帧、182,329 条事件全部一致，胜负一致 |
+| 设备：arm64 `.so` 和原版 IL2CPP 在同一进程里无画面并排重放同 5 局（`Offline/PortCheck.lua`） | 全部一致，每局 2–5 秒 |
+| 合并 #5（AIPlayer 建兵表修正）后重编：PC 5 局；设备 5 局 + 今天的排位、规则对规则、手动局 3 局 | 全部一致（设备 8 局共 36,863 帧、352,033 条事件） |
+| 设备：真实排位（原版 AI 40005，我方规则机器人 3 档），10 倍速，比对模式 | 6,086 帧、40,931 条事件、0 处不一致；结算界面、加分（0→200）、战斗记录正常 |
+| 设备：规则机器人 4 档（对手，走 `Bot.lua` 代理）vs 我方规则机器人 3 档，40007，10 倍速，比对模式 | 7,449 帧、111,309 条事件、162 个操作、0 处不一致 |
+| 设备：比对模式下从界面入口（`CustomHelper.SendFightMsg`）发战神攻击方式 24（两次）、符文页 28，之后 10 倍速打完 | 4,953 帧、49,448 条事件、0 处不一致（28 时 `CheckCanChangeRune` 多半为假，两边都没换页） |
+| 设备：正式包配置（比对关闭）、1 倍速手动点屏幕：放兵 2 个、升级（1111→1112）、卖建筑、屯、刷新（技能 700014）；`.so` 状态和界面一致，放置界面正常收起 | 打完弹结算（输，200→180）；这局录像用移植版重放 2,015 条界面事件一致，10/10 个操作 |
+| 设备：对局中途从设置「退出」 | 回大厅，`Port.active`、`Lockstep.active` 都变 false |
+| 设备：装模组（步兵 1111 血量 4242），无画面并排重放上面那局 | 配置哈希 00c36fc9 传进 `.so`；对局在两边都改变（3,188 帧结束，原局约 4,170 帧），两边逐条一致 |
+| 设备：移植版录的这局用移植版重放（`tools/replaycheck.sh`） | 4,926 条界面事件一致，31/31 个操作 |
+| 设备：原版录的一局（72 个操作）用移植版重放 | 5,554 条界面事件一致 |
+| 设备：安装 APK，从 `lib/arm64-v8a` 加载 | 成功（`battle core loaded (apk)`） |
+- 速度：每步约 0.5 ms（含比对和反射拼事件），10 倍速约 100 步/秒没有压力。`.so` 约 21 MB。
+- 没覆盖的：消息 28 真正换页的分支（需要 `CheckCanChangeRune` 为真）；驻守、买/升级法术、出英雄没在手动局里点到（规则机器人对打那局有 2 次出英雄、52 次战术技能、10 次升级、24 次额外金币，没有买法术）；突破胜负条件；2v2。界面上的城堡/交叉剑按钮不是战神攻击方式切换。
+- 客户端 C# 里 `BattleField.get_TestBattleMgr` 只有测试组件 `TestPlayerAI` 调用（扫了 libil2cpp.so 里所有 `bl`），正常界面不读原版 Battle。
+
+### 反编译客户端方法
+- Ghidra 工程只给战斗相关地址建了函数。临时做法：复制 `tools/re/ghidra/DecompileList.java`，在 `getFunctionAt` 为空时先 `disassemble(addr)` 再 `createFunction(addr, null)`（工程是只读打开，不保存），用它跑 `decompile.py run 'BattleField$$' 'ServerStateManager$$' ...`。输出在 `data/re/decomp_client/`（不进 git）。
 
 ## 联机评估（未实现）
 ## 联机评估（未实现）

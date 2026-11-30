@@ -268,6 +268,8 @@ function this.Install()
     if not okbt then logError("[Offline] Bot: " .. tostring(errbt)) end
     local okm, errm = pcall(require, "Offline/Mods")        -- 战斗配置覆盖（files/mods/*.json）
     if not okm then logError("[Offline] mods: " .. tostring(errm)) end
+    local okpt, errpt = pcall(require, "Offline/Port")      -- 战斗跑在 C# 移植版（libzjzbattle.so）
+    if not okpt then logError("[Offline] Port: " .. tostring(errpt)) end
     local okb, errb = pcall(require, "Offline/BattleBoot")
     if not okb then logError("[Offline] BattleBoot: " .. tostring(errb)) end
     local ok, err = pcall(require, "Offline/UIPatches")
@@ -281,6 +283,7 @@ function this.Install()
     pcall(require, "Offline/Sim")          -- 开发用：无画面模拟 / 训练（正式包不带）
     pcall(require, "Offline/Train")
     pcall(require, "Offline/Oracle")       -- 开发用：给 PC 端移植版出标准答案
+    pcall(require, "Offline/PortCheck")    -- 开发用：移植版和原版并排重放比对
     log("installed")
 end
 

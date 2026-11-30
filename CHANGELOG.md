@@ -2,13 +2,17 @@
 
 ## Unreleased
 
+- Battles now run on the C# battle core port. The APK ships it as `libzjzbattle.so` (NativeAOT, arm64), so new mechanics written in C# play in the game. On the emulator it matched the original battle logic event for event: the five recorded battles replayed side by side in the game process, plus a full ranked match checked live. The original logic is still the fallback. It runs if the library fails to load, on 32-bit devices, or when the save sets `"engine": "il2cpp"`.
+- Match records note which battle engine ran (`engine`). Replays and the rule bot work with both engines.
+- The CI release build compiles the battle core with .NET 10 and NDK r27d before packaging.
+
 - Battle mods: JSON patches in `files/mods/` change unit, building, skill, buff, rune and war god numbers. `$extends` clones an existing record into a new unit or building. Replays record the mod hash and warn when it differs.
 - Headless battle simulator for dev builds. It runs the original battle logic without rendering and matches recorded games event for event.
 - Bot training: `tools/train/tune.py` tunes the rule bot's parameters with headless matches. Tuned values live in `Offline/BotParams.lua`.
 - The Hard bot (level 3) uses tuned parameters. It won 60% of 120 headless games against the old Hard bot and 88% (was 75%) against the original Hard AI. Master is still stronger.
 - Rule bot parameters are now tunable, and the bot can run inside headless matches with seeded randomness.
 - Release builds are byte-identical across operating systems.
-- Battle core port (dev only, not in the APK): a C# version of the battle logic in `port/`. It replays the five recorded phone battles bit for bit (20,461 frames, 182,329 events): RNG state, every unit's position and HP on every frame, and the winners all match. Runs about 15,000–22,000 steps per second on a PC core. The Lua rule bot still runs only in the game.
+- Battle core port: a C# version of the battle logic in `port/`. It replays the five recorded phone battles bit for bit (20,461 frames, 182,329 events): RNG state, every unit's position and HP on every frame, and the winners all match. Runs about 15,000–22,000 steps per second on a PC core.
 - PC bot training: `port/BattleBot` is a C# copy of the rule bot that plays on the C# battle core. `tools/train/tune.py` now runs on the PC by default, one worker process per core, about 11 matches per second on 8 cores; the emulator took 220 seconds for 80 matches that the PC ran in 7. `--backend device` still uses the emulator. `BattleCli match` and `BattleCli batch` run single matches and job files.
 - PC and emulator give identical results: on 80 matches over 40 seeds (Hard vs the original AI, Hard vs Master), the winner, the match length and every bot action were the same on both. `tools/train/compare.py` repeats the check.
 - The rule bot now goes through its barracks in slot order instead of Lua table order, so its random draws happen in a fixed order and PC and emulator can make the same choices. Its play style is the same.

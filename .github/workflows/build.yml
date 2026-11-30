@@ -3,6 +3,15 @@ name: Build APK
 on:
   push:
     tags: ["v*"]
+  # pull requests that touch the build: build the release APK, publish nothing
+  pull_request:
+    paths:
+      - "port/BattleCore/**"
+      - "port/BattleNative/**"
+      - "tools/build_apk.py"
+      - "tools/port/build_native_inner.sh"
+      - "mods/offline/**"
+      - ".github/workflows/build.yml"
   workflow_dispatch:
     inputs:
       tag:
@@ -35,6 +44,7 @@ jobs:
           java-version: "17"
 
       - name: Release notes from CHANGELOG
+        if: github.event_name != 'pull_request'
         run: |
           awk -v t="$TAG" '
             /^## / { if (p) exit; if (index($0, "## " t " ") == 1 || $0 == "## " t) { p = 1; next } }
@@ -54,10 +64,28 @@ jobs:
           curl -fsSL -o tools/bin/uber-apk-signer-1.3.0.jar "$SIGNER_URL"
           echo "$SIGNER_SHA256  tools/bin/uber-apk-signer-1.3.0.jar" | sha256sum -c -
 
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Cache NDK and NuGet
+        uses: actions/cache@v4
+        with:
+          path: tools/bin/native-cache
+          key: native-ndk-r27d-${{ hashFiles('port/BattleCore/BattleCore.csproj', 'port/BattleNative/BattleNative.csproj') }}
+          restore-keys: native-ndk-r27d-
+
+      - name: Build battle core (NativeAOT, linux-bionic-arm64)
+        run: bash tools/port/build_native_inner.sh android
+
       - name: Build
         run: python tools/build_apk.py --release
 
+      - name: Check the APK carries the battle core
+        run: unzip -l dist/zjz-offline-release.apk | grep "lib/arm64-v8a/libzjzbattle.so"
+
       - name: Publish release
+        if: github.event_name != 'pull_request'
         run: |
           APK=dist/zjz-offline-release.apk
           SHA=$(sha256sum "$APK" | cut -d' ' -f1)
