@@ -50,9 +50,10 @@
 - `python tools/build_apk.py [--release]` → `dist/zjz-offline.apk`（debug 签名，需先卸载原版）。
 - 资源：用 `device_baseline/luaframework`（26102301）重建 asset1/asset2.zip，叠加 mods；`assets/version.txt` 写 `build_apk.py` 里的 `RES_VERSION`（现在是 `1.0.0.26102301.000300`）。
   - 客户端 `GameManager._CheckLocalResVersion`：只有 APK 的 version.txt 比已解压的 `luaframework/version.txt` 大（`compareVersionString`：`.` 换成空格后按区域设置比较字符串）才**删掉整个 luaframework/** 重新解压（解压源是 APK 里的 asset1/asset2.zip，经 WWW 读 streamingAssets；`_PrepareObbResource` 是空的，不支持 OBB）。v0.2.0 及以前固定写 26102301：手机上留有原版资源时不解压，`c.j` 不存在，启动报「无法连接到更新服务器」（模拟器上删掉 `c.j` 可复现）；覆盖升级也沿用旧 Lua。
-  - `RES_VERSION` 只在解压出来的资源要变时才调大（必须大于 26102301 和 v0.2.1 的 `.000201`）。调大后更新包装不上去用（版本更大会触发解压，而更新包里没有 zip，报「无法获取asset1资源文件」），发布说明要写明需要完整包。
+  - `RES_VERSION` 只在解压出来的资源要变时才调大（必须大于 26102301 和 v0.2.1 的 `.000201`），调大的版本发布说明要写明需要完整包。
+  - 更新包的 version.txt 写 `0`，永远不比已解压的大，客户端不会为它删目录。v0.3.0 的更新包写的是 RES_VERSION：装在 v0.2.x 上会删光 luaframework/ 又没有 zip 可解（日志「无法获取asset1资源文件：404」），`c.j` 没了，卡在「正在校验游戏版本」并弹「无法连接到更新服务器」。模拟器复现过；v0.3.1 起装在旧版上不改动任何东西（旧版没有 Boot.lua，代码不更新）。
 - 代码更新：每个 APK 都在 `assets/zjz/` 里不压缩地放一份离线版 Lua 和 `code.txt`（`<版本> <内容哈希>`）。`Offline/Boot.lua`（`Logic/Game.lua` 里在 OfflineServer 之前加载）每次启动读 APK 的 zip 中央目录，`code.txt` 和 `luaframework/zjz_code.txt` 不同就把有变化的文件写进 `luaframework/lua/`。`Game.lua` 自己变了要下次启动才生效（`OfflineBoot.restartNeeded`）。开发时 `tools/deploy.sh` 推上去的 Lua 不会被覆盖，除非装了代码不同的新 APK。
-- 更新包：`build_apk.py --lite` 不带 asset1/asset2.zip（约 84 MB，完整包约 720 MB），只能覆盖装在 `RES_VERSION` 相同的完整包上。模拟器实测：装完整包后改一个 Lua 文件、只装更新包，启动不解压，`boot updated=1`，新代码当次生效。
+- 更新包：`build_apk.py --lite` 不带 asset1/asset2.zip（约 84 MB，完整包约 720 MB），要装在 v0.3.0 及以后的完整包上才生效。模拟器实测：装完整包后改一个 Lua 文件、只装更新包，启动不解压，`boot updated=1`，新代码当次生效。
 - 更新检查：把 `global-metadata.dat` 里的 check_update URL 字面量改成
   `file:///sdcard/Android/data/com.dygame.fight/files/luaframework/c.j`，`c.j` 随 asset2.zip 解压，服务器关了也能启动（已断网实测）。路径写死为主用户的 `/sdcard`，换设备要看首启是否正常。
 
