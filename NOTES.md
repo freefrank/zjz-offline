@@ -48,7 +48,8 @@
 
 ## 打包
 - `python tools/build_apk.py [--release]` → `dist/zjz-offline.apk`（debug 签名，需先卸载原版）。
-- 资源：用 `device_baseline/luaframework`（26102301）重建 asset1/asset2.zip，叠加 mods；`assets/version.txt` 改成 26102301。
+- 资源：用 `device_baseline/luaframework`（26102301）重建 asset1/asset2.zip，叠加 mods；`assets/version.txt` 写成 `1.0.0.26102301.<MMmmpp>`（版本号取 CI 的 TAG 或 CHANGELOG 最新版本，顶上有 Unreleased 时末尾加 `u`）。
+  - 客户端 `GameManager._CheckLocalResVersion`：只有 APK 的 version.txt 比已解压的 `luaframework/version.txt` 大（`compareVersionString`：`.` 换成空格后按区域设置比较字符串）才删掉旧目录重新解压。以前固定写 26102301：覆盖升级沿用旧 Lua；手机上留有原版资源时不解压，`c.j` 不存在，启动报「无法连接到更新服务器」（模拟器上删掉 `c.j` 可复现）。所以每次发版版本号都要变大。
 - 更新检查：把 `global-metadata.dat` 里的 check_update URL 字面量改成
   `file:///sdcard/Android/data/com.dygame.fight/files/luaframework/c.j`，`c.j` 随 asset2.zip 解压，服务器关了也能启动（已断网实测）。路径写死为主用户的 `/sdcard`，换设备要看首启是否正常。
 
@@ -304,7 +305,7 @@ dotnet run --project port/BattleCli -- bench data/oracle/<记录ID>.json 5
 - 客户端 C# 里 `BattleField.get_TestBattleMgr` 只有测试组件 `TestPlayerAI` 调用（扫了 libil2cpp.so 里所有 `bl`），正常界面不读原版 Battle。
 
 ### 反编译客户端方法
-- Ghidra 工程只给战斗相关地址建了函数。临时做法：复制 `tools/re/ghidra/DecompileList.java`，在 `getFunctionAt` 为空时先 `disassemble(addr)` 再 `createFunction(addr, null)`（工程是只读打开，不保存），用它跑 `decompile.py run 'BattleField$$' 'ServerStateManager$$' ...`。输出在 `data/re/decomp_client/`（不进 git）。
+- Ghidra 工程只给战斗相关地址建了函数；`DecompileList.java` 遇到没建过的地址会先反汇编再在内存里建函数（工程只读打开，不保存），所以 `decompile.py run 'BattleField$$' 'LuaFramework.GameManager' ...` 直接可用。输出在 `data/re/decomp/`（不进 git）。
 
 ## 联机评估（未实现）
 ## 联机评估（未实现）
