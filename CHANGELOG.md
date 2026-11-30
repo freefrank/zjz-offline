@@ -1,11 +1,12 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 - 2026-11-30
+
+Battles run on the C# port of the battle core, and the rule bot trains on the PC.
 
 - Battles now run on the C# battle core port. The APK ships it as `libzjzbattle.so` (NativeAOT, arm64), so new mechanics written in C# play in the game. On the emulator it matched the original battle logic event for event: the five recorded battles replayed side by side in the game process, plus a full ranked match checked live. The original logic is still the fallback. It runs if the library fails to load, on 32-bit devices, or when the save sets `"engine": "il2cpp"`.
 - Match records note which battle engine ran (`engine`). Replays and the rule bot work with both engines.
-- The CI release build compiles the battle core with .NET 10 and NDK r27d before packaging.
-
+- The CI release build compiles the battle core with .NET 10 and NDK r27d before packaging. Pull request builds keep the APK as a workflow artifact for testing.
 - Battle mods: JSON patches in `files/mods/` change unit, building, skill, buff, rune and war god numbers. `$extends` clones an existing record into a new unit or building. Replays record the mod hash and warn when it differs.
 - Headless battle simulator for dev builds. It runs the original battle logic without rendering and matches recorded games event for event.
 - Bot training: `tools/train/tune.py` tunes the rule bot's parameters with headless matches. Tuned values live in `Offline/BotParams.lua`.
