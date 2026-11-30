@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Growth mode, first part: new saves start like a new official account (level 1, the 7 human soldiers, Dwarf King, first war god, 1000 gold, 100 gems, 100 battle coins). Exp now rolls over into levels by `LevelExp.json`, so the level-up unlock animations play. Unit unlocks (gold, or battle coins topped up 1:1 with gems), whole-race unlocks (80% battle coins / 50% gems, the client's own prices), war god unlocks and upgrades, level rewards (task type 7) and the daily win chest (DailyBox → ItemBag drops) are handled. Older saves stay fully unlocked; the control panel can start over in growth or fully unlocked mode.
+- Battle hand: your own heroes come first; missing hero slots are filled with heroes you don't own (as trial cards), instead of replacing all three when you own fewer than three.
 - Match history collection: after every match the game uploads the match record (seed, setups and inputs, without the per-frame events, about 4 KB) to `zjz-log.zkx.ca`, with an anonymous install id. Matches that fail to upload wait in a queue for the next start. Same switch as the diagnostic logs.
 - Protocol notes for the official progression systems (levels, tasks, achievements, heroes, unit unlocks, shops, lottery) in `docs/protocol/`, and `tools/re/extract_configs.py` to extract the game's configs.
 

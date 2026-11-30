@@ -166,9 +166,16 @@ end)
 
 -- 三胜宝箱
 S.On("get_fight_box_prize", function(b)
-    local drop = { ["10001"] = 1000, ["10002"] = 50 }
-    for id, n in pairs(drop) do
-        UserData.item_data[id] = (UserData.item_data[id] or 0) + n
+    local drop
+    if S.Growth and S.Growth.Active() then              -- 成长模式：按 DailyBox.json → ItemBag 掉落
+        local row = (battleData.configs["DailyBoxCfg"] or {})[tostring(b.type or 0)]
+        drop = row and S.Growth.RollBag(row.Award) or {}
+        S.Growth.Give(drop)
+    else
+        drop = { ["10001"] = 1000, ["10002"] = 50 }
+        for id, n in pairs(drop) do
+            UserData.item_data[id] = (UserData.item_data[id] or 0) + n
+        end
     end
     S.Persist()
     S.Push(D.get_fight_box_prize_res, { ret_code = 0, type = b.type or 0, drop_list = drop })
@@ -231,7 +238,8 @@ function R.Finish(win)
     local addGold = win and math.floor((tier.GoldReward or 200) * WIN_GOLD_BONUS) or 0
     local addExp = win and 30 or 10
     UserData.item_data["10001"] = (UserData.item_data["10001"] or 0) + addGold
-    UserData.basic_data.exp = (UserData.basic_data.exp or 0) + addExp
+    if S.Growth then S.Growth.AddExp(addExp)              -- 按等级经验表进位升级
+    else UserData.basic_data.exp = (UserData.basic_data.exp or 0) + addExp end
     if win then
         UserData.day_data.total_prize_1v1 = (UserData.day_data.total_prize_1v1 or 0) + 1
     end
