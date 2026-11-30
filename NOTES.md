@@ -318,6 +318,12 @@ dotnet run --project port/BattleCli -- bench data/oracle/<记录ID>.json 5
 - 存档恢复/重置先自动备份当前存档，再 `S.Load()`；客户端 UserData 还是旧的，面板提示重启（「退出游戏」按钮调 `Application.Quit`）。本局速度改 `Time.timeScale`，离开对局时恢复 1。
 - 模拟器实测：主界面和对局中都能打开；四个页面；备份、二次确认恢复；对局中 2 倍速，退出对局后回到 1；重新加载模组。
 
+## 诊断日志（Offline/Report.lua、tools/logsink）
+- 接收端：Cloudflare Worker `zjz-logs`，自定义域名 `zjz-log.zkx.ca`（workers.dev 在这个账号上不通），KV `zjz-logs` 存 30 天。`tools/logsink/`：`wrangler.toml`、`worker.js`；部署 `cd tools/logsink && npx wrangler deploy`。两个 secret：`INGEST_KEY`（写，嵌在 Report.lua 里，只防路人乱写）和 `READ_KEY`（读）；两个值都在本机 `~/.config/zjz/logsink.env`，不进 git。
+- 读：`tools/logsink/read.sh`（列表）、`read.sh latest`、`read.sh <id>`。
+- 游戏端：启动 15 秒后 `R.Upload("startup")`：`UnityEngine.SystemInfo` 设备信息、代码/资源版本、存储路径、引擎/模组状态，加上 `logcat -d -v threadtime -t 6000`（应用能读自己 UID 的日志，不需要权限；之前几次启动的日志还在缓冲区里的话也会带上），只发 `files/report.json` 记的时间戳之后的行，最多 400 KB。用 `UnityEngine.WWW` POST（Lua 加不了请求头，密钥放 `?k=`）。没网就下次再试。
+- 限制：卡在 Lua 加载之前（比如检查更新失败）的那次启动当时传不了，要等之后某次 Lua 能跑起来，而且日志缓冲区还没被覆盖。
+
 ## 联机评估（未实现）
 - 原版 PvP 是服务器跑战斗、逐帧下发 SyncFrameEvent，客户端只渲染。本地 AI 模式 `BattleField.run()` 也把本地 Battle 的事件打包成 SyncFrameEvent 交给 `ServerStateManager.receiveFrameEvent`——渲染入口相同。
 - 可行方案：一台当主机跑 Battle（对手是远程 Player），把帧事件经 luasocket 发给另一台，另一台用反射喂 `receiveFrameEvent` 渲染、把操作发回主机。待验证：luasocket 是否可用、远程玩家操作注入、主机帧流是否泄露迷雾信息。

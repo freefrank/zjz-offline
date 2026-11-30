@@ -1,0 +1,12 @@
+# Log sink for the offline build: the game posts its startup report here (Offline/Report.lua).
+# Deploy: npx wrangler deploy   (secrets INGEST_KEY and READ_KEY: npx wrangler secret put <name>)
+name = "zjz-logs"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+account_id = "a6f98d533d0a0c22b3fdaded5cd8b8b2"
+workers_dev = false
+routes = [{ pattern = "zjz-log.zkx.ca", custom_domain = true }]
+
+[[kv_namespaces]]
+binding = "LOGS"
+id = "d48924c230284e668478ade9e8225f0b"

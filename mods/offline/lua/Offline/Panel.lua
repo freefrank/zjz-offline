@@ -3,7 +3,7 @@
 -- 全部用 Lua 建 UGUI（挂在当前场景的 Canvas 下），不需要改 Java 或开悬浮窗权限。
 -- 不用浏览器/WebView：游戏切到后台时 Unity 暂停，Lua 里的服务器就不响应了。
 --
--- 页面：状态 / 对战（战斗引擎、排位分、本局速度）/ 模组（列表、重新加载）/ 存档（备份、恢复、重置）
+-- 页面：状态（含诊断日志上传）/ 对战（战斗引擎、排位分、本局速度）/ 模组（列表、重新加载）/ 存档（备份、恢复、重置）
 -------------------------------------------------------------------------------
 local S = OfflineServer
 local P = { tab = "status", side = "right", open = false, msg = nil }
@@ -208,14 +208,22 @@ function pages.status(c)
         { "录像", #(S.save and S.save.replays or {}) .. " 局" },
     }
     for i, r in ipairs(rows) do
-        label(c, r[1], 0, (i - 1) * 46, 150, 40, 22, COLOR.sub)
-        label(c, r[2], 160, (i - 1) * 46, CW - 160, 40, 22)
+        label(c, r[1], 0, (i - 1) * 42, 150, 38, 22, COLOR.sub)
+        label(c, r[2], 160, (i - 1) * 42, CW - 160, 38, 22)
     end
-    local y = #rows * 46 + 10
+    local y = #rows * 42 + 6
     if Boot and Boot.restartNeeded then
         label(c, "代码已更新，重启游戏后完全生效", 0, y, CW, 36, 22, COLOR.warn); y = y + 40
     end
-    if Boot and Boot.error then label(c, "代码更新出错：" .. Boot.error, 0, y, CW, 36, 20, COLOR.warn) end
+    if Boot and Boot.error then label(c, "代码更新出错：" .. Boot.error, 0, y, CW, 36, 20, COLOR.warn); y = y + 40 end
+    local Rp = S.Report
+    if Rp then
+        label(c, "诊断日志", 0, y, 150, 40, 22, COLOR.sub)
+        label(c, (Rp.enabled and "自动上传，" or "不自动上传，") .. Rp.status, 160, y, CW - 160, 40, 20)
+        y = y + 46
+        button(c, "立即上传", 0, y, 180, 48, function() Rp.Upload("manual", function() if P.open then P.Render() end end) end)
+        button(c, Rp.enabled and "关闭自动上传" or "开启自动上传", 196, y, 220, 48, function() Rp.SetEnabled(not Rp.enabled) end)
+    end
 end
 
 function pages.battle(c)
