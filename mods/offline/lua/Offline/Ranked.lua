@@ -245,6 +245,10 @@ function R.Finish(win)
     end
     UserData.basic_data.fight_count = (UserData.basic_data.fight_count or 0) + 1
     S.Persist()
+    if S.Tasks then
+        pcall(S.Tasks.OnRankedEnd, { win = win, streak = lad.streak, gold = addGold, exp = addExp,
+            firstBlood = (S.Boot.PlayerStats(BattleField.playerID or 0) or {}).IsFirstBlood })
+    end
 
     local b = UserData.basic_data
     local myID = BattleField.playerID or 0

@@ -124,6 +124,10 @@ function Rec.Finish(result)
         S.Persist()
     end)
     if not ok then logError("[Offline] replay save failed: " .. tostring(err)) end
+    for _, fn in ipairs(Rec.onFinish or {}) do              -- 每日任务等统计（Offline/Tasks）
+        local okf, errf = pcall(fn, rec)
+        if not okf then logError("[Offline] onFinish: " .. tostring(errf)) end
+    end
     return rec.header.id
 end
 

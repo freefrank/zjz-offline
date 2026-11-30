@@ -312,7 +312,7 @@ dotnet run --project port/BattleCli -- bench data/oracle/<记录ID>.json 5
 - Ghidra 工程只给战斗相关地址建了函数；`DecompileList.java` 遇到没建过的地址会先反汇编再在内存里建函数（工程只读打开，不保存），所以 `decompile.py run 'BattleField$$' 'LuaFramework.GameManager' ...` 直接可用。输出在 `data/re/decomp/`（不进 git）。
 
 ## 控制面板（Offline/Panel.lua）
-- 屏幕右侧「离线」悬浮按钮 + 游戏内面板，全部 Lua 建 UGUI，挂在当前场景名为 `Canvas` 的根 Canvas 下（参考分辨率 1280×720，字体借场景里已有 Text 的 DFYuanW7-GB2312）。场景切换会销毁它们，`Timer`（unscaled，每秒）检查并重建。
+- 屏幕边上的「离线」竖条（6 个位置，存 `files/panel.json`）+ 游戏内面板，全部 Lua 建 UGUI，挂在当前场景名为 `Canvas` 的根 Canvas 下（参考分辨率 1280×720，字体借场景里已有 Text 的 DFYuanW7-GB2312）。场景切换会销毁它们，`Timer`（unscaled，每秒）检查并重建。
 - 按钮和面板各加一个子 Canvas（`overrideSorting`、`sortingOrder = 32000`）+ `GraphicRaycaster`，否则对局里会被战斗界面的高层级子 Canvas 盖住。点击用 `CustomHelper.AddClickHandler`。`TextAnchor` 没导出给 Lua，用 `System.Enum.ToObject(tolua.findtype("UnityEngine.TextAnchor"), 4)`。
 - 没用浏览器/WebView/常驻通知：游戏切到后台 Unity 就暂停，Lua 里的服务器不响应；常驻通知和悬浮窗要改 Java、要权限。tolua 里有 `socket.core`，以后可以加一个对局域网的 HTTP 接口给电脑控制（游戏在前台时）。
 - 存档恢复/重置先自动备份当前存档，再 `S.Load()`；客户端 UserData 还是旧的，面板提示重启（「退出游戏」按钮调 `Application.Quit`）。本局速度改 `Time.timeScale`，离开对局时恢复 1。
@@ -333,6 +333,17 @@ dotnet run --project port/BattleCli -- bench data/oracle/<记录ID>.json 5
 - 解锁：`open_new_building`（type 1 金币；2/3 战币，不够用钻石 1:1 补；4 皮肤碎片）、`open_unit_building`（没拥有的 CostZB 之和，战币 ×0.8 或钻石 ×0.5；种族顺序照抄客户端 `SoldierMediator.raceUnit`）、`get_building_price` 回空表（客户端用配置价格）、`open_new_king`（`UnlockedType/UnlockedCost`）、`upgrade_king`（当前阶 `consume_item/count`，king_list 加下一阶的 id）。失败码 3 资源不足、6 等级不够。
 - 等级奖励：`get_task_reward` `level = 98`、任务 Type 7（ID = 等级 + 62），发 `drop_item/count`，记 `level_reward[id] = 1`，再推 `push_task_data`。任务面板 5 级才开放。
 - 模拟器实测：新档 1 级界面大部分功能灰掉并有新手手指引导；1 级解锁 2 级兵种返回 6；升 2 级后 360 金币解锁兽人；输一局排位从 2 级升到 3 级，主界面解锁商城/兵种/法术；兽族一键解锁对话框显示 317 战币 / 198 钻石，和服务器算的一致，买完弹「获得新兵种」；2 号战神金币不够返回 3；每日宝箱掉 200 金币 + 10 战币 + 10 符石。
+
+## 每日任务和成长链（Offline/Tasks.lua）
+- 每天（`save.daily_task_day`）按 `Task_random.json` 的 6 个槽位各抽一个，只抽 `K` 表里能统计的 TaskType；槽位池子里没有就换同 `Type` 的。`Task_random.json` 客户端不加载，用 `CustomHelper.ReadConfig` 自己读。
+- 进度来源：`Ranked.Finish` → `T.OnRankedEnd`（参战、胜场、连胜取最大、首战告捷 `IsFirstBlood`、结算金币/经验）；`Recorder.onFinish` → 读这局的 inputs（自己的 build/upgrade、英雄建造及其槽位上的升级、`msg` e=14 里 MagicCfg 的法术和 700001/700002 冲屯、用矮人王/前五族英雄获胜；训练场 mode 是数字，胜利算「训练场胜利」）；`open_new_building/open_unit_building` → 解锁；`upgrade_king` → 战神最高阶。击杀数、突破数、对战神伤害要判单位归属，没做，相关任务不抽。
+- 成长链：`level_task.task_id_list` 恰好两条（客户端 `InitLevelGrowupPanel` 写死取 2 个），从 38、39 开始，领取（level 99）后换成 `AfterTaskID`；TaskType 离线做不了的激活时直接 `state = Target`。
+- 客户端坑：
+  - 打开任务面板只发 `refresh_time_task` + `get_server_time`，自己不填列表；要服务器推 `push_task_data` 才走 `OnRefresh(带消息体) → Refresh`。我们在 `refresh_time_task` 里先推再回 893。
+  - `push_task_data` 的处理是 `UserData.task = 新表`，存档的引用会断：`G.PushTasks` 推完两帧后 `S.save.task = UserData.task`。任务模块一律读写 `S.save.task`。
+  - 领奖回包处理用全局 `msg` 异步开弹窗，之后到的 `push_task_data` 会把它覆盖（弹窗空白、报 `attempt to index global 'msg'`）：等级奖励和成长链先推任务表、再回 885。每日任务客户端自己标记已领，不推。
+  - 「每日任务倒计时」取限时任务（6 级）的结束时间，没有限时任务时显示界面默认的 090:00:00；限时任务没做。
+- 模拟器实测：抽到 6 个可做的任务；模拟一局胜利后进度条正确、领取弹「获得物品」（金币 200 + 法尘 20，另加 10 徽章）；成长任务页等级奖励 3/4/5 级可领，两条链领取后接到 40，弹窗显示 300 金币。
 
 ## 联机评估（未实现）
 - 原版 PvP 是服务器跑战斗、逐帧下发 SyncFrameEvent，客户端只渲染。本地 AI 模式 `BattleField.run()` 也把本地 Battle 的事件打包成 SyncFrameEvent 交给 `ServerStateManager.receiveFrameEvent`——渲染入口相同。

@@ -3,8 +3,8 @@
 -- 打仗涨经验升级，用金币/战币/钻石解锁兵种、种族、战神。老存档（save.growth 为空）照旧全解锁。
 -- 协议见 docs/protocol/progression-*.md；价格、经验、奖励都取原版配置表。
 --
--- 第一阶段：等级经验、等级奖励（任务 Type 7）、兵种/种族/战神解锁与战神升阶、每日胜利宝箱。
--- 每日任务、国王宝藏抽英雄、商店宝箱、法术合成在后续阶段。
+-- 等级经验、等级奖励（任务 Type 7）、兵种/种族/战神解锁与战神升阶、每日胜利宝箱。
+-- 每日任务在 Offline/Tasks.lua；国王宝藏抽英雄、商店宝箱、法术合成在后续阶段。
 -------------------------------------------------------------------------------
 local S = OfflineServer
 local battleData = require "Data/BattleData"
@@ -153,12 +153,19 @@ end
 -- 任务表：等级奖励（Type 7，get_task_reward level=98）
 -------------------------------------------------------------------------------
 local function pushTasks()
-    S.Push(D.push_task_data, { now = now_ms(), task = UserData.task })
+    S.Push(D.push_task_data, { now = now_ms(), task = S.save.task })
+    -- 客户端收到后 UserData.task = 解码出来的新表，存档要改为引用它（否则界面上的领取标记存不下来，
+    -- 服务器改的进度界面也看不到）。S.Push 的协程走一步后处理消息，这里走两步，排在它后面
+    coroutine.start(function()
+        coroutine.step()
+        coroutine.step()
+        if type(UserData.task) == "table" then S.save.task = UserData.task end
+    end)
 end
 G.PushTasks = pushTasks
 
 local function ensureLevelTask()
-    local t = UserData.task
+    local t = S.save.task
     t.level_task = t.level_task or {}
     local lt = t.level_task
     lt.task_id_list = lt.task_id_list or {}
@@ -183,6 +190,7 @@ local function reply(name, body)
     body.ret_code = body.ret_code or 0
     S.Push(D[name .. "_res"] or (D[name] + 1), body)
 end
+G.Reply = reply
 
 S.On("get_task_reward", function(b)
     local id = tostring(b.task_id)
@@ -195,8 +203,9 @@ S.On("get_task_reward", function(b)
         end
         lt.level_reward[id] = 1
         G.Give(taskDrops(row))
-        reply("get_task_reward", {})
+        -- 先推任务表再回包：客户端回包处理里用全局 msg 异步开奖励弹窗，之后再来的 push_task_data 会把 msg 覆盖掉
         pushTasks()
+        reply("get_task_reward", {})
         return
     end
     if G.ClaimTask then return G.ClaimTask(b, row) end   -- 每日任务等（后续阶段）
@@ -234,6 +243,7 @@ S.On("open_new_building", function(b)
     UserData.train_data.building_list[id] = true
     S.Persist()
     reply("open_new_building", { building_id = b.building_id })
+    if S.Tasks then S.Tasks.OnUnlock(1) end
 end)
 
 -- 整族解锁：没拥有的兵种 CostZB 之和，战币 ×0.8（差额钻石补）或钻石 ×0.5
@@ -258,6 +268,7 @@ S.On("open_unit_building", function(b)
     for _, id in ipairs(ids) do UserData.train_data.building_list[id] = true end
     S.Persist()
     reply("open_unit_building", { building_list = ids })
+    if S.Tasks then S.Tasks.OnUnlock(#ids) end
 end)
 
 -- 战神：king_list 的键是 WarBoss.json 的 ID（类型 .. 阶数，如 101、203、110）
@@ -289,6 +300,7 @@ S.On("upgrade_king", function(b)
     if tostring(UserData.train_data.cur_king_id) == tostring(b.king_id) then UserData.train_data.cur_king_id = tonumber(nextId) end
     S.Persist()
     reply("upgrade_king", { king_id = nextId, is_double = 0 })
+    if S.Tasks then S.Tasks.OnGodUpgrade() end
 end)
 
 -------------------------------------------------------------------------------
