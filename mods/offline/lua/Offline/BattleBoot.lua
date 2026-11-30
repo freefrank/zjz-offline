@@ -219,9 +219,20 @@ function Boot.Start(opts, plain)
     init:Call(b, list, seed, plain and ai or 0, opts.cfg, 1)
     r.fBM:Set(bf, b)
     tolua.getfield(r.tBF, "AImode", pub):Set(bf, true)
+    -- 移植版（Offline/Port）：同一份 user_list、种子、配置在 .so 里再建一局，之后由它推进；
+    -- 原版 Battle 留在 _battleManager 不推进（Port.shadow 时同步推进做比对）。失败就用原版。
+    if S.Port then S.Port.End("new battle") end
+    if S.Port and not plain and S.Port.Enabled() then
+        local okp, errp = pcall(S.Port.Begin, list, seed, opts.cfg, opts)
+        if not okp then
+            S.Port.active = false
+            logError("[Offline] battle core unavailable, using il2cpp: " .. tostring(errp))
+        end
+    end
     if S.Recorder and not opts.replay then
         pcall(S.Recorder.Start, { mode = tostring(S.currentBot), cfg = opts.cfg, seed = seed, gameMode = 1,
-            players = (not plain) and Boot.lastDesc or nil, plain = plain or nil, playerID = r.pPlayerID:Get(bf, nil) })
+            players = (not plain) and Boot.lastDesc or nil, plain = plain or nil, playerID = r.pPlayerID:Get(bf, nil),
+            engine = (S.Port and S.Port.active) and "port" or "il2cpp" })
     end
     tolua.getfield(r.tBF, "BattleDataID", pub):Set(bf, opts.cfg)
 
@@ -242,6 +253,15 @@ end
 -- 战斗统计（结算界面和战斗记录用）
 function Boot.PlayerStats(id)
     local st = { productivity = 0, killGetGold = 0, breakoutGetGold = 0, skillUseGold = 0, IsFirstBlood = 0 }
+    if S.Port and S.Port.active then
+        local ok, ps = pcall(S.Port.PlayerState, id)
+        if ok then
+            for _, k in ipairs({ "productivity", "killGetGold", "breakoutGetGold", "skillUseGold", "IsFirstBlood", "gold" }) do
+                st[k] = ps[k]
+            end
+            return st
+        end
+    end
     pcall(function()
         local r = refl()
         local bf = r.inst:Get(nil, nil)

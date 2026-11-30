@@ -138,23 +138,35 @@ CustomHelper.PreparePlacement = function(id, ready, ...)
     return _prepare(id, ready, ...)
 end
 
+-- 战斗在移植版上时（Offline/Port），操作交给 .so，不进原版 BattleField 的处理函数
+local function port() return S.Port and S.Port.active and S.Port end
+
 local _place = CustomHelper.PlaceBuilding
 CustomHelper.PlaceBuilding = function(index, pos, ...)
-    Rec.Input(me(), "build", { slot = index, id = tonumber(pendingPlace), pos = v3(pos) })
+    local a = { slot = index, id = tonumber(pendingPlace), pos = v3(pos) }
+    Rec.Input(me(), "build", a)
+    local P = port()
+    if P then return P.FromUI({ t = "build", p = me(), a = a }, _place, index, pos, ...) end
     return _place(index, pos, ...)
 end
 
 local _upgrade = CustomHelper.UpgradeBuilding
 -- 界面传的是 (槽位, 升级分支 0/1)，见 BuildingPanelMediator：arg1 = 选中建筑 id(槽位)，arg2 = upgradeIndex-1
 CustomHelper.UpgradeBuilding = function(slot, branch, ...)
-    Rec.Input(me(), "upgrade", { slot = tonumber(slot), branch = tonumber(branch) })
+    local a = { slot = tonumber(slot), branch = tonumber(branch) }
+    Rec.Input(me(), "upgrade", a)
+    local P = port()
+    if P then return P.FromUI({ t = "upgrade", p = me(), a = a }, _upgrade, slot, branch, ...) end
     return _upgrade(slot, branch, ...)
 end
 
 local _send = CustomHelper.SendFightMsg
 CustomHelper.SendFightMsg = function(eventType, id, flag, pos, ...)
     -- 发牌请求(17)也记：发牌会消耗战斗随机数，重放必须在同一步请求
-    Rec.Input(me(), "msg", { e = eventType, id = id, flag = flag, pos = v3(pos) })
+    local a = { e = eventType, id = id, flag = flag, pos = v3(pos) }
+    Rec.Input(me(), "msg", a)
+    local P = port()
+    if P then return P.FromUI({ t = "msg", p = me(), a = a }, _send, eventType, id, flag, pos, ...) end
     return _send(eventType, id, flag, pos, ...)
 end
 

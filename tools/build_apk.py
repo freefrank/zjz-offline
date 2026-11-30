@@ -4,6 +4,7 @@ Inputs
   com.dygame.fight-1.5.8-62.apk        original APK (repo root)
   device_baseline/luaframework/        runtime resources at the latest hot-update version
   mods/offline/lua/                    offline-server Lua overlay
+  port/BattleNative/out/android/libzjzbattle.so   C# battle core (tools/port/build_native.sh android)
 
 Output
   dist/zjz-offline.apk                 signed with a debug key (uninstall the original first)
@@ -24,10 +25,12 @@ MODS = os.path.join(ROOT, "mods", "offline", "lua")
 DIST = os.path.join(ROOT, "dist")
 SIGNER = os.path.join(ROOT, "tools", "bin", "uber-apk-signer-1.3.0.jar")
 RES_VERSION = "1.0.0.26102301"
+NATIVE_LIB = os.path.join(ROOT, "port", "BattleNative", "out", "android", "libzjzbattle.so")
+NATIVE_LIB_PATH = "lib/arm64-v8a/libzjzbattle.so"
 
 RELEASE = "--release" in sys.argv
 # dev / training modules left out of release builds
-DEV_ONLY = {"DevConsole.lua", "Eval.lua", "Sim.lua", "Train.lua", "Oracle.lua"}
+DEV_ONLY = {"DevConsole.lua", "Eval.lua", "Sim.lua", "Train.lua", "Oracle.lua", "PortCheck.lua"}
 
 sys.path.insert(0, os.path.dirname(__file__))
 from patch_metadata import patch as patch_metadata  # noqa: E402
@@ -112,6 +115,9 @@ def build_inner(src_apk, name, assign, data_for, out_path):
 
 
 def main():
+    native_lib = os.environ.get("ZJZ_NATIVE_LIB", NATIVE_LIB)
+    if not os.path.isfile(native_lib):
+        sys.exit(f"missing {native_lib}: build it with tools/port/build_native.sh android")
     os.makedirs(DIST, exist_ok=True)
     tmp = os.path.join(DIST, "_build")
     shutil.rmtree(tmp, ignore_errors=True)
@@ -176,6 +182,11 @@ def main():
                 out.writestr(zi, RES_VERSION.encode())
             else:
                 out.writestr(zi, src.read(info))
+        # C# battle core (port/BattleNative, NativeAOT): extracted next to libil2cpp.so, Offline/Port.lua ffi.load()s it
+        zi = zipfile.ZipInfo(NATIVE_LIB_PATH, date_time=(2026, 11, 29, 0, 0, 0))
+        zi.compress_type = zipfile.ZIP_DEFLATED
+        zi.external_attr = 0o644 << 16
+        out.writestr(zi, open(native_lib, "rb").read())
 
     print("signing ...", flush=True)
     subprocess.run(["java", "-jar", SIGNER, "-a", unsigned, "-o", tmp, "--allowResign"], check=True)

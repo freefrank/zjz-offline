@@ -70,6 +70,11 @@ end
 
 -- bt：指定战斗（无画面模拟用），默认当前战场
 local function apply(inp, st, bt)
+    -- 当前战场在移植版上：注入给 .so（比对模式下原版也照常注入）
+    if not bt and S.Port and S.Port.active then
+        if S.Port.Input(inp) == -2 then st.unhandled[#st.unhandled + 1] = inp.t end
+        if not S.Port.shadowOn then return end
+    end
     local r = refl()
     bt = bt or battle()
     local p, a, t = inp.p, inp.a or {}, inp.t

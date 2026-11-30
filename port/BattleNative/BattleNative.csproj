@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The battle core as a native shared library (NativeAOT) with a plain C ABI, loaded by the game's LuaJIT
+       through ffi. Build: tools/port/build_native.sh (Docker, linux-bionic-arm64 for the APK, linux-x64 for tests). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>zjzbattle</AssemblyName>
+    <RootNamespace>BattleNative</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PublishAot>true</PublishAot>
+    <NativeLib>Shared</NativeLib>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <StripSymbols>true</StripSymbols>
+    <!-- Newtonsoft (config loading, Utils.DeepCopy) is reflection based: keep every type of both assemblies -->
+    <TrimMode>partial</TrimMode>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <NoWarn>$(NoWarn);IL2026;IL2104;IL3050;IL3053</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BattleCore\BattleCore.csproj" />
+    <TrimmerRootAssembly Include="BattleCore" />
+    <TrimmerRootAssembly Include="Newtonsoft.Json" />
+    <Compile Remove="gen/**;out/**" />
+    <LinkerArg Include="-Wl,-soname,libzjzbattle.so" />
+  </ItemGroup>
+</Project>
