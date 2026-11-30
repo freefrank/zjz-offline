@@ -14,8 +14,8 @@ local G = {}
 S.Growth = G
 
 local START_ITEMS = { ["10001"] = 1000, ["10002"] = 100, ["10016"] = 100 }
--- 原版钻石只能充值得到；离线给天梯胜利发一点，国王宝藏才抽得动（约 60 胜一个皇冠）。不是原版规则
-G.WIN_GEMS = 20
+-- 原版钻石只能充值得到；离线给天梯胜利发一点，国王宝藏才抽得动（约 24 胜一个皇冠）。不是原版规则
+G.WIN_GEMS = 50
 local RACE_ZB_DISCOUNT, RACE_DIA_DISCOUNT = 0.8, 0.5     -- 整族解锁的折扣（客户端 SoldierMediator 写死）
 -- 种族礼包：和客户端 SoldierMediator.raceUnit 同序（unit_ID 是这里的下标）
 local RACE_UNITS = {

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.1 - 2026-11-30
+
+- Growth mode pays 50 gems per ranked win (was 20), about one King's Treasure crown every 24 wins.
+
 ## v0.4.0 - 2026-11-30
 
 Growth mode: start like a new official account and level up, with daily tasks, unit unlocks and hero draws. Older saves stay fully unlocked.
