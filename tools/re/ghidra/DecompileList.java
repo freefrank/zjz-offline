@@ -149,7 +149,12 @@ public class DecompileList extends GhidraScript {
         for (String line : Files.readAllLines(Path.of(args[0]))) {
             line = line.trim();
             if (line.isEmpty()) continue;
-            Function f = getFunctionAt(base.add(Long.parseLong(line)));
+            Address a = base.add(Long.parseLong(line));
+            Function f = getFunctionAt(a);
+            if (f == null) {                 // not set up by Il2cppSetup (non-battle code): create it in memory
+                disassemble(a);
+                f = createFunction(a, null);
+            }
             if (f != null) funcs.add(f);
         }
         println("decompiling " + funcs.size());

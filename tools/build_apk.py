@@ -24,7 +24,36 @@ BASELINE = os.path.join(ROOT, "device_baseline", "luaframework")
 MODS = os.path.join(ROOT, "mods", "offline", "lua")
 DIST = os.path.join(ROOT, "dist")
 SIGNER = os.path.join(ROOT, "tools", "bin", "uber-apk-signer-1.3.0.jar")
-RES_VERSION = "1.0.0.26102301"
+BASE_RES_VERSION = "1.0.0.26102301"   # the original game's last hot-update version
+
+
+def res_version():
+    """Resource version written to assets/version.txt.
+
+    On start the client extracts asset1/asset2.zip only when this is greater than the version of the
+    already extracted luaframework/ (GameManager.compareVersionString: '.' -> ' ', then a culture string
+    compare). A fixed value meant an upgrade, or leftover data from the original game, kept the old files
+    and the offline update check (luaframework/c.j) was missing. Every release gets a larger value:
+    <base>.<MMmmpp> from the release tag (CI) or the newest CHANGELOG release; an "Unreleased" section on
+    top appends "u", which sorts after that release and before the next one.
+    """
+    import re
+    tag = os.environ.get("TAG", "")
+    m = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", tag)
+    unreleased = False
+    if not m:
+        for line in open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8"):
+            if line.startswith("## Unreleased"):
+                unreleased = True
+            m = re.match(r"## v(\d+)\.(\d+)\.(\d+)", line)
+            if m:
+                break
+    if not m:
+        sys.exit("no release version in TAG or CHANGELOG.md")
+    return BASE_RES_VERSION + ".%02d%02d%02d" % tuple(int(x) for x in m.groups()) + ("u" if unreleased else "")
+
+
+RES_VERSION = res_version()
 NATIVE_LIB = os.path.join(ROOT, "port", "BattleNative", "out", "android", "libzjzbattle.so")
 NATIVE_LIB_PATH = "lib/arm64-v8a/libzjzbattle.so"
 
