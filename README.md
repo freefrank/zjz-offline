@@ -19,6 +19,7 @@ To update, install the newer `zjz-offline-release-update.apk` (about 85 MB) over
 - Your war god, rune page and card bans carry into battle.
 - All units, spells and war gods are unlocked, with plenty of gold and gems.
 - The save is `/sdcard/Android/data/com.dygame.fight/files/offline_save.json`. Uninstalling the game deletes it, so back it up first.
+- **Control panel:** tap the small 「离线」 button on the right edge of the screen (also during battles). Status shows the code and resource versions, the battle engine, mods, ranked score and record. Battle switches the battle engine (C# port or original), changes your ranked score, and sets the speed of the current match (1×/2×/4×). Mods lists `files/mods/` and reloads it. Save backs up the save to `files/backups/` (last 20), restores a backup and resets the save; a restore backs up the current save first.
 
 ## Mods (battle numbers)
 Put mod JSON files in `/sdcard/Android/data/com.dygame.fight/files/mods/` and restart the game. Mods can change the numbers of units, buildings, skills, buffs, runes and war gods, and clone existing records into new units or buildings (reusing their models). See [mods/examples](mods/examples/README.md) for the format. JSON mods can't add new skill logic; that takes C# code in the battle core port and a rebuilt APK (see below).
