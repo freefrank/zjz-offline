@@ -218,8 +218,9 @@ function pages.status(c)
     if Boot and Boot.error then label(c, "代码更新出错：" .. Boot.error, 0, y, CW, 36, 20, COLOR.warn); y = y + 40 end
     local Rp = S.Report
     if Rp then
-        label(c, "诊断日志", 0, y, 150, 40, 22, COLOR.sub)
-        label(c, (Rp.enabled and "自动上传，" or "不自动上传，") .. Rp.status, 160, y, CW - 160, 40, 20)
+        label(c, "日志与对战", 0, y, 150, 40, 22, COLOR.sub)
+        label(c, (Rp.enabled and "自动上传，" or "不自动上传，") .. Rp.status
+            .. (Rp.matchStatus ~= "" and ("；" .. Rp.matchStatus) or ""), 160, y, CW - 160, 40, 20)
         y = y + 46
         button(c, "立即上传", 0, y, 180, 48, function() Rp.Upload("manual", function() if P.open then P.Render() end end) end)
         button(c, Rp.enabled and "关闭自动上传" or "开启自动上传", 196, y, 220, 48, function() Rp.SetEnabled(not Rp.enabled) end)
