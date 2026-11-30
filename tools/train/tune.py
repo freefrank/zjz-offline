@@ -124,7 +124,10 @@ def evaluate(dev, cands, args, seeds, log):
                   progress=lambda st: print(f"  {st['done']}/{st['total']} matches", end="\r", flush=True))
     dt = time.time() - t0
     frames = sum(r.get("frames", 0) for r in res)
-    print(f"  {len(res)} matches in {dt:.0f}s ({frames / max(1, dt):.0f} steps/s)        ")
+    timeouts = sum(1 for r in res if not r.get("error") and not r.get("loserGroup"))
+    errors = sum(1 for r in res if r.get("error") or any(b.get("errors") for b in (r.get("bots") or [])))
+    print(f"  {len(res)} matches in {dt:.0f}s ({frames / max(1, dt):.0f} steps/s), "
+          f"{timeouts} without a winner, {errors} with errors        ")
     scores = [[] for _ in cands]
     for r in res:
         scores[r["tag"][0]].append(score_of(r))

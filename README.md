@@ -43,7 +43,7 @@ python tools/train/tune.py --level 3 --eval tools/train/runs/<run>/best.json --s
 ```
 `--apply` writes the parameters into `mods/offline/lua/Offline/BotParams.lua`. Rebuild and the in-game bot uses them.
 
-`--backend device` runs the same matches in the game on the emulator instead (dev build from `python tools/build_apk.py` without `--release`, sitting on the main screen), about 5 seconds per match. `python tools/train/compare.py --seeds 20` plays the same seeds on both and compares winners, lengths and every bot action.
+`--backend device` runs the same matches in the game on the emulator instead (dev build from `python tools/build_apk.py` without `--release`, sitting on the main screen), about 3 seconds per match. `python tools/train/compare.py --seeds 20` plays the same seeds on both and compares winners, lengths and every bot action.
 
 Single matches and batches from the command line:
 ```

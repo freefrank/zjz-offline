@@ -43,7 +43,7 @@ python tools/train/tune.py --level 3 --eval tools/train/runs/<时间>/best.json 
 ```
 `--apply` 把参数写进 `mods/offline/lua/Offline/BotParams.lua`，重新打包后游戏里的机器人就用新参数。
 
-加 `--backend device` 改在模拟器的游戏里跑同样的对局（需要开发包，即 `python tools/build_apk.py` 不加 `--release`，停在主界面），一局约 5 秒。`python tools/train/compare.py --seeds 20` 在两边跑同一批种子，对比胜负、局长和机器人的每个操作。
+加 `--backend device` 改在模拟器的游戏里跑同样的对局（需要开发包，即 `python tools/build_apk.py` 不加 `--release`，停在主界面），一局约 3 秒。`python tools/train/compare.py --seeds 20` 在两边跑同一批种子，对比胜负、局长和机器人的每个操作。
 
 命令行跑单局或一批：
 ```
