@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.3.0 - 2026-11-30
+
+Install the full APK once; later versions can come as the much smaller update APK.
 
 - Control panel: a small 「离线」 button on the right edge of the screen, in menus and in battle, opens an in-game panel. It shows the code and resource versions, battle engine, mods, ranked score and record; switches the battle engine; changes the ranked score; sets the speed of the current match (reset to 1× when the match ends); lists and reloads mods; and backs up, restores and resets the save.
 - Update APK: each release also ships `zjz-offline-release-update.apk` (about 85 MB) next to the full APK. It leaves out the 635 MB of original game resources and installs over a full install of v0.3.0 or later. On start, `Offline/Boot.lua` copies the newer Lua carried in the APK into the unpacked folder, so the update takes effect without unpacking the resources again.
