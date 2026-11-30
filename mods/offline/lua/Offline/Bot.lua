@@ -134,6 +134,14 @@ end
 
 local function player(bt, id) return S.Boot.refl().gp:Call(bt, id) end
 
+-- 按槽位排序的槽位列表（pairs 顺序不确定；排好后随机数的消耗顺序固定，C# 版 port/BattleBot 也这样走）
+local function sortedSlots(t)
+    local keys = {}
+    for k in pairs(t) do keys[#keys + 1] = k end
+    table.sort(keys)
+    return keys
+end
+
 -- 槽位 -> 单位ID
 local function readBuildings(p)
     local r = refl()
@@ -246,6 +254,11 @@ end
 -- 战术技能：屯兵(700001) 让己方阵地内士兵停下几秒；冲锋(700002) 全速前进；52 秒冷却
 -- 驻守(700003) 清空范围内敌人，只能用一次
 -------------------------------------------------------------------------------
+local function nowFrame(ctx)
+    if ctx.sim then return ctx.sim.frame end
+    return S.Recorder and S.Recorder.frame() or 0
+end
+
 local SK_TUN, SK_CHONG, SK_ZHUSHOU = 700001, 700002, 700003
 local TACTIC_CYCLE = 560       -- 逻辑帧（约 10 帧/秒，冷却 52 秒）
 local HOLD_TIME = 60
@@ -253,6 +266,7 @@ local HOLD_TIME = 60
 local function useSkill(ctx, bt, id)
     local r = refl()
     local ok = pcall(function() r.useSkill:Call(bt, id, ctx.pid, tolua.createinstance(r.tV3), 0) end)
+    if ok and ctx.trace then ctx.trace[#ctx.trace + 1] = { nowFrame(ctx), "bot_skill", -1, id, 0 } end
     if ok and S.Recorder and not ctx.sim then S.Recorder.Input(ctx.pid, "bot_skill", { id = id }) end
     return ok
 end
@@ -263,11 +277,6 @@ local function godHpRate(pid)
         return bar.fillAmount
     end)
     return ok and tonumber(v) or 1
-end
-
-local function nowFrame(ctx)
-    if ctx.sim then return ctx.sim.frame end
-    return S.Recorder and S.Recorder.frame() or 0
 end
 
 local function tactics(ctx, bt, myCount)
@@ -302,7 +311,11 @@ local function think(ctx)
     local foe = player(bt, 1 - ctx.pid)
     local L = ctx.level
     local rand = ctx.rand or math.random
-    local record = function(...) if not ctx.sim and S.Recorder then S.Recorder.Input(...) end end
+    local record = function(pid, kind, a)
+        -- ctx.trace（开发用）：无画面对局记下每个操作，和 C# 版逐条对比
+        if ctx.trace then ctx.trace[#ctx.trace + 1] = { nowFrame(ctx), kind, a.slot or -1, a.id or a.v or 0, a.branch or 0 } end
+        if not ctx.sim and S.Recorder then S.Recorder.Input(pid, kind, a) end
+    end
     local round
     if ctx.sim then round = tonumber(ctx.sim:Round()) or 0 else round = tonumber(BattleField.curRound) or 0 end
     ctx.round = round
@@ -320,6 +333,7 @@ local function think(ctx)
     local rtn = r.rtn:Get(me, nil)
     if not rtn or rtn == "" then
         r.getCard:Call(bt, ctx.pid)
+        if ctx.trace then ctx.trace[#ctx.trace + 1] = { nowFrame(ctx), "card", -1, 0, 0 } end
         return true
     end
     local hand = {}
@@ -327,8 +341,9 @@ local function think(ctx)
 
     local mine = readBuildings(me)
     local enemies = {}
-    for _, uid in pairs(readBuildings(foe)) do
-        local info = unitInfoByUnitID(uid)
+    local foeB = readBuildings(foe)
+    for _, slot in ipairs(sortedSlots(foeB)) do
+        local info = unitInfoByUnitID(foeB[slot])
         if info then enemies[#enemies + 1] = info end
     end
     local myCount = 0
@@ -358,8 +373,8 @@ local function think(ctx)
         end
     end
     if L.upgrade and myCount >= L.upgradeMinCount then
-        for slot, uid in pairs(mine) do
-            local cur = unitInfoByUnitID(uid)
+        for _, slot in ipairs(sortedSlots(mine)) do
+            local cur = unitInfoByUnitID(mine[slot])
             if cur and not cur.hero and type(cur.upgrade) == "table" then
                 for idx, nid in ipairs(cur.upgrade) do
                     local nxt = unitOfBuilding(nid)
@@ -441,14 +456,14 @@ function Bot.Stop()
 end
 
 -- 无画面模拟：sim 来自 Offline/Sim，按逻辑帧思考（level.think 秒 = think*10 帧）
-function Bot.NewHeadless(sim, pid, levelNo, params, seed)
+function Bot.NewHeadless(sim, pid, levelNo, params, seed, trace)
     -- 和游戏里一样先套 BotParams 的档位覆盖，再套这次给的参数
     local merged = {}
     for k, v in pairs(Bot.overrides and Bot.overrides[levelNo] or {}) do merged[k] = v end
     for k, v in pairs(params or {}) do merged[k] = v end
     local level = makeLevel(levelNo, merged)
     return { pid = pid, level = level, levelNo = levelNo, built = 0, upgraded = 0, lastRound = -1,
-        sim = sim, bt = sim.bt, rand = newRand(seed), nextThink = 10 }
+        sim = sim, bt = sim.bt, rand = newRand(seed), nextThink = 10, trace = trace and {} or nil }
 end
 
 function Bot.Tick(ctx)

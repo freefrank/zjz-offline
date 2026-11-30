@@ -9,6 +9,10 @@
 - Rule bot parameters are now tunable, and the bot can run inside headless matches with seeded randomness.
 - Release builds are byte-identical across operating systems.
 - Battle core port (dev only, not in the APK): a C# version of the battle logic in `port/`. It replays the five recorded phone battles bit for bit (20,461 frames, 182,329 events): RNG state, every unit's position and HP on every frame, and the winners all match. Runs about 15,000–22,000 steps per second on a PC core. The Lua rule bot still runs only in the game.
+- PC bot training: `port/BattleBot` is a C# copy of the rule bot that plays on the C# battle core. `tools/train/tune.py` now runs on the PC by default, one worker process per core, about 11 matches per second on 8 cores; the emulator took 220 seconds for 80 matches that the PC ran in 7. `--backend device` still uses the emulator. `BattleCli match` and `BattleCli batch` run single matches and job files.
+- PC and emulator give identical results: on 80 matches over 40 seeds (Hard vs the original AI, Hard vs Master), the winner, the match length and every bot action were the same on both. `tools/train/compare.py` repeats the check.
+- The rule bot now goes through its barracks in slot order instead of Lua table order, so its random draws happen in a fixed order and PC and emulator can make the same choices. Its play style is the same.
+- Battle core port fix: the original AI's random build list was missing one building (617810), so it picked a different building than the phone on some draws. Found by replaying a PC match on the phone; all oracle replays still match.
 - Oracle dump (dev only, excluded from release builds): `Offline/Oracle.lua` writes a recorded battle's inputs, events and per-frame state to `files/oracle/<id>.json`, so the PC port can find the first frame where it differs from the phone.
 - Fixed replayed skill casts at a position: the replay code passed `x/y/z` to a vector type whose fields are `X/Y/Z`, so human skill casts replayed at (0,0,0). The recorded replays still check identical after the fix.
 
