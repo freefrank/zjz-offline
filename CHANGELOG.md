@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Match history collection: after every match the game uploads the match record (seed, setups and inputs, without the per-frame events, about 4 KB) to `zjz-log.zkx.ca`, with an anonymous install id. Matches that fail to upload wait in a queue for the next start. Same switch as the diagnostic logs.
+- Protocol notes for the official progression systems (levels, tasks, achievements, heroes, unit unlocks, shops, lottery) in `docs/protocol/`, and `tools/re/extract_configs.py` to extract the game's configs.
+
 ## v0.3.2 - 2026-11-30
 
 - Diagnostic logs: about 15 seconds after start the game uploads a report (phone model, Android version, game versions, its own log since the last upload) to `zjz-log.zkx.ca`, so problems on phones that can't be connected to a computer can still be looked at. Reports are kept 30 days. The Status page of the control panel shows the upload state, uploads by hand and turns automatic upload off.

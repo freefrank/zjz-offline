@@ -323,6 +323,8 @@ dotnet run --project port/BattleCli -- bench data/oracle/<记录ID>.json 5
 - 读：`tools/logsink/read.sh`（列表）、`read.sh latest`、`read.sh <id>`。
 - 游戏端：启动 15 秒后 `R.Upload("startup")`：`UnityEngine.SystemInfo` 设备信息、代码/资源版本、存储路径、引擎/模组状态，加上 `logcat -d -v threadtime -t 6000`（应用能读自己 UID 的日志，不需要权限；之前几次启动的日志还在缓冲区里的话也会带上），只发 `files/report.json` 记的时间戳之后的行，最多 400 KB。用 `UnityEngine.WWW` POST（Lua 加不了请求头，密钥放 `?k=`）。没网就下次再试。
 - 限制：卡在 Lua 加载之前（比如检查更新失败）的那次启动当时传不了，要等之后某次 Lua 能跑起来，而且日志缓冲区还没被覆盖。
+- 对战记录：`Recorder.Finish` 被包一层，每局的 id 进 `files/report.json` 的 `queue`（最多 200），逐个读 `replays/<id>.json`、去掉 `events`（约 4 KB）POST 到 `/v1/match`（KV `zjz-matches`，不过期，metadata 带 install/mode/win/frames/分数）。失败留在队列，下次启动再传。`report.json` 里还有匿名 `install` id。读：`read.sh matches`、`read.sh match <id>`。
+- 注意：返回的 id 带下划线，Lua 匹配要用 `[%w%-_]+`（之前漏了 `_`，成功被当成失败）。
 
 ## 联机评估（未实现）
 - 原版 PvP 是服务器跑战斗、逐帧下发 SyncFrameEvent，客户端只渲染。本地 AI 模式 `BattleField.run()` 也把本地 Battle 的事件打包成 SyncFrameEvent 交给 `ServerStateManager.receiveFrameEvent`——渲染入口相同。

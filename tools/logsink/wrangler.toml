@@ -10,3 +10,7 @@ routes = [{ pattern = "zjz-log.zkx.ca", custom_domain = true }]
 [[kv_namespaces]]
 binding = "LOGS"
 id = "d48924c230284e668478ade9e8225f0b"
+
+[[kv_namespaces]]
+binding = "MATCHES"
+id = "feb2159325cf43cc9358b5081a505e36"
